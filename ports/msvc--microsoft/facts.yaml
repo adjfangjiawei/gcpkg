@@ -79,6 +79,7 @@ artifacts:
       - "ports/msvc--microsoft/amp-runtime"
       - "ports/msvc--microsoft/redist-concrt"
       - "ports/msvc--microsoft/redist-vcomp"
+      - "ports/msvc--microsoft/dia-sdk"
   external_binaries: ["cl", "link", "lib", "ml64", "armasm64", "nmake", "dumpbin", "editbin", "undname", "bscmake", "cvtres", "mspdbcmf", "vctip", "pgomgr", "pgocvt", "pgosweep", "xdcmake", "ifc"]
   external_include_subdirs: ["include"]
   external_lib_subdirs: ["lib/x64"]
@@ -242,6 +243,15 @@ components:
   redist-msvcp: { kind: "redist", vs_component_id: "Microsoft.VisualStudio.Component.VC.Redist.14.Latest", install_redist_prefix: "redist", sample_dlls: ["msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "msvcp140_atomic_wait.dll"] }
   redist-concrt: { kind: "redist", vs_component_id: "Microsoft.VisualStudio.Component.VC.Redist.14.Latest", install_redist_prefix: "redist", sample_dlls: ["concrt140.dll"] }
   redist-vcomp: { kind: "redist", vs_component_id: "Microsoft.VisualStudio.Component.VC.Redist.14.Latest", install_redist_prefix: "redist", sample_dlls: ["vcomp140.dll"] }
+  dia-sdk:
+    kind: "sdk_lib"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "DIA SDK/include"
+    sample_headers: ["dia2.h", "cvconst.h", "diacreate.h"]
+    install_lib_prefix: "DIA SDK/lib"
+    sample_libs: ["diaguids.lib"]
+    install_redist_prefix: "DIA SDK/bin"
+    sample_dlls: ["msdia140.dll"]
 external:
   virtual_host_bin_dir: "/__gcpkg_sim__/host/msvc/bin/Hostx64/x64"
 channels:

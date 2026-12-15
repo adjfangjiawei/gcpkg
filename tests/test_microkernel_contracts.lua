@@ -191,6 +191,53 @@ if not _G.gcpkg then
         end
         return parse_val()
     end
+    local function pure_yaml_scalar(raw)
+        local v = raw:gsub("^%s+", ""):gsub("%s+$", "")
+        if v == "[]" or v == "{}" then return {} end
+        if v == "true" then return true end
+        if v == "false" then return false end
+        local dq = v:match('^"(.*)"$')
+        if dq then return dq:gsub('\\"', '"'):gsub("\\\\", "\\") end
+        local sq = v:match("^'(.*)'$")
+        if sq then return sq end
+        if v:match("^%-?%d+$") then return tonumber(v) end
+        return v
+    end
+    local function pure_yaml_parse(text)
+        local root = {}
+        local stack = { { indent = -1, tbl = root } }
+        for line in tostring(text or ""):gmatch("[^\r\n]+") do
+            local stripped = line
+            if not stripped:match('^%s*["\']') then
+                stripped = stripped:gsub("%s+#.*$", "")
+            end
+            if stripped:match("%S") and not stripped:match("^%s*#") then
+                local indent = #(stripped:match("^(%s*)") or "")
+                while #stack > 1 and indent <= stack[#stack].indent do
+                    stack[#stack] = nil
+                end
+                local parent = stack[#stack].tbl
+                local item = stripped:match("^%s*%-%s+(.+)$")
+                if item then
+                    parent[#parent + 1] = pure_yaml_scalar(item)
+                else
+                    local k, v = stripped:match("^%s*['\"]?([^:'\"]+)['\"]?:%s*(.*)$")
+                    if k then
+                        k = k:gsub("^%s+", ""):gsub("%s+$", "")
+                        v = v:gsub("^%s+", ""):gsub("%s+$", "")
+                        if v == "" then
+                            local child = {}
+                            parent[k] = child
+                            stack[#stack + 1] = { indent = indent, tbl = child }
+                        else
+                            parent[k] = pure_yaml_scalar(v)
+                        end
+                    end
+                end
+            end
+        end
+        return root
+    end
     _G.gcpkg = {
         sys = {
             null = NULL_SENTINEL,
@@ -198,7 +245,7 @@ if not _G.gcpkg then
             empty_array = function(t) return setmetatable(t or {}, ARRAY_MT) end,
             json_encode = pure_json_encode,
             json_decode = pure_json_decode,
-            yaml_parse = function() return {} end,
+            yaml_parse = pure_yaml_parse,
             canonical_encode_v1 = pure_canonical_encode_v1,
             canonical_hash_v1 = function(domain, val)
                 return sha256_str_fn(pure_canonical_encode_v1(tostring(domain)) .. pure_canonical_encode_v1(val))
@@ -681,9 +728,47 @@ check("cross-host lease with future expires_at stays ALIVE (never probed against
 check("local dead PID lease is NOT alive", activeLeased["kLocalDead"] == nil)
 check("local live PID lease IS alive", activeLeased["kLocalAlive"] == true)
 
--- Transaction metadata records tx_id, pid, host_id
+-- Transaction metadata records tx_id, pid, host_id and transitions preparing -> publishing -> committed / aborted
 local tx = store.begin_transaction(st, { op = "install" })
 check("begin_transaction records tx_id, pid, host_id", tx.tx_id ~= nil and tx.pid == 42424 and tx.host_id == store.host_id())
+check("begin_transaction starts in state=preparing", tx.state == "preparing")
+local seenStates = {}
+local origUpdate = store.update_transaction
+store.update_transaction = function(s, t)
+    seenStates[#seenStates + 1] = t.state
+    return origUpdate(s, t)
+end
+store.commit_transaction(st, tx)
+store.update_transaction = origUpdate
+check("commit_transaction transitions preparing -> publishing -> committed",
+    #seenStates == 2 and seenStates[1] == "publishing" and seenStates[2] == "committed" and tx.state == "committed")
+local txAbrt = store.begin_transaction(st, { op = "install" })
+store.abort_transaction(st, txAbrt, "injected failure")
+check("abort_transaction transitions preparing -> aborted with error", txAbrt.state == "aborted" and txAbrt.error == "injected failure")
+
+-- commit_staged rejects stagePrefix outside store root with E_PATH_BOUNDARY_VIOLATION
+local outsideStage = mk_tmp_dir("outside-stage")
+local okOut, errOut = pcall(store.commit_staged, st, "esc-1.0-1111222233334444", outsideStage, { name = "ports/esc", version = "1.0" })
+check("store.commit_staged rejects stagePrefix outside store root",
+    (not okOut) and tostring(errOut):find("E_PATH_BOUNDARY_VIOLATION", 1, true) ~= nil)
+
+-- open_readonly blocks mutators with E_STORE_READONLY
+local stRo = store.open_readonly(stDir)
+local okRo, errRo = pcall(store.write_manifest, stRo, "ro-test", { name = "ports/ro" })
+check("store.open_readonly rejects mutating operations with E_STORE_READONLY",
+    (not okRo) and tostring(errRo):find("E_STORE_READONLY", 1, true) ~= nil)
+
+-- Missing vs corrupt store metadata: corrupt explicit.json MUST throw E_STORE_METADATA_CORRUPT (never silently return {})
+local rootsPath = store.explicit_roots_path(st)
+do local f = assert(io.open(rootsPath, "wb")); f:write("{corrupt json!!!"); f:close() end
+local okCorrupt, errCorrupt = pcall(store.read_explicit_roots, st)
+check("read_explicit_roots throws E_STORE_METADATA_CORRUPT on corrupt file",
+    (not okCorrupt) and tostring(errCorrupt):find("E_STORE_METADATA_CORRUPT", 1, true) ~= nil)
+local resAllow, errAllow = store.read_explicit_roots(st, { allow_corrupt = true })
+check("read_explicit_roots with allow_corrupt returns nil, err",
+    resAllow == nil and tostring(errAllow):find("E_STORE_METADATA_CORRUPT", 1, true) ~= nil)
+os.remove(rootsPath)
+check("read_explicit_roots returns {} when file is legitimately absent", next(store.read_explicit_roots(st)) == nil)
 
 -- Graph 5-closure algebra (`graph.project` + `graph.verify_acyclic`)
 local sampleGraph = {
@@ -714,6 +799,8 @@ check("verify_acyclic rejects cycle A -> B -> A", okAcyc2 == false and type(cycP
 -------------------------------------------------------------------------------
 local sim_env = require("gcpkg.sim_env")
 local formal = require("gcpkg.formal")
+local safety = require("gcpkg.safety")
+safety.load_policies_from_roots({ repoRoot }, nil)
 
 -- 8a. Domain-pure generic declarative ABI & closure rules in microkernel sim_env
 local wPure = sim_env.new_world({
@@ -877,6 +964,63 @@ check("formal.run_command('gc', fault_matrix=true) passes baseline + all 8 chaos
 local verRep = formal.run_command("verify", emptyIdx, nil, {}, {}, { target_facts = { os = "linux", arch = "x86_64" }, fault_matrix = true })
 check("formal.run_command('verify', fault_matrix=true) passes baseline + all 8 chaos faults",
     verRep.summary.command == "verify" and verRep.summary.failed == 0 and verRep.summary.passed == 9)
+
+-- 8e-2. Cartesian Product Remote Formal Verification & Remote Safety Parity
+local gcRemMatRep = formal.run_command("gc", emptyIdx, nil, {}, {}, {
+    target_facts = { os = "linux", arch = "x86_64" },
+    fault_matrix = true,
+    remote_matrix = true,
+})
+check("formal.run_command('gc', fault_matrix=true, remote_matrix=true) verifies full Local x Remote Cartesian product incl. remote_path_escape",
+    gcRemMatRep.summary.targets_tested == 2 and gcRemMatRep.summary.failed == 0 and gcRemMatRep.summary.passed == 19,
+    "targets=" .. tostring(gcRemMatRep.summary.targets_tested) .. " passed=" .. tostring(gcRemMatRep.summary.passed) .. " failed=" .. tostring(gcRemMatRep.summary.failed))
+
+local badRemSpecRep = formal.run_command("verify", emptyIdx, nil, {}, {}, {
+    target_facts = { os = "linux", arch = "x86_64" },
+    remote_store_spec = { kind = "remote", scheme = "ssh", host = "prod", path = "/tmp/unsafe-remote-store" },
+})
+local sawRemForbidden = false
+for _, r in ipairs(badRemSpecRep.results or {}) do
+    if r.target_kind == "remote" and r.status == "FAIL" and r.error_code == "E_FORBIDDEN_HOST_DIR" then
+        sawRemForbidden = true
+    end
+end
+check("formal.run_command with unsafe remote --store /tmp/... fails closed with E_FORBIDDEN_HOST_DIR",
+    badRemSpecRep.summary.failed == 1 and sawRemForbidden)
+
+-- Remote deploy safety parity in sim_env: forbidden remote store root, path leak, symlink escape, active lease
+local wRemSafe = sim_env.new_world({
+    remotes = {
+        ["bad-tmp"] = { store_root = "/tmp/evil-store" },
+        ["good-rem"] = { store_root = "/__gcpkg_sim__/good-rem/store" },
+    },
+})
+local sClean = "/__gcpkg_sim__/stage/clean"
+wRemSafe.local_host.vfs.write(sClean .. "/lib/ok.so", "CLEAN_BYTES")
+local mClean = wRemSafe.local_host.store:commit_staged("tx-c", "clean-k1", sClean, { name = "ports/clean", portable = true, scope = "store" })
+local okBadRem, errBadRem = pcall(function() return wRemSafe:deploy_closure("bad-tmp", { mClean.key }) end)
+check("sim_env deploy_closure blocks forbidden remote /tmp store with E_FORBIDDEN_HOST_DIR",
+    (not okBadRem) and tostring(errBadRem):find("E_FORBIDDEN_HOST_DIR", 1, true) ~= nil)
+
+local sLeak = "/__gcpkg_sim__/stage/leak"
+wRemSafe.local_host.vfs.write(sLeak .. "/lib/pkg.pc", "prefix=" .. wRemSafe.local_host.store.root .. "/pkg/leak-k1")
+local mLeak = wRemSafe.local_host.store:commit_staged("tx-l", "leak-k1", sLeak, { name = "ports/leak", portable = true, scope = "store" })
+local okLeak, errLeak = pcall(function() return wRemSafe:deploy_closure("good-rem", { mLeak.key }) end)
+check("sim_env deploy_closure blocks unrelocated local store path leak with E_STAGING_PATH_LEAK",
+    (not okLeak) and tostring(errLeak):find("E_STAGING_PATH_LEAK", 1, true) ~= nil)
+
+local sSym = "/__gcpkg_sim__/stage/sym"
+wRemSafe.local_host.vfs.symlink("/etc/passwd", sSym .. "/bin/escape")
+local mSym = wRemSafe.local_host.store:commit_staged("tx-s", "sym-k1", sSym, { name = "ports/sym", portable = true, scope = "store" })
+local okSym, errSym = pcall(function() return wRemSafe:deploy_closure("good-rem", { mSym.key }) end)
+check("sim_env deploy_closure blocks symlink escape with E_SANDBOX_VIOLATION",
+    (not okSym) and tostring(errSym):find("E_SANDBOX_VIOLATION", 1, true) ~= nil)
+
+wRemSafe:remote("good-rem").store:acquire_lease(mClean.key, "rem-lease", { pid = 777 })
+local okRemLease, errRemLease = pcall(function() return wRemSafe:deploy_closure("good-rem", { mClean.key }) end)
+check("sim_env deploy_closure blocks overwrite of leased remote artifact with E_PORT_IN_USE",
+    (not okRemLease) and tostring(errRemLease):find("E_PORT_IN_USE", 1, true) ~= nil)
+
 local badCmdRep = formal.run_command("formal-test", emptyIdx, nil, {}, {}, { target_facts = { os = "linux", arch = "x86_64" } })
 check("formal.run_command rejects removed standalone 'formal-test' subcommand with E_COMMAND_NOT_INSTALLED",
     badCmdRep.summary.failed == 1 and badCmdRep.results[1].error_code == "E_COMMAND_NOT_INSTALLED")
@@ -969,6 +1113,82 @@ check("formal.run_command('check') FAILS with E_FORMAL_DANGLING_DEPENDENCY on da
     dangCheckRep.summary.failed == 1
     and dangCheckRep.results[1].error_code == "E_FORMAL_DANGLING_DEPENDENCY",
     tostring(dangCheckRep.results[1] and dangCheckRep.results[1].error_message))
+
+-- 11. Pure microkernel `examples:` metadata parsing, validation & `graph.search_examples`
+local exDocA = features.parse_doc({
+    schema = 2,
+    lua_api = "1.0",
+    port = "ports/demo/alpha",
+    version = "1.0.0",
+    default_mode = "source",
+    modes = { source = { scope = "store", portable = true } },
+    examples = {
+        {
+            id = "link-auditor",
+            path = "examples/link-auditor",
+            title = "RFC3986 Link & Redirect Auditor",
+            description = "Parses sitemaps and audits URL normalization, query canonicalization, and security rules.",
+            tags = { "url", "audit", "rfc3986" },
+            uses = { "ports/zlib--madler/libz" },
+            min_loc = 500,
+        },
+    },
+}, "demo/alpha")
+local exDocB = features.parse_doc({
+    schema = 2,
+    lua_api = "1.0",
+    port = "ports/demo/beta",
+    version = "1.0.0",
+    default_mode = "source",
+    modes = { source = { scope = "store", portable = true } },
+    no_example_reason = "L0 header-only config layer with no standalone runtime symbols",
+}, "demo/beta")
+local exDocC = features.parse_doc({
+    schema = 2,
+    lua_api = "1.0",
+    port = "ports/demo/gamma",
+    version = "1.0.0",
+    default_mode = "source",
+    modes = { source = { scope = "store", portable = true } },
+}, "demo/gamma")
+local exDocBad = features.parse_doc({
+    schema = 2,
+    lua_api = "1.0",
+    port = "ports/demo/bad",
+    version = "1.0.0",
+    default_mode = "source",
+    modes = { source = { scope = "store", portable = true } },
+    examples = {
+        { id = "dup", path = "../escape", description = "" },
+        { id = "dup", path = "examples/ok", description = "valid desc" },
+    },
+}, "demo/bad")
+check("features.validate accepts valid examples metadata", #features.validate(exDocA) == 0)
+local badExErrs = features.validate(exDocBad)
+check("features.validate rejects escaping example path, empty description, and duplicate id",
+    #badExErrs >= 3, table.concat(badExErrs, " | "))
+local exIdx = {
+    by_id = {
+        ["ports/demo/alpha"] = { id = "ports/demo/alpha", rel_id = "demo/alpha", root_name = "ports", dir = "/fake/alpha", doc = exDocA },
+        ["ports/demo/beta"]  = { id = "ports/demo/beta",  rel_id = "demo/beta",  root_name = "ports", dir = "/fake/beta",  doc = exDocB },
+        ["ports/demo/gamma"] = { id = "ports/demo/gamma", rel_id = "demo/gamma", root_name = "ports", dir = "/fake/gamma", doc = exDocC },
+    },
+    by_cap = {},
+    aliases = {},
+    roots = {},
+}
+local hitsQuery = graph.search_examples(exIdx, "sitemap normalization")
+check("graph.search_examples matches functional description keywords",
+    #hitsQuery == 1 and hitsQuery[1].id == "link-auditor" and hitsQuery[1].port_id == "ports/demo/alpha")
+local hitsTag = graph.search_examples(exIdx, "", { tag = "rfc3986" })
+check("graph.search_examples filters by --tag",
+    #hitsTag == 1 and hitsTag[1].id == "link-auditor")
+local hitsUses = graph.search_examples(exIdx, "zlib")
+check("graph.search_examples matches third-party uses metadata",
+    #hitsUses == 1 and hitsUses[1].id == "link-auditor")
+local hitsMissing = graph.search_examples(exIdx, "", { missing = true })
+check("graph.search_examples --missing reports ONLY ports lacking both examples and no_example_reason",
+    #hitsMissing == 1 and hitsMissing[1].port_id == "ports/demo/gamma")
 
 -- Cleanup temp dirs
 os.execute("rm -rf '" .. tmpDir .. "' '" .. mechDir .. "' '" .. visRoot .. "' '" .. stDir .. "' '" .. dangDir .. "'")

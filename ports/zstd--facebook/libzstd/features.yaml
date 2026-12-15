@@ -1,0 +1,124 @@
+schema: 2
+port: ports/zstd--facebook/libzstd
+version: "1.5.7"
+version_range: "1.5.0..2.99.99"
+license: "BSD-3-Clause OR GPL-2.0-only"
+homepage: "https://github.com/facebook/zstd"
+description: "Standard Zstandard compression library (thin-assembled, ZERO C recompilation)"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libzstd"
+      provides_features: ["static", "shared"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libzstd-dev"
+      provides_features: ["static", "shared"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "libzstd-devel"
+      provides_features: ["static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "zstd"
+      provides_features: ["static", "shared"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "zstd"
+      provides_features: ["static", "shared"]
+  apk:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apk", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apk"
+      package: "zstd-dev"
+      provides_features: ["static", "shared"]
+  source:
+    scope: store
+    portable: true
+    build_dependencies:
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+      - port: "ports/zstd--facebook/common[static]"
+        profile: target
+      - port: "ports/zstd--facebook/entropy[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-core[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-fast[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-lazy[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-opt[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-mt[static]"
+        profile: target
+      - port: "ports/zstd--facebook/decompress[static]"
+        profile: target
+    consume_dependencies: ["ports/zstd--facebook/headers", "ports/xxhash--cyan4973/xxh64"]
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Thin-assemble static libzstd.a from pre-built atoms"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Thin-assemble shared libzstd.so from pre-built atoms"
+  dictbuilder:
+    default: true
+    description: "Include dictbuilder atom(s) in assembled library"
+    build_dependencies:
+      - port: "ports/zstd--facebook/dictbuilder[static]"
+        profile: target
+  legacy:
+    default: false
+    description: "Include legacy-v01-v04, legacy-v05-v07 atom(s) in assembled library"
+    build_dependencies:
+      - port: "ports/zstd--facebook/legacy-v01-v04[static]"
+        profile: target
+      - port: "ports/zstd--facebook/legacy-v05-v07[static]"
+        profile: target

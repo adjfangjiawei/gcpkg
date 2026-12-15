@@ -70,12 +70,37 @@ function M.new(root)
     return s
 end
 
--- Open an existing local store in read-only mode (does not create directories).
+local function assert_writable(st, op)
+    if type(st) == "table" and st.readonly == true then
+        error("E_STORE_READONLY: refusing mutating store operation '" .. tostring(op or "write")
+              .. "' on read-only store handle (" .. tostring(st.root) .. ")")
+    end
+end
+
+local function decode_store_metadata(path, parser, opts)
+    if not fs.isfile(path) then return {} end
+    local ok, doc = pcall(parser, path)
+    if not ok or type(doc) ~= "table" then
+        local err = "E_STORE_METADATA_CORRUPT: failed to parse store metadata '" .. tostring(path)
+            .. "'" .. (not ok and (": " .. tostring(doc)) or ": expected table")
+        if opts and opts.allow_corrupt then
+            return nil, err
+        end
+        error(err)
+    end
+    return doc
+end
+
+local function decode_json_file(path)
+    return json.decode(fs.read(path) or "")
+end
+
+-- Open an existing local store in read-only mode (does not create directories; mutators throw E_STORE_READONLY).
 function M.open_readonly(root)
     local parsed = M.parse_spec(root)
     if parsed.kind ~= "local" then return nil end
     root = util.join(parsed.path)
-    local s = { root = root, state = util.join(root, ".gcpkg") }
+    local s = { root = root, state = util.join(root, ".gcpkg"), readonly = true }
     for _, name in ipairs(SUBDIRS) do s[name] = util.join(root, name) end
     for _, name in ipairs(STATE_SUBDIRS) do s[name] = util.join(s.state, name) end
     s.store_id = M.read_store_id(s)
@@ -93,16 +118,25 @@ function M.read_store_id(st)
 end
 
 function M.ensure_store_id(st)
+    assert_writable(st, "ensure_store_id")
     local existing = M.read_store_id(st)
     if existing then return existing end
-    local sys = gcpkg and gcpkg.sys
-    local seed = tostring(st.root) .. ":" .. tostring(os.time()) .. ":"
-                 .. tostring(sys and sys.now_ms and sys.now_ms() or 0) .. ":"
-                 .. tostring(sys and sys.pid and sys.pid() or 0) .. ":"
-                 .. tostring(math.random(1, 2147483647))
-    local sid = "store-" .. util.sha256(seed):sub(1, 24)
-    pcall(fs.atomic_write, util.join(st.state, "store-id"), sid .. "\n")
-    return sid
+    local function create_locked()
+        local again = M.read_store_id(st)
+        if again then return again end
+        local sys = gcpkg and gcpkg.sys
+        local seed = tostring(st.root) .. ":" .. tostring(os.time()) .. ":"
+                     .. tostring(sys and sys.now_ms and sys.now_ms() or 0) .. ":"
+                     .. tostring(sys and sys.pid and sys.pid() or 0) .. ":"
+                     .. tostring(math.random(1, 2147483647))
+        local sid = "store-" .. util.sha256(seed):sub(1, 24)
+        fs.atomic_write(util.join(st.state, "store-id"), sid .. "\n")
+        return sid
+    end
+    if st and st.locks and fs.isdir(st.locks) then
+        return M.with_key_lock(st, "__store_id", create_locked)
+    end
+    return create_locked()
 end
 
 function M.sanitize_key(s)
@@ -237,22 +271,21 @@ local cachedHostId = nil
 function M.host_id()
     if cachedHostId then return cachedHostId end
     local sys = gcpkg and gcpkg.sys
+    if sys and type(sys.host_id) == "function" then
+        local hid = sys.host_id()
+        if type(hid) == "string" and hid ~= "" then
+            cachedHostId = hid
+            return cachedHostId
+        end
+    end
     local osName = sys and sys.os and sys.os() or "unknown"
     local archName = sys and sys.arch and sys.arch() or "unknown"
     local u = (sys and sys.uname and sys.uname()) or {}
     local host = u.nodename or u.hostname
                  or (sys and sys.getenv and (sys.getenv("HOSTNAME") or sys.getenv("COMPUTERNAME")))
                  or ""
-    if host == "" and osName ~= "windows" and fs.isfile("/etc/hostname") then
-        host = util.trim(fs.read("/etc/hostname") or "")
-    end
-    local mid = ""
-    if osName ~= "windows" and fs.isfile("/etc/machine-id") then
-        mid = util.trim(fs.read("/etc/machine-id") or ""):sub(1, 12)
-    end
     local parts = { osName, archName }
     if host ~= "" then parts[#parts + 1] = host end
-    if mid ~= "" then parts[#parts + 1] = mid end
     cachedHostId = table.concat(parts, ":")
     return cachedHostId
 end
@@ -331,11 +364,13 @@ function M.read_manifest(st, key)
 end
 
 function M.write_manifest(st, key, manifest)
+    assert_writable(st, "write_manifest")
     local target = M.manifest_path(st, key)
     fs.atomic_write(target, json.encode(manifest, true) .. "\n")
 end
 
 function M.delete_manifest(st, key)
+    assert_writable(st, "delete_manifest")
     local p = M.manifest_path(st, key)
     if fs.isfile(p) then fs.rm(p) end
 end
@@ -410,7 +445,18 @@ end
 --      `Same OutputKey + Different ContentDigest => E_ARTIFACT_CONTENT_CONFLICT` (never silently clobber!).
 --   3. Publish immutable `pkg/<key>` first, then durable `fsync` + atomic `rename` of `manifest/<key>.json`.
 function M.commit_staged(st, key, stagePrefix, manifest, opts)
+    assert_writable(st, "commit_staged")
     opts = opts or {}
+    if type(stagePrefix) ~= "string" or stagePrefix == "" then
+        error("E_PATH_BOUNDARY_VIOLATION: commit_staged requires a non-empty stagePrefix inside store root")
+    end
+    local normStage = paths.norm_parent(stagePrefix)
+    local normRoot = paths.norm_parent(st.root)
+    local normPkg = paths.norm_parent(st.pkg)
+    if not paths.is_inside(normStage, st.root) or normStage == normRoot or normStage == normPkg then
+        error("E_PATH_BOUNDARY_VIOLATION: commit_staged stagePrefix '" .. tostring(stagePrefix)
+              .. "' must reside strictly inside store root '" .. tostring(st.root) .. "'")
+    end
     local finalPrefix = util.join(st.pkg, key)
     rewrite_stage_prefix(manifest, stagePrefix, finalPrefix)
     manifest.key = key
@@ -473,6 +519,7 @@ end
 
 -- Linearized COMMITTED -> RETIRED state transition (§8.11 Contract 6).
 function M.retire_artifact(st, key)
+    assert_writable(st, "retire_artifact")
     local m = M.read_manifest(st, key)
     if not m then return false end
     m.install_state = "retired"
@@ -520,6 +567,7 @@ function M.read_provenance(st, derivationKey)
 end
 
 function M.begin_transaction(st, intent)
+    assert_writable(st, "begin_transaction")
     local sys = gcpkg and gcpkg.sys
     local pid = (sys and sys.pid) and sys.pid() or 0
     local pidStart = (pid > 0 and sys and type(sys.pid_start_time) == "function") and sys.pid_start_time(pid) or nil
@@ -547,14 +595,33 @@ function M.begin_transaction(st, intent)
 end
 
 function M.update_transaction(st, tx)
+    assert_writable(st, "update_transaction")
     if not st or not st.transactions or not tx or not tx.tx_id then return end
     tx.updated_at = os.time()
     fs.atomic_write(util.join(st.transactions, tx.tx_id .. ".json"), json.encode(tx, true) .. "\n")
 end
 
--- Monotonic Operation Commit: publishes explicit roots & host bindings only after all outputs pass.
-function M.commit_transaction(st, tx)
+-- Mark an in-flight Operation Commit transaction aborted (preparing -> aborted).
+function M.abort_transaction(st, tx, errMsg)
+    assert_writable(st, "abort_transaction")
     if not st or not tx then return end
+    tx.state = "aborted"
+    tx.aborted_at = os.time()
+    if errMsg ~= nil then tx.error = tostring(errMsg) end
+    M.update_transaction(st, tx)
+end
+
+-- Monotonic Operation Commit (§8.11 Contract 6):
+--   1. Persist `preparing -> publishing` BEFORE mutating roots/pins/bindings so crash recovery
+--      can distinguish pre-publish failure from idempotent forward-replay of pending_roots/bindings.
+--   2. Publish explicit roots, initial active pins, and host bindings.
+--   3. Persist `publishing -> committed` and clean per-transaction work directory.
+function M.commit_transaction(st, tx)
+    assert_writable(st, "commit_transaction")
+    if not st or not tx then return end
+    tx.state = "publishing"
+    tx.publishing_at = os.time()
+    M.update_transaction(st, tx)
     local activeSlots = M.read_active_slots(st)
     local allM = M.all_manifests(st)
     for _, rootEntry in ipairs(tx.pending_roots or {}) do
@@ -591,14 +658,14 @@ function M.explicit_roots_path(st)
     return util.join(st.roots or util.join(st.state, "roots"), "explicit.json")
 end
 
-function M.read_explicit_roots(st)
-    local p = M.explicit_roots_path(st)
-    if not fs.isfile(p) then return {} end
-    local ok, doc = pcall(json.decode, fs.read(p) or "{}")
-    return (ok and type(doc) == "table") and doc or {}
+-- Returns `{}` only when `explicit.json` does not exist yet; throws `E_STORE_METADATA_CORRUPT`
+-- on corrupt JSON (pass `{ allow_corrupt = true }` for diagnostic readers).
+function M.read_explicit_roots(st, opts)
+    return decode_store_metadata(M.explicit_roots_path(st), decode_json_file, opts)
 end
 
 function M.add_explicit_root(st, key, intent, portName)
+    assert_writable(st, "add_explicit_root")
     local doc = M.read_explicit_roots(st)
     doc[tostring(key)] = {
         key = tostring(key),
@@ -611,6 +678,7 @@ function M.add_explicit_root(st, key, intent, portName)
 end
 
 function M.remove_explicit_root(st, key)
+    assert_writable(st, "remove_explicit_root")
     local doc = M.read_explicit_roots(st)
     if doc[tostring(key)] ~= nil then
         doc[tostring(key)] = nil
@@ -624,14 +692,14 @@ function M.host_bindings_path(st, hostId)
     return util.join(st.bindings or util.join(st.state, "bindings"), M.sanitize_key(hostId or M.host_id()) .. ".json")
 end
 
-function M.read_host_bindings(st, hostId)
-    local p = M.host_bindings_path(st, hostId)
-    if not fs.isfile(p) then return {} end
-    local ok, doc = pcall(json.decode, fs.read(p) or "{}")
-    return (ok and type(doc) == "table") and doc or {}
+-- Returns `{}` only when host binding file does not exist yet; throws `E_STORE_METADATA_CORRUPT`
+-- on corrupt JSON (pass `{ allow_corrupt = true }` for diagnostic readers).
+function M.read_host_bindings(st, hostId, opts)
+    return decode_store_metadata(M.host_bindings_path(st, hostId), decode_json_file, opts)
 end
 
 function M.write_host_binding(st, hostId, contractHash, record)
+    assert_writable(st, "write_host_binding")
     local doc = M.read_host_bindings(st, hostId)
     doc[tostring(contractHash)] = record
     fs.atomic_write(M.host_bindings_path(st, hostId), json.encode(doc, true) .. "\n")
@@ -640,14 +708,16 @@ end
 
 -- Collect ALL bound output keys across ALL hosts recorded in `.gcpkg/bindings/` so GC on host A
 -- preserves HostBindings registered by host B on shared Stores (§8.11 Contract 8).
-function M.all_host_binding_keys(st)
+-- Throws `E_STORE_METADATA_CORRUPT` if any binding file is corrupt (prevents GC from deleting
+-- another host's active bindings!).
+function M.all_host_binding_keys(st, opts)
     local out = {}
     local bdir = st and (st.bindings or util.join(st.state, "bindings")) or nil
     if not bdir or not fs.isdir(bdir) then return out end
     for _, fname in ipairs(fs.listdir(bdir) or {}) do
         if fname:match("%.json$") then
-            local ok, doc = pcall(json.decode, fs.read(util.join(bdir, fname)) or "{}")
-            if ok and type(doc) == "table" then
+            local doc = decode_store_metadata(util.join(bdir, fname), decode_json_file, opts)
+            if type(doc) == "table" then
                 for _, rec in pairs(doc) do
                     if type(rec) == "table" then
                         if rec.provider_key then out[tostring(rec.provider_key)] = true end
@@ -665,14 +735,14 @@ function M.active_slots_path(st)
     return util.join(st.state, "store-active.yaml")
 end
 
-function M.read_active_slots(st)
-    local p = M.active_slots_path(st)
-    if not fs.isfile(p) then return {} end
-    local ok, doc = pcall(yaml.parse_file, p)
-    return (ok and type(doc) == "table") and doc or {}
+-- Returns `{}` only when `store-active.yaml` does not exist yet; throws `E_STORE_METADATA_CORRUPT`
+-- on corrupt YAML (pass `{ allow_corrupt = true }` for diagnostic readers).
+function M.read_active_slots(st, opts)
+    return decode_store_metadata(M.active_slots_path(st), yaml.parse_file, opts)
 end
 
 function M.set_active_slot(st, slotName, manifestKey)
+    assert_writable(st, "set_active_slot")
     local doc = M.read_active_slots(st)
     doc[tostring(slotName)] = manifestKey
     fs.atomic_write(M.active_slots_path(st), json.encode(doc, true) .. "\n")
@@ -681,6 +751,7 @@ end
 
 -- Remove every active slot pin referencing `manifestKey` from `store-active.yaml`.
 function M.unpin_key(st, manifestKey, dryRun)
+    if not dryRun then assert_writable(st, "unpin_key") end
     local doc = M.read_active_slots(st)
     local removed = {}
     for slot, k in pairs(doc) do
@@ -703,6 +774,7 @@ end
 
 -- Prune any dangling pins in `store-active.yaml` whose manifest no longer exists.
 function M.prune_dangling_pins(st, allManifests, dryRun)
+    if not dryRun then assert_writable(st, "prune_dangling_pins") end
     allManifests = allManifests or M.all_manifests(st)
     local doc = M.read_active_slots(st)
     local removed = {}
@@ -772,6 +844,7 @@ end
 --   3. NEVER remove `.gcpkg/locks/<key>.lock` (prevents POSIX flock inode race!).
 function M.clean_slot_artifacts(st, key, manifest, opts)
     opts = opts or {}
+    if not opts.dry_run then assert_writable(st, "clean_slot_artifacts") end
     local cleaned = {}
     local seen = {}
     local function remove_path(p)
@@ -815,6 +888,7 @@ end
 
 -- Active run leases for GC & uninstall protection (Boundary #59, PID-reuse & cross-host hardened).
 function M.write_lease(st, leaseId, payload)
+    assert_writable(st, "write_lease")
     local p = util.join(st.leases, M.sanitize_key(leaseId) .. ".json")
     local rec = util.deepcopy(payload or {})
     local sys = gcpkg and gcpkg.sys
@@ -833,6 +907,7 @@ function M.write_lease(st, leaseId, payload)
 end
 
 function M.remove_lease(st, leaseId)
+    assert_writable(st, "remove_lease")
     local p = util.join(st.leases, M.sanitize_key(leaseId) .. ".json")
     if fs.isfile(p) then fs.rm(p) end
 end
@@ -885,6 +960,7 @@ end
 
 -- Prune stale lease JSON files whose owner PID has already terminated (Boundary #59).
 function M.prune_stale_leases(st, dryRun)
+    if not dryRun then assert_writable(st, "prune_stale_leases") end
     local removed = {}
     if not fs.isdir(st.leases) then return removed end
     for _, name in ipairs(fs.listdir(st.leases) or {}) do
@@ -912,6 +988,18 @@ function M.resolve_remote_provider(controlStore, uriSpec)
         error("E_STORE_PROTOCOL_NOT_INSTALLED: remote store scheme '" .. parsed.scheme
               .. "://' requires an installed provider for '" .. cap
               .. "' (install e.g. `gcpkg install plugins/store/" .. parsed.scheme .. "`)")
+    end
+    if type(prov.parse_target) == "function" then
+        local t = prov.parse_target(parsed.raw or parsed.uri)
+        if type(t) == "table" and type(t.path) == "string" and t.path ~= "" then
+            local safety = require("gcpkg.safety")
+            safety.validate_remote_store_path(t.path, {
+                allow_rpc_root = (parsed.scheme == "ws" or parsed.scheme == "wss"),
+            })
+            parsed.path = t.path
+            parsed.host = parsed.host or t.host
+            parsed.port = parsed.port or t.port
+        end
     end
     return prov, parsed
 end

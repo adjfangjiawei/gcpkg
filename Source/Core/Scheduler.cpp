@@ -224,7 +224,7 @@ std::string trimYamlScalar(const std::string& raw) {
     return raw.substr(s, e - s);
 }
 
-void extractQuickFeaturesMeta(const fs::path& featPath, ScannedPort& sp) {
+void extractQuickFeaturesMeta(const fs::path& featPath, ScannedPort& sp, bool includeFeaturesText = false) {
     std::ifstream ifs(featPath, std::ios::binary);
     if (!ifs) return;
     std::string content((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
@@ -250,13 +250,14 @@ void extractQuickFeaturesMeta(const fs::path& featPath, ScannedPort& sp) {
         }
         pos = nl + 1;
     }
-    if (sp.hasProvides) {
+    if (sp.hasProvides || includeFeaturesText) {
         sp.featuresText = std::move(content);
     }
 }
 
 void walkPortDir(const fs::path& dir, const std::string& rel, const std::string& rootStr,
-                 std::vector<ScannedPort>& out, int depth = 0, int maxDepth = 16) {
+                 std::vector<ScannedPort>& out, int depth = 0, int maxDepth = 16,
+                 bool includeFeaturesText = false) {
     if (depth > maxDepth) return;  // guard against pathological nesting or symlink cycles
     std::error_code ec;
     bool hasBuild = false;
@@ -315,7 +316,7 @@ void walkPortDir(const fs::path& dir, const std::string& rel, const std::string&
         sp.hasUse = hasUse;
         sp.hasRun = hasRun;
         if (hasFeat) {
-            extractQuickFeaturesMeta(dir / "features.yaml", sp);
+            extractQuickFeaturesMeta(dir / "features.yaml", sp, includeFeaturesText);
         }
         out.push_back(std::move(sp));
     }
@@ -324,7 +325,7 @@ void walkPortDir(const fs::path& dir, const std::string& rel, const std::string&
     std::sort(childNames.begin(), childNames.end());
     for (const auto& name : childNames) {
         std::string childRel = rel.empty() ? name : (rel + "/" + name);
-        walkPortDir(dir / schedFsPath(name), childRel, rootStr, out, depth + 1, maxDepth);
+        walkPortDir(dir / schedFsPath(name), childRel, rootStr, out, depth + 1, maxDepth, includeFeaturesText);
     }
 }
 
@@ -932,6 +933,7 @@ int l_scan_ports(lua_State* L) {
     lua_Integer nRoots = static_cast<lua_Integer>(lua_rawlen(L, 1));
     int reqJobs = optFieldInt(L, 2, "jobs", 0);
     int maxDepth = optFieldInt(L, 2, "max_depth", 16);
+    bool includeFeaturesText = optFieldBool(L, 2, "include_features_text", false);
     if (maxDepth < 1) maxDepth = 1;
     if (maxDepth > 16) maxDepth = 16;
 
@@ -987,7 +989,7 @@ int l_scan_ports(lua_State* L) {
             while (true) {
                 std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
                 if (idx >= topItems.size()) break;
-                walkPortDir(topItems[idx].path, topItems[idx].name, topItems[idx].rootStr, perItem[idx], 1, maxDepth);
+                walkPortDir(topItems[idx].path, topItems[idx].name, topItems[idx].rootStr, perItem[idx], 1, maxDepth, includeFeaturesText);
             }
         };
         if (workers == 1) {

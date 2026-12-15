@@ -1,0 +1,32 @@
+schema: 2
+port: ports/fmt--fmtlib
+version: "12.1.0"
+version_range: "11.0.0..17.99.99"
+license: "MIT"
+homepage: "https://fmt.dev"
+description: "Thin assembly library for {fmt} (zero-recompile merge of atomic format + os units)"
+url_template: "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/{version}"
+abi_surface: cxx
+compat_ring: 2
+stdlib_support: [libstdc++, libc++]
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/systems/cc"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/fmt--fmtlib/headers"
+      - "ports/fmt--fmtlib/format"
+      - "ports/fmt--fmtlib/os"
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: [shared]
+    description: Assemble static libfmt.a from format + os atoms
+  shared:
+    default: false
+    conflicts: [static]
+    description: Assemble shared libfmt.so from format + os atoms

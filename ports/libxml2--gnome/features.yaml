@@ -1,0 +1,73 @@
+schema: 2
+port: ports/libxml2--gnome
+version: "2.14.5"
+version_range: "2.9.0..7.99.99"
+license: "MIT"
+homepage: "https://gitlab.gnome.org/GNOME/libxml2"
+description: "GNOME XML C parser & toolkit family umbrella (functional-point atoms: core, string, parser, tree, io, html, xpath, schemas, libxml2)"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libxml2--gnome/libxml2[mode=external]"]
+    runtime_dependencies: ["ports/libxml2--gnome/libxml2[mode=external]"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libxml2--gnome/libxml2[mode=apt]"]
+    runtime_dependencies: ["ports/libxml2--gnome/libxml2[mode=apt]"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libxml2--gnome/libxml2[mode=dnf]"]
+    runtime_dependencies: ["ports/libxml2--gnome/libxml2[mode=dnf]"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libxml2--gnome/libxml2[mode=brew]"]
+    runtime_dependencies: ["ports/libxml2--gnome/libxml2[mode=brew]"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libxml2--gnome/libxml2[mode=pacman]"]
+    runtime_dependencies: ["ports/libxml2--gnome/libxml2[mode=pacman]"]
+  source:
+    scope: store
+    portable: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    runtime_dependencies: []
+features:
+  headers:
+    default: true
+    consume_dependencies: ["ports/libxml2--gnome/headers"]
+    description: "L0 public headers for ports/libxml2--gnome"
+  libxml2:
+    default: true
+    consume_dependencies: ["ports/libxml2--gnome/libxml2"]
+    runtime_dependencies: ["ports/libxml2--gnome/libxml2"]
+    description: "Thin-assembled standard xml2 library"
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Prefer static library mode"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Prefer shared library mode"

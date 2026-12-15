@@ -1327,7 +1327,7 @@ function M.audit_bins(st)
             for _, fname in ipairs(entries) do
                 local fullP = util.join(d, fname)
                 if not fs.isdir(fullP) then
-                    if fs.is_symlink(fullP) or fs.is_executable(fullP) or fname:match("%.exe$") or fname:match("%.cmd$") or fname:match("%.bat$") then
+                    if fs.is_symlink(fullP) or fs.is_executable(fullP) or safety.has_executable_extension(fname) then
                         add_bin(fname, fullP, nil)
                     end
                 end

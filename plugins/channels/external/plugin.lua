@@ -1095,6 +1095,72 @@ return {
             return { will_remove = willRemove, removed = removed, kept = kept }
         end
 
+        -- Shared RPM query/snapshot/reverse-dependency helpers for RPM-backed OS channels (dnf, zypper).
+        local function make_rpm_helpers(callerScope, toolFn, channelLabel)
+            local function query_installed(pkg)
+                local out, code = callerScope:capture({ toolFn("rpm"), "-q", "--qf", "%{VERSION}\n", "--", pkg }, { clean_env = true })
+                if code ~= 0 or not out then return false, nil end
+                local first = util.lines(out)[1] or ""
+                return first ~= "", util.trim(first)
+            end
+            local function snapshot_installed()
+                local out, code = callerScope:capture({ toolFn("rpm"), "-qa", "--qf", "%{NAME}\n" }, { clean_env = true })
+                if code ~= 0 or not out then
+                    error("E_CHANNEL_SNAPSHOT_FAILED: rpm -qa failed (exit " .. tostring(code) .. ")")
+                end
+                local set = {}
+                for _, line in ipairs(util.lines(out)) do
+                    local n = util.trim(line)
+                    if n ~= "" then set[n] = true end
+                end
+                return set
+            end
+            local function project_files(c, pkg, _, _, _, o)
+                local filesOut, fCode = callerScope:capture({ toolFn("rpm"), "-ql", "--", pkg }, { clean_env = true })
+                if fCode ~= 0 then error("channels/" .. tostring(channelLabel) .. ": rpm -ql failed for '" .. pkg .. "'") end
+                return project_package_files(c, util.lines(filesOut or ""), o)
+            end
+            local function check_rdeps(pkg)
+                local rdeps, seenR, queryFailed = {}, {}, false
+                local function check_cap(cap)
+                    local reqOut, reqCode = callerScope:capture({ toolFn("rpm"), "-q", "--qf", "%{NAME}\n", "--whatrequires", "--", cap }, {
+                        env = { LC_ALL = "C" }, clean_env = true,
+                    })
+                    if reqCode == 0 and reqOut then
+                        for _, line in ipairs(util.lines(reqOut)) do
+                            local r = util.trim(line)
+                            if r ~= "" and r ~= pkg and not seenR[r] then
+                                seenR[r] = true; rdeps[#rdeps + 1] = r
+                            end
+                        end
+                    elseif not (reqOut and tostring(reqOut):find("no package requires", 1, true)) then
+                        queryFailed = true
+                    end
+                end
+                check_cap(pkg)
+                local provOut, provCode = callerScope:capture({ toolFn("rpm"), "-q", "--provides", "--", pkg }, {
+                    env = { LC_ALL = "C" }, clean_env = true,
+                })
+                if provCode ~= 0 or not provOut then
+                    queryFailed = true
+                else
+                    for _, line in ipairs(util.lines(provOut)) do
+                        local cap = util.trim(line):match("^([^%s=<>]+)")
+                        if cap and cap ~= "" and cap ~= pkg then check_cap(cap) end
+                    end
+                end
+                if queryFailed then return false, "rpm reverse-dependency query failed (fail-closed conservative KEEP)" end
+                if #rdeps > 0 then return false, "still required by host RPM(s): " .. table.concat(rdeps, ", ") end
+                return true
+            end
+            return {
+                query = query_installed,
+                snapshot = snapshot_installed,
+                project = project_files,
+                check_rdeps = check_rdeps,
+            }
+        end
+
         local api = {
             name = "external",
             is_bare_system_dir = is_bare_system_dir,
@@ -1115,6 +1181,7 @@ return {
             make_probe_binding = make_probe_binding,
             run_os_pkg_install = run_os_pkg_install,
             run_os_pkg_uninstall = run_os_pkg_uninstall,
+            make_rpm_helpers = make_rpm_helpers,
             declare = declare,
         }
         return {

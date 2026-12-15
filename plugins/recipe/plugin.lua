@@ -114,20 +114,38 @@ return {
             return out
         end
 
-        local function resolve_build_system(ctx, kind)
-            if kind == "auto" then
-                local srcDir = ctx.src or ctx.src_dir
-                local best, bestPrio = nil, 999999
-                for _, impl in ipairs((ctx.use_all and ctx.use_all("@build-system")) or {}) do
-                    if type(impl) == "table" and type(impl.markers) == "table" then
-                        for _, mk in ipairs(impl.markers) do
-                            if fs.isfile(util.join(srcDir, mk)) and (impl.priority or 100) < bestPrio then
-                                best, bestPrio = impl, (impl.priority or 100)
-                                break
-                            end
+        local function detect_build_system(srcDir, scopeOrCtx)
+            local best, bestPrio = nil, 999999
+            local systems = nil
+            if type(scopeOrCtx) == "table" then
+                if type(scopeOrCtx.use_all) == "function" then
+                    local ok, list = pcall(function() return scopeOrCtx:use_all("@build-system") end)
+                    if ok and type(list) == "table" then
+                        systems = list
+                    else
+                        local ok2, list2 = pcall(scopeOrCtx.use_all, "@build-system")
+                        if ok2 and type(list2) == "table" then systems = list2 end
+                    end
+                end
+            end
+            for _, impl in ipairs(systems or {}) do
+                local actual = (type(impl) == "table" and impl.api) or impl
+                if type(actual) == "table" and type(actual.markers) == "table" then
+                    for _, mk in ipairs(actual.markers) do
+                        if fs.isfile(util.join(srcDir, mk)) and (actual.priority or 100) < bestPrio then
+                            best, bestPrio = actual, (actual.priority or 100)
+                            break
                         end
                     end
                 end
+            end
+            return best
+        end
+
+        local function resolve_build_system(ctx, kind)
+            if kind == "auto" then
+                local srcDir = ctx.src or ctx.src_dir
+                local best = detect_build_system(srcDir, ctx)
                 if not best then
                     error("E_PLUGIN_NOT_INSTALLED: no installed build-system plugin matches source directory " .. tostring(srcDir))
                 end
@@ -581,6 +599,7 @@ return {
             end,
             install_channel = function(ctx) return run_non_source_mode({}, ctx) end,
             formal_install = function(ctx, spec) return formal_install_recipe(spec, ctx) end,
+            detect_build_system = detect_build_system,
         }
         setmetatable(api, {
             __index = function(_, kind)

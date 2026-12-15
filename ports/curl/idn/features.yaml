@@ -1,0 +1,42 @@
+schema: 2
+port: ports/curl/idn
+version: 8.13.0
+version_range: 8.0.0..13.99.99
+license: curl
+homepage: https://curl.se
+description: curl Internationalized Domain Name (IDNA/Punycode) hostname converter
+abi_surface: c
+compat_ring: 1
+default_mode: source
+no_example_reason: Thin IDNA bridge whose full conversion path is delegated to GNU libidn2/WinIDN and exercised directly through
+  ports/curl/urlapi.
+modes:
+  source:
+    source:
+      url: https://curl.se/download/curl-8.13.0.tar.gz
+      sha256: c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc
+      strip: 1
+      extract_paths:
+      - '*/lib/idn.c'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
+    consume_dependencies:
+    - ports/curl/config
+    - ports/curl/runtime-shims
+    - ports/curl/dynbuf
+    runtime_dependencies: []
+features:
+  no-idn2:
+    default: true
+    conflicts:
+    - idn2
+    description: Disable GNU libidn2
+  idn2:
+    default: false
+    conflicts:
+    - no-idn2
+    description: Enable GNU libidn2 IDN support
+    consume_requires:
+    - ports/libidn2--gnu

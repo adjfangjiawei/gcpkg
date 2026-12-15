@@ -1,0 +1,27 @@
+schema: 1
+family: ports/cli11--cliutils
+version: "2.6.2"
+version_min: "2.0.0"
+version_max: "3.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/CLIUtils/CLI11"
+
+source:
+  url: "https://codeload.github.com/CLIUtils/CLI11/tar.gz/refs/tags/v2.6.2"
+  sha256: "c6ea6b2e5608b3ea8617999bd5f47420c71b2ebdb8dc4767c1034d1da5785711"
+  strip: 1
+
+deps:
+  recipe: "plugins/recipe"
+  http_tar: "plugins/acquire/http-tar"
+
+headers:
+  trees:
+    - { src: "include/CLI", dst: "CLI", stub: "CLI/CLI.hpp" }
+  license_src: "LICENSE"
+  license_dst: "share/licenses/cli11/LICENSE"
+  cmake_package: "CLI11"
+  cmake_target: "CLI11::CLI11"
+  pc_name: "CLI11"
+  pc_description: "Header-only C++ command-line parser library (CLI11)"
+  formal_stub: "/* formal CLI11 2.6.2 header */\n"

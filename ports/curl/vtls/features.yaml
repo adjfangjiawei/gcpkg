@@ -1,68 +1,37 @@
 schema: 2
 port: ports/curl/vtls
-version: "8.13.0"
-version_range: "8.0.0..13.99.99"
-license: "curl"
-homepage: "https://curl.se"
-description: "Atomic curl TLS abstraction and OpenSSL backend (links atomic ports/openssl/ssl + crypto)"
-url_template: "https://curl.se/download/curl-{version}.tar.gz"
+version: 8.13.0
+version_range: 8.0.0..13.99.99
+license: curl
+homepage: https://curl.se
+description: curl pluggable TLS abstraction layer & multi-SSL backend dispatcher (0 3p TLS deps!)
 abi_surface: c
 compat_ring: 1
 default_mode: source
+no_example_reason: Internal libcurl TLS dispatcher coupled to struct Curl_easy/cfilters.
 modes:
   source:
     source:
-      url: "https://curl.se/download/curl-8.13.0.tar.gz"
-      sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
+      url: https://curl.se/download/curl-8.13.0.tar.gz
+      sha256: c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc
       strip: 1
       extract_paths:
-        - "*/lib/vtls/vtls.c"
-        - "*/lib/vtls/vtls_scache.c"
-        - "*/lib/vtls/vtls_spack.c"
-        - "*/lib/vtls/hostcheck.c"
-        - "*/lib/vtls/keylog.c"
-        - "*/lib/vtls/cipher_suite.c"
-        - "*/lib/vtls/x509asn1.c"
-        - "*/lib/vtls/openssl.c"
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
-    consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/cfilters"]
+      - '*/lib/vtls/vtls.c'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
+    consume_dependencies:
+    - ports/curl/config
     runtime_dependencies: []
 features:
-  openssl:
-    default: true
-    conflicts: ["no-openssl", "mbedtls", "wolfssl", "gnutls", "schannel", "sectransp", "no-tls"]
-    description: "Enable OpenSSL TLS backend via ports/openssl/{ssl,crypto}"
-    runtime_requires: ["ports/openssl/ssl", "ports/openssl/crypto"]
-  no-openssl:
-    default: false
-    conflicts: ["openssl"]
-    description: "Disable OpenSSL TLS backend"
-  mbedtls:
-    default: false
-    conflicts: ["openssl", "wolfssl", "gnutls", "schannel", "sectransp", "no-tls"]
-    description: "Enable MbedTLS backend via standalone ports/mbedtls--mbed-tls"
-    runtime_requires: ["ports/mbedtls--mbed-tls"]
-  wolfssl:
-    default: false
-    conflicts: ["openssl", "mbedtls", "gnutls", "schannel", "sectransp", "no-tls"]
-    description: "Enable wolfSSL backend via standalone ports/wolfssl--wolfssl"
-    runtime_requires: ["ports/wolfssl--wolfssl"]
-  gnutls:
-    default: false
-    conflicts: ["openssl", "mbedtls", "wolfssl", "schannel", "sectransp", "no-tls"]
-    description: "Enable GnuTLS backend via standalone ports/gnutls--gnu"
-    runtime_requires: ["ports/gnutls--gnu"]
-  schannel:
-    default: false
-    when: { os: "windows" }
-    conflicts: ["openssl", "mbedtls", "wolfssl", "gnutls", "sectransp", "no-tls"]
-    description: "Enable native Windows Schannel TLS backend"
-  sectransp:
-    default: false
-    when: { os: "macos" }
-    conflicts: ["openssl", "mbedtls", "wolfssl", "gnutls", "schannel", "no-tls"]
-    description: "Enable native macOS Secure Transport TLS backend"
   no-tls:
+    default: true
+    conflicts:
+    - tls
+    description: Build TLS stubs with zero TLS backend
+  tls:
     default: false
-    conflicts: ["openssl", "mbedtls", "wolfssl", "gnutls", "schannel", "sectransp"]
-    description: "Disable all TLS backends"
+    conflicts:
+    - no-tls
+    description: Enable pluggable multi-SSL backend registry (zero 3p TLS deps)

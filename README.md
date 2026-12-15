@@ -297,6 +297,7 @@ gcpkg install --ports "$PORTS" --offline ports/zlib--madler
 | --- | --- |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Store 路径解析、多 `--ports` 挂载、配置文件、`@capability` 提供者替换、活跃槽位锁定与环境变量 |
 | [docs/PORTS.md](docs/PORTS.md) | 端口命名规范、`schema: 2` 完整字段（`modes:` / `features:` / `when:`）、原子化生态、数据端口与目录索引 |
+| [docs/ATOMIC_GRANULARITY.md](docs/ATOMIC_GRANULARITY.md) | **Port 原子化尺度与第三方库唯一归属宪法**（不可再分单功能点公理、单概念检验、`zstd`/`curl` 源码级正反解剖与第三方零乱放铁律） |
 | [docs/PROJECTS.md](docs/PROJECTS.md) | `gcpkg.yaml` 项目清单、依赖声明、传递依赖覆盖、三层端口作用域与 `gcpkg.lock` 锁文件 |
 | [docs/MANAGED_WORKSPACES.md](docs/MANAGED_WORKSPACES.md) | 多仓库工作区创建、Git 同步、依赖拓扑构建与状态查看 |
 | [docs/BUILD_SYSTEMS.md](docs/BUILD_SYSTEMS.md) | 可插拔构建系统插件（CMake / Meson / GN / Autotools / Make / cc / Cargo / Go / Python / npm 等）、离线门禁与多系统串联 |
@@ -324,7 +325,7 @@ Source/Core/       C++20 微内核（13 文件：Lua 5.4 VM/多 VM 调度、Plug
 lua/               Lua 5.4 微内核（25 文件：port、graph、bus、abi、features、formal、sim_env、safety、inspect、sandbox、store、plugins、runner、cli、version 等）
 plugins/           纯扩展能力插件根（110 个：binfmt、os、arch、runtime、hw、profiles、acquire、vcs、toolchain、systems、channels、policy、store、registry、relocate、migrate、sandbox、io、ipc、flash、workspace 等）
 sys-ports/         OS / 内核 / 硬件 / 驱动边界与包管理器 CLI 薄封装根（10 个活跃 *-cli，随生态按需扩展）
-ports/             上游软件本体根（558 个功能点原子端口，9 个按 ports/curl 尺度重建的活跃家族：llvm-project 23.1.7、gcc 16.2.0、zig 0.17.1、msvc 19.44、winsdk 10.0.28000、7zip 26.06、tar 1.35、curl、pkgconf）
+ports/             上游软件本体根（按 docs/ATOMIC_GRANULARITY.md 不可再分单功能点尺度持续逐家族重建与真机编译验收）
 examples/          可直接构建的完整示例项目
 tests/             9 道 CI 门禁、形式化边界证明（19/19 Q.E.D.）、C++20 真机验收与合约测试套件
 docs/              用户手册、架构文档与工程审计规范

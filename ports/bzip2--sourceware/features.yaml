@@ -1,0 +1,77 @@
+schema: 2
+port: ports/bzip2--sourceware
+version: "1.0.8"
+version_range: "1.0.0..6.99.99"
+license: "bzip2-1.0.6"
+homepage: "https://sourceware.org/bzip2/"
+description: "bzip2 Burrows-Wheeler compression family umbrella (headers, tables, huffman, compress, decompress, bzlib, libbz2, cli)"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2[mode=external]"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2[mode=external]", "ports/bzip2--sourceware/cli[mode=external]"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2[mode=apt]"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2[mode=apt]", "ports/bzip2--sourceware/cli[mode=apt]"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2[mode=dnf]"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2[mode=dnf]", "ports/bzip2--sourceware/cli[mode=dnf]"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2[mode=brew]"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2[mode=brew]", "ports/bzip2--sourceware/cli[mode=brew]"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2[mode=pacman]"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2[mode=pacman]", "ports/bzip2--sourceware/cli[mode=pacman]"]
+  source:
+    scope: store
+    portable: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    runtime_dependencies: []
+features:
+  headers:
+    default: true
+    consume_dependencies: ["ports/bzip2--sourceware/headers"]
+    description: "L0 public headers for ports/bzip2--sourceware"
+  libbz2:
+    default: true
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2"]
+    description: "Thin-assembled standard bz2 library"
+  cli:
+    default: true
+    runtime_dependencies: ["ports/bzip2--sourceware/cli"]
+    description: "bzip2 command-line utility (bzip2, bunzip2, bzcat)"
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Prefer static library mode"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Prefer shared library mode"

@@ -1,0 +1,19 @@
+schema: 1
+name: url-sitemap-auditor
+version: 1.0.0
+description: Independent workspace project auditing domain-migration SEO redirect graphs, XML sitemaps, and robots.txt policies via standalone ports/curl/urlapi, composing ports/curl/noproxy, pugixml, libpsl, boost/graph, robotstxt, abseil, CLI11, nlohmann::json, {fmt}, and tabulate (ZERO libcurl)
+dependencies:
+  - ports/curl/urlapi
+  - ports/curl/noproxy
+  - ports/pugixml--zeux
+  - ports/libpsl--rockdaboot
+  - ports/boost--boostorg/graph
+  - ports/robotstxt--google
+  - ports/abseil/strings
+  - ports/cli11--cliutils
+  - ports/nlohmann-json--nlohmann
+  - ports/fmt--fmtlib/format
+  - ports/tabulate--p-ranav
+build:
+  script: build.lua
+  output: bin/url-sitemap-auditor

@@ -19,60 +19,15 @@ local yaml = require("gcpkg.yaml")
 local json = require("gcpkg.json")
 local log = require("gcpkg.log")
 
-local function shquote(s)
-    return "'" .. tostring(s or ""):gsub("'", "'\\''") .. "'"
-end
+local shquote = util.shquote
+local norm_path = util.norm_path
+local is_within = util.is_within
+local rel_from = util.rel_path
 
 local function safe_getenv(k)
     local ok, v = pcall(os.getenv, k)
     if ok and type(v) == "string" and v ~= "" then return v end
     return nil
-end
-
-local function norm_path(p)
-    local s = tostring(p or ""):gsub("\\", "/"):gsub("/+", "/")
-    local drive = s:match("^([A-Za-z]:)/")
-    local isAbs = (s:sub(1, 1) == "/")
-    local rest = drive and s:sub(4) or (isAbs and s:sub(2) or s)
-    local segs = {}
-    for seg in rest:gmatch("[^/]+") do
-        if seg == ".." then
-            if #segs > 0 and segs[#segs] ~= ".." then
-                segs[#segs] = nil
-            elseif not isAbs and not drive then
-                segs[#segs + 1] = ".."
-            end
-        elseif seg ~= "." and seg ~= "" then
-            segs[#segs + 1] = seg
-        end
-    end
-    local out
-    if drive then
-        out = drive .. "/" .. table.concat(segs, "/")
-    elseif isAbs then
-        out = "/" .. table.concat(segs, "/")
-    else
-        out = table.concat(segs, "/")
-    end
-    if #out > 1 and out:sub(-1) == "/" and not out:match("^[A-Za-z]:/$") then
-        out = out:sub(1, -2)
-    end
-    return out
-end
-
-local function is_within(childPath, rootPath)
-    local c = norm_path(childPath)
-    local r = norm_path(rootPath)
-    if util.path_sep() == ";" then c = c:lower(); r = r:lower() end
-    return c == r or util.startswith(c, r .. "/")
-end
-
-local function rel_from(childPath, rootPath)
-    local c = norm_path(childPath)
-    local r = norm_path(rootPath)
-    if c == r then return "." end
-    if util.startswith(c, r .. "/") then return c:sub(#r + 2) end
-    return c
 end
 
 local function dep_name(spec)
@@ -206,27 +161,39 @@ return {
             return nil, nil
         end
 
-        local function find_project_root(startDir)
+        local function resolve_rel_dir(baseDir, rawPath, fallbackSub)
+            if rawPath and tostring(rawPath) ~= "" then
+                local s = tostring(rawPath)
+                return util.isabs(s) and norm_path(s) or norm_path(util.join(baseDir, s))
+            end
+            return util.join(baseDir, fallbackSub)
+        end
+
+        local function walk_up_manifests(startDir, opts)
+            opts = opts or {}
             local dir = norm_path(startDir or fs.cwd())
-            for _ = 1, 16 do
-                if find_manifest_in_dir(dir) then return dir end
+            local found = nil
+            for step = 1, 16 do
+                if opts.on_visit then opts.on_visit(dir) end
+                if find_manifest_in_dir(dir) then
+                    found = dir
+                    if not opts.outermost then return found end
+                end
                 local parent = util.dirname(dir)
-                if parent == dir then break end
+                if parent == dir or (opts.stop_outside and not is_within(parent, opts.stop_outside)) then
+                    break
+                end
                 dir = parent
             end
-            return nil
+            return found
+        end
+
+        local function find_project_root(startDir)
+            return walk_up_manifests(startDir)
         end
 
         local function find_workspace_root(startDir)
-            local dir = norm_path(startDir or fs.cwd())
-            local outermost = nil
-            for _ = 1, 16 do
-                if find_manifest_in_dir(dir) then outermost = dir end
-                local parent = util.dirname(dir)
-                if parent == dir then break end
-                dir = parent
-            end
-            return outermost
+            return walk_up_manifests(startDir, { outermost = true })
         end
 
         local function read_yaml_safe(p)
@@ -1153,16 +1120,17 @@ return {
         -----------------------------------------------------------------------
         local function parse_phase_args(args)
             local parsed = {
-                dir = nil,
-                build_dir = nil,
-                install_prefix = nil,
-                generator = nil,
-                system = nil,
-                frozen = false,
-                reconfigure = false,
-                to_store = false,
-                install_store = nil,
-                targets = {},
+                dir = nil, build_dir = nil, install_prefix = nil, generator = nil,
+                system = nil, frozen = false, reconfigure = false, to_store = false,
+                install_store = nil, targets = {},
+            }
+            local VALUE_FLAGS = {
+                ["--build-dir"] = "build_dir", ["-B"] = "build_dir",
+                ["--prefix"] = "install_prefix", ["--install-prefix"] = "install_prefix",
+                ["--install-store"] = "install_store",
+                ["--generator"] = "generator", ["-G"] = "generator",
+                ["--build-target"] = "targets", ["-t"] = "targets",
+                ["--system"] = "system", ["--systems"] = "system",
             }
             local i = 1
             while i <= #(args or {}) do
@@ -1173,37 +1141,23 @@ return {
                     parsed.reconfigure = true
                 elseif a == "--to-store" then
                     parsed.to_store = true
-                elseif a == "--build-dir" or a == "-B" then
-                    i = i + 1; parsed.build_dir = args[i]
-                elseif a:match("^%-%-build%-dir=(.+)$") then
-                    parsed.build_dir = a:match("^%-%-build%-dir=(.+)$")
-                elseif a == "--prefix" or a == "--install-prefix" then
-                    i = i + 1; parsed.install_prefix = args[i]
-                elseif a:match("^%-%-prefix=(.+)$") then
-                    parsed.install_prefix = a:match("^%-%-prefix=(.+)$")
-                elseif a:match("^%-%-install%-prefix=(.+)$") then
-                    parsed.install_prefix = a:match("^%-%-install%-prefix=(.+)$")
-                elseif a == "--install-store" then
-                    i = i + 1; parsed.install_store = args[i]; parsed.to_store = true
-                elseif a:match("^%-%-install%-store=(.+)$") then
-                    parsed.install_store = a:match("^%-%-install%-store=(.+)$"); parsed.to_store = true
-                elseif a == "--generator" or a == "-G" then
-                    i = i + 1; parsed.generator = args[i]
-                elseif a:match("^%-%-generator=(.+)$") then
-                    parsed.generator = a:match("^%-%-generator=(.+)$")
-                elseif a == "--build-target" or a == "-t" then
-                    i = i + 1; if args[i] then parsed.targets[#parsed.targets + 1] = args[i] end
-                elseif a:match("^%-%-build%-target=(.+)$") then
-                    parsed.targets[#parsed.targets + 1] = a:match("^%-%-build%-target=(.+)$")
-                elseif a:match("^%-%-system=(.+)$") then
-                    parsed.system = a:match("^%-%-system=(.+)$")
-                elseif a:match("^%-%-systems=(.+)$") then
-                    parsed.system = a:match("^%-%-systems=(.+)$")
-                elseif not a:match("^%-") then
-                    if not parsed.dir and (a == "." or a == ".." or a:find("/", 1, true) or a:find("\\", 1, true)) then
-                        parsed.dir = a
-                    else
-                        parsed.targets[#parsed.targets + 1] = a
+                else
+                    local eqFlag, eqVal = a:match("^(%-%-[%w%-]+)=(.+)$")
+                    local field = VALUE_FLAGS[eqFlag or a]
+                    if field then
+                        local val = eqVal
+                        if not eqFlag then i = i + 1; val = args[i] end
+                        if val then
+                            if field == "targets" then parsed.targets[#parsed.targets + 1] = val
+                            else parsed[field] = val end
+                            if field == "install_store" then parsed.to_store = true end
+                        end
+                    elseif not a:match("^%-") then
+                        if not parsed.dir and (a == "." or a == ".." or a:find("/", 1, true) or a:find("\\", 1, true)) then
+                            parsed.dir = a
+                        else
+                            parsed.targets[#parsed.targets + 1] = a
+                        end
                     end
                 end
                 i = i + 1
@@ -1213,45 +1167,68 @@ return {
 
         local function authorize_and_find_root(rawDir, cliCtx)
             local cwdAbs = norm_path(fs.cwd())
-            local startAbs = norm_path(rawDir and (util.isabs(rawDir) and rawDir or util.join(cwdAbs, rawDir)) or cwdAbs)
-            cliCtx.allow_write_root(startAbs)
-            if find_manifest_in_dir(startAbs) then return startAbs end
-            local dir = startAbs
-            for _ = 1, 16 do
-                local parent = util.dirname(dir)
-                if parent == dir or not is_within(parent, cwdAbs) then break end
-                cliCtx.allow_write_root(parent)
-                if find_manifest_in_dir(parent) then return parent end
-                dir = parent
+            local startAbs = resolve_rel_dir(cwdAbs, rawDir, ".")
+            return walk_up_manifests(startAbs, {
+                stop_outside = cwdAbs,
+                on_visit = function(d) cliCtx.allow_write_root(d) end,
+            })
+        end
+
+        local function require_project_dir(rawDir, cliCtx, errMsg)
+            local projectDir = authorize_and_find_root(rawDir, cliCtx)
+            if not projectDir then
+                error(errMsg or "E_WORKSPACE_INVALID_MEMBER: not inside a gcpkg workspace/project (no workspace.yaml or gcpkg.yaml found)")
             end
-            return nil
+            return projectDir
+        end
+
+        -- Unified dependency plan -> frozen pre-DAG verify -> install -> Store scope -> ABI check pipeline
+        -- shared by `run_configure`, legacy `cmd_build`, and `cmd_inject`.
+        local function install_project_deps(projectDir, reqSpecs, doc, cliCtx, opts)
+            opts = opts or {}
+            local roots = project_roots(projectDir, cliCtx.ports, doc, cliCtx.store and cliCtx.store.root)
+            local providers = util.merge(opts.base_providers or (doc and doc.providers) or {}, (cliCtx.opts and cliCtx.opts.providers) or {})
+            local overrides = load_project_overrides(projectDir, opts.base_options or (doc and doc.options), cliCtx.opts and cliCtx.opts.overrides)
+            local reqOpts = { ports = roots, cli_providers = providers, overrides = overrides }
+
+            if opts.verify_lock ~= false then
+                local plan = cliCtx.plan(reqSpecs, reqOpts)
+                if opts.frozen or (cliCtx.opts and cliCtx.opts.frozen) or (doc and doc.frozen_lockfile == true) then
+                    verify_lock_pre_dag(projectDir, plan.order, cliCtx.target_profile_id, providers)
+                end
+            end
+
+            local installed = cliCtx.install(reqSpecs, reqOpts)
+            local depReadRoots = {}
+            for _, m in ipairs(installed or {}) do
+                if type(m.prefix) == "string" and m.prefix ~= "" then depReadRoots[#depReadRoots + 1] = m.prefix end
+            end
+            local activeScope = cliCtx.load_store_scope({ read_roots = depReadRoots })
+
+            if #(installed or {}) > 0 then
+                local chk = tc.check_graph(installed)
+                if not chk.compatible then
+                    error((opts.abi_label or "workspace") .. " ABI/compatibility check failed:\n  " .. table.concat(chk.errors, "\n  "))
+                end
+            end
+            return installed, activeScope, providers
         end
 
         local function run_configure(pargs, cliCtx)
-            local projectDir = authorize_and_find_root(pargs.dir, cliCtx)
-            if not projectDir then
-                error("E_WORKSPACE_INVALID_MEMBER: not inside a gcpkg workspace/project (no workspace.yaml or gcpkg.yaml found)")
-            end
+            local projectDir = require_project_dir(pargs.dir, cliCtx)
             local wsTree = load_workspace_tree(projectDir)
             local rootDoc = wsTree.root.doc or {}
 
-            local buildDir = pargs.build_dir
-                and (util.isabs(pargs.build_dir) and norm_path(pargs.build_dir) or norm_path(util.join(projectDir, pargs.build_dir)))
-                or util.join(projectDir, DEFAULT_BUILD_SUB)
+            local buildDir = resolve_rel_dir(projectDir, pargs.build_dir, DEFAULT_BUILD_SUB)
             local installPrefix = pargs.install_prefix
-                and (util.isabs(pargs.install_prefix) and norm_path(pargs.install_prefix) or norm_path(util.join(projectDir, pargs.install_prefix)))
+                and resolve_rel_dir(projectDir, pargs.install_prefix, DEFAULT_INSTALL_SUB)
                 or (rootDoc.install_prefix and norm_path(rootDoc.install_prefix))
                 or util.join(projectDir, DEFAULT_INSTALL_SUB)
             cliCtx.allow_write_root(buildDir)
             cliCtx.allow_write_root(installPrefix)
 
             local genName = tostring(pargs.generator or wsTree.root.inherited.generator or DEFAULT_GEN):lower()
-            local roots = project_roots(projectDir, cliCtx.ports, rootDoc, cliCtx.store and cliCtx.store.root)
-            local providers = util.merge(wsTree.root.inherited.providers or {}, (cliCtx.opts and cliCtx.opts.providers) or {})
-            local overrides = load_project_overrides(projectDir, wsTree.root.inherited.options, cliCtx.opts and cliCtx.opts.overrides)
-
-            local extReqs = collect_external_requests(wsTree)
-            local planReqs = util.deepcopy(extReqs)
+            local planReqs = collect_external_requests(wsTree)
             -- Ensure generator port is planned/installed if known, else let activeScope check fail closed with E_GENERATOR_NOT_INSTALLED!
             local genCap = GEN_CAP_PREFIX .. genName
             local preScope = cliCtx.load_store_scope()
@@ -1259,26 +1236,12 @@ return {
                 planReqs[#planReqs + 1] = GEN_PORTS[genName]
             end
 
-            local plan = cliCtx.plan(planReqs, { ports = roots, cli_providers = providers, overrides = overrides })
-            if pargs.frozen or (cliCtx.opts and cliCtx.opts.frozen) or rootDoc.frozen_lockfile == true then
-                verify_lock_pre_dag(projectDir, plan.order, cliCtx.target_profile_id, providers)
-            end
-
-            local installed = cliCtx.install(planReqs, { ports = roots, cli_providers = providers, overrides = overrides })
-            local depReadRoots = {}
-            for _, m in ipairs(installed or {}) do
-                if type(m.prefix) == "string" and m.prefix ~= "" then depReadRoots[#depReadRoots + 1] = m.prefix end
-            end
-            local activeScope = cliCtx.load_store_scope({ read_roots = depReadRoots })
-
-            -- Check ABI compatibility across all installed external Store dependencies
-            local allDepsForAbi = util.deepcopy(installed or {})
-            if #allDepsForAbi > 0 then
-                local chk = tc.check_graph(allDepsForAbi)
-                if not chk.compatible then
-                    error("workspace ABI/compatibility check failed:\n  " .. table.concat(chk.errors, "\n  "))
-                end
-            end
+            local installed, activeScope, providers = install_project_deps(projectDir, planReqs, rootDoc, cliCtx, {
+                base_providers = wsTree.root.inherited.providers,
+                base_options = wsTree.root.inherited.options,
+                frozen = pargs.frozen,
+                abi_label = "workspace",
+            })
 
             local dagPlan = solve_unified_dag(wsTree, installed, {
                 build_dir = buildDir,
@@ -1370,18 +1333,14 @@ return {
 
         local function cmd_build(args, cliCtx)
             local pargs = parse_phase_args(args)
-            local projectDir = authorize_and_find_root(pargs.dir, cliCtx)
-            if not projectDir then
-                error("not inside a gcpkg project/workspace (no workspace.yaml or gcpkg.yaml found); run `gcpkg init` first")
-            end
+            local projectDir = require_project_dir(pargs.dir, cliCtx,
+                "not inside a gcpkg project/workspace (no workspace.yaml or gcpkg.yaml found); run `gcpkg init` first")
             local wsTree = load_workspace_tree(projectDir)
             local rootDoc = wsTree.root.doc or {}
 
             -- Two-phase native DAG build when workspace declares `targets:` or nested `workspaces:`/`members:`
             if wsTree.has_native_graph and not pargs.system then
-                local buildDir = pargs.build_dir
-                    and (util.isabs(pargs.build_dir) and norm_path(pargs.build_dir) or norm_path(util.join(projectDir, pargs.build_dir)))
-                    or util.join(projectDir, DEFAULT_BUILD_SUB)
+                local buildDir = resolve_rel_dir(projectDir, pargs.build_dir, DEFAULT_BUILD_SUB)
                 local ninjaFile = util.join(buildDir, "build.ninja")
                 local cfgInfo
                 if pargs.reconfigure or not fs.isfile(ninjaFile) then
@@ -1410,11 +1369,9 @@ return {
 
             -- Legacy chained inner build-systems path (`systems: [conan, cmake]`, etc.)
             local y = rootDoc
-            local roots = project_roots(projectDir, cliCtx.ports, y, cliCtx.store and cliCtx.store.root)
             local deps = effective_dependencies(projectDir, y, cliCtx.store.root)
             local reqSystems = parse_systems_list(pargs.system or y.systems or y.system)
-            local reqSpecs = {}
-            for _, d in ipairs(deps) do reqSpecs[#reqSpecs + 1] = d end
+            local reqSpecs = util.deepcopy(deps)
             for _, sysName in ipairs(reqSystems) do
                 if sysName == "conan" or sysName == "vcpkg" then
                     reqSpecs[#reqSpecs + 1] = "plugins/channels/" .. sysName
@@ -1423,27 +1380,10 @@ return {
                 end
             end
 
-            local providers = util.merge(y.providers or {}, (cliCtx.opts and cliCtx.opts.providers) or {})
-            local overrides = load_project_overrides(projectDir, y.options, cliCtx.opts and cliCtx.opts.overrides)
-            local plan = cliCtx.plan(reqSpecs, { ports = roots, cli_providers = providers, overrides = overrides })
-
-            if pargs.frozen or (cliCtx.opts and cliCtx.opts.frozen) or y.frozen_lockfile == true then
-                verify_lock_pre_dag(projectDir, plan.order, cliCtx.target_profile_id, providers)
-            end
-
-            local installed = cliCtx.install(reqSpecs, { ports = roots, cli_providers = providers, overrides = overrides })
-            local depReadRoots = {}
-            for _, m in ipairs(installed or {}) do
-                if type(m.prefix) == "string" and m.prefix ~= "" then depReadRoots[#depReadRoots + 1] = m.prefix end
-            end
-            local activeScope = cliCtx.load_store_scope({ read_roots = depReadRoots })
-
-            if #installed > 0 then
-                local chk = tc.check_graph(installed)
-                if not chk.compatible then
-                    error("project ABI/compatibility check failed:\n  " .. table.concat(chk.errors, "\n  "))
-                end
-            end
+            local installed, activeScope, providers = install_project_deps(projectDir, reqSpecs, y, cliCtx, {
+                frozen = pargs.frozen,
+                abi_label = "project",
+            })
 
             local injection = generate_inject(projectDir, y, installed, activeScope, {
                 host_facts = cliCtx.host_facts,
@@ -1466,19 +1406,11 @@ return {
             })
 
             if #reqSystems == 0 or (#reqSystems == 1 and reqSystems[1] == "auto") then
-                reqSystems = {}
-                local best, bestPrio = nil, 999999
-                for _, impl in ipairs(activeScope:use_all("@build-system") or {}) do
-                    for _, mk in ipairs(impl.markers or {}) do
-                        if fs.isfile(util.join(projectDir, mk)) and (impl.priority or 100) < bestPrio then
-                            best, bestPrio = impl.name, (impl.priority or 100)
-                            break
-                        end
-                    end
-                end
-                if best then
-                    reqSystems = { best }
+                local best = recipe.detect_build_system and recipe.detect_build_system(projectDir, activeScope) or nil
+                if best and best.name then
+                    reqSystems = { best.name }
                 else
+                    reqSystems = {}
                     log.warn("no installed build-system plugin matched markers in " .. projectDir)
                 end
             end
@@ -1655,8 +1587,7 @@ return {
 
         local function cmd_add(args, cliCtx)
             assert(#args > 0, "usage: gcpkg add <DEP>...")
-            local projectDir = authorize_and_find_root(nil, cliCtx)
-            if not projectDir then error("not inside a gcpkg project (no gcpkg.yaml found)") end
+            local projectDir = require_project_dir(nil, cliCtx, "not inside a gcpkg project (no gcpkg.yaml found)")
             local yPath = util.join(projectDir, "gcpkg.yaml")
             local y = read_yaml_safe(yPath)
             local deps = parse_dep_list(y)
@@ -1675,8 +1606,7 @@ return {
 
         local function cmd_remove(args, cliCtx)
             assert(#args > 0, "usage: gcpkg remove <DEP>...")
-            local projectDir = authorize_and_find_root(nil, cliCtx)
-            if not projectDir then error("not inside a gcpkg project (no gcpkg.yaml found)") end
+            local projectDir = require_project_dir(nil, cliCtx, "not inside a gcpkg project (no gcpkg.yaml found)")
             local yPath = util.join(projectDir, "gcpkg.yaml")
             local y = read_yaml_safe(yPath)
             local drop = {}
@@ -1692,8 +1622,7 @@ return {
 
         local function cmd_set(args, cliCtx)
             assert(#args > 0, "usage: gcpkg set PORT:KEY=VAL...")
-            local projectDir = authorize_and_find_root(nil, cliCtx)
-            if not projectDir then error("not inside a gcpkg project (no gcpkg.yaml found)") end
+            local projectDir = require_project_dir(nil, cliCtx, "not inside a gcpkg project (no gcpkg.yaml found)")
             local patch = {}
             for _, s in ipairs(args) do optionsMod.add_cli(patch, s) end
             local optPath = util.join(projectDir, ".gcpkg", "options.override.json")
@@ -1706,19 +1635,13 @@ return {
         end
 
         local function cmd_inject(args, cliCtx)
-            local projectDir = authorize_and_find_root(args[1], cliCtx)
-            if not projectDir then error("not inside a gcpkg project (no gcpkg.yaml found)") end
+            local projectDir = require_project_dir(args[1], cliCtx, "not inside a gcpkg project (no gcpkg.yaml found)")
             local y = read_yaml_safe(select(1, find_manifest_in_dir(projectDir)))
-            local roots = project_roots(projectDir, cliCtx.ports, y, cliCtx.store and cliCtx.store.root)
             local deps = effective_dependencies(projectDir, y, cliCtx.store.root)
-            local providers = util.merge(y.providers or {}, (cliCtx.opts and cliCtx.opts.providers) or {})
-            local overrides = load_project_overrides(projectDir, y.options, cliCtx.opts and cliCtx.opts.overrides)
-            local installed = cliCtx.install(deps, { ports = roots, cli_providers = providers, overrides = overrides })
-            local depReadRoots = {}
-            for _, m in ipairs(installed or {}) do
-                if type(m.prefix) == "string" and m.prefix ~= "" then depReadRoots[#depReadRoots + 1] = m.prefix end
-            end
-            local activeScope = cliCtx.load_store_scope({ read_roots = depReadRoots })
+            local installed, activeScope = install_project_deps(projectDir, deps, y, cliCtx, {
+                verify_lock = false,
+                abi_label = "project",
+            })
             local inj = generate_inject(projectDir, y, installed, activeScope, {
                 host_facts = cliCtx.host_facts,
                 target_facts = cliCtx.target_facts,
@@ -1765,8 +1688,7 @@ return {
                 return cmd_workspace_install(slice_rest(args, 2), cliCtx)
             end
 
-            local wsRoot = authorize_and_find_root(args[2], cliCtx)
-            if not wsRoot then error("not inside a workspace (no workspace.yaml or gcpkg.yaml found)") end
+            local wsRoot = require_project_dir(args[2], cliCtx, "not inside a workspace (no workspace.yaml or gcpkg.yaml found)")
             local wsTree = load_workspace_tree(wsRoot)
 
             if sub == "status" or sub == "list" or sub == "tree" or not sub then

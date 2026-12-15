@@ -1,0 +1,49 @@
+schema: 2
+port: ports/curl/dynhds
+version: 8.13.0
+version_range: 8.0.0..13.99.99
+license: curl
+homepage: https://curl.se
+description: curl HTTP header list table with case-insensitive lookup, H1 parsing/serialization & optional HTTP/2 NV export
+abi_surface: c
+compat_ring: 1
+default_mode: source
+examples:
+- id: http-header-security-linter
+  path: examples/http-header-security-linter
+  title: HTTP/1.1 Header Security Grader, Request-Smuggling Detector & Proxy Sanitizer
+  description: Parses raw HTTP/1.1 wire header blocks into struct dynhds via Curl_dynhds_h1_add_line; detects CL.TE/TE.CL request-smuggling hazards and duplicate Content-Length/Host conflicts; grades OWASP security headers (HSTS, CSP, CORS, Set-Cookie); strips RFC 9110 hop-by-hop headers via Curl_dynhds_cremove/cset and re-serializes canonical H1 blocks via Curl_dynhds_h1_dprint.
+  tags: [http, headers, security, smuggling, owasp, proxy, rfc9110]
+  min_loc: 500
+modes:
+  source:
+    source:
+      url: https://curl.se/download/curl-8.13.0.tar.gz
+      sha256: c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc
+      strip: 1
+      extract_paths:
+      - '*/lib/dynhds.c'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
+    consume_dependencies:
+    - ports/curl/config
+    - ports/curl/runtime-shims
+    - ports/curl/dynbuf
+    - ports/curl/mprintf
+    - ports/curl/strparse
+    runtime_dependencies: []
+features:
+  no-http2:
+    default: true
+    conflicts:
+    - http2
+    description: HTTP/1.x only (zero nghttp2 dep)
+  http2:
+    default: false
+    conflicts:
+    - no-http2
+    description: Enable nghttp2 integration
+    consume_requires:
+    - ports/nghttp2/libnghttp2

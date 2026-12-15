@@ -101,32 +101,53 @@ local function mock_json_decode(s)
     return parse_val()
 end
 
+local function mock_yaml_scalar(raw)
+    local v = raw:gsub("^%s+", ""):gsub("%s+$", "")
+    if v == "[]" or v == "{}" then return {} end
+    if v == "true" then return true end
+    if v == "false" then return false end
+    local dq = v:match('^"(.*)"$')
+    if dq then return dq:gsub('\\"', '"'):gsub("\\\\", "\\") end
+    local sq = v:match("^'(.*)'$")
+    if sq then return sq end
+    if v:match("^%-?%d+$") then return tonumber(v) end
+    return v
+end
+
 local function mock_yaml_parse(text)
-    local out = {}
-    local curKey = nil
+    local root = {}
+    local stack = { { indent = -1, tbl = root } }
     for line in tostring(text or ""):gmatch("[^\r\n]+") do
-        local stripped = line:gsub("#.*$", "")
-        local item = stripped:match("^%s+%-%s+(.+)$")
-        if item and curKey then
-            if type(out[curKey]) ~= "table" then out[curKey] = {} end
-            out[curKey][#out[curKey] + 1] = item:gsub("^%s+", ""):gsub("%s+$", ""):gsub("^['\"](.*)['\"]$", "%1")
-        else
-            local subK, subV = stripped:match("^%s+['\"]?([^:'\"]+)['\"]?:%s*(.*)$")
-            if subK and curKey then
-                if type(out[curKey]) ~= "table" then out[curKey] = {} end
-                subV = subV:gsub("%s+$", ""):gsub("^['\"](.*)['\"]$", "%1")
-                out[curKey][subK] = subV
+        local stripped = line
+        if not stripped:match('^%s*["\']') then
+            stripped = stripped:gsub("%s+#.*$", "")
+        end
+        if stripped:match("%S") and not stripped:match("^%s*#") then
+            local indent = #(stripped:match("^(%s*)") or "")
+            while #stack > 1 and indent <= stack[#stack].indent do
+                stack[#stack] = nil
+            end
+            local parent = stack[#stack].tbl
+            local item = stripped:match("^%s*%-%s+(.+)$")
+            if item then
+                parent[#parent + 1] = mock_yaml_scalar(item)
             else
-                local k, v = stripped:match("^([%w_%-]+):%s*(.*)$")
+                local k, v = stripped:match("^%s*['\"]?([^:'\"]+)['\"]?:%s*(.*)$")
                 if k then
-                    v = v:gsub("%s+$", ""):gsub("^['\"](.*)['\"]$", "%1")
-                    if v == "" or v == "[]" then out[k] = {}; curKey = k
-                    else out[k] = v; curKey = nil end
+                    k = k:gsub("^%s+", ""):gsub("%s+$", "")
+                    v = v:gsub("^%s+", ""):gsub("%s+$", "")
+                    if v == "" then
+                        local child = {}
+                        parent[k] = child
+                        stack[#stack + 1] = { indent = indent, tbl = child }
+                    else
+                        parent[k] = mock_yaml_scalar(v)
+                    end
                 end
             end
         end
     end
-    return out
+    return root
 end
 
 _G.gcpkg = {
@@ -194,6 +215,38 @@ local passed = 0
 local function check(cond, msg)
     if not cond then error("ASSERTION FAILED: " .. tostring(msg), 2) end
     passed = passed + 1
+end
+
+-------------------------------------------------------------------------------
+-- 0. Pure Structural Microkernel Invariants + Declarative YAML Policy Loading
+-------------------------------------------------------------------------------
+do
+    safety.clear_policies()
+    check(safety.has_policies() == false, "fresh safety module has zero hardcoded OS policies")
+    check(safety.is_protected_system_path("/") == true, "structural invariant blocks '/' even with zero OS policies")
+    check(safety.is_protected_system_path("C:/") == true, "structural invariant blocks bare drive root even with zero OS policies")
+    check(not pcall(safety.validate_remote_store_path, "/opt/store/../../etc"), "structural invariant blocks '..' traversal")
+
+    -- Load REAL declarative OS safety policies from plugins/os/*/facts.yaml (zero hardcoded tables in Lua!)
+    for _, osName in ipairs({ "linux", "windows", "macos", "freebsd", "android" }) do
+        local fp = "plugins/os/" .. osName .. "/facts.yaml"
+        local raw = assert(io.open(fp, "rb")):read("*a")
+        local doc = mock_yaml_parse(raw)
+        if doc.os then
+            safety.register_os_hints(doc.os, {
+                posix = doc.posix,
+                lib_path_var = doc.lib_path_var,
+                executable_extensions = doc.executable_extensions,
+            })
+        end
+        if type(doc.safety_policy) == "table" then
+            safety.register_policy(doc.safety_policy, fp)
+        end
+    end
+    check(safety.has_policies() == true, "declarative OS safety policies loaded from plugins/os/*/facts.yaml")
+    check(safety.get_lib_path_var("linux") == "LD_LIBRARY_PATH", "linux lib_path_var from facts.yaml")
+    check(safety.get_lib_path_var("macos") == "DYLD_LIBRARY_PATH", "macos lib_path_var from facts.yaml")
+    check(safety.get_lib_path_var("windows") == "PATH", "windows lib_path_var from facts.yaml")
 end
 
 -------------------------------------------------------------------------------
@@ -350,6 +403,44 @@ do
     check(rep.total_nodes == 2 and rep.risky_count == 1, "plan safety audit flags 1 risky node out of 2")
     check(rep.findings[1].risk_level == "LOW", "store-only node is LOW risk")
     check(rep.findings[2].risk_level == "CRITICAL", "host-mutating wildcard channel node is CRITICAL risk")
+
+    -- 2e. Remote Store Safety Protection Parity (identical bans + --safe trace/confirm on remote targets!)
+    for _, badRem in ipairs({ "/tmp/gcpkg-store", "/var/tmp/store", "/root/.cache/gcpkg" }) do
+        local okR, errR = pcall(safety.validate_remote_store_path, badRem)
+        check(not okR and tostring(errR):find("E_FORBIDDEN_HOST_DIR", 1, true) ~= nil,
+            "remote store path '" .. badRem .. "' must fail with E_FORBIDDEN_HOST_DIR, got: " .. tostring(errR))
+    end
+    for _, protRem in ipairs({ "/", "/etc", "/etc/gcpkg", "/usr", "/bin", "/etc/shadow", "C:/Windows/System32" }) do
+        local okP, errP = pcall(safety.validate_remote_store_path, protRem)
+        check(not okP and tostring(errP):find("E_UNSAFE_OPERATION_BLOCKED", 1, true) ~= nil,
+            "remote protected path '" .. protRem .. "' must fail with E_UNSAFE_OPERATION_BLOCKED, got: " .. tostring(errP))
+    end
+    for _, escRem in ipairs({ "/opt/store/../../etc", "relative/store", "/opt/store\nrm -rf /" }) do
+        local okE, errE = pcall(safety.validate_remote_store_path, escRem)
+        check(not okE and tostring(errE):find("E_SANDBOX_VIOLATION", 1, true) ~= nil,
+            "remote traversal/malformed path '" .. escRem .. "' must fail with E_SANDBOX_VIOLATION, got: " .. tostring(errE))
+    end
+    check(pcall(safety.validate_remote_store_path, "/opt/gcpkg-store") == true, "clean remote store path /opt/gcpkg-store accepted")
+    check(pcall(safety.validate_remote_store_path, "/", { allow_rpc_root = true }) == true, "RPC root '/' accepted only with allow_rpc_root=true")
+
+    local remEvents = {}
+    local remAnswer = "n"
+    safety.configure({
+        safe = true,
+        store_root = "/mock-store",
+        reset = true,
+        prompt_fn = function(ev)
+            remEvents[#remEvents + 1] = ev
+            return remAnswer
+        end,
+    })
+    local okRemDeny, errRemDeny = pcall(safety.guard_remote_op, "push", { scheme = "ssh", host = "prod", path = "/opt/gcpkg-store" }, {})
+    check(not okRemDeny and tostring(errRemDeny):find("E_SAFE_MODE_DENIED", 1, true) ~= nil,
+        "--safe must intercept and deny unconfirmed remote op: " .. tostring(errRemDeny))
+    check(#remEvents == 1 and remEvents[1].action == "REMOTE_PUSH", "--safe remote trace records REMOTE_PUSH")
+    remAnswer = "y"
+    local okRemAllow = pcall(safety.guard_remote_op, "push", { scheme = "ssh", host = "prod", path = "/opt/gcpkg-store" }, {})
+    check(okRemAllow == true and #remEvents == 2, "--safe allows remote op on 'y'")
     safety.configure({ safe = false, reset = true })
 end
 

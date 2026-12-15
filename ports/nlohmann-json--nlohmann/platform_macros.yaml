@@ -1,0 +1,27 @@
+schema: 1
+family: ports/nlohmann-json--nlohmann
+version: "3.12.0"
+version_min: "3.0.0"
+version_max: "8.99.99"
+license: "MIT"
+homepage: "https://github.com/nlohmann/json"
+
+source:
+  url: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.12.0"
+  sha256: "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187"
+  strip: 1
+
+deps:
+  recipe: "plugins/recipe"
+  http_tar: "plugins/acquire/http-tar"
+
+headers:
+  trees:
+    - { src: "include/nlohmann", dst: "nlohmann", stub: "nlohmann/json.hpp" }
+  license_src: "LICENSE.MIT"
+  license_dst: "share/licenses/nlohmann-json/LICENSE.MIT"
+  cmake_package: "nlohmann_json"
+  cmake_target: "nlohmann_json::nlohmann_json"
+  pc_name: "nlohmann_json"
+  pc_description: "JSON for Modern C++ (nlohmann::json)"
+  formal_stub: "/* formal nlohmann/json 3.12.0 header */\n"

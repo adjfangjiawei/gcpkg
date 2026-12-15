@@ -1,27 +1,28 @@
 schema: 2
 port: ports/curl/mprintf
-version: "8.13.0"
-version_range: "8.0.0..13.99.99"
-license: "curl"
-homepage: "https://curl.se"
-description: "Atomic curl formatted printing engine (curl_mprintf / curl_msnprintf)"
-url_template: "https://curl.se/download/curl-{version}.tar.gz"
+version: 8.13.0
+version_range: 8.0.0..13.99.99
+license: curl
+homepage: https://curl.se
+description: curl portable printf/snprintf/maprintf formatting engine with POSIX positional arguments & dynbuf printf helpers
 abi_surface: c
 compat_ring: 1
 default_mode: source
 modes:
   source:
     source:
-      url: "https://curl.se/download/curl-8.13.0.tar.gz"
-      sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
+      url: https://curl.se/download/curl-8.13.0.tar.gz
+      sha256: c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc
       strip: 1
-      extract_paths: ["*/lib/mprintf.c"]
+      extract_paths:
+      - '*/lib/mprintf.c'
     build_dependencies:
-      - "plugins/acquire/http-tar"
-      - "plugins/toolchain/c-toolchain"
-      - "plugins/recipe"
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
     consume_dependencies:
-      - "ports/curl/config"
-      - "ports/curl/curlx"
+    - ports/curl/config
+    - ports/curl/runtime-shims
+    - ports/curl/dynbuf
     runtime_dependencies: []
 features: {}

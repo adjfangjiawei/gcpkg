@@ -1,0 +1,77 @@
+schema: 2
+port: ports/bzip2--sourceware/cli
+version: "1.0.8"
+version_range: "1.0.0..6.99.99"
+license: "bzip2-1.0.6"
+homepage: "https://sourceware.org/bzip2/"
+description: "bzip2 command-line utility (bzip2, bunzip2, bzcat)"
+abi_surface: tool
+compat_ring: 1
+exports_link_artifacts: false
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["bzip2"]
+      version_cmd: ["bzip2", "--version"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "bzip2"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "bzip2"
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "bzip2"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "bzip2"
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
+      sha256: "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
+      strip: 1
+      extract_paths: ["bzip2.c"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies: ["ports/bzip2--sourceware/headers", "ports/bzip2--sourceware/libbz2"]
+    runtime_dependencies: []
+features: {}

@@ -22,13 +22,10 @@
 local util = require("gcpkg.util")
 local fs_real = require("gcpkg.fs")
 local version = require("gcpkg.version")
+local safety = require("gcpkg.safety")
 local M = {}
 
-local function norm_path(p)
-    local s = tostring(p or ""):gsub("\\", "/")
-    if #s > 1 then s = s:gsub("/+$", "") end
-    return s
-end
+local norm_path = util.norm_path
 
 -- ============================================================================
 -- 0. IntentLedger: Structured Intent Recording for Every External Interaction
@@ -128,10 +125,6 @@ function M.new_virtual_fs(opts)
         if nr ~= "" then allowedReadRoots[#allowedReadRoots + 1] = nr end
     end
 
-    local PROTECTED_HOST_PREFIXES = {
-        "/etc", "/usr", "/bin", "/sbin", "/lib", "/lib64", "/proc", "/sys", "/dev", "/boot",
-        "c:/windows", "c:/program files", "c:/program files (x86)", "c:/programdata",
-    }
     local function can_real_read(p)
         if not fallbackRead then return false end
         local np = norm_path(p)
@@ -140,10 +133,11 @@ function M.new_virtual_fs(opts)
         if low == "/__gcpkg_sim__" or low:sub(1, 15) == "/__gcpkg_sim__/" then
             return false
         end
-        for _, bad in ipairs(PROTECTED_HOST_PREFIXES) do
-            if low == bad or low:sub(1, #bad + 1) == (bad .. "/") then
-                return false
-            end
+        if safety.is_forbidden_host_dir_lexical(np)
+           or safety.is_forbidden_sensitive_path(np)
+           or safety.is_protected_system_path(np)
+           or safety.is_host_system_path(np) then
+            return false
         end
         if #allowedReadRoots > 0 then
             for _, rr in ipairs(allowedReadRoots) do
@@ -153,7 +147,8 @@ function M.new_virtual_fs(opts)
             end
             return false
         end
-        return true
+        -- Fail closed when neither explicit allowedReadRoots nor OS safety policies are configured.
+        return safety.has_policies()
     end
 
     local function rec(op, path, extra)
@@ -941,6 +936,8 @@ function M.new_virtual_host(name, spec)
     local host = {
         name = name,
         is_local = (spec.is_local == true),
+        scheme = spec.scheme,
+        allow_rpc_root = (spec.allow_rpc_root == true),
         facts = facts,
         runtime = rt,
         hardware = hw,
@@ -982,7 +979,7 @@ function M.new_virtual_host(name, spec)
             end
             error("E_UNREGISTERED_EXECUTABLE: virtual exec requires exact full path (no bare command names/wildcards), got '" .. cmd .. "'")
         end
-        if type(argv) == "table" and (cmd:match("/env$") or cmd:match("\\env%.exe$")) then
+        if type(argv) == "table" and safety.prog_basename(cmd) == "env" then
             for i = 2, #argv do
                 local a = tostring(argv[i] or "")
                 if a == "-S" or a:sub(1, 2) == "-S" or a == "--split-string" or a:sub(1, 15) == "--split-string=" then
@@ -1209,13 +1206,17 @@ function M.new_world(opts)
         return { url = u, sha256 = dig, from_cache = isCached }
     end
 
-    -- Simulated leaf-first cross-host deploy (`local_host` -> `remoteName`) with atomic incoming tx,
-    -- mid-transfer crash safety verification, and pluggable remote ABI verification!
+    -- Simulated leaf-first cross-host deploy (`local_host` -> `remoteName`) with full local-parity
+    -- remote store path validation, symlink escape audit, lease & digest conflict protection,
+    -- local-store path leak audit, mid-transfer crash safety, and pluggable remote ABI verification!
     function world:deploy_closure(remoteName, orderedKeys, dOpts)
         dOpts = dOpts or {}
         local dst = assert(self.remotes[remoteName], "unknown virtual remote '" .. tostring(remoteName) .. "'")
         local src = self.local_host
         local txId = dOpts.tx_id or ("sim-deploy-" .. tostring(remoteName))
+
+        -- Enforce identical local store-path safety protections on remote store targets!
+        safety.validate_remote_store_path(dst.store.root, { allow_rpc_root = dst.allow_rpc_root == true })
 
         if not self.network.online then
             error("E_REMOTE_TRANSPORT_FAILED: network offline; cannot deploy to '" .. tostring(remoteName) .. "'")
@@ -1226,15 +1227,40 @@ function M.new_world(opts)
         local abiIssues = {}
         for _, key in ipairs(orderedKeys or {}) do
             local m = src.store.manifests[key]
-            if m and m.scope ~= "system" and m.portable ~= false then
-                dst:tick_op("ssh_stream_pkg:" .. tostring(key))
+            if m and (m.scope == "system" or m.portable == false) then
+                if dOpts.strict_portable == true and not util.startswith(tostring(m.name or ""), "sys-ports/") then
+                    error("E_NON_PORTABLE_SYSTEM_DEP: refusing to deploy non-portable system artifact '"
+                        .. tostring(m.name or key) .. "' to remote '" .. tostring(remoteName) .. "'")
+                end
+            elseif m and m.scope ~= "system" and m.portable ~= false then
+                local remHeld = dst.store.leases[key]
+                if remHeld and next(remHeld) ~= nil and dOpts.overwrite_leased ~= true then
+                    error("E_PORT_IN_USE: remote '" .. tostring(remoteName) .. "' holds active lease on '" .. tostring(key) .. "'")
+                end
+                dst:tick_op("remote_stream_pkg:" .. tostring(key))
                 local incomingDir = dst.store.root .. "/.gcpkg/incoming/" .. txId .. "/" .. tostring(key)
                 dst.vfs.mkdirs(incomingDir)
-                -- Copy virtual files from local store pkg -> remote incoming stage
+                -- Copy virtual files from local store pkg -> remote incoming stage with symlink & path-leak audits
                 local srcPkg = src.store:pkg_dir(key)
                 for _, rel in ipairs(src.vfs.walk_files(srcPkg)) do
-                    local data = src.vfs.read(srcPkg .. "/" .. rel)
-                    dst.vfs.write(incomingDir .. "/" .. rel, data)
+                    local srcFile = srcPkg .. "/" .. rel
+                    if src.vfs.is_symlink(srcFile) then
+                        local linkTarget = src.vfs.readlink(srcFile) or ""
+                        local resolvedTarget = src.vfs.realpath(srcFile)
+                        if not util.is_within(resolvedTarget, srcPkg, false) then
+                            error("E_SANDBOX_VIOLATION: remote deploy blocked symlink escape '"
+                                .. tostring(rel) .. "' -> '" .. tostring(linkTarget) .. "'")
+                        end
+                        dst.vfs.symlink(linkTarget, incomingDir .. "/" .. rel)
+                    else
+                        local data = src.vfs.read(srcFile)
+                        if type(data) == "string" and src.store.root ~= "" and dst.store.root ~= src.store.root
+                            and data:find(src.store.root, 1, true) then
+                            error("E_STAGING_PATH_LEAK: unrelocated local store path '" .. tostring(src.store.root)
+                                .. "' leaked into remote artifact '" .. tostring(key) .. "/" .. tostring(rel) .. "'")
+                        end
+                        dst.vfs.write(incomingDir .. "/" .. rel, data)
+                    end
                 end
 
                 -- Re-check artifact ABI constraints on target remote host via generic + plugin checkers!
@@ -1245,7 +1271,7 @@ function M.new_world(opts)
                     end
                 end
 
-                dst:tick_op("ssh_atomic_commit:" .. tostring(key))
+                dst:tick_op("remote_atomic_commit:" .. tostring(key))
                 local committed = dst.store:commit_staged(txId, key, incomingDir, m, { faults = self.faults })
                 if m.provides_runtime then
                     dst:register_store_runtime(m.provides_runtime.name, m.provides_runtime)

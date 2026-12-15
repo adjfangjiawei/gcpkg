@@ -2,6 +2,8 @@
 -- Pure JSON-RPC 2.0 transport over `libwebsockets` native `.so` plugin (ZERO relocate dep!).
 -- Authenticates via `scope:secret("WS_TOKEN")` (never in URL/argv/logs).
 local json = require("gcpkg.json")
+local safety = require("gcpkg.safety")
+local util = require("gcpkg.util")
 
 return {
     init = function(scope, manifest)
@@ -66,18 +68,26 @@ return {
         end
 
         local function probe_host(target)
+            safety.guard_remote_op("probe_host", target, { allow_rpc_root = true })
             return call_rpc(target, "store.host_probe", { store = target.path })
         end
 
         local function inspect_manifest(target, pkgSpec)
+            safety.guard_remote_op("inspect_manifest", target, { allow_rpc_root = true })
             return call_rpc(target, "store.inspect_manifest", { store = target.path, pkg = pkgSpec })
         end
 
-        local function push(stageDir, dstTarget)
-            return call_rpc(dstTarget, "store.push_begin", { store = dstTarget.path, stage = stageDir })
+        local function push(stageDir, dstTarget, opts)
+            safety.guard_remote_op("push", dstTarget, util.merge({ allow_rpc_root = true }, opts or {}))
+            return call_rpc(dstTarget, "store.push_begin", {
+                store = dstTarget.path,
+                stage = stageDir,
+                force = (opts and (opts.force == true or opts.force_overwrite == true)) or false,
+            })
         end
 
-        local function pull(srcTarget, dstRoot)
+        local function pull(srcTarget, dstRoot, opts)
+            safety.guard_remote_op("pull", srcTarget, util.merge({ allow_rpc_root = true }, opts or {}))
             return call_rpc(srcTarget, "store.pull", { store = srcTarget.path, dst = dstRoot })
         end
 

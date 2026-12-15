@@ -1,0 +1,99 @@
+# Atomic platform facts for ports/attr--savannah 2.5.2 (ZERO static values in Lua!)
+schema: 1
+family: ports/attr--savannah
+version: "2.5.2"
+version_min: "2.4.0"
+version_max: "3.99.99"
+version_range: "2.4.0..3.99.99"
+languages: "C"
+source:
+  url: "https://download.savannah.nongnu.org/releases/attr/attr-2.5.2.tar.gz"
+  sha256: "39bf67452fa41d0948c2197601053f48b3d78a029389734332a6309a680c6c87"
+  strip: 1
+deps:
+  recipe: "plugins/recipe"
+  c_toolchain: "plugins/toolchain/c-toolchain"
+  cc: "plugins/systems/cc"
+  http_tar: "plugins/acquire/http-tar"
+  external_channel: "plugins/channels/external"
+  headers: "ports/attr--savannah/headers"
+  primary_lib: "ports/attr--savannah/libattr"
+include_subdirs: ["include", "libattr"]
+defines:
+  base: ["HAVE_CONFIG_H=0", "_GNU_SOURCE"]
+headers:
+  files:
+    - { src: "include/libattr.h", dst: "attr/libattr.h" }
+    - { src: "include/attributes.h", dst: "attr/attributes.h" }
+    - { src: "include/error_context.h", dst: "attr/error_context.h" }
+  cmake_package: "AttrHeaders"
+  cmake_target: "Attr::headers"
+  pc_name: "libattr-headers"
+  pc_description: "Canonical public headers for libattr"
+  formal_stub: "/* formal ports/attr--savannah 2.5.2 header */\n"
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  soversion: "1"
+  libc_by_os:
+    windows: "ucrt"
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    android: "bionic"
+    default: "glibc"
+  min_glibc: "2.35"
+artifacts:
+  static_lib_ext_by_os:
+    windows: ".lib"
+    default: ".a"
+  static_lib_prefix_by_os:
+    windows: ""
+    default: "lib"
+  shared_lib_ext_by_os:
+    windows: ".dll"
+    macos: ".dylib"
+    default: ".so"
+  exe_ext_by_os:
+    windows: ".exe"
+    default: ""
+  formal_archive_header: "!<arch>\n"
+  formal_shared_marker: "FORMAL_SHARED_ATTR"
+  formal_exe_marker: "FORMAL_EXE_ATTR__SAVANNAH"
+external:
+  virtual_host_bin_dir: "/__gcpkg_sim__/host/attr--savannah/bin"
+atoms:
+  syscalls:
+    lib_name: "attr_syscalls"
+    cmake_package: "attrSyscalls"
+    cmake_target: "Attr::syscalls"
+    pc_name: "libattr-syscalls"
+    pc_description: "Atomic libattr xattr syscall wrappers"
+    sources: ["libattr/syscalls.c", "libattr/libattr.c"]
+    atom_deps: []
+  copy:
+    lib_name: "attr_copy"
+    cmake_package: "attrCopy"
+    cmake_target: "Attr::copy"
+    pc_name: "libattr-copy"
+    pc_description: "Atomic libattr file/fd extended attribute copier"
+    sources: ["libattr/attr_copy_file.c", "libattr/attr_copy_fd.c", "libattr/attr_copy_action.c", "libattr/attr_copy_check.c"]
+    atom_deps:
+      - { id: "ports/attr--savannah/syscalls", lib: "attr_syscalls", cmake_package: "attrSyscalls", cmake_target: "Attr::syscalls", pc_name: "libattr-syscalls" }
+libattr:
+  lib_name: "attr"
+  cmake_package: "Attr"
+  cmake_target: "Attr::attr"
+  pc_name: "libattr"
+  pc_description: "Extended attributes library (libattr)"
+  base_atoms:
+    - { id: "ports/attr--savannah/syscalls", lib: "attr_syscalls" }
+    - { id: "ports/attr--savannah/copy", lib: "attr_copy" }
+umbrella:
+  cmake_package: "Attr"
+  cmake_config_file: "AttrConfig.cmake"
+  guard_prop: "_GCPKG_ATTR__SAVANNAH_META_KEY"
+  members:
+    - { id: "ports/attr--savannah/headers", pkg: "AttrHeaders" }
+    - { id: "ports/attr--savannah/syscalls", pkg: "attrSyscalls" }
+    - { id: "ports/attr--savannah/copy", pkg: "attrCopy" }
+    - { id: "ports/attr--savannah/libattr", pkg: "Attr" }

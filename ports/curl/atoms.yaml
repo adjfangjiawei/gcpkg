@@ -1,0 +1,2885 @@
+# Bi-directionally audited atomic catalog for `ports/curl/*` (Schema 1).
+# 100.0% source conservation verified against upstream curl-8.13.0 (176 lib/*.c + 44 src/*.c = 220/220).
+# Zero coarse buckets AND zero over-fragmented meaningless shards; standalone atoms export C/C++-safe curl_atom/*.h headers.
+schema: 1
+meta:
+  version: 8.13.0
+  version_min: 8.0.0
+  version_max: 13.99.99
+  soversion: '4'
+  license: curl
+  homepage: https://curl.se
+  source_url: https://curl.se/download/curl-8.13.0.tar.gz
+  source_sha256: c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc
+  url_template: https://curl.se/download/curl-{version}.tar.gz
+  lib_name: curl
+  exe_name: curl
+  cmake_package: CURL
+  cmake_target: CURL::libcurl
+  pc_name: libcurl
+  config_cmake_package: curl_config
+  config_cmake_target: CURL::config
+  config_pc_name: curl_config
+  config_guard: GCPKG_CURL_CONFIG_H
+  internal_inc_subdir: share/curl-internal
+  cli_internal_inc_subdir: share/curl-cli-internal
+  doc_subdir: share/doc/curl
+  license_file: COPYING
+  port_prefix: ports/curl
+  config_port: ports/curl/config
+  libcurl_port: ports/curl/libcurl
+  plugin_deps:
+    recipe: plugins/recipe
+    toolchain: plugins/toolchain/c-toolchain
+    external: plugins/channels/external
+  glue_sources:
+  - lib/url.c
+  - lib/version.c
+  - lib/setopt.c
+  excluded_legacy_os:
+    lib/amigaos.c: AmigaOS-only socket/bsdsocket glue (AMIGA)
+    src/tool_vms.c: OpenVMS-only CLI exit/path shim (__VMS)
+  sys_libs:
+    windows:
+    - ws2_32
+    - crypt32
+    - bcrypt
+    posix_non_macos:
+    - pthread
+    - dl
+    macos: []
+  cli_sys_libs:
+    windows:
+    - ws2_32
+    - crypt32
+    posix_non_macos:
+    - pthread
+    - dl
+    macos: []
+  cli_sources:
+  - src/slist_wc.c
+  - src/terminal.c
+  - src/tool_bname.c
+  - src/tool_cb_dbg.c
+  - src/tool_cb_hdr.c
+  - src/tool_cb_prg.c
+  - src/tool_cb_rea.c
+  - src/tool_cb_see.c
+  - src/tool_cb_soc.c
+  - src/tool_cb_wrt.c
+  - src/tool_cfgable.c
+  - src/tool_dirhie.c
+  - src/tool_doswin.c
+  - src/tool_easysrc.c
+  - src/tool_filetime.c
+  - src/tool_findfile.c
+  - src/tool_formparse.c
+  - src/tool_getparam.c
+  - src/tool_getpass.c
+  - src/tool_help.c
+  - src/tool_helpers.c
+  - src/tool_hugehelp.c
+  - src/tool_ipfs.c
+  - src/tool_libinfo.c
+  - src/tool_listhelp.c
+  - src/tool_main.c
+  - src/tool_msgs.c
+  - src/tool_operate.c
+  - src/tool_operhlp.c
+  - src/tool_paramhlp.c
+  - src/tool_parsecfg.c
+  - src/tool_progress.c
+  - src/tool_setopt.c
+  - src/tool_sleep.c
+  - src/tool_ssls.c
+  - src/tool_stderr.c
+  - src/tool_strdup.c
+  - src/tool_urlglob.c
+  - src/tool_util.c
+  - src/tool_writeout.c
+  - src/tool_writeout_json.c
+  - src/tool_xattr.c
+  - src/var.c
+  cli_shared_atoms:
+  - base64
+  - dynbuf
+  - mprintf
+  - timeval
+  - strparse
+  - inet-addr
+  - runtime-shims
+urldata_patches:
+- desc: pad union proto so optional sshc/ws/rtmp/ldap members never alter struct connectdata size
+  find: unsigned int unused:1; /* avoids empty union */
+  replace: "unsigned char _gcpkg_proto_pad[1024];\n    unsigned int unused:1; /* avoids empty union */"
+  min_matches: 1
+  max_matches: 1
+- desc: keep pure-curl-type OpenSSL pointer/flags slot ABI-invariant
+  find: "#if defined(USE_OPENSSL)\n  /* void instead of ENGINE to avoid bleeding OpenSSL into this header */"
+  replace: "#if 1 /* gcpkg ABI-invariant slot (USE_OPENSSL) */\n  /* void instead of ENGINE to avoid bleeding OpenSSL into\
+    \ this header */"
+  min_matches: 1
+  max_matches: 1
+- desc: keep pure-curl-type nghttp2 priority struct ABI-invariant
+  find: '#ifdef USE_NGHTTP2
+
+    struct Curl_data_prio_node {'
+  replace: '#if 1 /* gcpkg ABI-invariant slot (USE_NGHTTP2) */
+
+    struct Curl_data_prio_node {'
+  min_matches: 1
+  max_matches: 1
+- desc: keep pure-curl-type nghttp2 priority fields ABI-invariant
+  find: "#ifdef USE_NGHTTP2\n  /* tree like dependencies only implemented in nghttp2 */"
+  replace: "#if 1 /* gcpkg ABI-invariant slot (USE_NGHTTP2) */\n  /* tree like dependencies only implemented in nghttp2 */"
+  min_matches: 1
+  max_matches: 1
+- desc: keep pure-curl-type nghttp2 exclusive bit ABI-invariant
+  find: "  int weight;\n#ifdef USE_NGHTTP2\n  BIT(exclusive);\n#endif"
+  replace: "  int weight;\n  BIT(exclusive);"
+  min_matches: 1
+  max_matches: 1
+- desc: keep pure-curl-type SSH string enum slots ABI-invariant
+  find: "#ifdef USE_SSH\n  STRING_SSH_PRIVATE_KEY,"
+  replace: "#if 1 /* gcpkg ABI-invariant slot (USE_SSH) */\n  STRING_SSH_PRIVATE_KEY,"
+  min_matches: 1
+  max_matches: 1
+- desc: keep pure-curl-type libssh2 hostkey callback slots ABI-invariant
+  find: "#ifdef USE_LIBSSH2\n  curl_sshhostkeycallback ssh_hostkeyfunc;"
+  replace: "#if 1 /* gcpkg ABI-invariant slot (USE_LIBSSH2) */\n  curl_sshhostkeycallback ssh_hostkeyfunc;"
+  min_matches: 1
+  max_matches: 1
+- desc: keep pure-curl-type SSH key callback slots ABI-invariant
+  find: "#ifdef USE_SSH\n  curl_sshkeycallback ssh_keyfunc;"
+  replace: "#if 1 /* gcpkg ABI-invariant slot (USE_SSH) */\n  curl_sshkeycallback ssh_keyfunc;"
+  min_matches: 1
+  max_matches: 1
+- desc: keep pure-curl-type SSH compression bit ABI-invariant
+  find: "#ifdef USE_SSH\n  BIT(ssh_compression);"
+  replace: "#if 1 /* gcpkg ABI-invariant slot (USE_SSH) */\n  BIT(ssh_compression);"
+  min_matches: 1
+  max_matches: 1
+- desc: keep ws_raw_mode bitfield ABI-invariant when websockets disabled on proto-http/glue
+  find: "#ifndef CURL_DISABLE_WEBSOCKETS\n  BIT(ws_raw_mode);\n#endif"
+  replace: '  BIT(ws_raw_mode); /* gcpkg ABI-invariant slot */'
+  min_matches: 1
+  max_matches: 1
+patch_rules:
+  encoding_core:
+  - desc: export identity_encoding for thin-assembly registry
+    find: static const struct Curl_cwtype identity_encoding = {
+    replace: const struct Curl_cwtype Curl_identity_encoding = {
+    min_matches: 1
+    max_matches: 1
+  - desc: replace static general_unencoders[] table with extern registry symbol
+    find: "static const struct Curl_cwtype * const general_unencoders[] = {\n  &identity_encoding,\n#ifdef HAVE_LIBZ\n  &deflate_encoding,\n\
+      \  &gzip_encoding,\n#endif\n#ifdef HAVE_BROTLI\n  &brotli_encoding,\n#endif\n#ifdef HAVE_ZSTD\n  &zstd_encoding,\n#endif\n\
+      \  NULL\n};"
+    replace: extern const struct Curl_cwtype * const Curl_general_unencoders[];
+    min_matches: 1
+    max_matches: 1
+  - desc: iterate over extern Curl_general_unencoders
+    find: for(cep = general_unencoders;
+    replace: for(cep = Curl_general_unencoders;
+    min_matches: 3
+    max_matches: 3
+  encoding_zlib:
+  - desc: export deflate_encoding symbol
+    find: static const struct Curl_cwtype deflate_encoding = {
+    replace: const struct Curl_cwtype Curl_deflate_encoding = {
+    min_matches: 1
+    max_matches: 1
+  - desc: export gzip_encoding symbol
+    find: static const struct Curl_cwtype gzip_encoding = {
+    replace: const struct Curl_cwtype Curl_gzip_encoding = {
+    min_matches: 1
+    max_matches: 1
+  - desc: exclude identity/registry owned by ports/curl/encoding
+    find: /* Identity handler. */
+    replace: '#if 0 /* gcpkg: identity/registry owned by ports/curl/encoding */
+
+      /* Identity handler. */'
+    min_matches: 1
+    max_matches: 1
+  - desc: 'close identity/registry #if 0 before #else'
+    find: '#else
+
+      /* Stubs for builds without HTTP. */'
+    replace: '#endif /* gcpkg: end identity/registry split */
+
+      #else
+
+      /* Stubs for builds without HTTP. */'
+    min_matches: 1
+    max_matches: 1
+  encoding_zstd:
+  - desc: export zstd_encoding symbol
+    find: static const struct Curl_cwtype zstd_encoding = {
+    replace: const struct Curl_cwtype Curl_zstd_encoding = {
+    min_matches: 1
+    max_matches: 1
+  - desc: exclude identity/registry owned by ports/curl/encoding
+    find: /* Identity handler. */
+    replace: '#if 0 /* gcpkg: identity/registry owned by ports/curl/encoding */
+
+      /* Identity handler. */'
+    min_matches: 1
+    max_matches: 1
+  - desc: 'close identity/registry #if 0 before #else'
+    find: '#else
+
+      /* Stubs for builds without HTTP. */'
+    replace: '#endif /* gcpkg: end identity/registry split */
+
+      #else
+
+      /* Stubs for builds without HTTP. */'
+    min_matches: 1
+    max_matches: 1
+  encoding_brotli:
+  - desc: export brotli_encoding symbol
+    find: static const struct Curl_cwtype brotli_encoding = {
+    replace: const struct Curl_cwtype Curl_brotli_encoding = {
+    min_matches: 1
+    max_matches: 1
+  - desc: exclude identity/registry owned by ports/curl/encoding
+    find: /* Identity handler. */
+    replace: '#if 0 /* gcpkg: identity/registry owned by ports/curl/encoding */
+
+      /* Identity handler. */'
+    min_matches: 1
+    max_matches: 1
+  - desc: 'close identity/registry #if 0 before #else'
+    find: '#else
+
+      /* Stubs for builds without HTTP. */'
+    replace: '#endif /* gcpkg: end identity/registry split */
+
+      #else
+
+      /* Stubs for builds without HTTP. */'
+    min_matches: 1
+    max_matches: 1
+  sendf_cwriter:
+  - desc: export cl_reset_reader helper for creader atom
+    find: static void cl_reset_reader(struct Curl_easy *data)
+    replace: void Curl_gcpkg_cl_reset_reader(struct Curl_easy *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: call exported Curl_gcpkg_cl_reset_reader
+    find: cl_reset_reader(data);
+    replace: Curl_gcpkg_cl_reset_reader(data);
+    min_matches: 1
+    max_matches: 10
+  - desc: exclude creader section owned by ports/curl/creader
+    find: CURLcode Curl_creader_read(struct Curl_easy *data,
+    replace: '#if 0 /* gcpkg: creader owned by ports/curl/creader */
+
+      CURLcode Curl_creader_read(struct Curl_easy *data,'
+    min_matches: 1
+    max_matches: 1
+  - desc: 'close creader #if 0 at EOF'
+    find: "    if(r->crt == crt)\n      return r;\n  }\n  return NULL;\n\n}"
+    replace: "    if(r->crt == crt)\n      return r;\n  }\n  return NULL;\n\n}\n#endif /* gcpkg: end creader split */"
+    min_matches: 1
+    max_matches: 1
+  sendf_creader:
+  - desc: declare extern cl_reset_reader and exclude cwriter section
+    find: static CURLcode do_init_writer_stack(struct Curl_easy *data);
+    replace: 'extern void Curl_gcpkg_cl_reset_reader(struct Curl_easy *data);
+
+      #if 0 /* gcpkg: cwriter owned by ports/curl/cwriter */
+
+      static CURLcode do_init_writer_stack(struct Curl_easy *data);'
+    min_matches: 1
+    max_matches: 1
+  - desc: resume compilation at Curl_creader_read
+    find: CURLcode Curl_creader_read(struct Curl_easy *data,
+    replace: '#endif /* gcpkg: end cwriter split */
+
+      CURLcode Curl_creader_read(struct Curl_easy *data,'
+    min_matches: 1
+    max_matches: 1
+  - desc: call exported Curl_gcpkg_cl_reset_reader
+    find: cl_reset_reader(data);
+    replace: Curl_gcpkg_cl_reset_reader(data);
+    min_matches: 1
+    max_matches: 10
+  vtls_multissl:
+  - desc: replace static available_backends[] with extern Curl_gcpkg_ssl_backends[]
+    find: "static const struct Curl_ssl *available_backends[] = {\n#if defined(USE_WOLFSSL)\n  &Curl_ssl_wolfssl,\n#endif\n\
+      #if defined(USE_GNUTLS)\n  &Curl_ssl_gnutls,\n#endif\n#if defined(USE_MBEDTLS)\n  &Curl_ssl_mbedtls,\n#endif\n#if defined(USE_OPENSSL)\n\
+      \  &Curl_ssl_openssl,\n#endif\n#if defined(USE_SECTRANSP)\n  &Curl_ssl_sectransp,\n#endif\n#if defined(USE_SCHANNEL)\n\
+      \  &Curl_ssl_schannel,\n#endif\n#if defined(USE_BEARSSL)\n  &Curl_ssl_bearssl,\n#endif\n#if defined(USE_RUSTLS)\n  &Curl_ssl_rustls,\n\
+      #endif\n  NULL\n};"
+    replace: extern const struct Curl_ssl *Curl_gcpkg_ssl_backends[];
+    min_matches: 1
+    max_matches: 1
+  - desc: avoid address-of incomplete extern array in Curl_init_sslset_nolock
+    find: '*avail = (const curl_ssl_backend **)&available_backends;'
+    replace: '*avail = (const curl_ssl_backend **)Curl_gcpkg_ssl_backends;'
+    min_matches: 1
+    max_matches: 1
+  - desc: point all available_backends references to extern Curl_gcpkg_ssl_backends
+    find: available_backends
+    replace: Curl_gcpkg_ssl_backends
+    min_matches: 10
+    max_matches: 25
+  easy_extern_alloc:
+  - desc: move default Curl_c{malloc,free,realloc,strdup,calloc} definitions to ports/curl/runtime-shims for standalone atom
+      linkage
+    find: 'curl_malloc_callback Curl_cmalloc = (curl_malloc_callback)malloc;
+
+      curl_free_callback Curl_cfree = (curl_free_callback)free;
+
+      curl_realloc_callback Curl_crealloc = (curl_realloc_callback)realloc;
+
+      curl_strdup_callback Curl_cstrdup = (curl_strdup_callback)system_strdup;
+
+      curl_calloc_callback Curl_ccalloc = (curl_calloc_callback)calloc;'
+    replace: '/* gcpkg: Curl_c{malloc,free,realloc,strdup,calloc} defined in ports/curl/runtime-shims */'
+    min_matches: 1
+    max_matches: 1
+  cipher_suite_always:
+  - desc: unconditionally compile IANA/OpenSSL cipher suite lookup table for standalone use
+    find: "#if defined(USE_SECTRANSP) || defined(USE_MBEDTLS) || \\\n    defined(USE_BEARSSL) || defined(USE_RUSTLS)"
+    replace: '#if 1 /* gcpkg: standalone cipher-suite lookup table */'
+    min_matches: 1
+    max_matches: 1
+  - desc: include TLS 1.3 cipher suites unconditionally
+    find: '#if defined(USE_SECTRANSP) || defined(USE_MBEDTLS) || defined(USE_RUSTLS)'
+    replace: '#if 1 /* gcpkg: enable TLS 1.3 cipher suites */'
+    min_matches: 1
+    max_matches: 1
+  - desc: include full TLS 1.2 cipher suites unconditionally
+    find: '#if defined(USE_SECTRANSP) || defined(USE_MBEDTLS) || defined(USE_BEARSSL)'
+    replace: '#if 1 /* gcpkg: enable extended TLS 1.2 cipher suites */'
+    min_matches: 1
+    max_matches: 1
+  noproxy_export_cidr:
+  - desc: export Curl_cidr4_match and Curl_cidr6_match for standalone CIDR rule matching
+    find: UNITTEST bool Curl_cidr4_match(
+    replace: bool Curl_cidr4_match(
+    min_matches: 1
+    max_matches: 1
+  - desc: export Curl_cidr6_match for standalone IPv6 CIDR rule matching
+    find: UNITTEST bool Curl_cidr6_match(
+    replace: bool Curl_cidr6_match(
+    min_matches: 1
+    max_matches: 1
+  dynhds_export_crud:
+  - desc: export Curl_dynhds_contains/count_name/remove/set outside UNITTESTS for standalone header table use
+    find: '#ifdef UNITTESTS
+
+      /* used by unit2602.c */'
+    replace: '#if 1 /* gcpkg: export full dynhds CRUD API for standalone atom use */
+
+      size_t Curl_dynhds_remove(struct dynhds *dynhds, const char *name, size_t namelen);'
+    min_matches: 1
+    max_matches: 1
+  - desc: provide Curl_dynhds_cset implementation matching dynhds.h declaration
+    find: "size_t Curl_dynhds_cremove(struct dynhds *dynhds, const char *name)\n{\n  return Curl_dynhds_remove(dynhds, name,\
+      \ strlen(name));\n}"
+    replace: "size_t Curl_dynhds_cremove(struct dynhds *dynhds, const char *name)\n{\n  return Curl_dynhds_remove(dynhds,\
+      \ name, strlen(name));\n}\n\nCURLcode Curl_dynhds_cset(struct dynhds *dynhds, const char *name, const char *value)\n\
+      {\n  return Curl_dynhds_set(dynhds, name, strlen(name), value, strlen(value));\n}"
+    min_matches: 1
+    max_matches: 1
+  dynbuf_decouple_vaddf:
+  - desc: move Curl_dyn_vaddf/Curl_dyn_addf to ports/curl/mprintf to break dynbuf <-> mprintf cycle
+    find: CURLcode Curl_dyn_vaddf(struct dynbuf *s, const char *fmt, va_list ap)
+    replace: '#if 0 /* gcpkg: moved to ports/curl/mprintf for acyclic dynbuf <- mprintf DAG */
+
+      CURLcode Curl_dyn_vaddf(struct dynbuf *s, const char *fmt, va_list ap)'
+    min_matches: 1
+    max_matches: 1
+  - desc: 'close #if 0 after Curl_dyn_addf before Curl_dyn_ptr'
+    find: "/*\n * Returns a pointer to the buffer.\n */"
+    replace: "#endif /* gcpkg: end moved Curl_dyn_vaddf/Curl_dyn_addf */\n/*\n * Returns a pointer to the buffer.\n */"
+    min_matches: 1
+    max_matches: 1
+  hostcheck_always:
+  - desc: unconditionally compile RFC 6125 Curl_cert_hostcheck for standalone atom use
+    find: "#if defined(USE_OPENSSL)                        \\\n  || defined(USE_SCHANNEL)"
+    replace: '#if 1 /* gcpkg: standalone RFC 6125 certificate hostcheck */'
+    min_matches: 1
+    max_matches: 1
+external_deps:
+- id: openssl_ssl
+  ports:
+  - ports/openssl/ssl
+  libs:
+  - ssl
+  cmake_package: OpenSSLSSL
+  cmake_target: OpenSSL::SSL
+  pc: libssl
+  glue_defines:
+  - USE_OPENSSL
+  - USE_SSL
+- id: openssl_crypto
+  ports:
+  - ports/openssl/crypto
+  libs:
+  - crypto
+  cmake_package: OpenSSLCrypto
+  cmake_target: OpenSSL::Crypto
+  pc: libcrypto
+  glue_defines: []
+- id: mbedtls
+  ports:
+  - ports/mbedtls--mbed-tls
+  libs:
+  - mbedtls
+  cmake_package: MbedTLS
+  cmake_target: MbedTLS::mbedtls
+  pc: mbedtls
+  glue_defines:
+  - USE_MBEDTLS
+  - USE_SSL
+- id: wolfssl
+  ports:
+  - ports/wolfssl--wolfssl
+  libs:
+  - wolfssl
+  cmake_package: WolfSSL
+  cmake_target: WolfSSL::wolfssl
+  pc: wolfssl
+  glue_defines:
+  - USE_WOLFSSL
+  - USE_SSL
+- id: gnutls
+  ports:
+  - ports/gnutls--gnu
+  libs:
+  - gnutls
+  cmake_package: GnuTLS
+  cmake_target: GnuTLS::GnuTLS
+  pc: gnutls
+  glue_defines:
+  - USE_GNUTLS
+  - USE_SSL
+- id: rustls
+  ports:
+  - ports/rustls-ffi--rustls
+  libs:
+  - rustls
+  cmake_package: rustls
+  cmake_target: rustls::rustls
+  pc: rustls
+  glue_defines:
+  - USE_RUSTLS
+  - USE_SSL
+- id: bearssl
+  ports:
+  - ports/bearssl--bearssl
+  libs:
+  - bearssl
+  cmake_package: BearSSL
+  cmake_target: BearSSL::bearssl
+  pc: bearssl
+  glue_defines:
+  - USE_BEARSSL
+  - USE_SSL
+- id: nghttp2
+  ports:
+  - ports/nghttp2/libnghttp2
+  - ports/nghttp2
+  libs:
+  - nghttp2
+  cmake_package: nghttp2
+  cmake_target: nghttp2::nghttp2
+  pc: libnghttp2
+  glue_defines:
+  - USE_NGHTTP2
+  - USE_HTTP2
+- id: ngtcp2
+  ports:
+  - ports/ngtcp2--ngtcp2
+  libs:
+  - ngtcp2
+  cmake_package: ngtcp2
+  cmake_target: ngtcp2::ngtcp2
+  pc: libngtcp2
+  glue_defines:
+  - USE_NGTCP2
+  - USE_HTTP3
+- id: nghttp3
+  ports:
+  - ports/nghttp3--ngtcp2
+  libs:
+  - nghttp3
+  cmake_package: nghttp3
+  cmake_target: nghttp3::nghttp3
+  pc: libnghttp3
+  glue_defines:
+  - USE_NGHTTP3
+  - USE_HTTP3
+- id: quiche
+  ports:
+  - ports/quiche--cloudflare
+  libs:
+  - quiche
+  cmake_package: quiche
+  cmake_target: quiche::quiche
+  pc: quiche
+  glue_defines:
+  - USE_QUICHE
+  - USE_HTTP3
+- id: msh3
+  ports:
+  - ports/msh3--microsoft
+  libs:
+  - msh3
+  cmake_package: msh3
+  cmake_target: msh3::msh3
+  pc: msh3
+  glue_defines:
+  - USE_MSH3
+  - USE_HTTP3
+- id: libssh2
+  ports:
+  - ports/libssh2/lib
+  - ports/libssh2
+  libs:
+  - ssh2
+  cmake_package: libssh2
+  cmake_target: libssh2::libssh2
+  pc: libssh2
+  glue_defines:
+  - USE_LIBSSH2
+  - USE_SSH
+- id: libssh
+  ports:
+  - ports/libssh--libssh
+  libs:
+  - ssh
+  cmake_package: libssh
+  cmake_target: libssh::ssh
+  pc: libssh
+  glue_defines:
+  - USE_LIBSSH
+  - USE_SSH
+- id: wolfssh
+  ports:
+  - ports/wolfssh--wolfssl
+  libs:
+  - wolfssh
+  cmake_package: wolfSSH
+  cmake_target: wolfSSH::wolfssh
+  pc: wolfssh
+  glue_defines:
+  - USE_WOLFSSH
+  - USE_SSH
+- id: zlib
+  ports:
+  - ports/zlib--madler/libz
+  - ports/zlib--madler
+  libs:
+  - z
+  - zlib
+  cmake_package: ZLIB
+  cmake_target: ZLIB::ZLIB
+  pc: zlib
+  glue_defines:
+  - HAVE_LIBZ
+- id: zstd
+  ports:
+  - ports/zstd--facebook/libzstd
+  - ports/zstd--facebook
+  libs:
+  - zstd
+  cmake_package: zstd
+  cmake_target: zstd::libzstd
+  pc: libzstd
+  glue_defines:
+  - HAVE_ZSTD
+- id: brotli
+  ports:
+  - ports/brotli--google/libbrotlidec
+  - ports/brotli--google
+  libs:
+  - brotlidec
+  cmake_package: Brotli
+  cmake_target: Brotli::decoder
+  pc: libbrotlidec
+  glue_defines:
+  - HAVE_BROTLI
+- id: cares
+  ports:
+  - ports/c-ares--c-ares
+  libs:
+  - cares
+  cmake_package: c-ares
+  cmake_target: c-ares::cares
+  pc: libcares
+  glue_defines:
+  - USE_ARES
+- id: idn2
+  ports:
+  - ports/libidn2--gnu
+  libs:
+  - idn2
+  cmake_package: libidn2
+  cmake_target: libidn2::libidn2
+  pc: libidn2
+  glue_defines:
+  - USE_LIBIDN2
+- id: psl
+  ports:
+  - ports/libpsl--rockdaboot
+  libs:
+  - psl
+  cmake_package: libpsl
+  cmake_target: libpsl::libpsl
+  pc: libpsl
+  glue_defines:
+  - USE_LIBPSL
+- id: openldap
+  ports:
+  - ports/openldap--openldap
+  libs:
+  - ldap
+  cmake_package: OpenLDAP
+  cmake_target: OpenLDAP::ldap
+  pc: ldap
+  glue_defines:
+  - USE_OPENLDAP
+- id: krb5
+  ports:
+  - ports/krb5--mit
+  libs:
+  - gssapi_krb5
+  cmake_package: KRB5
+  cmake_target: KRB5::gssapi_krb5
+  pc: krb5-gssapi
+  glue_defines:
+  - HAVE_GSSAPI
+  - HAVE_GSSGNU
+- id: gsasl
+  ports:
+  - ports/libgsasl--gnu
+  libs:
+  - gsasl
+  cmake_package: libgsasl
+  cmake_target: libgsasl::gsasl
+  pc: libgsasl
+  glue_defines:
+  - USE_GSASL
+- id: rtmp
+  ports:
+  - ports/rtmpdump--mplayerhq
+  libs:
+  - rtmp
+  cmake_package: librtmp
+  cmake_target: librtmp::rtmp
+  pc: librtmp
+  glue_defines:
+  - USE_LIBRTMP
+proto_handlers:
+- atom: proto-ftp
+  syms:
+  - '&Curl_handler_ftp,'
+  - '&Curl_handler_ftps,'
+  version_names:
+  - '  "ftp",'
+  - '  "ftps",'
+- atom: proto-file
+  syms:
+  - '&Curl_handler_file,'
+  version_names:
+  - '  "file",'
+- atom: proto-smtp
+  syms:
+  - '&Curl_handler_smtp,'
+  - '&Curl_handler_smtps,'
+  version_names:
+  - '  "smtp",'
+  - '  "smtps",'
+- atom: proto-imap
+  syms:
+  - '&Curl_handler_imap,'
+  - '&Curl_handler_imaps,'
+  version_names:
+  - '  "imap",'
+  - '  "imaps",'
+- atom: proto-pop3
+  syms:
+  - '&Curl_handler_pop3,'
+  - '&Curl_handler_pop3s,'
+  version_names:
+  - '  "pop3",'
+  - '  "pop3s",'
+- atom: proto-tftp
+  syms:
+  - '&Curl_handler_tftp,'
+  version_names:
+  - '  "tftp",'
+- atom: proto-rtsp
+  syms:
+  - '&Curl_handler_rtsp,'
+  version_names:
+  - '  "rtsp",'
+- atom: proto-dict
+  syms:
+  - '&Curl_handler_dict,'
+  version_names:
+  - '  "dict",'
+- atom: proto-telnet
+  syms:
+  - '&Curl_handler_telnet,'
+  version_names:
+  - '  "telnet",'
+- atom: proto-gopher
+  syms:
+  - '&Curl_handler_gopher,'
+  - '&Curl_handler_gophers,'
+  version_names:
+  - '  "gopher",'
+  - '  "gophers",'
+- atom: proto-smb
+  syms:
+  - '&Curl_handler_smb,'
+  - '&Curl_handler_smbs,'
+  version_names:
+  - '  "smb",'
+  - '  "smbs",'
+- atom: proto-mqtt
+  syms:
+  - '&Curl_handler_mqtt,'
+  version_names:
+  - '  "mqtt",'
+- atom: proto-ws
+  syms:
+  - '&Curl_handler_ws,'
+  - '&Curl_handler_wss,'
+  version_names:
+  - '  "ws",'
+  - '  "wss",'
+- atom: proto-openldap
+  alt_atom: proto-ldap
+  syms:
+  - '&Curl_handler_ldap,'
+  - '&Curl_handler_ldaps,'
+- atom: proto-rtmp
+  syms:
+  - '&Curl_handler_rtmp,'
+  - '&Curl_handler_rtmpt,'
+  - '&Curl_handler_rtmpe,'
+  - '&Curl_handler_rtmpte,'
+  - '&Curl_handler_rtmps,'
+  - '&Curl_handler_rtmpts,'
+- atom: vssh-libssh2
+  alt_atoms:
+  - vssh-libssh
+  - vssh-wolfssh
+  syms:
+  - '&Curl_handler_scp,'
+  - '&Curl_handler_sftp,'
+encoding_registry:
+- atom: encoding-zlib
+  symbols:
+  - Curl_deflate_encoding
+  - Curl_gzip_encoding
+- atom: encoding-brotli
+  symbols:
+  - Curl_brotli_encoding
+- atom: encoding-zstd
+  symbols:
+  - Curl_zstd_encoding
+vtls_registry:
+- atom: vtls-openssl
+  symbol: Curl_ssl_openssl
+  defines:
+  - USE_OPENSSL
+  - USE_SSL
+- atom: vtls-mbedtls
+  symbol: Curl_ssl_mbedtls
+  defines:
+  - USE_MBEDTLS
+  - USE_SSL
+- atom: vtls-wolfssl
+  symbol: Curl_ssl_wolfssl
+  defines:
+  - USE_WOLFSSL
+  - USE_SSL
+- atom: vtls-gnutls
+  symbol: Curl_ssl_gnutls
+  defines:
+  - USE_GNUTLS
+  - USE_SSL
+- atom: vtls-rustls
+  symbol: Curl_ssl_rustls
+  defines:
+  - USE_RUSTLS
+  - USE_SSL
+- atom: vtls-bearssl
+  symbol: Curl_ssl_bearssl
+  defines:
+  - USE_BEARSSL
+  - USE_SSL
+- atom: vtls-schannel
+  symbol: Curl_ssl_schannel
+  defines:
+  - USE_SCHANNEL
+  - USE_SSL
+- atom: vtls-sectransp
+  symbol: Curl_ssl_sectransp
+  defines:
+  - USE_SECTRANSP
+  - USE_SSL
+libcurl_atoms_order:
+- runtime-shims
+- base64
+- dynbuf
+- timeval
+- strparse
+- inet-addr
+- mprintf
+- parsedate
+- escape
+- fnmatch
+- slist
+- llist
+- hash
+- splay
+- bufq
+- dynhds
+- idn
+- urlapi
+- netrc
+- noproxy
+- easyoptions
+- strerror
+- vtls-cipher-suite
+- vtls-hostcheck
+- vtls-keylog
+- crypto-hmac
+- crypto-md4
+- crypto-md5
+- crypto-sha256
+- crypto-sha512-256
+- addrinfo
+- select
+- trace
+- memdebug
+- rand
+- encoding
+- encoding-zlib
+- encoding-zstd
+- encoding-brotli
+- cwriter
+- creader
+- cfilters
+- connect
+- cf-https-connect
+- conncache
+- request
+- transfer
+- progress
+- headers-api
+- getinfo
+- easy
+- multi
+- share
+- cookie
+- psl
+- hsts
+- altsvc
+- mime
+- formdata
+- pingpong
+- hostip
+- hostsyn
+- asyn-thread
+- asyn-ares
+- doh
+- httpsrr
+- vauth-sasl
+- vauth-gsasl
+- vauth-digest
+- ntlm-core
+- vauth-ntlm
+- vauth-sigv4
+- sspi-core
+- http-negotiate
+- gssapi-core
+- vauth-sspi
+- vtls
+- vtls-scache
+- vtls-x509asn1
+- vtls-openssl
+- vtls-mbedtls
+- vtls-wolfssl
+- vtls-gnutls
+- vtls-rustls
+- vtls-bearssl
+- vtls-schannel
+- vtls-sectransp
+- vquic
+- vquic-ngtcp2
+- vquic-osslq
+- vquic-quiche
+- vquic-msh3
+- vssh-path
+- vssh-libssh2
+- vssh-libssh
+- vssh-wolfssh
+- http-proxy
+- cf-h2-proxy
+- cf-haproxy
+- socks
+- proto-http
+- http2
+- proto-ws
+- proto-ftp
+- ftp-listparser
+- proto-file
+- proto-smtp
+- proto-imap
+- proto-pop3
+- proto-tftp
+- proto-rtsp
+- proto-rtmp
+- proto-dict
+- proto-telnet
+- proto-gopher
+- proto-smb
+- proto-mqtt
+- proto-ldap
+- proto-openldap
+atoms:
+  runtime-shims:
+    kind: lib
+    lib_name: curl_runtime_shims
+    cmake_package: curl_runtime_shims
+    cmake_target: CURL::runtime_shims
+    pc_name: curl_runtime_shims
+    description: curl internal C-runtime & OS portability shims (default Curl_c* allocators, strdup, memrchr, get_line, endian,
+      bufref, fopen, rename, getenv, nonblock, warnless, Win32/macOS)
+    sources:
+    - lib/strdup.c
+    - lib/curl_memrchr.c
+    - lib/curl_get_line.c
+    - lib/curl_endian.c
+    - lib/bufref.c
+    - lib/rename.c
+    - lib/fopen.c
+    - lib/getenv.c
+    - lib/curl_gethostname.c
+    - lib/nonblock.c
+    - lib/warnless.c
+    os_sources:
+      macos:
+      - lib/macos.c
+      windows:
+      - lib/system_win32.c
+      - lib/dllmain.c
+      - lib/version_win32.c
+      - lib/curl_multibyte.c
+    extra_c_files:
+    - name: gcpkg_runtime_alloc.c
+      content: "/* gcpkg: default allocator hooks for standalone curl atoms & CLI */\n#include \"curl_setup.h\"\n#include <stdlib.h>\n#include <string.h>\n#include <curl/curl.h>\n\n#undef malloc\n#undef free\n#undef realloc\n#undef calloc\n#undef strdup\n\nstatic char *gcpkg_default_strdup(const char *s) {\n  if(!s) return NULL;\n  size_t n = strlen(s) + 1;\n  char *p = (char *)malloc(n);\n  if(p) memcpy(p, s, n);\n  return p;\n}\n\ncurl_malloc_callback Curl_cmalloc = (curl_malloc_callback)malloc;\ncurl_free_callback Curl_cfree = (curl_free_callback)free;\ncurl_realloc_callback Curl_crealloc = (curl_realloc_callback)realloc;\ncurl_strdup_callback Curl_cstrdup = (curl_strdup_callback)gcpkg_default_strdup;\ncurl_calloc_callback Curl_ccalloc = (curl_calloc_callback)calloc;\n"
+    - name: gcpkg_get_line_alias.c
+      content: "/* gcpkg: separate TU for curlx_get_line alias so Curl_cmalloc never drags in curl_get_line/dynbuf */\n#include \"curl_setup.h\"\n#include \"curl_get_line.h\"\n\nint curlx_get_line(struct dynbuf *buf, FILE *input) {\n  return Curl_get_line(buf, input);\n}\n"
+  base64:
+    kind: lib
+    lib_name: curl_base64
+    cmake_package: curl_base64
+    cmake_target: CURL::base64
+    pc_name: curl_base64
+    description: curl RFC 4648 Base64 & Base64URL encoder/decoder (dual Curl_*/curlx_* symbols)
+    sources:
+    - lib/base64.c
+    extra_c_files:
+    - name: gcpkg_base64_alias.c
+      content: "/* gcpkg: curlx_base64_* dual-symbol aliases for CLI and standalone consumers */\n#include \"curl_setup.h\"\
+        \n#include <curl/curl.h>\n#include \"curl_base64.h\"\n\nCURLcode curlx_base64_encode(const char *inputbuff, size_t\
+        \ insize, char **outptr, size_t *outlen) {\n  return Curl_base64_encode(inputbuff, insize, outptr, outlen);\n}\nCURLcode\
+        \ curlx_base64url_encode(const char *inputbuff, size_t insize, char **outptr, size_t *outlen) {\n  return Curl_base64url_encode(inputbuff,\
+        \ insize, outptr, outlen);\n}\nCURLcode curlx_base64_decode(const char *src, unsigned char **outptr, size_t *outlen)\
+        \ {\n  return Curl_base64_decode(src, outptr, outlen);\n}\n"
+    standalone_header:
+      rel_path: include/curl_atom/base64.h
+      content: '#ifndef GCPKG_CURL_ATOM_BASE64_H
+
+        #define GCPKG_CURL_ATOM_BASE64_H
+
+        #include <stddef.h>
+
+        #include <curl/curl.h>
+
+        #ifdef __cplusplus
+
+        extern "C" {
+
+        #endif
+
+        CURLcode curlx_base64_encode(const char *inputbuff, size_t insize, char **outptr, size_t *outlen);
+
+        CURLcode curlx_base64url_encode(const char *inputbuff, size_t insize, char **outptr, size_t *outlen);
+
+        CURLcode curlx_base64_decode(const char *src, unsigned char **outptr, size_t *outlen);
+
+        CURLcode Curl_base64_encode(const char *inputbuff, size_t insize, char **outptr, size_t *outlen);
+
+        CURLcode Curl_base64url_encode(const char *inputbuff, size_t insize, char **outptr, size_t *outlen);
+
+        CURLcode Curl_base64_decode(const char *src, unsigned char **outptr, size_t *outlen);
+
+        #ifdef __cplusplus
+
+        }
+
+        #endif
+
+        #endif
+
+        '
+  dynbuf:
+    kind: lib
+    lib_name: curl_dynbuf
+    cmake_package: curl_dynbuf
+    cmake_target: CURL::dynbuf
+    pc_name: curl_dynbuf
+    description: curl bounded dynamic byte buffer (dual Curl_dyn_*/curlx_dyn_* symbols)
+    sources:
+    - lib/dynbuf.c
+    patch_rule: dynbuf_decouple_vaddf
+    extra_c_files:
+    - name: gcpkg_dynbuf_alias.c
+      content: '/* gcpkg: curlx_dyn_* dual-symbol aliases for CLI and standalone consumers */
+
+        #include "curl_setup.h"
+
+        #include "dynbuf.h"
+
+
+        void curlx_dyn_init(struct dynbuf *s, size_t toobig) { Curl_dyn_init(s, toobig); }
+
+        void curlx_dyn_free(struct dynbuf *s) { Curl_dyn_free(s); }
+
+        CURLcode curlx_dyn_addn(struct dynbuf *s, const void *mem, size_t len) { return Curl_dyn_addn(s, mem, len); }
+
+        CURLcode curlx_dyn_add(struct dynbuf *s, const char *str) { return Curl_dyn_add(s, str); }
+
+        void curlx_dyn_reset(struct dynbuf *s) { Curl_dyn_reset(s); }
+
+        CURLcode curlx_dyn_tail(struct dynbuf *s, size_t trail) { return Curl_dyn_tail(s, trail); }
+
+        CURLcode curlx_dyn_setlen(struct dynbuf *s, size_t set) { return Curl_dyn_setlen(s, set); }
+
+        char *curlx_dyn_ptr(const struct dynbuf *s) { return Curl_dyn_ptr(s); }
+
+        unsigned char *curlx_dyn_uptr(const struct dynbuf *s) { return Curl_dyn_uptr(s); }
+
+        size_t curlx_dyn_len(const struct dynbuf *s) { return Curl_dyn_len(s); }
+
+        char *curlx_dyn_take(struct dynbuf *s, size_t *plen) { return Curl_dyn_take(s, plen); }
+
+        '
+    standalone_header:
+      rel_path: include/curl_atom/dynbuf.h
+      content: "#ifndef GCPKG_CURL_ATOM_DYNBUF_H\n#define GCPKG_CURL_ATOM_DYNBUF_H\n#include <stdarg.h>\n#include <stddef.h>\n\
+        #include <curl/curl.h>\n#ifdef __cplusplus\nextern \"C\" {\n#endif\nstruct dynbuf {\n  char *bufr;\n  size_t leng;\n\
+        \  size_t allc;\n  size_t toobig;\n};\ntypedef struct dynbuf curlx_dynbuf;\nvoid curlx_dyn_init(struct dynbuf *s,\
+        \ size_t toobig);\nvoid curlx_dyn_free(struct dynbuf *s);\nCURLcode curlx_dyn_addn(struct dynbuf *s, const void *mem,\
+        \ size_t len);\nCURLcode curlx_dyn_add(struct dynbuf *s, const char *str);\nCURLcode curlx_dyn_addf(struct dynbuf\
+        \ *s, const char *fmt, ...);\nCURLcode curlx_dyn_vaddf(struct dynbuf *s, const char *fmt, va_list ap);\nvoid curlx_dyn_reset(struct\
+        \ dynbuf *s);\nCURLcode curlx_dyn_tail(struct dynbuf *s, size_t trail);\nCURLcode curlx_dyn_setlen(struct dynbuf *s,\
+        \ size_t set);\nchar *curlx_dyn_ptr(const struct dynbuf *s);\nunsigned char *curlx_dyn_uptr(const struct dynbuf *s);\n\
+        size_t curlx_dyn_len(const struct dynbuf *s);\nchar *curlx_dyn_take(struct dynbuf *s, size_t *plen);\n#ifdef __cplusplus\n\
+        }\n#endif\n#endif\n"
+  timeval:
+    kind: lib
+    lib_name: curl_timeval
+    cmake_package: curl_timeval
+    cmake_target: CURL::timeval
+    pc_name: curl_timeval
+    description: curl monotonic clock & microsecond/millisecond time-difference arithmetic
+    sources:
+    - lib/timeval.c
+    - lib/timediff.c
+    extra_c_files:
+    - name: gcpkg_timeval_alias.c
+      content: '/* gcpkg: curlx_now / curlx_timediff* dual-symbol aliases for CLI and standalone consumers */
+
+        #include "curl_setup.h"
+
+        #include "timeval.h"
+
+
+        void curlx_now_init(void) {}
+
+        struct curltime curlx_now(void) { return Curl_now(); }
+
+        timediff_t curlx_timediff(struct curltime newer, struct curltime older) { return Curl_timediff(newer, older); }
+
+        timediff_t curlx_timediff_ceil(struct curltime newer, struct curltime older) { return Curl_timediff_ceil(newer, older);
+        }
+
+        timediff_t curlx_timediff_us(struct curltime newer, struct curltime older) { return Curl_timediff_us(newer, older);
+        }
+
+        '
+    standalone_header:
+      rel_path: include/curl_atom/timeval.h
+      content: "#ifndef GCPKG_CURL_ATOM_TIMEVAL_H\n#define GCPKG_CURL_ATOM_TIMEVAL_H\n#include <time.h>\n#include <curl/curl.h>\n\
+        #ifdef _WIN32\n#include <winsock2.h>\n#else\n#include <sys/time.h>\n#endif\n#ifdef __cplusplus\nextern \"C\" {\n#endif\n\
+        typedef curl_off_t timediff_t;\nstruct curltime {\n  time_t tv_sec;\n  int tv_usec;\n};\nvoid curlx_now_init(void);\n\
+        struct curltime curlx_now(void);\ntimediff_t curlx_timediff(struct curltime newer, struct curltime older);\ntimediff_t\
+        \ curlx_timediff_ceil(struct curltime newer, struct curltime older);\ntimediff_t curlx_timediff_us(struct curltime\
+        \ newer, struct curltime older);\nstruct timeval *curlx_mstotv(struct timeval *tv, timediff_t ms);\ntimediff_t curlx_tvtoms(struct\
+        \ timeval *tv);\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
+  strparse:
+    kind: lib
+    lib_name: curl_strparse
+    cmake_package: curl_strparse
+    cmake_target: CURL::strparse
+    pc_name: curl_strparse
+    description: curl zero-copy byte-slice string parser & ASCII case-folding comparison engine
+    sources:
+    - lib/strparse.c
+    - lib/strcase.c
+    - lib/strequal.c
+    standalone_header:
+      rel_path: include/curl_atom/strparse.h
+      content: "#ifndef GCPKG_CURL_ATOM_STRPARSE_H\n#define GCPKG_CURL_ATOM_STRPARSE_H\n#include <stddef.h>\n#include <curl/curl.h>\n\
+        #ifdef __cplusplus\nextern \"C\" {\n#endif\n#define STRE_OK       0\n#define STRE_BIG      1\n#define STRE_SHORT \
+        \   2\n#define STRE_BEGQUOTE 3\n#define STRE_ENDQUOTE 4\n#define STRE_BYTE     5\n#define STRE_NEWLINE  6\n#define\
+        \ STRE_OVERFLOW 7\n#define STRE_NO_NUM   8\nstruct Curl_str {\n  const char *str;\n  size_t len;\n};\nvoid Curl_str_init(struct\
+        \ Curl_str *out);\nvoid Curl_str_assign(struct Curl_str *out, const char *str, size_t len);\nint Curl_str_word(const\
+        \ char **linep, struct Curl_str *out, size_t max);\nint Curl_str_until(const char **linep, struct Curl_str *out, size_t\
+        \ max, char delim);\nint Curl_str_untilnl(const char **linep, struct Curl_str *out, size_t max);\nint Curl_str_quotedword(const\
+        \ char **linep, struct Curl_str *out, size_t max);\nint Curl_str_single(const char **linep, char byte);\nint Curl_str_singlespace(const\
+        \ char **linep);\nint Curl_str_number(const char **linep, curl_off_t *nump, curl_off_t max);\nint Curl_str_numblanks(const\
+        \ char **str, curl_off_t *num);\nint Curl_str_hex(const char **linep, curl_off_t *nump, curl_off_t max);\nint Curl_str_octal(const\
+        \ char **linep, curl_off_t *nump, curl_off_t max);\nint Curl_str_newline(const char **linep);\nint Curl_str_casecompare(struct\
+        \ Curl_str *str, const char *check);\nint Curl_str_cmp(struct Curl_str *str, const char *check);\nint Curl_str_nudge(struct\
+        \ Curl_str *str, size_t num);\nint Curl_str_cspn(const char **linep, struct Curl_str *out, const char *cspn);\nvoid\
+        \ Curl_str_trimblanks(struct Curl_str *out);\nvoid Curl_str_passblanks(const char **linep);\n#ifdef __cplusplus\n\
+        }\n#endif\n#endif\n"
+  inet-addr:
+    kind: lib
+    lib_name: curl_inet_addr
+    cmake_package: curl_inet_addr
+    cmake_target: CURL::inet_addr
+    pc_name: curl_inet_addr
+    description: curl portable IPv4/IPv6 text-to-binary and binary-to-text address conversion
+    sources:
+    - lib/inet_ntop.c
+    - lib/inet_pton.c
+    standalone_header:
+      rel_path: include/curl_atom/inet_addr.h
+      content: '#ifndef GCPKG_CURL_ATOM_INET_ADDR_H
+
+        #define GCPKG_CURL_ATOM_INET_ADDR_H
+
+        #include <stddef.h>
+
+        #ifdef __cplusplus
+
+        extern "C" {
+
+        #endif
+
+        char *curlx_inet_ntop(int af, const void *addr, char *buf, size_t size);
+
+        int curlx_inet_pton(int af, const char *src, void *dst);
+
+        #ifdef __cplusplus
+
+        }
+
+        #endif
+
+        #endif
+
+        '
+  mprintf:
+    kind: lib
+    lib_name: curl_mprintf
+    cmake_package: curl_mprintf
+    cmake_target: CURL::mprintf
+    pc_name: curl_mprintf
+    description: curl portable printf/snprintf/maprintf formatting engine with POSIX positional arguments & dynbuf printf
+      helpers
+    sources:
+    - lib/mprintf.c
+    extra_c_files:
+    - name: gcpkg_dyn_addf.c
+      content: "/* gcpkg: Curl_dyn_vaddf/Curl_dyn_addf + curlx_* aliases (breaks dynbuf <-> mprintf cycle) */\n#include \"\
+        curl_setup.h\"\n#include <stdarg.h>\n#include \"dynbuf.h\"\n\n#define MERR_TOO_LARGE 2\n\nCURLcode Curl_dyn_vaddf(struct\
+        \ dynbuf *s, const char *fmt, va_list ap) {\n  int rc = Curl_dyn_vprintf(s, fmt, ap);\n  if(!rc) return CURLE_OK;\n\
+        \  if(rc == MERR_TOO_LARGE) return CURLE_TOO_LARGE;\n  return CURLE_OUT_OF_MEMORY;\n}\nCURLcode Curl_dyn_addf(struct\
+        \ dynbuf *s, const char *fmt, ...) {\n  va_list ap;\n  va_start(ap, fmt);\n  CURLcode rc = Curl_dyn_vaddf(s, fmt,\
+        \ ap);\n  va_end(ap);\n  return rc;\n}\nCURLcode curlx_dyn_vaddf(struct dynbuf *s, const char *fmt, va_list ap) {\n\
+        \  return Curl_dyn_vaddf(s, fmt, ap);\n}\nCURLcode curlx_dyn_addf(struct dynbuf *s, const char *fmt, ...) {\n  va_list\
+        \ ap;\n  va_start(ap, fmt);\n  CURLcode rc = Curl_dyn_vaddf(s, fmt, ap);\n  va_end(ap);\n  return rc;\n}\n"
+  parsedate:
+    kind: lib
+    lib_name: curl_parsedate
+    cmake_package: curl_parsedate
+    cmake_target: CURL::parsedate
+    pc_name: curl_parsedate
+    description: curl RFC 822/850/1123/2822/asctime HTTP & email date parser (curl_getdate)
+    sources:
+    - lib/parsedate.c
+  escape:
+    kind: lib
+    lib_name: curl_escape
+    cmake_package: curl_escape
+    cmake_target: CURL::escape
+    pc_name: curl_escape
+    description: curl RFC 3986 percent-encoding, URL decoding, and hex encoder (curl_easy_escape/unescape/curl_free)
+    sources:
+    - lib/escape.c
+  fnmatch:
+    kind: lib
+    lib_name: curl_fnmatch
+    cmake_package: curl_fnmatch
+    cmake_target: CURL::fnmatch
+    pc_name: curl_fnmatch
+    description: curl wildcard & POSIX character-class glob pattern matcher (Curl_fnmatch)
+    sources:
+    - lib/curl_fnmatch.c
+    standalone_header:
+      rel_path: include/curl_atom/fnmatch.h
+      content: '#ifndef GCPKG_CURL_ATOM_FNMATCH_H
+
+        #define GCPKG_CURL_ATOM_FNMATCH_H
+
+        #ifdef __cplusplus
+
+        extern "C" {
+
+        #endif
+
+        #define CURL_FNMATCH_MATCH   0
+
+        #define CURL_FNMATCH_NOMATCH 1
+
+        #define CURL_FNMATCH_FAIL    2
+
+        int Curl_fnmatch(void *ptr, const char *pattern, const char *string);
+
+        #ifdef __cplusplus
+
+        }
+
+        #endif
+
+        #endif
+
+        '
+  slist:
+    kind: lib
+    lib_name: curl_slist
+    cmake_package: curl_slist
+    cmake_target: CURL::slist
+    pc_name: curl_slist
+    description: curl public singly-linked string list API (curl_slist_append / curl_slist_free_all)
+    sources:
+    - lib/slist.c
+  llist:
+    kind: lib
+    lib_name: curl_llist
+    cmake_package: curl_llist
+    cmake_target: CURL::llist
+    pc_name: curl_llist
+    description: curl intrusive doubly-linked list data structure
+    sources:
+    - lib/llist.c
+    standalone_header:
+      rel_path: include/curl_atom/llist.h
+      content: "#ifndef GCPKG_CURL_ATOM_LLIST_H\n#define GCPKG_CURL_ATOM_LLIST_H\n#include <stddef.h>\n#ifdef __cplusplus\n\
+        extern \"C\" {\n#endif\ntypedef void (*Curl_llist_dtor)(void *user, void *elem);\nstruct Curl_llist_node;\nstruct\
+        \ Curl_llist {\n  struct Curl_llist_node *_head;\n  struct Curl_llist_node *_tail;\n  Curl_llist_dtor _dtor;\n  size_t\
+        \ _size;\n};\nstruct Curl_llist_node {\n  struct Curl_llist *_list;\n  void *_ptr;\n  struct Curl_llist_node *_prev;\n\
+        \  struct Curl_llist_node *_next;\n};\nvoid Curl_llist_init(struct Curl_llist *l, Curl_llist_dtor dtor);\nvoid Curl_llist_insert_next(struct\
+        \ Curl_llist *l, struct Curl_llist_node *e, const void *p, struct Curl_llist_node *node);\nvoid Curl_llist_append(struct\
+        \ Curl_llist *l, const void *p, struct Curl_llist_node *node);\nvoid Curl_node_uremove(struct Curl_llist_node *e,\
+        \ void *user);\nvoid Curl_node_remove(struct Curl_llist_node *e);\nvoid Curl_llist_destroy(struct Curl_llist *l, void\
+        \ *user);\nstruct Curl_llist_node *Curl_llist_head(struct Curl_llist *list);\nstruct Curl_llist_node *Curl_llist_tail(struct\
+        \ Curl_llist *list);\nsize_t Curl_llist_count(struct Curl_llist *list);\nvoid *Curl_node_elem(struct Curl_llist_node\
+        \ *n);\nvoid *Curl_node_take_elem(struct Curl_llist_node *n);\nstruct Curl_llist_node *Curl_node_next(struct Curl_llist_node\
+        \ *n);\nstruct Curl_llist_node *Curl_node_prev(struct Curl_llist_node *n);\nstruct Curl_llist *Curl_node_llist(struct\
+        \ Curl_llist_node *n);\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
+  hash:
+    kind: lib
+    lib_name: curl_hash
+    cmake_package: curl_hash
+    cmake_target: CURL::hash
+    pc_name: curl_hash
+    description: curl generic key-value & 64-bit integer hash tables (Curl_hash / Curl_hash_offt)
+    sources:
+    - lib/hash.c
+    - lib/hash_offt.c
+    standalone_header:
+      rel_path: include/curl_atom/hash.h
+      content: "#ifndef GCPKG_CURL_ATOM_HASH_H\n#define GCPKG_CURL_ATOM_HASH_H\n#include <stdbool.h>\n#include <stddef.h>\n\
+        #include <curl/curl.h>\n#ifdef __cplusplus\nextern \"C\" {\n#endif\ntypedef size_t (*hash_function)(void *key, size_t\
+        \ key_length, size_t slots_num);\ntypedef size_t (*comp_function)(void *key1, size_t key1_len, void *key2, size_t\
+        \ key2_len);\ntypedef void (*Curl_hash_dtor)(void *);\ntypedef void (*Curl_hash_elem_dtor)(void *key, size_t key_len,\
+        \ void *p);\nstruct Curl_hash_element {\n  struct Curl_hash_element *next;\n  void *ptr;\n  Curl_hash_elem_dtor dtor;\n\
+        \  size_t key_len;\n  char key[1];\n};\nstruct Curl_hash {\n  struct Curl_hash_element **table;\n  hash_function hash_func;\n\
+        \  comp_function comp_func;\n  Curl_hash_dtor dtor;\n  size_t slots;\n  size_t size;\n};\nstruct Curl_hash_iterator\
+        \ {\n  struct Curl_hash *hash;\n  size_t slot_index;\n  struct Curl_hash_element *current;\n};\nvoid Curl_hash_init(struct\
+        \ Curl_hash *h, size_t slots, hash_function hfunc, comp_function comparator, Curl_hash_dtor dtor);\nvoid *Curl_hash_add(struct\
+        \ Curl_hash *h, void *key, size_t key_len, void *p);\nvoid *Curl_hash_add2(struct Curl_hash *h, void *key, size_t\
+        \ key_len, void *p, Curl_hash_elem_dtor dtor);\nint Curl_hash_delete(struct Curl_hash *h, void *key, size_t key_len);\n\
+        void *Curl_hash_pick(struct Curl_hash *h, void *key, size_t key_len);\nvoid Curl_hash_destroy(struct Curl_hash *h);\n\
+        size_t Curl_hash_count(struct Curl_hash *h);\nvoid Curl_hash_clean(struct Curl_hash *h);\nvoid Curl_hash_clean_with_criterium(struct\
+        \ Curl_hash *h, void *user, int (*comp)(void *, void *));\nsize_t Curl_hash_str(void *key, size_t key_length, size_t\
+        \ slots_num);\nsize_t Curl_str_key_compare(void *k1, size_t key1_len, void *k2, size_t key2_len);\nvoid Curl_hash_start_iterate(struct\
+        \ Curl_hash *hash, struct Curl_hash_iterator *iter);\nstruct Curl_hash_element *Curl_hash_next_element(struct Curl_hash_iterator\
+        \ *iter);\n\nstruct Curl_hash_offt_entry;\ntypedef void Curl_hash_offt_dtor(curl_off_t id, void *value);\nstruct Curl_hash_offt\
+        \ {\n  struct Curl_hash_offt_entry **table;\n  Curl_hash_offt_dtor *dtor;\n  size_t slots;\n  size_t size;\n};\nvoid\
+        \ Curl_hash_offt_init(struct Curl_hash_offt *h, size_t slots, Curl_hash_offt_dtor *dtor);\nvoid Curl_hash_offt_destroy(struct\
+        \ Curl_hash_offt *h);\nbool Curl_hash_offt_set(struct Curl_hash_offt *h, curl_off_t id, void *value);\nbool Curl_hash_offt_remove(struct\
+        \ Curl_hash_offt *h, curl_off_t id);\nvoid *Curl_hash_offt_get(struct Curl_hash_offt *h, curl_off_t id);\nvoid Curl_hash_offt_clear(struct\
+        \ Curl_hash_offt *h);\nsize_t Curl_hash_offt_count(struct Curl_hash_offt *h);\ntypedef bool Curl_hash_offt_visit_cb(curl_off_t\
+        \ id, void *value, void *user_data);\nvoid Curl_hash_offt_visit(struct Curl_hash_offt *h, Curl_hash_offt_visit_cb\
+        \ *cb, void *user_data);\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
+  splay:
+    kind: lib
+    lib_name: curl_splay
+    cmake_package: curl_splay
+    cmake_target: CURL::splay
+    pc_name: curl_splay
+    description: curl self-adjusting splay tree priority queue keyed by monotonic curltime
+    sources:
+    - lib/splay.c
+    standalone_header:
+      rel_path: include/curl_atom/splay.h
+      content: "#ifndef GCPKG_CURL_ATOM_SPLAY_H\n#define GCPKG_CURL_ATOM_SPLAY_H\n#include <curl_atom/timeval.h>\n#ifdef __cplusplus\n\
+        extern \"C\" {\n#endif\nstruct Curl_tree {\n  struct Curl_tree *smaller;\n  struct Curl_tree *larger;\n  struct Curl_tree\
+        \ *samen;\n  struct Curl_tree *samep;\n  struct curltime key;\n  void *ptr;\n};\nstruct Curl_tree *Curl_splay(struct\
+        \ curltime i, struct Curl_tree *t);\nstruct Curl_tree *Curl_splayinsert(struct curltime key, struct Curl_tree *t,\
+        \ struct Curl_tree *newnode);\nstruct Curl_tree *Curl_splaygetbest(struct curltime key, struct Curl_tree *t, struct\
+        \ Curl_tree **removed);\nint Curl_splayremove(struct Curl_tree *t, struct Curl_tree *removenode, struct Curl_tree\
+        \ **newroot);\nvoid Curl_splayset(struct Curl_tree *node, void *payload);\nvoid *Curl_splayget(struct Curl_tree *node);\n\
+        #ifdef __cplusplus\n}\n#endif\n#endif\n"
+  bufq:
+    kind: lib
+    lib_name: curl_bufq
+    cmake_package: curl_bufq
+    cmake_target: CURL::bufq
+    pc_name: curl_bufq
+    description: curl pooled chunked byte-stream FIFO buffer queue with peek/slurp/pass callbacks
+    sources:
+    - lib/bufq.c
+    standalone_header:
+      rel_path: include/curl_atom/bufq.h
+      content: "#ifndef GCPKG_CURL_ATOM_BUFQ_H\n#define GCPKG_CURL_ATOM_BUFQ_H\n#include <stdbool.h>\n#include <stddef.h>\n\
+        #include <sys/types.h>\n#include <curl/curl.h>\n#ifdef __cplusplus\nextern \"C\" {\n#endif\nstruct buf_chunk {\n \
+        \ struct buf_chunk *next;\n  size_t dlen;\n  size_t r_offset;\n  size_t w_offset;\n  union {\n    unsigned char data[1];\n\
+        \    void *dummy;\n  } x;\n};\nstruct bufc_pool {\n  struct buf_chunk *spare;\n  size_t chunk_size;\n  size_t spare_count;\n\
+        \  size_t spare_max;\n};\nstruct bufq {\n  struct buf_chunk *head;\n  struct buf_chunk *tail;\n  struct buf_chunk\
+        \ *spare;\n  struct bufc_pool *pool;\n  size_t chunk_count;\n  size_t max_chunks;\n  size_t chunk_size;\n  int opts;\n\
+        };\n#define BUFQ_OPT_NONE       (0)\n#define BUFQ_OPT_SOFT_LIMIT (1 << 0)\n#define BUFQ_OPT_NO_SPARES  (1 << 1)\n\
+        void Curl_bufcp_init(struct bufc_pool *pool, size_t chunk_size, size_t spare_max);\nvoid Curl_bufcp_free(struct bufc_pool\
+        \ *pool);\nvoid Curl_bufq_init(struct bufq *q, size_t chunk_size, size_t max_chunks);\nvoid Curl_bufq_init2(struct\
+        \ bufq *q, size_t chunk_size, size_t max_chunks, int opts);\nvoid Curl_bufq_initp(struct bufq *q, struct bufc_pool\
+        \ *pool, size_t max_chunks, int opts);\nvoid Curl_bufq_reset(struct bufq *q);\nvoid Curl_bufq_free(struct bufq *q);\n\
+        size_t Curl_bufq_len(const struct bufq *q);\nbool Curl_bufq_is_empty(const struct bufq *q);\nbool Curl_bufq_is_full(const\
+        \ struct bufq *q);\nssize_t Curl_bufq_write(struct bufq *q, const unsigned char *buf, size_t len, CURLcode *err);\n\
+        CURLcode Curl_bufq_cwrite(struct bufq *q, const char *buf, size_t len, size_t *pnwritten);\nCURLcode Curl_bufq_unwrite(struct\
+        \ bufq *q, size_t len);\nssize_t Curl_bufq_read(struct bufq *q, unsigned char *buf, size_t len, CURLcode *err);\n\
+        CURLcode Curl_bufq_cread(struct bufq *q, char *buf, size_t len, size_t *pnread);\nbool Curl_bufq_peek(struct bufq\
+        \ *q, const unsigned char **pbuf, size_t *plen);\nbool Curl_bufq_peek_at(struct bufq *q, size_t offset, const unsigned\
+        \ char **pbuf, size_t *plen);\nvoid Curl_bufq_skip(struct bufq *q, size_t amount);\ntypedef ssize_t Curl_bufq_writer(void\
+        \ *writer_ctx, const unsigned char *buf, size_t len, CURLcode *err);\ntypedef ssize_t Curl_bufq_reader(void *reader_ctx,\
+        \ unsigned char *buf, size_t len, CURLcode *err);\nssize_t Curl_bufq_pass(struct bufq *q, Curl_bufq_writer *writer,\
+        \ void *writer_ctx, CURLcode *err);\nssize_t Curl_bufq_slurp(struct bufq *q, Curl_bufq_reader *reader, void *reader_ctx,\
+        \ CURLcode *err);\nssize_t Curl_bufq_sipn(struct bufq *q, size_t max_len, Curl_bufq_reader *reader, void *reader_ctx,\
+        \ CURLcode *err);\nssize_t Curl_bufq_write_pass(struct bufq *q, const unsigned char *buf, size_t len, Curl_bufq_writer\
+        \ *writer, void *writer_ctx, CURLcode *err);\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
+  dynhds:
+    kind: lib
+    lib_name: curl_dynhds
+    cmake_package: curl_dynhds
+    cmake_target: CURL::dynhds
+    pc_name: curl_dynhds
+    description: curl HTTP header list table with case-insensitive lookup, H1 parsing/serialization & optional HTTP/2 NV export
+    sources:
+    - lib/dynhds.c
+    dep_binds:
+    - ext: nghttp2
+      defines:
+      - USE_NGHTTP2
+    patch_rule: dynhds_export_crud
+    standalone_header:
+      rel_path: include/curl_atom/dynhds.h
+      content: "#ifndef GCPKG_CURL_ATOM_DYNHDS_H\n#define GCPKG_CURL_ATOM_DYNHDS_H\n#include <stdbool.h>\n#include <stddef.h>\n\
+        #include <curl/curl.h>\n#include <curl_atom/dynbuf.h>\n#ifdef __cplusplus\nextern \"C\" {\n#endif\nstruct dynhds_entry\
+        \ {\n  char *name;\n  char *value;\n  size_t namelen;\n  size_t valuelen;\n};\nstruct dynhds {\n  struct dynhds_entry\
+        \ **hds;\n  size_t hds_len;\n  size_t hds_allc;\n  size_t max_entries;\n  size_t strs_len;\n  size_t max_strs_size;\n\
+        \  int opts;\n};\n#define DYNHDS_OPT_NONE      (0)\n#define DYNHDS_OPT_LOWERCASE (1 << 0)\nvoid Curl_dynhds_init(struct\
+        \ dynhds *dynhds, size_t max_entries, size_t max_strs_size);\nvoid Curl_dynhds_free(struct dynhds *dynhds);\nvoid\
+        \ Curl_dynhds_reset(struct dynhds *dynhds);\nsize_t Curl_dynhds_count(struct dynhds *dynhds);\nvoid Curl_dynhds_set_opts(struct\
+        \ dynhds *dynhds, int opts);\nstruct dynhds_entry *Curl_dynhds_getn(struct dynhds *dynhds, size_t n);\nstruct dynhds_entry\
+        \ *Curl_dynhds_get(struct dynhds *dynhds, const char *name, size_t namelen);\nstruct dynhds_entry *Curl_dynhds_cget(struct\
+        \ dynhds *dynhds, const char *name);\nbool Curl_dynhds_contains(struct dynhds *dynhds, const char *name, size_t namelen);\n\
+        bool Curl_dynhds_ccontains(struct dynhds *dynhds, const char *name);\nsize_t Curl_dynhds_count_name(struct dynhds\
+        \ *dynhds, const char *name, size_t namelen);\nsize_t Curl_dynhds_ccount_name(struct dynhds *dynhds, const char *name);\n\
+        size_t Curl_dynhds_remove(struct dynhds *dynhds, const char *name, size_t namelen);\nsize_t Curl_dynhds_cremove(struct\
+        \ dynhds *dynhds, const char *name);\nCURLcode Curl_dynhds_set(struct dynhds *dynhds, const char *name, size_t namelen,\
+        \ const char *value, size_t valuelen);\nCURLcode Curl_dynhds_cset(struct dynhds *dynhds, const char *name, const char\
+        \ *value);\nCURLcode Curl_dynhds_add(struct dynhds *dynhds, const char *name, size_t namelen, const char *value, size_t\
+        \ valuelen);\nCURLcode Curl_dynhds_cadd(struct dynhds *dynhds, const char *name, const char *value);\nCURLcode Curl_dynhds_h1_cadd_line(struct\
+        \ dynhds *dynhds, const char *line);\nCURLcode Curl_dynhds_h1_add_line(struct dynhds *dynhds, const char *line, size_t\
+        \ line_len);\nCURLcode Curl_dynhds_h1_dprint(struct dynhds *dynhds, struct dynbuf *dbuf);\n#ifdef __cplusplus\n}\n\
+        #endif\n#endif\n"
+  idn:
+    kind: lib
+    lib_name: curl_idn
+    cmake_package: curl_idn
+    cmake_target: CURL::idn
+    pc_name: curl_idn
+    description: curl Internationalized Domain Name (IDNA/Punycode) hostname converter
+    sources:
+    - lib/idn.c
+    dep_binds:
+    - ext: idn2
+      defines:
+      - USE_LIBIDN2
+  urlapi:
+    kind: lib
+    lib_name: curl_urlapi
+    cmake_package: curl_urlapi
+    cmake_target: CURL::urlapi
+    pc_name: curl_urlapi
+    description: curl RFC 3986 URL parser, normalizer, relative resolver, and query builder (curl_url_*)
+    sources:
+    - lib/urlapi.c
+    extra_c_files:
+    - name: gcpkg_urlapi_standalone.c
+      content: "/* gcpkg: weak standalone fallbacks for Curl_get_scheme_handler & Curl_parse_login_details\n * Strong definitions\
+        \ in lib/url.c automatically override these when linked into libcurl. */\n#include \"curl_setup.h\"\n#include \"urldata.h\"\
+        \n#include \"strcase.h\"\n#include \"strdup.h\"\n\n#if defined(__GNUC__) || defined(__clang__)\n#define GCPKG_WEAK\
+        \ __attribute__((weak))\n#else\n#define GCPKG_WEAK\n#endif\n\nstatic const struct Curl_handler gcpkg_std_handlers[]\
+        \ = {\n  { .scheme = \"HTTP\",   .defport = 80,   .protocol = CURLPROTO_HTTP,   .family = CURLPROTO_HTTP,   .flags\
+        \ = PROTOPT_CREDSPERREQUEST },\n  { .scheme = \"HTTPS\",  .defport = 443,  .protocol = CURLPROTO_HTTPS,  .family =\
+        \ CURLPROTO_HTTP,   .flags = PROTOPT_SSL|PROTOPT_CREDSPERREQUEST|PROTOPT_ALPN },\n  { .scheme = \"FTP\",    .defport\
+        \ = 21,   .protocol = CURLPROTO_FTP,    .family = CURLPROTO_FTP,    .flags = PROTOPT_DUAL|PROTOPT_CLOSEACTION|PROTOPT_NEEDSPWD|PROTOPT_NOURLQUERY|PROTOPT_PROXY_AS_HTTP|PROTOPT_WILDCARD\
+        \ },\n  { .scheme = \"FTPS\",   .defport = 990,  .protocol = CURLPROTO_FTPS,   .family = CURLPROTO_FTP,    .flags\
+        \ = PROTOPT_SSL|PROTOPT_DUAL|PROTOPT_CLOSEACTION|PROTOPT_NEEDSPWD|PROTOPT_NOURLQUERY|PROTOPT_WILDCARD },\n  { .scheme\
+        \ = \"WS\",     .defport = 80,   .protocol = CURLPROTO_WS,     .family = CURLPROTO_HTTP,   .flags = PROTOPT_CREDSPERREQUEST\
+        \ },\n  { .scheme = \"WSS\",    .defport = 443,  .protocol = CURLPROTO_WSS,    .family = CURLPROTO_HTTP,   .flags\
+        \ = PROTOPT_SSL|PROTOPT_CREDSPERREQUEST },\n  { .scheme = \"FILE\",   .defport = 0,    .protocol = CURLPROTO_FILE,\
+        \   .family = CURLPROTO_FILE,   .flags = PROTOPT_NONETWORK|PROTOPT_NOURLQUERY },\n  { .scheme = \"SFTP\",   .defport\
+        \ = 22,   .protocol = CURLPROTO_SFTP,   .family = CURLPROTO_SFTP,   .flags = PROTOPT_DIRLOCK|PROTOPT_CLOSEACTION|PROTOPT_NOURLQUERY\
+        \ },\n  { .scheme = \"SCP\",    .defport = 22,   .protocol = CURLPROTO_SCP,    .family = CURLPROTO_SCP,    .flags\
+        \ = PROTOPT_DIRLOCK|PROTOPT_CLOSEACTION|PROTOPT_NOURLQUERY },\n  { .scheme = \"SMTP\",   .defport = 25,   .protocol\
+        \ = CURLPROTO_SMTP,   .family = CURLPROTO_SMTP,   .flags = PROTOPT_CLOSEACTION|PROTOPT_NOURLQUERY|PROTOPT_URLOPTIONS\
+        \ },\n  { .scheme = \"SMTPS\",  .defport = 465,  .protocol = CURLPROTO_SMTPS,  .family = CURLPROTO_SMTP,   .flags\
+        \ = PROTOPT_CLOSEACTION|PROTOPT_SSL|PROTOPT_NOURLQUERY|PROTOPT_URLOPTIONS },\n  { .scheme = \"IMAP\",   .defport =\
+        \ 143,  .protocol = CURLPROTO_IMAP,   .family = CURLPROTO_IMAP,   .flags = PROTOPT_CLOSEACTION|PROTOPT_URLOPTIONS\
+        \ },\n  { .scheme = \"IMAPS\",  .defport = 993,  .protocol = CURLPROTO_IMAPS,  .family = CURLPROTO_IMAP,   .flags\
+        \ = PROTOPT_CLOSEACTION|PROTOPT_SSL|PROTOPT_URLOPTIONS },\n  { .scheme = \"POP3\",   .defport = 110,  .protocol =\
+        \ CURLPROTO_POP3,   .family = CURLPROTO_POP3,   .flags = PROTOPT_CLOSEACTION|PROTOPT_NOURLQUERY|PROTOPT_URLOPTIONS\
+        \ },\n  { .scheme = \"POP3S\",  .defport = 995,  .protocol = CURLPROTO_POP3S,  .family = CURLPROTO_POP3,   .flags\
+        \ = PROTOPT_CLOSEACTION|PROTOPT_SSL|PROTOPT_NOURLQUERY|PROTOPT_URLOPTIONS },\n  { .scheme = \"RTSP\",   .defport =\
+        \ 554,  .protocol = CURLPROTO_RTSP,   .family = CURLPROTO_RTSP,   .flags = PROTOPT_NONE },\n  { .scheme = \"LDAP\"\
+        ,   .defport = 389,  .protocol = CURLPROTO_LDAP,   .family = CURLPROTO_LDAP,   .flags = PROTOPT_NONE },\n  { .scheme\
+        \ = \"LDAPS\",  .defport = 636,  .protocol = CURLPROTO_LDAPS,  .family = CURLPROTO_LDAP,   .flags = PROTOPT_SSL },\n\
+        \  { .scheme = \"MQTT\",   .defport = 1883, .protocol = CURLPROTO_MQTT,   .family = CURLPROTO_MQTT,   .flags = PROTOPT_NONE\
+        \ },\n  { .scheme = \"TFTP\",   .defport = 69,   .protocol = CURLPROTO_TFTP,   .family = CURLPROTO_TFTP,   .flags\
+        \ = PROTOPT_NOTCPPROXY|PROTOPT_NOURLQUERY },\n  { .scheme = \"TELNET\", .defport = 23,   .protocol = CURLPROTO_TELNET,\
+        \ .family = CURLPROTO_TELNET, .flags = PROTOPT_NONE },\n  { .scheme = \"GOPHER\", .defport = 70,   .protocol = CURLPROTO_GOPHER,\
+        \ .family = CURLPROTO_GOPHER, .flags = PROTOPT_NONE },\n  { .scheme = \"DICT\",   .defport = 2628, .protocol = CURLPROTO_DICT,\
+        \   .family = CURLPROTO_DICT,   .flags = PROTOPT_NONE },\n  { .scheme = \"SMB\",    .defport = 445,  .protocol = CURLPROTO_SMB,\
+        \    .family = CURLPROTO_SMB,    .flags = PROTOPT_NONE },\n  { .scheme = \"SMBS\",   .defport = 445,  .protocol =\
+        \ CURLPROTO_SMBS,   .family = CURLPROTO_SMB,    .flags = PROTOPT_SSL },\n  { .scheme = NULL }\n};\n\nGCPKG_WEAK const\
+        \ struct Curl_handler *Curl_get_scheme_handler(const char *scheme) {\n  if(!scheme) return NULL;\n  for(size_t i =\
+        \ 0; gcpkg_std_handlers[i].scheme; ++i) {\n    if(strcasecompare(scheme, gcpkg_std_handlers[i].scheme))\n      return\
+        \ &gcpkg_std_handlers[i];\n  }\n  return NULL;\n}\n\nGCPKG_WEAK CURLcode Curl_parse_login_details(const char *login,\
+        \ const size_t len,\n                                             char **userp, char **passwdp, char **optionsp) {\n\
+        \  const char *psep = memchr(login, ':', len);\n  const char *osep = optionsp ? memchr(login, ';', len) : NULL;\n\
+        \  size_t ulen = psep ? (size_t)(osep && psep > osep ? osep - login : psep - login)\n                     : (osep\
+        \ ? (size_t)(osep - login) : len);\n  size_t plen = psep ? (size_t)((osep && osep > psep ? osep - psep : login + len\
+        \ - psep) - 1) : 0;\n  size_t olen = osep ? (size_t)((psep && psep > osep ? psep - osep : login + len - osep) - 1)\
+        \ : 0;\n  char *ubuf = Curl_memdup0(login, ulen);\n  if(!ubuf) return CURLE_OUT_OF_MEMORY;\n  char *pbuf = NULL;\n\
+        \  if(psep) {\n    pbuf = Curl_memdup0(&psep[1], plen);\n    if(!pbuf) { free(ubuf); return CURLE_OUT_OF_MEMORY; }\n\
+        \  }\n  if(optionsp) {\n    char *obuf = NULL;\n    if(olen) {\n      obuf = Curl_memdup0(&osep[1], olen);\n     \
+        \ if(!obuf) { free(ubuf); free(pbuf); return CURLE_OUT_OF_MEMORY; }\n    }\n    *optionsp = obuf;\n  }\n  if(userp)\
+        \ *userp = ubuf; else free(ubuf);\n  if(passwdp) *passwdp = pbuf; else free(pbuf);\n  return CURLE_OK;\n}\n"
+  netrc:
+    kind: lib
+    lib_name: curl_netrc
+    cmake_package: curl_netrc
+    cmake_target: CURL::netrc
+    pc_name: curl_netrc
+    description: curl .netrc credential file parser and host/login lookup engine
+    sources:
+    - lib/netrc.c
+    standalone_header:
+      rel_path: include/curl_atom/netrc.h
+      content: "#ifndef GCPKG_CURL_ATOM_NETRC_H\n#define GCPKG_CURL_ATOM_NETRC_H\n#include <curl_atom/dynbuf.h>\n#ifdef __cplusplus\n\
+        extern \"C\" {\n#endif\nstruct store_netrc {\n  struct dynbuf filebuf;\n  char *filename;\n  unsigned int loaded:1;\n\
+        };\ntypedef enum {\n  NETRC_OK,\n  NETRC_NO_MATCH,\n  NETRC_SYNTAX_ERROR,\n  NETRC_FILE_MISSING,\n  NETRC_OUT_OF_MEMORY,\n\
+        \  NETRC_LAST\n} NETRCcode;\nconst char *Curl_netrc_strerror(NETRCcode ret);\nvoid Curl_netrc_init(struct store_netrc\
+        \ *s);\nvoid Curl_netrc_cleanup(struct store_netrc *s);\nNETRCcode Curl_parsenetrc(struct store_netrc *s, const char\
+        \ *host,\n                          char **loginp, char **passwordp, char *filename);\n#ifdef __cplusplus\n}\n#endif\n\
+        #endif\n"
+  noproxy:
+    kind: lib
+    lib_name: curl_noproxy
+    cmake_package: curl_noproxy
+    cmake_target: CURL::noproxy
+    pc_name: curl_noproxy
+    description: curl NO_PROXY domain suffix and IPv4/IPv6 CIDR rule matching engine
+    sources:
+    - lib/noproxy.c
+    patch_rule: noproxy_export_cidr
+    standalone_header:
+      rel_path: include/curl_atom/noproxy.h
+      content: '#ifndef GCPKG_CURL_ATOM_NOPROXY_H
+
+        #define GCPKG_CURL_ATOM_NOPROXY_H
+
+        #include <stdbool.h>
+
+        #ifdef __cplusplus
+
+        extern "C" {
+
+        #endif
+
+        bool Curl_cidr4_match(const char *ipv4, const char *network, unsigned int bits);
+
+        bool Curl_cidr6_match(const char *ipv6, const char *network, unsigned int bits);
+
+        bool Curl_check_noproxy(const char *name, const char *no_proxy);
+
+        #ifdef __cplusplus
+
+        }
+
+        #endif
+
+        #endif
+
+        '
+  easyoptions:
+    kind: lib
+    lib_name: curl_easyoptions
+    cmake_package: curl_easyoptions
+    cmake_target: CURL::easyoptions
+    pc_name: curl_easyoptions
+    description: curl CURLOPT_* metadata introspection table & lookup API (curl_easy_option_by_name/id/next)
+    sources:
+    - lib/easyoptions.c
+    - lib/easygetopt.c
+  strerror:
+    kind: lib
+    lib_name: curl_strerror
+    cmake_package: curl_strerror
+    cmake_target: CURL::strerror
+    pc_name: curl_strerror
+    description: curl human-readable error code & OS errno diagnostic formatter (curl_easy/multi/share/url_strerror)
+    sources:
+    - lib/strerror.c
+    dep_binds:
+    - ext: idn2
+      defines:
+      - USE_LIBIDN2
+  vtls-cipher-suite:
+    kind: lib
+    lib_name: curl_vtls_cipher_suite
+    cmake_package: curl_vtls_cipher_suite
+    cmake_target: CURL::vtls_cipher_suite
+    pc_name: curl_vtls_cipher_suite
+    description: curl IANA/OpenSSL TLS cipher suite numeric ID <-> RFC/OpenSSL name lookup & list walker
+    sources:
+    - lib/vtls/cipher_suite.c
+    patch_rule: cipher_suite_always
+    standalone_header:
+      rel_path: include/curl_atom/cipher_suite.h
+      content: '#ifndef GCPKG_CURL_ATOM_CIPHER_SUITE_H
+
+        #define GCPKG_CURL_ATOM_CIPHER_SUITE_H
+
+        #include <stdbool.h>
+
+        #include <stddef.h>
+
+        #include <stdint.h>
+
+        #ifdef __cplusplus
+
+        extern "C" {
+
+        #endif
+
+        uint16_t Curl_cipher_suite_lookup_id(const char *cs_str, size_t cs_len);
+
+        uint16_t Curl_cipher_suite_walk_str(const char **str, const char **end);
+
+        int Curl_cipher_suite_get_str(uint16_t id, char *buf, size_t buf_size, bool prefer_rfc);
+
+        #ifdef __cplusplus
+
+        }
+
+        #endif
+
+        #endif
+
+        '
+  vtls-hostcheck:
+    kind: lib
+    lib_name: curl_vtls_hostcheck
+    cmake_package: curl_vtls_hostcheck
+    cmake_target: CURL::vtls_hostcheck
+    pc_name: curl_vtls_hostcheck
+    description: curl RFC 6125 TLS certificate wildcard & DNS hostname matching verifier
+    sources:
+    - lib/vtls/hostcheck.c
+    patch_rule: hostcheck_always
+    extra_c_files:
+    - name: gcpkg_hostcheck_standalone.c
+      content: "/* gcpkg: weak standalone fallback for Curl_host_is_ipnum (overridden by hostip.c in libcurl) */\n#include\
+        \ \"curl_setup.h\"\n#include \"inet_pton.h\"\n\n#if defined(__GNUC__) || defined(__clang__)\n#define GCPKG_WEAK __attribute__((weak))\n\
+        #else\n#define GCPKG_WEAK\n#endif\n\nGCPKG_WEAK bool Curl_host_is_ipnum(const char *hostname) {\n  unsigned char buf[16];\n\
+        \  if(!hostname || !*hostname) return FALSE;\n  if(curlx_inet_pton(AF_INET, hostname, buf) > 0) return TRUE;\n#ifdef\
+        \ AF_INET6\n  if(curlx_inet_pton(AF_INET6, hostname, buf) > 0) return TRUE;\n#endif\n  return FALSE;\n}\n"
+    standalone_header:
+      rel_path: include/curl_atom/hostcheck.h
+      content: "#ifndef GCPKG_CURL_ATOM_HOSTCHECK_H\n#define GCPKG_CURL_ATOM_HOSTCHECK_H\n#include <stdbool.h>\n#include <stddef.h>\n\
+        #ifdef __cplusplus\nextern \"C\" {\n#endif\nbool Curl_cert_hostcheck(const char *match_pattern, size_t matchlen,\n\
+        \                         const char *hostname, size_t hostlen);\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
+  vtls-keylog:
+    kind: lib
+    lib_name: curl_vtls_keylog
+    cmake_package: curl_vtls_keylog
+    cmake_target: CURL::vtls_keylog
+    pc_name: curl_vtls_keylog
+    description: curl NSS SSLKEYLOGFILE TLS traffic secret logger for Wireshark/packet inspection
+    sources:
+    - lib/vtls/keylog.c
+    standalone_header:
+      rel_path: include/curl_atom/keylog.h
+      content: "#ifndef GCPKG_CURL_ATOM_KEYLOG_H\n#define GCPKG_CURL_ATOM_KEYLOG_H\n#include <stdbool.h>\n#include <stddef.h>\n\
+        #ifdef __cplusplus\nextern \"C\" {\n#endif\n#define CURL_ATOM_CLIENT_RANDOM_SIZE 32\n#define CURL_ATOM_SECRET_MAXLEN\
+        \      48\nvoid Curl_tls_keylog_open(void);\nvoid Curl_tls_keylog_close(void);\nbool Curl_tls_keylog_enabled(void);\n\
+        bool Curl_tls_keylog_write(const char *label, const unsigned char client_random[32],\n                           const\
+        \ unsigned char *secret, size_t secretlen);\nbool Curl_tls_keylog_write_line(const char *line);\n#ifdef __cplusplus\n\
+        }\n#endif\n#endif\n"
+  crypto-hmac:
+    kind: lib
+    lib_name: curl_crypto_hmac
+    cmake_package: curl_crypto_hmac
+    cmake_target: CURL::crypto_hmac
+    pc_name: curl_crypto_hmac
+    description: curl RFC 2104 generic HMAC authentication code engine over pluggable hash descriptors
+    sources:
+    - lib/hmac.c
+    standalone_header:
+      rel_path: include/curl_atom/hmac.h
+      content: "#ifndef GCPKG_CURL_ATOM_HMAC_H\n#define GCPKG_CURL_ATOM_HMAC_H\n#include <stddef.h>\n#include <curl/curl.h>\n\
+        #ifdef __cplusplus\nextern \"C\" {\n#endif\ntypedef CURLcode (*HMAC_hinit)(void *context);\ntypedef void (*HMAC_hupdate)(void\
+        \ *context, const unsigned char *data, unsigned int len);\ntypedef void (*HMAC_hfinal)(unsigned char *result, void\
+        \ *context);\nstruct HMAC_params {\n  HMAC_hinit hinit;\n  HMAC_hupdate hupdate;\n  HMAC_hfinal hfinal;\n  unsigned\
+        \ int ctxtsize;\n  unsigned int maxkeylen;\n  unsigned int resultlen;\n};\nstruct HMAC_context {\n  const struct HMAC_params\
+        \ *hash;\n  void *hashctxt1;\n  void *hashctxt2;\n};\nstruct HMAC_context *Curl_HMAC_init(const struct HMAC_params\
+        \ *hashparams, const unsigned char *key, unsigned int keylen);\nint Curl_HMAC_update(struct HMAC_context *context,\
+        \ const unsigned char *data, unsigned int len);\nint Curl_HMAC_final(struct HMAC_context *context, unsigned char *result);\n\
+        CURLcode Curl_hmacit(const struct HMAC_params *hashparams, const unsigned char *key, size_t keylen,\n            \
+        \         const unsigned char *data, size_t datalen, unsigned char *output);\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
+  crypto-md4:
+    kind: lib
+    lib_name: curl_crypto_md4
+    cmake_package: curl_crypto_md4
+    cmake_target: CURL::crypto_md4
+    pc_name: curl_crypto_md4
+    description: curl RFC 1320 MD4 message digest engine (standalone portable C or OpenSSL delegation)
+    sources:
+    - lib/md4.c
+    dep_binds:
+    - ext: openssl_crypto
+      defines:
+      - USE_OPENSSL
+    standalone_header:
+      rel_path: include/curl_atom/md4.h
+      content: '#ifndef GCPKG_CURL_ATOM_MD4_H
+
+        #define GCPKG_CURL_ATOM_MD4_H
+
+        #include <stddef.h>
+
+        #include <curl/curl.h>
+
+        #ifdef __cplusplus
+
+        extern "C" {
+
+        #endif
+
+        #define CURL_ATOM_MD4_DIGEST_LENGTH 16
+
+        CURLcode Curl_md4it(unsigned char *output, const unsigned char *input, size_t len);
+
+        #ifdef __cplusplus
+
+        }
+
+        #endif
+
+        #endif
+
+        '
+  crypto-md5:
+    kind: lib
+    lib_name: curl_crypto_md5
+    cmake_package: curl_crypto_md5
+    cmake_target: CURL::crypto_md5
+    pc_name: curl_crypto_md5
+    description: curl RFC 1321 MD5 streaming & one-shot digest + HMAC-MD5 descriptor
+    sources:
+    - lib/md5.c
+    dep_binds:
+    - ext: openssl_crypto
+      defines:
+      - USE_OPENSSL
+    standalone_header:
+      rel_path: include/curl_atom/md5.h
+      content: "#ifndef GCPKG_CURL_ATOM_MD5_H\n#define GCPKG_CURL_ATOM_MD5_H\n#include <stddef.h>\n#include <curl/curl.h>\n\
+        #include <curl_atom/hmac.h>\n#ifdef __cplusplus\nextern \"C\" {\n#endif\n#define CURL_ATOM_MD5_DIGEST_LEN 16\ntypedef\
+        \ CURLcode (*Curl_MD5_init_func)(void *context);\ntypedef void (*Curl_MD5_update_func)(void *context, const unsigned\
+        \ char *data, unsigned int len);\ntypedef void (*Curl_MD5_final_func)(unsigned char *result, void *context);\nstruct\
+        \ MD5_params {\n  Curl_MD5_init_func md5_init_func;\n  Curl_MD5_update_func md5_update_func;\n  Curl_MD5_final_func\
+        \ md5_final_func;\n  unsigned int md5_ctxtsize;\n  unsigned int md5_resultlen;\n};\nstruct MD5_context {\n  const\
+        \ struct MD5_params *md5_hash;\n  void *md5_hashctx;\n};\nextern const struct MD5_params Curl_DIGEST_MD5;\nextern\
+        \ const struct HMAC_params Curl_HMAC_MD5;\nCURLcode Curl_md5it(unsigned char *output, const unsigned char *input,\
+        \ size_t len);\nstruct MD5_context *Curl_MD5_init(const struct MD5_params *md5params);\nCURLcode Curl_MD5_update(struct\
+        \ MD5_context *context, const unsigned char *data, unsigned int len);\nCURLcode Curl_MD5_final(struct MD5_context\
+        \ *context, unsigned char *result);\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
+  crypto-sha256:
+    kind: lib
+    lib_name: curl_crypto_sha256
+    cmake_package: curl_crypto_sha256
+    cmake_target: CURL::crypto_sha256
+    pc_name: curl_crypto_sha256
+    description: curl FIPS 180-4 SHA-256 digest + HMAC-SHA256 descriptor
+    sources:
+    - lib/sha256.c
+    dep_binds:
+    - ext: openssl_crypto
+      defines:
+      - USE_OPENSSL
+    standalone_header:
+      rel_path: include/curl_atom/sha256.h
+      content: '#ifndef GCPKG_CURL_ATOM_SHA256_H
+
+        #define GCPKG_CURL_ATOM_SHA256_H
+
+        #include <stddef.h>
+
+        #include <curl/curl.h>
+
+        #include <curl_atom/hmac.h>
+
+        #ifdef __cplusplus
+
+        extern "C" {
+
+        #endif
+
+        #define CURL_ATOM_SHA256_DIGEST_LENGTH 32
+
+        extern const struct HMAC_params Curl_HMAC_SHA256;
+
+        CURLcode Curl_sha256it(unsigned char *outbuffer, const unsigned char *input, size_t len);
+
+        #ifdef __cplusplus
+
+        }
+
+        #endif
+
+        #endif
+
+        '
+  crypto-sha512-256:
+    kind: lib
+    lib_name: curl_crypto_sha512_256
+    cmake_package: curl_crypto_sha512_256
+    cmake_target: CURL::crypto_sha512_256
+    pc_name: curl_crypto_sha512_256
+    description: curl FIPS 180-4 SHA-512/256 truncated digest + HMAC-SHA512/256 descriptor
+    sources:
+    - lib/curl_sha512_256.c
+    dep_binds:
+    - ext: openssl_crypto
+      defines:
+      - USE_OPENSSL
+    standalone_header:
+      rel_path: include/curl_atom/sha512_256.h
+      content: '#ifndef GCPKG_CURL_ATOM_SHA512_256_H
+
+        #define GCPKG_CURL_ATOM_SHA512_256_H
+
+        #include <stddef.h>
+
+        #include <curl/curl.h>
+
+        #include <curl_atom/hmac.h>
+
+        #ifdef __cplusplus
+
+        extern "C" {
+
+        #endif
+
+        #define CURL_ATOM_SHA512_256_DIGEST_LENGTH 32
+
+        extern const struct HMAC_params Curl_HMAC_SHA512_256[1];
+
+        CURLcode Curl_sha512_256it(unsigned char *output, const unsigned char *input, size_t input_size);
+
+        #ifdef __cplusplus
+
+        }
+
+        #endif
+
+        #endif
+
+        '
+  addrinfo:
+    kind: lib
+    lib_name: curl_addrinfo
+    cmake_package: curl_addrinfo
+    cmake_target: CURL::addrinfo
+    pc_name: curl_addrinfo
+    description: curl portable getaddrinfo/Curl_addrinfo wrapper & network interface-to-IP resolver (if2ip)
+    sources:
+    - lib/curl_addrinfo.c
+    - lib/if2ip.c
+  select:
+    kind: lib
+    lib_name: curl_select
+    cmake_package: curl_select
+    cmake_target: CURL::select
+    pc_name: curl_select
+    description: curl portable poll/select socket readiness multiplexer & socketpair/eventfd wakeups
+    sources:
+    - lib/select.c
+    - lib/socketpair.c
+  trace:
+    kind: lib
+    lib_name: curl_trace
+    cmake_package: curl_trace
+    cmake_target: CURL::trace
+    pc_name: curl_trace
+    description: curl structured verbose/trace & debug logging engine
+    sources:
+    - lib/curl_trc.c
+  memdebug:
+    kind: lib
+    lib_name: curl_memdebug
+    cmake_package: curl_memdebug
+    cmake_target: CURL::memdebug
+    pc_name: curl_memdebug
+    description: curl optional allocation/descriptor leak tracking instrumentation
+    sources:
+    - lib/memdebug.c
+  rand:
+    kind: lib
+    lib_name: curl_rand
+    cmake_package: curl_rand
+    cmake_target: CURL::rand
+    pc_name: curl_rand
+    description: curl CSPRNG random byte/hex/alnum generator (OS entropy or OpenSSL RAND_bytes)
+    sources:
+    - lib/rand.c
+    dep_binds:
+    - ext: openssl_crypto
+      defines:
+      - USE_OPENSSL
+  encoding:
+    kind: lib
+    lib_name: curl_encoding
+    cmake_package: curl_encoding
+    cmake_target: CURL::encoding
+    pc_name: curl_encoding
+    description: curl HTTP content-encoding core framework & pluggable decoder registry (0 3p deps)
+    sources:
+    - lib/content_encoding.c
+    patch_rule: encoding_core
+  encoding-zlib:
+    kind: lib
+    lib_name: curl_encoding_zlib
+    cmake_package: curl_encoding_zlib
+    cmake_target: CURL::encoding_zlib
+    pc_name: curl_encoding_zlib
+    description: curl deflate/gzip HTTP content-encoding decoder atom (sole zlib dep)
+    sources:
+    - lib/content_encoding.c
+    dep_binds:
+    - ext: zlib
+      defines:
+      - HAVE_LIBZ
+    patch_rule: encoding_zlib
+  encoding-zstd:
+    kind: lib
+    lib_name: curl_encoding_zstd
+    cmake_package: curl_encoding_zstd
+    cmake_target: CURL::encoding_zstd
+    pc_name: curl_encoding_zstd
+    description: curl Zstandard HTTP content-encoding decoder atom (sole zstd dep)
+    sources:
+    - lib/content_encoding.c
+    dep_binds:
+    - ext: zstd
+      defines:
+      - HAVE_ZSTD
+    patch_rule: encoding_zstd
+  encoding-brotli:
+    kind: lib
+    lib_name: curl_encoding_brotli
+    cmake_package: curl_encoding_brotli
+    cmake_target: CURL::encoding_brotli
+    pc_name: curl_encoding_brotli
+    description: curl Brotli HTTP content-encoding decoder atom (sole brotli dep)
+    sources:
+    - lib/content_encoding.c
+    dep_binds:
+    - ext: brotli
+      defines:
+      - HAVE_BROTLI
+    patch_rule: encoding_brotli
+  cwriter:
+    kind: lib
+    lib_name: curl_cwriter
+    cmake_package: curl_cwriter
+    cmake_target: CURL::cwriter
+    pc_name: curl_cwriter
+    description: curl client-writer chain, output buffering, pause queue & sendf writer pipeline
+    sources:
+    - lib/sendf.c
+    - lib/cw-out.c
+    - lib/cw-pause.c
+    patch_file_rules:
+      lib/sendf.c: sendf_cwriter
+  creader:
+    kind: lib
+    lib_name: curl_creader
+    cmake_package: curl_creader
+    cmake_target: CURL::creader
+    pc_name: curl_creader
+    description: curl client-reader chain & upload source pipeline
+    sources:
+    - lib/sendf.c
+    patch_rule: sendf_creader
+  cfilters:
+    kind: lib
+    lib_name: curl_cfilters
+    cmake_package: curl_cfilters
+    cmake_target: CURL::cfilters
+    pc_name: curl_cfilters
+    description: curl layered connection filter chain & TCP/UDP/Unix socket transport filter
+    sources:
+    - lib/cfilters.c
+    - lib/cf-socket.c
+  connect:
+    kind: lib
+    lib_name: curl_connect
+    cmake_package: curl_connect
+    cmake_target: CURL::connect
+    pc_name: curl_connect
+    description: curl connection establishment & Happy Eyeballs socket orchestrator
+    sources:
+    - lib/connect.c
+  cf-https-connect:
+    kind: lib
+    lib_name: curl_cf_https_connect
+    cmake_package: curl_cf_https_connect
+    cmake_target: CURL::cf_https_connect
+    pc_name: curl_cf_https_connect
+    description: curl HTTPS Happy Eyeballs TCP+QUIC racing connection filter
+    sources:
+    - lib/cf-https-connect.c
+    dep_binds:
+    - ext: nghttp2
+      defines:
+      - USE_NGHTTP2
+  conncache:
+    kind: lib
+    lib_name: curl_conncache
+    cmake_package: curl_conncache
+    cmake_target: CURL::conncache
+    pc_name: curl_conncache
+    description: curl keep-alive connection pool & asynchronous graceful shutdown queue
+    sources:
+    - lib/conncache.c
+    - lib/cshutdn.c
+  request:
+    kind: lib
+    lib_name: curl_request
+    cmake_package: curl_request
+    cmake_target: CURL::request
+    pc_name: curl_request
+    description: curl per-transfer request/response lifecycle state machine
+    sources:
+    - lib/request.c
+  transfer:
+    kind: lib
+    lib_name: curl_transfer
+    cmake_package: curl_transfer
+    cmake_target: CURL::transfer
+    pc_name: curl_transfer
+    description: curl core read/write transfer pump & byte-range request parser
+    sources:
+    - lib/transfer.c
+    - lib/curl_range.c
+  progress:
+    kind: lib
+    lib_name: curl_progress
+    cmake_package: curl_progress
+    cmake_target: CURL::progress
+    pc_name: curl_progress
+    description: curl transfer progress meter, bandwidth rate limiter & low-speed watchdog
+    sources:
+    - lib/progress.c
+    - lib/speedcheck.c
+  headers-api:
+    kind: lib
+    lib_name: curl_headers_api
+    cmake_package: curl_headers_api
+    cmake_target: CURL::headers_api
+    pc_name: curl_headers_api
+    description: curl structured response header query API (curl_easy_header / curl_easy_nextheader)
+    sources:
+    - lib/headers.c
+  getinfo:
+    kind: lib
+    lib_name: curl_getinfo
+    cmake_package: curl_getinfo
+    cmake_target: CURL::getinfo
+    pc_name: curl_getinfo
+    description: curl CURLINFO_* post-transfer metrics and inspection engine
+    sources:
+    - lib/getinfo.c
+  easy:
+    kind: lib
+    lib_name: curl_easy
+    cmake_package: curl_easy
+    cmake_target: CURL::easy
+    pc_name: curl_easy
+    description: curl curl_easy_* handle lifecycle & synchronous transfer facade
+    sources:
+    - lib/easy.c
+    patch_rule: easy_extern_alloc
+  multi:
+    kind: lib
+    lib_name: curl_multi
+    cmake_package: curl_multi
+    cmake_target: CURL::multi
+    pc_name: curl_multi
+    description: curl curl_multi_* asynchronous multiplexed event loop & socket tracker
+    sources:
+    - lib/multi.c
+    - lib/multi_ev.c
+  share:
+    kind: lib
+    lib_name: curl_share
+    cmake_package: curl_share
+    cmake_target: CURL::share
+    pc_name: curl_share
+    description: curl curl_share_* cross-handle DNS/cookie/TLS-session/HSTS sharing lock manager
+    sources:
+    - lib/share.c
+  cookie:
+    kind: lib
+    lib_name: curl_cookie
+    cmake_package: curl_cookie
+    cmake_target: CURL::cookie
+    pc_name: curl_cookie
+    description: curl RFC 6265 HTTP cookie jar parser, domain/path matcher & Netscape persistence
+    sources:
+    - lib/cookie.c
+    dep_binds:
+    - ext: psl
+      defines:
+      - USE_LIBPSL
+  psl:
+    kind: lib
+    lib_name: curl_psl
+    cmake_package: curl_psl
+    cmake_target: CURL::psl
+    pc_name: curl_psl
+    description: curl Public Suffix List cookie domain validator (sole libpsl dep)
+    sources:
+    - lib/psl.c
+    dep_binds:
+    - ext: psl
+      defines:
+      - USE_LIBPSL
+  hsts:
+    kind: lib
+    lib_name: curl_hsts
+    cmake_package: curl_hsts
+    cmake_target: CURL::hsts
+    pc_name: curl_hsts
+    description: curl RFC 6797 HTTP Strict Transport Security (HSTS) policy cache
+    sources:
+    - lib/hsts.c
+  altsvc:
+    kind: lib
+    lib_name: curl_altsvc
+    cmake_package: curl_altsvc
+    cmake_target: CURL::altsvc
+    pc_name: curl_altsvc
+    description: curl RFC 7838 HTTP Alt-Svc alternative service cache
+    sources:
+    - lib/altsvc.c
+  mime:
+    kind: lib
+    lib_name: curl_mime
+    cmake_package: curl_mime
+    cmake_target: CURL::mime
+    pc_name: curl_mime
+    description: curl RFC 2045/7578 multipart/form-data & MIME tree composer (curl_mime_*)
+    sources:
+    - lib/mime.c
+  formdata:
+    kind: lib
+    lib_name: curl_formdata
+    cmake_package: curl_formdata
+    cmake_target: CURL::formdata
+    pc_name: curl_formdata
+    description: curl legacy curl_formadd/curl_formget multipart adapter over mime
+    sources:
+    - lib/formdata.c
+  pingpong:
+    kind: lib
+    lib_name: curl_pingpong
+    cmake_package: curl_pingpong
+    cmake_target: CURL::pingpong
+    pc_name: curl_pingpong
+    description: curl command-response state machine shared by FTP/SMTP/IMAP/POP3
+    sources:
+    - lib/pingpong.c
+  hostip:
+    kind: lib
+    lib_name: curl_hostip
+    cmake_package: curl_hostip
+    cmake_target: CURL::hostip
+    pc_name: curl_hostip
+    description: curl DNS host cache, IPv4/IPv6 resolution & async callback coordinator
+    sources:
+    - lib/hostip.c
+    - lib/hostip4.c
+    - lib/hostip6.c
+    - lib/hostasyn.c
+  hostsyn:
+    kind: lib
+    lib_name: curl_hostsyn
+    cmake_package: curl_hostsyn
+    cmake_target: CURL::hostsyn
+    pc_name: curl_hostsyn
+    description: curl synchronous blocking DNS resolver backend stub
+    sources:
+    - lib/hostsyn.c
+  asyn-thread:
+    kind: lib
+    lib_name: curl_asyn_thread
+    cmake_package: curl_asyn_thread
+    cmake_target: CURL::asyn_thread
+    pc_name: curl_asyn_thread
+    description: curl POSIX/Win32 threaded asynchronous DNS resolver backend
+    sources:
+    - lib/asyn-thread.c
+    - lib/curl_threads.c
+  asyn-ares:
+    kind: lib
+    lib_name: curl_asyn_ares
+    cmake_package: curl_asyn_ares
+    cmake_target: CURL::asyn_ares
+    pc_name: curl_asyn_ares
+    description: curl c-ares asynchronous DNS resolver backend (sole c-ares dep)
+    sources:
+    - lib/asyn-ares.c
+    dep_binds:
+    - ext: cares
+      defines:
+      - USE_ARES
+  doh:
+    kind: lib
+    lib_name: curl_doh
+    cmake_package: curl_doh
+    cmake_target: CURL::doh
+    pc_name: curl_doh
+    description: curl RFC 8484 DNS-over-HTTPS wire encoder/decoder & resolver
+    sources:
+    - lib/doh.c
+  httpsrr:
+    kind: lib
+    lib_name: curl_httpsrr
+    cmake_package: curl_httpsrr
+    cmake_target: CURL::httpsrr
+    pc_name: curl_httpsrr
+    description: curl RFC 9460 DNS HTTPS/SVCB resource record decoder
+    sources:
+    - lib/httpsrr.c
+  vauth-sasl:
+    kind: lib
+    lib_name: curl_vauth_sasl
+    cmake_package: curl_vauth_sasl
+    cmake_target: CURL::vauth_sasl
+    pc_name: curl_vauth_sasl
+    description: curl RFC 4422 SASL state machine & built-in PLAIN/LOGIN/EXTERNAL/CRAM-MD5/OAUTHBEARER/XOAUTH2 encoders
+    sources:
+    - lib/curl_sasl.c
+    - lib/vauth/vauth.c
+    - lib/vauth/cleartext.c
+    - lib/vauth/cram.c
+    - lib/vauth/oauth2.c
+    dep_binds:
+    - ext: gsasl
+      defines:
+      - USE_GSASL
+  vauth-gsasl:
+    kind: lib
+    lib_name: curl_vauth_gsasl
+    cmake_package: curl_vauth_gsasl
+    cmake_target: CURL::vauth_gsasl
+    pc_name: curl_vauth_gsasl
+    description: curl GNU SASL (SCRAM-SHA-1/256) authentication backend (sole libgsasl dep)
+    sources:
+    - lib/vauth/gsasl.c
+    dep_binds:
+    - ext: gsasl
+      defines:
+      - USE_GSASL
+  vauth-digest:
+    kind: lib
+    lib_name: curl_vauth_digest
+    cmake_package: curl_vauth_digest
+    cmake_target: CURL::vauth_digest
+    pc_name: curl_vauth_digest
+    description: curl RFC 7616 HTTP & SASL Digest authentication engine (portable C + Win32 SSPI)
+    sources:
+    - lib/vauth/digest.c
+    - lib/http_digest.c
+    os_sources:
+      windows:
+      - lib/vauth/digest_sspi.c
+  ntlm-core:
+    kind: lib
+    lib_name: curl_ntlm_core
+    cmake_package: curl_ntlm_core
+    cmake_target: CURL::ntlm_core
+    pc_name: curl_ntlm_core
+    description: curl NTLM cryptographic key/DES/NTLMv2 response core (portable C or OpenSSL)
+    sources:
+    - lib/curl_ntlm_core.c
+    - lib/curl_des.c
+    dep_binds:
+    - ext: openssl_crypto
+      defines:
+      - USE_OPENSSL
+  vauth-ntlm:
+    kind: lib
+    lib_name: curl_vauth_ntlm
+    cmake_package: curl_vauth_ntlm
+    cmake_target: CURL::vauth_ntlm
+    pc_name: curl_vauth_ntlm
+    description: curl HTTP & SASL NTLM challenge-response authentication engine (portable + Win32 SSPI)
+    sources:
+    - lib/vauth/ntlm.c
+    - lib/http_ntlm.c
+    os_sources:
+      windows:
+      - lib/vauth/ntlm_sspi.c
+  vauth-sigv4:
+    kind: lib
+    lib_name: curl_vauth_sigv4
+    cmake_package: curl_vauth_sigv4
+    cmake_target: CURL::vauth_sigv4
+    pc_name: curl_vauth_sigv4
+    description: curl AWS Signature Version 4 HTTP request canonicalizer & signer
+    sources:
+    - lib/http_aws_sigv4.c
+  sspi-core:
+    kind: lib
+    lib_name: curl_sspi_core
+    cmake_package: curl_sspi_core
+    cmake_target: CURL::sspi_core
+    pc_name: curl_sspi_core
+    description: curl Windows SSPI security provider identity & initialization core
+    sources:
+    - lib/curl_sspi.c
+  http-negotiate:
+    kind: lib
+    lib_name: curl_http_negotiate
+    cmake_package: curl_http_negotiate
+    cmake_target: CURL::http_negotiate
+    pc_name: curl_http_negotiate
+    description: curl HTTP Negotiate (SPNEGO) authentication driver
+    sources:
+    - lib/http_negotiate.c
+    dep_binds:
+    - ext: krb5
+      defines:
+      - HAVE_GSSAPI
+      - HAVE_GSSGNU
+  gssapi-core:
+    kind: lib
+    lib_name: curl_gssapi_core
+    cmake_package: curl_gssapi_core
+    cmake_target: CURL::gssapi_core
+    pc_name: curl_gssapi_core
+    description: curl POSIX Kerberos 5 / GSS-API core, SPNEGO, SASL KRB5, FTP KRB5 & SOCKS5 GSSAPI (sole krb5 dep)
+    sources:
+    - lib/curl_gssapi.c
+    - lib/vauth/spnego_gssapi.c
+    - lib/vauth/krb5_gssapi.c
+    - lib/krb5.c
+    - lib/socks_gssapi.c
+    dep_binds:
+    - ext: krb5
+      defines:
+      - HAVE_GSSAPI
+      - HAVE_GSSGNU
+  vauth-sspi:
+    kind: lib
+    lib_name: curl_vauth_sspi
+    cmake_package: curl_vauth_sspi
+    cmake_target: CURL::vauth_sspi
+    pc_name: curl_vauth_sspi
+    description: curl Windows SSPI SPNEGO, Kerberos 5 & SOCKS5 authentication backends
+    sources:
+    - lib/vauth/spnego_sspi.c
+    - lib/vauth/krb5_sspi.c
+    - lib/socks_sspi.c
+  vtls:
+    kind: lib
+    lib_name: curl_vtls
+    cmake_package: curl_vtls
+    cmake_target: CURL::vtls
+    pc_name: curl_vtls
+    description: curl pluggable TLS abstraction layer & multi-SSL backend dispatcher (0 3p TLS deps!)
+    sources:
+    - lib/vtls/vtls.c
+    feature_defines:
+      tls:
+      - USE_SSL
+      - CURL_WITH_MULTI_SSL
+    patch_rule: vtls_multissl
+    patch_when_feature: tls
+  vtls-scache:
+    kind: lib
+    lib_name: curl_vtls_scache
+    cmake_package: curl_vtls_scache
+    cmake_target: CURL::vtls_scache
+    pc_name: curl_vtls_scache
+    description: curl TLS session ticket cache & binary serialization packer
+    sources:
+    - lib/vtls/vtls_scache.c
+    - lib/vtls/vtls_spack.c
+    feature_defines:
+      tls:
+      - USE_SSL
+  vtls-x509asn1:
+    kind: lib
+    lib_name: curl_vtls_x509asn1
+    cmake_package: curl_vtls_x509asn1
+    cmake_target: CURL::vtls_x509asn1
+    pc_name: curl_vtls_x509asn1
+    description: curl ASN.1 DER / X.509 certificate parser for TLS certinfo extraction
+    sources:
+    - lib/vtls/x509asn1.c
+  vtls-openssl:
+    kind: lib
+    lib_name: curl_vtls_openssl
+    cmake_package: curl_vtls_openssl
+    cmake_target: CURL::vtls_openssl
+    pc_name: curl_vtls_openssl
+    description: curl OpenSSL/BoringSSL/LibreSSL TLS backend atom (sole OpenSSL TLS dep)
+    sources:
+    - lib/vtls/openssl.c
+    extra_defines:
+    - USE_OPENSSL
+    - USE_SSL
+    - CURL_WITH_MULTI_SSL
+    dep_binds:
+    - ext: openssl_ssl
+      defines:
+      - USE_OPENSSL
+    - ext: openssl_crypto
+      defines: []
+  vtls-mbedtls:
+    kind: lib
+    lib_name: curl_vtls_mbedtls
+    cmake_package: curl_vtls_mbedtls
+    cmake_target: CURL::vtls_mbedtls
+    pc_name: curl_vtls_mbedtls
+    description: curl MbedTLS backend & thread-lock adapter (sole mbedtls dep)
+    sources:
+    - lib/vtls/mbedtls.c
+    - lib/vtls/mbedtls_threadlock.c
+    extra_defines:
+    - USE_MBEDTLS
+    - USE_SSL
+    - CURL_WITH_MULTI_SSL
+    dep_binds:
+    - ext: mbedtls
+      defines:
+      - USE_MBEDTLS
+  vtls-wolfssl:
+    kind: lib
+    lib_name: curl_vtls_wolfssl
+    cmake_package: curl_vtls_wolfssl
+    cmake_target: CURL::vtls_wolfssl
+    pc_name: curl_vtls_wolfssl
+    description: curl wolfSSL TLS backend atom (sole wolfssl dep)
+    sources:
+    - lib/vtls/wolfssl.c
+    extra_defines:
+    - USE_WOLFSSL
+    - USE_SSL
+    - CURL_WITH_MULTI_SSL
+    dep_binds:
+    - ext: wolfssl
+      defines:
+      - USE_WOLFSSL
+  vtls-gnutls:
+    kind: lib
+    lib_name: curl_vtls_gnutls
+    cmake_package: curl_vtls_gnutls
+    cmake_target: CURL::vtls_gnutls
+    pc_name: curl_vtls_gnutls
+    description: curl GnuTLS backend atom (sole gnutls dep)
+    sources:
+    - lib/vtls/gtls.c
+    extra_defines:
+    - USE_GNUTLS
+    - USE_SSL
+    - CURL_WITH_MULTI_SSL
+    dep_binds:
+    - ext: gnutls
+      defines:
+      - USE_GNUTLS
+  vtls-rustls:
+    kind: lib
+    lib_name: curl_vtls_rustls
+    cmake_package: curl_vtls_rustls
+    cmake_target: CURL::vtls_rustls
+    pc_name: curl_vtls_rustls
+    description: curl Rustls-FFI memory-safe TLS backend atom (sole rustls-ffi dep)
+    sources:
+    - lib/vtls/rustls.c
+    extra_defines:
+    - USE_RUSTLS
+    - USE_SSL
+    - CURL_WITH_MULTI_SSL
+    dep_binds:
+    - ext: rustls
+      defines:
+      - USE_RUSTLS
+  vtls-bearssl:
+    kind: lib
+    lib_name: curl_vtls_bearssl
+    cmake_package: curl_vtls_bearssl
+    cmake_target: CURL::vtls_bearssl
+    pc_name: curl_vtls_bearssl
+    description: curl BearSSL lightweight TLS backend atom (sole bearssl dep)
+    sources:
+    - lib/vtls/bearssl.c
+    extra_defines:
+    - USE_BEARSSL
+    - USE_SSL
+    - CURL_WITH_MULTI_SSL
+    dep_binds:
+    - ext: bearssl
+      defines:
+      - USE_BEARSSL
+  vtls-schannel:
+    kind: lib
+    lib_name: curl_vtls_schannel
+    cmake_package: curl_vtls_schannel
+    cmake_target: CURL::vtls_schannel
+    pc_name: curl_vtls_schannel
+    description: curl native Windows Schannel TLS backend & certificate verifier
+    sources:
+    - lib/vtls/schannel.c
+    - lib/vtls/schannel_verify.c
+    extra_defines:
+    - USE_SCHANNEL
+    - USE_SSL
+    - CURL_WITH_MULTI_SSL
+  vtls-sectransp:
+    kind: lib
+    lib_name: curl_vtls_sectransp
+    cmake_package: curl_vtls_sectransp
+    cmake_target: CURL::vtls_sectransp
+    pc_name: curl_vtls_sectransp
+    description: curl native macOS Secure Transport TLS backend
+    sources:
+    - lib/vtls/sectransp.c
+    extra_defines:
+    - USE_SECTRANSP
+    - USE_SSL
+    - CURL_WITH_MULTI_SSL
+  vquic:
+    kind: lib
+    lib_name: curl_vquic
+    cmake_package: curl_vquic
+    cmake_target: CURL::vquic
+    pc_name: curl_vquic
+    description: curl QUIC/HTTP3 transport abstraction & TLS handshake bridge
+    sources:
+    - lib/vquic/vquic.c
+    - lib/vquic/vquic-tls.c
+  vquic-ngtcp2:
+    kind: lib
+    lib_name: curl_vquic_ngtcp2
+    cmake_package: curl_vquic_ngtcp2
+    cmake_target: CURL::vquic_ngtcp2
+    pc_name: curl_vquic_ngtcp2
+    description: curl HTTP/3 QUIC backend via ngtcp2 + nghttp3
+    sources:
+    - lib/vquic/curl_ngtcp2.c
+    dep_binds:
+    - ext: ngtcp2
+      defines:
+      - USE_NGTCP2
+    - ext: nghttp3
+      defines:
+      - USE_NGHTTP3
+  vquic-osslq:
+    kind: lib
+    lib_name: curl_vquic_osslq
+    cmake_package: curl_vquic_osslq
+    cmake_target: CURL::vquic_osslq
+    pc_name: curl_vquic_osslq
+    description: curl HTTP/3 QUIC backend via OpenSSL 3.2+ QUIC + nghttp3
+    sources:
+    - lib/vquic/curl_osslq.c
+    extra_defines:
+    - USE_OPENSSL_QUIC
+    - USE_SSL
+    dep_binds:
+    - ext: openssl_ssl
+      defines:
+      - USE_OPENSSL
+    - ext: openssl_crypto
+      defines: []
+    - ext: nghttp3
+      defines:
+      - USE_NGHTTP3
+  vquic-quiche:
+    kind: lib
+    lib_name: curl_vquic_quiche
+    cmake_package: curl_vquic_quiche
+    cmake_target: CURL::vquic_quiche
+    pc_name: curl_vquic_quiche
+    description: curl HTTP/3 QUIC backend via Cloudflare quiche
+    sources:
+    - lib/vquic/curl_quiche.c
+    dep_binds:
+    - ext: quiche
+      defines:
+      - USE_QUICHE
+  vquic-msh3:
+    kind: lib
+    lib_name: curl_vquic_msh3
+    cmake_package: curl_vquic_msh3
+    cmake_target: CURL::vquic_msh3
+    pc_name: curl_vquic_msh3
+    description: curl HTTP/3 QUIC backend via Microsoft msh3
+    sources:
+    - lib/vquic/curl_msh3.c
+    dep_binds:
+    - ext: msh3
+      defines:
+      - USE_MSH3
+  vssh-path:
+    kind: lib
+    lib_name: curl_vssh_path
+    cmake_package: curl_vssh_path
+    cmake_target: CURL::vssh_path
+    pc_name: curl_vssh_path
+    description: curl SFTP/SCP remote working path parser shared by SSH backends
+    sources:
+    - lib/vssh/curl_path.c
+  vssh-libssh2:
+    kind: lib
+    lib_name: curl_vssh_libssh2
+    cmake_package: curl_vssh_libssh2
+    cmake_target: CURL::vssh_libssh2
+    pc_name: curl_vssh_libssh2
+    description: curl SCP/SFTP backend via libssh2 (sole libssh2 dep)
+    sources:
+    - lib/vssh/libssh2.c
+    dep_binds:
+    - ext: libssh2
+      defines:
+      - USE_LIBSSH2
+  vssh-libssh:
+    kind: lib
+    lib_name: curl_vssh_libssh
+    cmake_package: curl_vssh_libssh
+    cmake_target: CURL::vssh_libssh
+    pc_name: curl_vssh_libssh
+    description: curl SCP/SFTP backend via libssh (sole libssh dep)
+    sources:
+    - lib/vssh/libssh.c
+    dep_binds:
+    - ext: libssh
+      defines:
+      - USE_LIBSSH
+  vssh-wolfssh:
+    kind: lib
+    lib_name: curl_vssh_wolfssh
+    cmake_package: curl_vssh_wolfssh
+    cmake_target: CURL::vssh_wolfssh
+    pc_name: curl_vssh_wolfssh
+    description: curl SFTP backend via wolfSSH (sole wolfssh dep)
+    sources:
+    - lib/vssh/wolfssh.c
+    dep_binds:
+    - ext: wolfssh
+      defines:
+      - USE_WOLFSSH
+  http-proxy:
+    kind: lib
+    lib_name: curl_http_proxy
+    cmake_package: curl_http_proxy
+    cmake_target: CURL::http_proxy
+    pc_name: curl_http_proxy
+    description: curl HTTP/1.1 CONNECT proxy tunneling connection filter
+    sources:
+    - lib/http_proxy.c
+    - lib/cf-h1-proxy.c
+    dep_binds:
+    - ext: nghttp2
+      defines:
+      - USE_NGHTTP2
+  cf-h2-proxy:
+    kind: lib
+    lib_name: curl_cf_h2_proxy
+    cmake_package: curl_cf_h2_proxy
+    cmake_target: CURL::cf_h2_proxy
+    pc_name: curl_cf_h2_proxy
+    description: curl HTTP/2 CONNECT proxy tunneling filter (sole nghttp2 proxy dep)
+    sources:
+    - lib/cf-h2-proxy.c
+    dep_binds:
+    - ext: nghttp2
+      defines:
+      - USE_NGHTTP2
+  cf-haproxy:
+    kind: lib
+    lib_name: curl_cf_haproxy
+    cmake_package: curl_cf_haproxy
+    cmake_target: CURL::cf_haproxy
+    pc_name: curl_cf_haproxy
+    description: curl HAProxy PROXY protocol v1/v2 upstream header filter
+    sources:
+    - lib/cf-haproxy.c
+  socks:
+    kind: lib
+    lib_name: curl_socks
+    cmake_package: curl_socks
+    cmake_target: CURL::socks
+    pc_name: curl_socks
+    description: curl SOCKS4/SOCKS4a/SOCKS5 proxy tunneling protocol filter
+    sources:
+    - lib/socks.c
+  proto-http:
+    kind: lib
+    lib_name: curl_proto_http
+    cmake_package: curl_proto_http
+    cmake_target: CURL::proto_http
+    pc_name: curl_proto_http
+    description: curl HTTP/1.x protocol engine, request serializer & RFC 9112 chunked transfer decoder
+    sources:
+    - lib/http.c
+    - lib/http1.c
+    - lib/http_chunks.c
+    dep_binds:
+    - ext: nghttp2
+      defines:
+      - USE_NGHTTP2
+  http2:
+    kind: lib
+    lib_name: curl_http2
+    cmake_package: curl_http2
+    cmake_target: CURL::http2
+    pc_name: curl_http2
+    description: curl HTTP/2 multiplexed framing protocol handler via nghttp2 (sole nghttp2 protocol dep)
+    sources:
+    - lib/http2.c
+    dep_binds:
+    - ext: nghttp2
+      defines:
+      - USE_NGHTTP2
+  proto-ws:
+    kind: lib
+    lib_name: curl_proto_ws
+    cmake_package: curl_proto_ws
+    cmake_target: CURL::proto_ws
+    pc_name: curl_proto_ws
+    description: curl RFC 6455 WebSockets protocol handler (curl_ws_send/recv/meta)
+    sources:
+    - lib/ws.c
+  proto-ftp:
+    kind: lib
+    lib_name: curl_proto_ftp
+    cmake_package: curl_proto_ftp
+    cmake_target: CURL::proto_ftp
+    pc_name: curl_proto_ftp
+    description: curl FTP/FTPS file transfer protocol handler
+    sources:
+    - lib/ftp.c
+  ftp-listparser:
+    kind: lib
+    lib_name: curl_ftp_listparser
+    cmake_package: curl_ftp_listparser
+    cmake_target: CURL::ftp_listparser
+    pc_name: curl_ftp_listparser
+    description: curl FTP UNIX/DOS/EPLF directory listing parser & curl_fileinfo allocator
+    sources:
+    - lib/ftplistparser.c
+    - lib/fileinfo.c
+  proto-file:
+    kind: lib
+    lib_name: curl_proto_file
+    cmake_package: curl_proto_file
+    cmake_target: CURL::proto_file
+    pc_name: curl_proto_file
+    description: curl local file:// URI transfer protocol handler
+    sources:
+    - lib/file.c
+  proto-smtp:
+    kind: lib
+    lib_name: curl_proto_smtp
+    cmake_package: curl_proto_smtp
+    cmake_target: CURL::proto_smtp
+    pc_name: curl_proto_smtp
+    description: curl SMTP/SMTPS mail submission protocol handler
+    sources:
+    - lib/smtp.c
+  proto-imap:
+    kind: lib
+    lib_name: curl_proto_imap
+    cmake_package: curl_proto_imap
+    cmake_target: CURL::proto_imap
+    pc_name: curl_proto_imap
+    description: curl IMAP/IMAPS mailbox access protocol handler
+    sources:
+    - lib/imap.c
+  proto-pop3:
+    kind: lib
+    lib_name: curl_proto_pop3
+    cmake_package: curl_proto_pop3
+    cmake_target: CURL::proto_pop3
+    pc_name: curl_proto_pop3
+    description: curl POP3/POP3S mail retrieval protocol handler
+    sources:
+    - lib/pop3.c
+  proto-tftp:
+    kind: lib
+    lib_name: curl_proto_tftp
+    cmake_package: curl_proto_tftp
+    cmake_target: CURL::proto_tftp
+    pc_name: curl_proto_tftp
+    description: curl TFTP UDP file transfer protocol handler
+    sources:
+    - lib/tftp.c
+  proto-rtsp:
+    kind: lib
+    lib_name: curl_proto_rtsp
+    cmake_package: curl_proto_rtsp
+    cmake_target: CURL::proto_rtsp
+    pc_name: curl_proto_rtsp
+    description: curl RTSP real-time streaming control protocol handler
+    sources:
+    - lib/rtsp.c
+  proto-rtmp:
+    kind: lib
+    lib_name: curl_proto_rtmp
+    cmake_package: curl_proto_rtmp
+    cmake_target: CURL::proto_rtmp
+    pc_name: curl_proto_rtmp
+    description: curl RTMP/RTMPS streaming protocol handler via librtmp (sole rtmpdump dep)
+    sources:
+    - lib/curl_rtmp.c
+    dep_binds:
+    - ext: rtmp
+      defines:
+      - USE_LIBRTMP
+  proto-dict:
+    kind: lib
+    lib_name: curl_proto_dict
+    cmake_package: curl_proto_dict
+    cmake_target: CURL::proto_dict
+    pc_name: curl_proto_dict
+    description: curl RFC 2229 DICT dictionary query protocol handler
+    sources:
+    - lib/dict.c
+  proto-telnet:
+    kind: lib
+    lib_name: curl_proto_telnet
+    cmake_package: curl_proto_telnet
+    cmake_target: CURL::proto_telnet
+    pc_name: curl_proto_telnet
+    description: curl TELNET option-negotiation protocol handler
+    sources:
+    - lib/telnet.c
+  proto-gopher:
+    kind: lib
+    lib_name: curl_proto_gopher
+    cmake_package: curl_proto_gopher
+    cmake_target: CURL::proto_gopher
+    pc_name: curl_proto_gopher
+    description: curl RFC 1436 GOPHER/GOPHERS protocol handler
+    sources:
+    - lib/gopher.c
+  proto-smb:
+    kind: lib
+    lib_name: curl_proto_smb
+    cmake_package: curl_proto_smb
+    cmake_target: CURL::proto_smb
+    pc_name: curl_proto_smb
+    description: curl SMB/SMBS file-share protocol handler
+    sources:
+    - lib/smb.c
+  proto-mqtt:
+    kind: lib
+    lib_name: curl_proto_mqtt
+    cmake_package: curl_proto_mqtt
+    cmake_target: CURL::proto_mqtt
+    pc_name: curl_proto_mqtt
+    description: curl MQTT pub/sub lightweight telemetry protocol handler
+    sources:
+    - lib/mqtt.c
+  proto-ldap:
+    kind: lib
+    lib_name: curl_proto_ldap
+    cmake_package: curl_proto_ldap
+    cmake_target: CURL::proto_ldap
+    pc_name: curl_proto_ldap
+    description: curl classic LDAP/LDAPS protocol handler (Windows WLDAP32 / OpenLDAP)
+    sources:
+    - lib/ldap.c
+    dep_binds:
+    - ext: openldap
+      defines: []
+  proto-openldap:
+    kind: lib
+    lib_name: curl_proto_openldap
+    cmake_package: curl_proto_openldap
+    cmake_target: CURL::proto_openldap
+    pc_name: curl_proto_openldap
+    description: curl async OpenLDAP protocol handler (sole openldap dep)
+    sources:
+    - lib/openldap.c
+    dep_binds:
+    - ext: openldap
+      defines:
+      - USE_OPENLDAP

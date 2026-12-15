@@ -1262,13 +1262,12 @@ function M.run_groups(controlStore, groups, runOpts)
                         end
                     end
                     if #libDirs > 0 then
-                        local hostOs = sys.os()
-                        if hostOs == "darwin" then
-                            preEnv.DYLD_LIBRARY_PATH = table.concat(util.uniq(libDirs), ":")
-                        elseif hostOs == "windows" then
-                            preEnv.PATH = table.concat(util.uniq(libDirs), ";")
-                        else
-                            preEnv.LD_LIBRARY_PATH = table.concat(util.uniq(libDirs), ":")
+                        local safety = require("gcpkg.safety")
+                        local libVar = safety.get_lib_path_var(sys.os())
+                        if type(libVar) == "string" and libVar ~= "" then
+                            local sep = util.path_sep()
+                            local joined = table.concat(util.uniq(libDirs), sep)
+                            preEnv[libVar] = (preEnv[libVar] and preEnv[libVar] ~= "") and (joined .. sep .. preEnv[libVar]) or joined
                         end
                     end
                     local isService = (m.run_mode == "service")

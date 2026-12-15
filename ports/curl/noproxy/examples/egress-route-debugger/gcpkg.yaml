@@ -1,0 +1,7 @@
+schema: 2
+name: egress-route-debugger
+version: "1.0.0"
+inherit_global: false
+systems: ["cc"]
+dependencies:
+  - ports/curl/noproxy

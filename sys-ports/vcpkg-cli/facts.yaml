@@ -1,0 +1,7 @@
+external_channel: "plugins/channels/external"
+version: "2024.0.0"
+version_range: "0.0.0..9999.99.99"
+virtual_host_bin_dir: "/__gcpkg_sim__/host/vcpkg/bin"
+exe_ext: ""
+binaries:
+  - "vcpkg"

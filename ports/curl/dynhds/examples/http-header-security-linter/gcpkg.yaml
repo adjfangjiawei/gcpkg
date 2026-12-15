@@ -1,0 +1,7 @@
+schema: 2
+name: http-header-security-linter
+version: "1.0.0"
+inherit_global: false
+systems: ["cc"]
+dependencies:
+  - ports/curl/dynhds

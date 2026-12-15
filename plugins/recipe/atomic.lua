@@ -1200,8 +1200,42 @@ endif()
         return tbl.default or ""
     end
 
+    -- Shared atomic family helper: locate family root containing `markerFile` (default `platform_macros.yaml`).
+    function M.family_dir_for(ctx, markerFile)
+        local marker = markerFile or "platform_macros.yaml"
+        local pdir = (ctx and ctx.port_dir) or "."
+        local cfs = (ctx and ctx.fs) or fs
+        if cfs and cfs.isfile(util.join(pdir, marker)) then return pdir end
+        if ctx and ctx.family_dir and cfs and cfs.isfile(util.join(ctx.family_dir, marker)) then
+            return ctx.family_dir
+        end
+        return util.dirname(pdir)
+    end
+
+    -- Shared atomic family helper: read & parse a YAML file relative to the family root.
+    function M.read_family_yaml(ctx, relPath, markerFile)
+        local yaml = require("gcpkg.yaml")
+        local full = util.join(M.family_dir_for(ctx, markerFile), relPath)
+        local cfs = (ctx and ctx.fs) or fs
+        local txt = cfs and cfs.read(full) or nil
+        if not txt then
+            error("E_PORT_MISSING_DATA_YAML: failed to read " .. tostring(full))
+        end
+        return yaml.parse(txt) or {}
+    end
+
+    -- Shared atomic family helper: derive leaf atom key from `ctx.port_id` / `ctx.name`.
+    function M.atom_key_from_ctx(ctx)
+        local raw = tostring((ctx and (ctx.port_id or ctx.name)) or "")
+        local leaf = raw:match("([^/]+)$")
+        if not leaf or leaf == "" then
+            error("E_PORT_MISSING_DATA_YAML: cannot derive atom name from port id '" .. raw .. "'")
+        end
+        return leaf
+    end
+
     -- Shared atomic family helper: synthesize formal ABI table from `platform_macros.yaml` `abi_defaults`.
-    function M.formal_abi_for(ctx, macros)
+    function M.formal_abi_for(ctx, macros, isCxx)
         local defs = (macros and macros.abi_defaults) or {}
         local tgt = (ctx and ctx.target_facts) or {}
         local osName = tgt.os or defs.default_os
@@ -1210,6 +1244,10 @@ endif()
         if libc == M.lookup_by_os(defs.libc_by_os, defs.default_os) and defs.min_glibc then
             abi.min_glibc = defs.min_glibc
         end
+        if isCxx then
+            local stdlib = tgt.stdlib or M.lookup_by_os(defs.stdlib_by_os, osName)
+            if stdlib and stdlib ~= "" then abi.stdlib = stdlib end
+        end
         return abi
     end
 
@@ -1217,7 +1255,7 @@ endif()
     function M.export_lib_metadata(ctx, prof, macros, opts)
         local isShared = opts.shared == true
         local verInfo = M.parse_semver(opts.version or ctx.version or (macros and macros.version))
-        local sover = tostring(opts.soversion or (macros and macros.abi_defaults and macros.abi_defaults.soversion))
+        local sover = tostring(opts.soversion or (macros and macros.abi_defaults and macros.abi_defaults.soversion) or "0")
         local names = M.shared_lib_names(opts.lib_name, verInfo.version, sover, prof.os)
         ctx.fs.mkdirs(util.join(ctx.prefix, "include"))
         local loc = isShared and ((prof.os == "windows") and ("bin/" .. names.real) or ("lib/" .. names.real))
@@ -1243,17 +1281,1155 @@ endif()
             libs = { "-l" .. opts.lib_name },
         })
         local incs = {}
-        if opts.hdr_inc then incs[#incs + 1] = opts.hdr_inc end
+        if type(opts.hdr_incs) == "table" then
+            for _, d in ipairs(opts.hdr_incs) do incs[#incs + 1] = d end
+        elseif opts.hdr_inc then
+            incs[#incs + 1] = opts.hdr_inc
+        end
         return {
             scope = "store",
             portable = true,
-            includes = incs,
+            includes = util.uniq(incs),
             libdirs = { util.join(ctx.prefix, "lib") },
             libs = { opts.lib_name },
             linkage = isShared and "shared" or "static",
             cmake_dirs = { util.join(ctx.prefix, "lib", "cmake", opts.cmake_package) },
             pkgconfig_dirs = { util.join(ctx.prefix, "lib", "pkgconfig") },
         }
+    end
+
+    -- Shared atomic family helper: build L0 public headers (+ optional generated config.h + license).
+    function M.build_headers(ctx, macros)
+        local depsCfg = macros.deps or {}
+        local hdrCfg = macros.headers or {}
+        local recipe = ctx.use(depsCfg.recipe)
+        local ver = tostring(ctx.version or macros.version)
+        M.check_version_range(ctx.name, ver, macros.version_min, macros.version_max)
+        local src = recipe.acquire_source(ctx)
+        local incDir = util.join(ctx.prefix, "include")
+        ctx.fs.mkdirs(incDir)
+        if hdrCfg.source_header and hdrCfg.install_header then
+            local srcH = util.join(src, hdrCfg.source_header)
+            assert(ctx.fs.isfile(srcH), tostring(ctx.port_id or ctx.name) .. ": missing " .. tostring(srcH))
+            local dstH = util.join(incDir, hdrCfg.install_header)
+            ctx.fs.mkdirs(util.dirname(dstH))
+            ctx.fs.copy(srcH, dstH)
+        end
+        for _, entry in ipairs(hdrCfg.files or {}) do
+            local relSrc = type(entry) == "table" and entry.src or entry
+            local relDst = type(entry) == "table" and (entry.dst or util.basename(relSrc)) or entry
+            local p = util.join(src, relSrc)
+            if ctx.fs.isfile(p) then
+                local dst = util.join(incDir, relDst)
+                ctx.fs.mkdirs(util.dirname(dst))
+                ctx.fs.copy(p, dst)
+            end
+        end
+        for _, entry in ipairs(hdrCfg.trees or {}) do
+            local relSrc = type(entry) == "table" and entry.src or entry
+            local relDst = type(entry) == "table" and (entry.dst or "") or ""
+            local p = util.join(src, relSrc)
+            if ctx.fs.isdir(p) then
+                local dst = (relDst ~= "" and relDst ~= ".") and util.join(incDir, relDst) or incDir
+                ctx.fs.mkdirs(dst)
+                ctx.fs.copy_tree(p, dst)
+            end
+        end
+        if type(hdrCfg.arch_files) == "table" then
+            local prof = tc and tc.target_profile(ctx.target_facts) or { arch = (ctx.target_facts and ctx.target_facts.arch) or "x86_64" }
+            local afList = hdrCfg.arch_files[prof.arch] or hdrCfg.arch_files.default or {}
+            for _, entry in ipairs(afList) do
+                local relSrc = type(entry) == "table" and entry.src or entry
+                local relDst = type(entry) == "table" and (entry.dst or util.basename(relSrc)) or entry
+                local p = util.join(src, relSrc)
+                assert(ctx.fs.isfile(p), tostring(ctx.port_id or ctx.name) .. ": missing arch header " .. tostring(p))
+                local dst = util.join(incDir, relDst)
+                ctx.fs.mkdirs(util.dirname(dst))
+                ctx.fs.copy(p, dst)
+            end
+        end
+        local cfgList = {}
+        if type(hdrCfg.config_h) == "table" then cfgList[#cfgList + 1] = hdrCfg.config_h end
+        for _, ch in ipairs(hdrCfg.config_headers or {}) do cfgList[#cfgList + 1] = ch end
+        if #cfgList > 0 then
+            local prof = tc and tc.target_profile(ctx.target_facts) or { os = (ctx.target_facts and ctx.target_facts.os) or "linux", arch = (ctx.target_facts and ctx.target_facts.arch) or "x86_64", posix = true }
+            for _, ch in ipairs(cfgList) do
+                local resolved = M.resolve_platform_macros(ch.macros or {}, prof, { VERSION = ver })
+                M.render_config_h({
+                    output = util.join(incDir, ch.filename),
+                    guard = ch.guard,
+                    template = ch.template and util.join(src, ch.template) or nil,
+                    macros = resolved,
+                })
+            end
+        end
+        if hdrCfg.license_src and hdrCfg.license_dst then
+            local lic = util.join(src, hdrCfg.license_src)
+            if ctx.fs.isfile(lic) then
+                local licDst = util.join(ctx.prefix, hdrCfg.license_dst)
+                ctx.fs.mkdirs(util.dirname(licDst))
+                ctx.fs.copy(lic, licDst)
+            end
+        end
+        if hdrCfg.cmake_package and hdrCfg.cmake_target then
+            M.write_cmake_config({
+                prefix = ctx.prefix,
+                package = hdrCfg.cmake_package,
+                target = hdrCfg.cmake_target,
+                version = ver,
+                kind = "INTERFACE",
+                artifact_key = ctx.key,
+            })
+        end
+        if hdrCfg.pc_name then
+            M.write_pc({
+                prefix = ctx.prefix,
+                name = hdrCfg.pc_name,
+                description = hdrCfg.pc_description or hdrCfg.pc_name,
+                version = ver,
+                libs = {},
+            })
+        end
+        local incs = { incDir }
+        for _, sub in ipairs(hdrCfg.extra_include_subdirs or {}) do
+            incs[#incs + 1] = util.join(incDir, sub)
+        end
+        return {
+            scope = "store",
+            portable = true,
+            includes = util.uniq(incs),
+            cmake_dirs = hdrCfg.cmake_package and { util.join(ctx.prefix, "lib", "cmake", hdrCfg.cmake_package) } or {},
+            pkgconfig_dirs = hdrCfg.pc_name and { util.join(ctx.prefix, "lib", "pkgconfig") } or {},
+            exports_link_artifacts = false,
+        }
+    end
+
+    -- Shared atomic family helper: formal_install for L0 public headers.
+    function M.formal_headers(ctx, macros)
+        local depsCfg = macros.deps or {}
+        local hdrCfg = macros.headers or {}
+        local src = macros.source or {}
+        ctx.use(depsCfg.recipe)
+        if depsCfg.http_tar then ctx.use(depsCfg.http_tar) end
+        if src.url then
+            ctx.sim:fetch_source(src.url, src.sha256, {
+                cached = (not (ctx.faults and ctx.faults.network_down)),
+            })
+        end
+        local incDir = util.join(ctx.prefix, "include")
+        ctx.fs.mkdirs(incDir)
+        local written = {}
+        if hdrCfg.install_header then
+            local dst = util.join(incDir, hdrCfg.install_header)
+            ctx.fs.mkdirs(util.dirname(dst))
+            ctx.fs.write(dst, tostring(hdrCfg.formal_stub or ""))
+            written[#written + 1] = hdrCfg.install_header
+        end
+        for _, entry in ipairs(hdrCfg.files or {}) do
+            local relDst = type(entry) == "table" and (entry.dst or util.basename(entry.src)) or entry
+            local dst = util.join(incDir, relDst)
+            ctx.fs.mkdirs(util.dirname(dst))
+            ctx.fs.write(dst, tostring(hdrCfg.formal_stub or ""))
+            written[#written + 1] = relDst
+        end
+        for _, entry in ipairs(hdrCfg.trees or {}) do
+            local relDst = type(entry) == "table" and (entry.stub or entry.dst or entry.src) or entry
+            if type(relDst) == "string" and relDst ~= "" then
+                local stubPath = relDst:match("%.[hH][pPxX]*$") and relDst or util.join(relDst, "_formal_stub.hpp")
+                local dst = util.join(incDir, stubPath)
+                ctx.fs.mkdirs(util.dirname(dst))
+                ctx.fs.write(dst, tostring(hdrCfg.formal_stub or ""))
+                written[#written + 1] = stubPath
+            end
+        end
+        if type(hdrCfg.arch_files) == "table" then
+            local archName = (ctx.target_facts and ctx.target_facts.arch) or ((macros.abi_defaults or {}).default_arch) or "x86_64"
+            for _, entry in ipairs(hdrCfg.arch_files[archName] or hdrCfg.arch_files.default or {}) do
+                local relDst = type(entry) == "table" and (entry.dst or util.basename(entry.src)) or entry
+                local dst = util.join(incDir, relDst)
+                ctx.fs.mkdirs(util.dirname(dst))
+                ctx.fs.write(dst, tostring(hdrCfg.formal_stub or ""))
+                written[#written + 1] = relDst
+            end
+        end
+        if type(hdrCfg.config_h) == "table" and hdrCfg.config_h.filename then
+            local dst = util.join(incDir, hdrCfg.config_h.filename)
+            ctx.fs.mkdirs(util.dirname(dst))
+            ctx.fs.write(dst, tostring(hdrCfg.formal_stub or "/* formal config.h */\n"))
+            written[#written + 1] = hdrCfg.config_h.filename
+        end
+        for _, ch in ipairs(hdrCfg.config_headers or {}) do
+            if type(ch) == "table" and ch.filename then
+                local dst = util.join(incDir, ch.filename)
+                ctx.fs.mkdirs(util.dirname(dst))
+                ctx.fs.write(dst, tostring(hdrCfg.formal_stub or "/* formal config header */\n"))
+                written[#written + 1] = ch.filename
+            end
+        end
+        ctx.intent.record("source.extract", "include", {
+            version = ctx.version or macros.version,
+            files = written,
+            sha256 = src.sha256,
+        }, "ok")
+        local finalInc = util.join(ctx.final_prefix, "include")
+        local incs = { finalInc }
+        for _, sub in ipairs(hdrCfg.extra_include_subdirs or {}) do
+            incs[#incs + 1] = util.join(finalInc, sub)
+        end
+        return {
+            scope = "store",
+            portable = true,
+            includes = util.uniq(incs),
+            exports_link_artifacts = false,
+        }
+    end
+
+    local function collect_atom_dep_specs(ctx, spec)
+        local list = {}
+        for _, d in ipairs(spec.atom_deps or {}) do list[#list + 1] = d end
+        local af = ctx.active_features or {}
+        for _, fd in ipairs(spec.feature_deps or {}) do
+            if fd.feature and af[fd.feature] == true then list[#list + 1] = fd end
+        end
+        return list
+    end
+
+    -- Shared atomic family helper: build a single functional-point C/C++ atom.
+    function M.build_atom(ctx, macros, atomName, spec)
+        local depsCfg = macros.deps or {}
+        local hdrCfg = macros.headers or {}
+        local cfgH = macros.config_h
+        local recipe = ctx.use(depsCfg.recipe)
+        local cTc = ctx.use(depsCfg.c_toolchain)
+        local prof = cTc.target_profile(ctx.target_facts)
+        local ver = tostring(ctx.version or macros.version)
+        M.check_version_range(ctx.name, ver, macros.version_min, macros.version_max)
+        local isShared = ctx.active_features and ctx.active_features.shared == true
+
+        local src = recipe.acquire_source(ctx)
+        local hdrDep = depsCfg.headers and assert(ctx.dep(depsCfg.headers), "missing " .. tostring(depsCfg.headers)) or nil
+        local hdrIncs = hdrDep and ((hdrDep.includes and #hdrDep.includes > 0) and util.deepcopy(hdrDep.includes) or { util.join(hdrDep.prefix, "include") }) or {}
+
+        local incDirs, defines, cflags, sources = {}, {}, {}, {}
+        for _, d in ipairs(spec.defines or {}) do defines[#defines + 1] = d end
+        if type(macros.defines) == "table" then
+            for _, d in ipairs(macros.defines.base or {}) do defines[#defines + 1] = d end
+            if type(macros.defines[prof.os]) == "table" then
+                for _, d in ipairs(macros.defines[prof.os]) do defines[#defines + 1] = d end
+            end
+        end
+
+        if type(cfgH) == "table" and cfgH.filename then
+            local genInc = util.join(ctx.build_dir, "gen_inc")
+            local resolvedMacros = M.resolve_platform_macros(cfgH.macros or {}, prof)
+            M.render_config_h({
+                output = util.join(genInc, cfgH.filename),
+                guard = cfgH.guard,
+                template = cfgH.template and util.join(src, cfgH.template) or nil,
+                macros = resolvedMacros,
+            })
+            incDirs[#incDirs + 1] = genInc
+        end
+
+        local patchRel = spec.patch_file or (spec.use_patched_xxhash and macros.files and macros.files.split_patch) or nil
+        if patchRel then
+            local workSrc = util.join(ctx.build_dir, "patched_src")
+            ctx.fs.mkdirs(workSrc)
+            local patchDoc = M.read_family_yaml(ctx, patchRel)
+            local srcH = util.join(src, patchDoc.source_file)
+            local dstH = util.join(workSrc, patchDoc.source_file)
+            M.patch_file_anchors(srcH, dstH, patchDoc.rules or {}, { port = ctx.name })
+            for _, extraF in ipairs(patchDoc.extra_copy_files or {}) do
+                local ep = util.join(src, extraF)
+                if ctx.fs.isfile(ep) then ctx.fs.copy(ep, util.join(workSrc, extraF)) end
+            end
+            local tuPath = util.join(workSrc, atomName .. ".c")
+            ctx.fs.write(tuPath, table.concat(patchDoc.tu_lines or {}, "\n") .. "\n")
+            sources[#sources + 1] = tuPath
+            incDirs[#incDirs + 1] = workSrc
+        else
+            for _, rel in ipairs(spec.sources or {}) do
+                local p = util.join(src, rel)
+                assert(ctx.fs.isfile(p), tostring(ctx.port_id or atomName) .. ": missing source " .. p)
+                sources[#sources + 1] = p
+            end
+            for _, sub in ipairs(spec.include_subdirs or macros.include_subdirs or {}) do
+                incDirs[#incDirs + 1] = (sub == "." or sub == "") and src or util.join(src, sub)
+            end
+            if #(spec.include_subdirs or macros.include_subdirs or {}) == 0 then
+                incDirs[#incDirs + 1] = src
+            end
+        end
+        for _, hi in ipairs(hdrIncs) do incDirs[#incDirs + 1] = hi end
+
+        local linkLibs, depKeys, findDeps, linkTargets, pcRequires = {}, {}, {}, {}, {}
+        if hdrDep and hdrCfg.cmake_package and hdrCfg.cmake_target then
+            findDeps[#findDeps + 1] = { package = hdrCfg.cmake_package, key = hdrDep.key, target = hdrCfg.cmake_target }
+            linkTargets[#linkTargets + 1] = hdrCfg.cmake_target
+        end
+        if hdrCfg.pc_name then pcRequires[#pcRequires + 1] = hdrCfg.pc_name end
+
+        for _, depSpec in ipairs(collect_atom_dep_specs(ctx, spec)) do
+            local d = assert(ctx.dep(depSpec.id), "missing dependency " .. tostring(depSpec.id))
+            for _, inc in ipairs(d.includes or {}) do incDirs[#incDirs + 1] = inc end
+            if depSpec.lib then
+                local lp = assert(M.find_dep_lib(d, { depSpec.lib }, { fs = ctx.fs }), "missing library for " .. tostring(depSpec.id))
+                linkLibs[#linkLibs + 1] = lp
+            end
+            if d.key then depKeys[#depKeys + 1] = d.key end
+            if depSpec.cmake_package and depSpec.cmake_target then
+                findDeps[#findDeps + 1] = { package = depSpec.cmake_package, key = d.key, target = depSpec.cmake_target }
+                linkTargets[#linkTargets + 1] = depSpec.cmake_target
+            end
+            if depSpec.pc_name then pcRequires[#pcRequires + 1] = depSpec.pc_name end
+        end
+
+        if isShared and prof.os == "windows" and macros.cflags and macros.cflags.windows_shared_define then
+            defines[#defines + 1] = macros.cflags.windows_shared_define
+        end
+        if prof.os ~= "windows" then
+            for _, f in ipairs((macros.cflags and macros.cflags.posix) or {}) do cflags[#cflags + 1] = f end
+        else
+            for _, f in ipairs((macros.cflags and macros.cflags.windows) or {}) do cflags[#cflags + 1] = f end
+        end
+        for _, f in ipairs(spec.cflags or {}) do cflags[#cflags + 1] = f end
+
+        local langs = spec.languages or macros.languages or "C"
+        local sover = tostring((macros.abi_defaults and macros.abi_defaults.soversion) or "0")
+        M.build_atomic_lib(ctx, {
+            lib_name = spec.lib_name,
+            version = ver,
+            soversion = sover,
+            shared = isShared,
+            languages = langs,
+            sources = sources,
+            include_dirs = util.uniq(incDirs),
+            defines = defines,
+            cflags = cflags,
+            link_libs = linkLibs,
+            dep_keys = depKeys,
+        })
+
+        return M.export_lib_metadata(ctx, prof, macros, {
+            lib_name = spec.lib_name,
+            cmake_package = spec.cmake_package,
+            cmake_target = spec.cmake_target,
+            pc_name = spec.pc_name,
+            pc_description = spec.pc_description,
+            pc_requires = pcRequires,
+            version = ver,
+            soversion = sover,
+            shared = isShared,
+            hdr_incs = hdrIncs,
+            find_deps = findDeps,
+            link_libraries = linkTargets,
+        })
+    end
+
+    -- Shared atomic family helper: formal_install for a single C/C++ atom.
+    function M.formal_atom(ctx, macros, atomName, spec)
+        local depsCfg = macros.deps or {}
+        local src = macros.source or {}
+        local art = macros.artifacts or {}
+        local defs = macros.abi_defaults or {}
+        ctx.use(depsCfg.recipe)
+        ctx.use(depsCfg.c_toolchain)
+        ctx.use(depsCfg.cc)
+        if depsCfg.http_tar then ctx.use(depsCfg.http_tar) end
+        local hdrDep = depsCfg.headers and assert(ctx.dep(depsCfg.headers), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing " .. tostring(depsCfg.headers)) or nil
+        for _, depSpec in ipairs(collect_atom_dep_specs(ctx, spec)) do
+            assert(ctx.dep(depSpec.id), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing " .. tostring(depSpec.id))
+        end
+        local patchRel = spec.patch_file or (spec.use_patched_xxhash and macros.files and macros.files.split_patch) or nil
+        if patchRel then M.read_family_yaml(ctx, patchRel) end
+        if src.url then
+            ctx.sim:fetch_source(src.url, src.sha256, {
+                cached = (not (ctx.faults and ctx.faults.network_down)),
+            })
+        end
+        local isShared = ctx.active_features and ctx.active_features.shared == true
+        local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
+        local libPrefix = M.lookup_by_os(art.static_lib_prefix_by_os, osName)
+        local libExt = isShared and M.lookup_by_os(art.shared_lib_ext_by_os, osName) or M.lookup_by_os(art.static_lib_ext_by_os, osName)
+        local libFile = libPrefix .. spec.lib_name .. libExt
+        local libDir = util.join(ctx.prefix, "lib")
+        ctx.fs.mkdirs(libDir)
+        ctx.fs.write(util.join(libDir, libFile), isShared and tostring(art.formal_shared_marker) or (tostring(art.formal_archive_header) .. "-- formal atom: " .. atomName .. "\n"))
+        ctx.intent.record("atomic.compile", "lib/" .. libFile, {
+            atom = atomName,
+            sources = spec.sources or {},
+            patched = (patchRel ~= nil),
+            defines = spec.defines or {},
+            shared = isShared,
+        }, "ok")
+        local langs = tostring(spec.languages or macros.languages or "C")
+        return {
+            scope = "store",
+            portable = true,
+            linkage = isShared and "shared" or "static",
+            includes = util.deepcopy((hdrDep and hdrDep.includes) or {}),
+            libdirs = { util.join(ctx.final_prefix, "lib") },
+            libs = { spec.lib_name },
+            abi_requirements = M.formal_abi_for(ctx, macros, langs:find("CXX", 1, true) ~= nil),
+        }
+    end
+
+    local function matches_when(whenTbl, ctx, macros)
+        if type(whenTbl) ~= "table" then return true end
+        local defs = (macros and macros.abi_defaults) or {}
+        local tgt = (ctx and ctx.target_facts) or {}
+        local prof = (tc and type(tc.target_profile) == "function") and tc.target_profile(tgt) or {}
+        local facts = {
+            os = tgt.os or prof.os or defs.default_os,
+            arch = tgt.arch or prof.arch or defs.default_arch,
+            libc = tgt.libc or prof.libc,
+            not_os = nil,
+        }
+        for k, want in pairs(whenTbl) do
+            if k == "not_os" then
+                if facts.os == want then return false end
+            elseif type(want) == "table" then
+                local hit = false
+                for _, w in ipairs(want) do if facts[k] == w then hit = true; break end end
+                if not hit then return false end
+            else
+                if facts[k] ~= want then return false end
+            end
+        end
+        return true
+    end
+
+    local function collect_assembled_atom_specs(ctx, asmCfg, macros)
+        local list = {}
+        for _, sp in ipairs(asmCfg.atoms or asmCfg.base_atoms or {}) do
+            if matches_when(sp.when, ctx, macros) then
+                list[#list + 1] = util.deepcopy(sp)
+            end
+        end
+        local af = ctx.active_features or {}
+        if af.dispatch and asmCfg.dispatch_atom and matches_when(asmCfg.dispatch_atom.when, ctx, macros) then
+            list[#list + 1] = asmCfg.dispatch_atom
+        end
+        for _, fa in ipairs(asmCfg.feature_atoms or {}) do
+            if fa.feature and af[fa.feature] == true and matches_when(fa.when, ctx, macros) then
+                list[#list + 1] = fa
+            end
+        end
+        return list
+    end
+
+    -- Shared atomic family helper: thin-assemble standard library from pre-built static atoms.
+    function M.build_assembled_lib(ctx, macros, cfgKey)
+        local depsCfg = macros.deps or {}
+        local hdrCfg = macros.headers or {}
+        local asmCfg = assert(macros[cfgKey], "platform_macros.yaml missing section '" .. tostring(cfgKey) .. "'")
+        ctx.use(depsCfg.recipe)
+        local cTc = ctx.use(depsCfg.c_toolchain)
+        local prof = cTc.target_profile(ctx.target_facts)
+        local ver = tostring(ctx.version or macros.version)
+        local isShared = ctx.active_features and ctx.active_features.shared == true
+        local hdrDep = depsCfg.headers and assert(ctx.dep(depsCfg.headers), "missing " .. tostring(depsCfg.headers)) or nil
+        local hdrIncs = hdrDep and ((hdrDep.includes and #hdrDep.includes > 0) and util.deepcopy(hdrDep.includes) or { util.join(hdrDep.prefix, "include") }) or {}
+
+        local archives, extLinkLibs, depKeys = {}, {}, {}
+        for _, sp in ipairs(collect_assembled_atom_specs(ctx, asmCfg, macros)) do
+            local d = assert(ctx.dep(sp.id), "missing atomic dependency " .. tostring(sp.id))
+            local arc = assert(M.find_dep_lib(d, { sp.lib }, { static_only = true, fs = ctx.fs }),
+                "missing static archive for " .. tostring(sp.id))
+            archives[#archives + 1] = arc
+        end
+        local findDeps, linkTargets, pcRequires = {}, {}, {}
+        if hdrDep and hdrCfg.cmake_package and hdrCfg.cmake_target then
+            findDeps[#findDeps + 1] = { package = hdrCfg.cmake_package, key = hdrDep.key, target = hdrCfg.cmake_target }
+            linkTargets[#linkTargets + 1] = hdrCfg.cmake_target
+        end
+        if hdrCfg.pc_name then pcRequires[#pcRequires + 1] = hdrCfg.pc_name end
+        for _, ed in ipairs(asmCfg.external_deps or {}) do
+            if (not ed.feature) or (ctx.active_features and ctx.active_features[ed.feature] == true) then
+                local d = assert(ctx.dep(ed.id), "missing external dependency " .. tostring(ed.id))
+                if ed.lib then
+                    local lp = M.find_dep_lib(d, { ed.lib }, { fs = ctx.fs })
+                    if lp then extLinkLibs[#extLinkLibs + 1] = lp end
+                end
+                if d.key then depKeys[#depKeys + 1] = d.key end
+                if ed.cmake_package and ed.cmake_target then
+                    findDeps[#findDeps + 1] = { package = ed.cmake_package, key = d.key, target = ed.cmake_target }
+                    linkTargets[#linkTargets + 1] = ed.cmake_target
+                end
+                if ed.pc_name then pcRequires[#pcRequires + 1] = ed.pc_name end
+            end
+        end
+
+        local langs = asmCfg.languages or macros.languages or "C"
+        local sover = tostring(asmCfg.soversion or (macros.abi_defaults and macros.abi_defaults.soversion) or "0")
+        M.assemble_library(ctx, {
+            lib_name = asmCfg.lib_name,
+            atom_archives = archives,
+            link_libs = extLinkLibs,
+            dep_keys = depKeys,
+            shared = isShared,
+            version = ver,
+            soversion = sover,
+            languages = langs,
+        })
+
+        return M.export_lib_metadata(ctx, prof, macros, {
+            lib_name = asmCfg.lib_name,
+            cmake_package = asmCfg.cmake_package,
+            cmake_target = asmCfg.cmake_target,
+            pc_name = asmCfg.pc_name,
+            pc_description = asmCfg.pc_description,
+            pc_requires = pcRequires,
+            version = ver,
+            soversion = sover,
+            shared = isShared,
+            hdr_incs = hdrIncs,
+            find_deps = findDeps,
+            link_libraries = linkTargets,
+        })
+    end
+
+    -- Shared atomic family helper: formal_install for thin-assembled standard library (source mode).
+    function M.formal_assembled_lib(ctx, macros, cfgKey)
+        local depsCfg = macros.deps or {}
+        local asmCfg = assert(macros[cfgKey], "platform_macros.yaml missing section '" .. tostring(cfgKey) .. "'")
+        local art = macros.artifacts or {}
+        local defs = macros.abi_defaults or {}
+        ctx.use(depsCfg.recipe)
+        ctx.use(depsCfg.c_toolchain)
+        ctx.use(depsCfg.cc)
+        local hdrDep = depsCfg.headers and assert(ctx.dep(depsCfg.headers), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing " .. tostring(depsCfg.headers)) or nil
+        local atomSpecs = collect_assembled_atom_specs(ctx, asmCfg, macros)
+        for _, sp in ipairs(atomSpecs) do
+            assert(ctx.dep(sp.id), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing " .. tostring(sp.id))
+        end
+        for _, ed in ipairs(asmCfg.external_deps or {}) do
+            if (not ed.feature) or (ctx.active_features and ctx.active_features[ed.feature] == true) then
+                assert(ctx.dep(ed.id), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing " .. tostring(ed.id))
+            end
+        end
+        local isShared = ctx.active_features and ctx.active_features.shared == true
+        local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
+        local libPrefix = M.lookup_by_os(art.static_lib_prefix_by_os, osName)
+        local libExt = isShared and M.lookup_by_os(art.shared_lib_ext_by_os, osName) or M.lookup_by_os(art.static_lib_ext_by_os, osName)
+        local libFile = libPrefix .. asmCfg.lib_name .. libExt
+        local libDir = util.join(ctx.prefix, "lib")
+        ctx.fs.mkdirs(libDir)
+        ctx.fs.write(util.join(libDir, libFile), isShared and tostring(art.formal_shared_marker) or tostring(art.formal_archive_header))
+        ctx.intent.record("atomic.assemble", "lib/" .. libFile, { atoms = #atomSpecs, shared = isShared }, "ok")
+        local langs = tostring(asmCfg.languages or macros.languages or "C")
+        return {
+            scope = "store",
+            portable = true,
+            linkage = isShared and "shared" or "static",
+            includes = util.deepcopy((hdrDep and hdrDep.includes) or {}),
+            libdirs = { util.join(ctx.final_prefix, "lib") },
+            libs = { asmCfg.lib_name },
+            abi_requirements = M.formal_abi_for(ctx, macros, langs:find("CXX", 1, true) ~= nil),
+        }
+    end
+
+    -- Shared atomic family helper: build atomic CLI executable linking atomic library deps.
+    function M.build_cli(ctx, macros, cfgKey)
+        local depsCfg = macros.deps or {}
+        local cliCfg = assert(macros[cfgKey or "cli"], "platform_macros.yaml missing cli config")
+        local recipe = ctx.use(depsCfg.recipe)
+        local cTc = ctx.use(depsCfg.c_toolchain)
+        local prof = cTc.target_profile(ctx.target_facts)
+        local src = recipe.acquire_source(ctx)
+        local cliDir = cliCfg.cli_subdir and util.join(src, cliCfg.cli_subdir) or src
+        local sources = {}
+        if type(cliCfg.sources) == "table" and #cliCfg.sources > 0 then
+            for _, rel in ipairs(cliCfg.sources) do
+                local p = util.join(src, rel)
+                assert(ctx.fs.isfile(p), tostring(ctx.port_id or cliCfg.exe_name) .. ": missing CLI source " .. p)
+                sources[#sources + 1] = p
+            end
+        else
+            sources = M.collect_files(cliDir, { cliCfg.source_pattern or "%.c$" })
+        end
+        assert(#sources > 0, tostring(ctx.port_id or cliCfg.exe_name) .. ": no CLI sources found in " .. cliDir)
+
+        local incDirs, linkLibs, depKeys = { cliDir }, {}, {}
+        if depsCfg.headers then
+            local hdrDep = assert(ctx.dep(depsCfg.headers), "missing " .. tostring(depsCfg.headers))
+            for _, hi in ipairs(hdrDep.includes or { util.join(hdrDep.prefix, "include") }) do incDirs[#incDirs + 1] = hi end
+        end
+        for _, sub in ipairs(cliCfg.include_subdirs or macros.include_subdirs or {}) do
+            incDirs[#incDirs + 1] = (sub == "." or sub == "") and src or util.join(src, sub)
+        end
+        for _, ld in ipairs(cliCfg.link_deps or {}) do
+            local d = assert(ctx.dep(ld.id), "missing CLI dep " .. tostring(ld.id))
+            for _, hi in ipairs(d.includes or {}) do incDirs[#incDirs + 1] = hi end
+            if ld.lib then
+                local lp = assert(M.find_dep_lib(d, { ld.lib }, { fs = ctx.fs }), "missing lib '" .. tostring(ld.lib) .. "' in " .. tostring(ld.id))
+                linkLibs[#linkLibs + 1] = lp
+            end
+            if d.key then depKeys[#depKeys + 1] = d.key end
+        end
+
+        local res = M.build_atomic_exe(ctx, {
+            exe_name = cliCfg.exe_name,
+            languages = cliCfg.languages or macros.languages or "C",
+            sources = sources,
+            include_dirs = util.uniq(incDirs),
+            defines = cliCfg.defines or (macros.defines and macros.defines.base) or {},
+            cflags = cliCfg.cflags or {},
+            link_libs = linkLibs,
+            dep_keys = depKeys,
+        })
+        local binDir = util.join(ctx.prefix, "bin")
+        local finalBinDir = util.join(ctx.final_prefix or ctx.prefix, "bin")
+        local exeExt = M.lookup_by_os((macros.artifacts or {}).exe_ext_by_os, prof.os)
+        local mainExe = cliCfg.exe_name .. exeExt
+        local binMap = { [cliCfg.exe_name] = util.join(finalBinDir, mainExe) }
+        if prof.os ~= "windows" then
+            for _, alias in ipairs(cliCfg.aliases or {}) do
+                local dst = util.join(binDir, alias)
+                if not ctx.fs.is_symlink(dst) and not ctx.fs.isfile(dst) then
+                    pcall(ctx.fs.symlink, mainExe, dst)
+                end
+                binMap[alias] = util.join(finalBinDir, alias)
+            end
+        end
+        res.binaries = { finalBinDir }
+        res.bin_map = binMap
+        return res
+    end
+
+    -- Shared atomic family helper: formal_install for atomic CLI executable (source mode).
+    function M.formal_cli(ctx, macros, cfgKey)
+        local depsCfg = macros.deps or {}
+        local cliCfg = assert(macros[cfgKey or "cli"], "platform_macros.yaml missing cli config")
+        local art = macros.artifacts or {}
+        local defs = macros.abi_defaults or {}
+        local src = macros.source or {}
+        local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
+        local exeExt = M.lookup_by_os(art.exe_ext_by_os, osName)
+        local mainExe = cliCfg.exe_name .. exeExt
+        local binDir = util.join(ctx.prefix, "bin")
+        local finalBinDir = util.join(ctx.final_prefix, "bin")
+        ctx.fs.mkdirs(binDir)
+        ctx.use(depsCfg.recipe)
+        ctx.use(depsCfg.c_toolchain)
+        ctx.use(depsCfg.cc)
+        if depsCfg.http_tar then ctx.use(depsCfg.http_tar) end
+        if depsCfg.headers then
+            assert(ctx.dep(depsCfg.headers), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing " .. tostring(depsCfg.headers))
+        end
+        for _, ld in ipairs(cliCfg.link_deps or {}) do
+            assert(ctx.dep(ld.id), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing " .. tostring(ld.id))
+        end
+        if src.url then
+            ctx.sim:fetch_source(src.url, src.sha256, {
+                cached = (not (ctx.faults and ctx.faults.network_down)),
+            })
+        end
+        ctx.fs.write(util.join(binDir, mainExe), tostring(art.formal_exe_marker or ""))
+        local binMap = { [cliCfg.exe_name] = util.join(finalBinDir, mainExe) }
+        for _, alias in ipairs(cliCfg.aliases or {}) do
+            local aExe = alias .. exeExt
+            ctx.fs.write(util.join(binDir, aExe), tostring(art.formal_exe_marker or ""))
+            binMap[alias] = util.join(finalBinDir, aExe)
+        end
+        ctx.intent.record("atomic.link_exe", "bin/" .. mainExe, { version = ctx.version or macros.version }, "ok")
+        local langs = tostring(cliCfg.languages or macros.languages or "C")
+        return {
+            scope = "store",
+            portable = true,
+            binaries = { finalBinDir },
+            bin_map = binMap,
+            exports_link_artifacts = false,
+            abi_requirements = M.formal_abi_for(ctx, macros, langs:find("CXX", 1, true) ~= nil),
+        }
+    end
+
+    -- Shared atomic family helper: zero-recompile meta umbrella (build + formal_install).
+    function M.build_meta(ctx, macros, opts)
+        opts = opts or {}
+        local depsCfg = macros.deps or {}
+        local umb = macros.umbrella or {}
+        local cmDir = nil
+        if umb.cmake_package and umb.cmake_config_file then
+            cmDir = util.join(ctx.prefix, "lib", "cmake", umb.cmake_package)
+            ctx.fs.mkdirs(cmDir)
+            local lines = {
+                "# Generated zero-recompile meta umbrella for " .. tostring(macros.family),
+                "get_property(_gcpkg_meta GLOBAL PROPERTY " .. tostring(umb.guard_prop) .. ")",
+                'if(DEFINED _gcpkg_meta AND NOT "${_gcpkg_meta}" STREQUAL "' .. tostring(ctx.key or "") .. '")',
+                '  message(FATAL_ERROR "gcpkg: conflicting meta slot keys")',
+                "endif()",
+                'set_property(GLOBAL PROPERTY ' .. tostring(umb.guard_prop) .. ' "' .. tostring(ctx.key or "") .. '")',
+            }
+            for _, e in ipairs(umb.members or {}) do
+                local d = ctx.dep(e.id)
+                if d and d.key then
+                    lines[#lines + 1] = string.format(
+                        'find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)',
+                        e.pkg, d.key, e.pkg
+                    )
+                end
+            end
+            ctx.fs.write(util.join(cmDir, umb.cmake_config_file), table.concat(lines, "\n") .. "\n")
+        end
+        local primaryLibId = opts.primary_lib or depsCfg.primary_lib
+        local lib = primaryLibId and ctx.dep(primaryLibId) or nil
+        local hdr = depsCfg.headers and ctx.dep(depsCfg.headers) or nil
+        local cli = depsCfg.cli and ctx.dep(depsCfg.cli) or nil
+        local incs, libdirs, libs, bins, pcDirs, binMap = {}, {}, {}, {}, {}, {}
+        local function merge_lib(d)
+            if not d then return end
+            for _, v in ipairs(d.includes or {}) do incs[#incs + 1] = v end
+            for _, v in ipairs(d.libdirs or {}) do libdirs[#libdirs + 1] = v end
+            for _, v in ipairs(d.libs or {}) do libs[#libs + 1] = v end
+            for _, v in ipairs(d.pkgconfig_dirs or {}) do pcDirs[#pcDirs + 1] = v end
+        end
+        local function merge_cli(d)
+            if not d then return end
+            for _, v in ipairs(d.binaries or {}) do bins[#bins + 1] = v end
+            for k, v in pairs(d.bin_map or {}) do binMap[k] = v end
+        end
+        merge_lib(lib)
+        for _, lid in ipairs(depsCfg.lib_list or {}) do merge_lib(ctx.dep(lid)) end
+        if hdr then for _, d in ipairs(hdr.includes or {}) do incs[#incs + 1] = d end end
+        merge_cli(cli)
+        for _, cid in ipairs(depsCfg.cli_list or {}) do merge_cli(ctx.dep(cid)) end
+        return {
+            scope = "store",
+            portable = true,
+            meta = true,
+            includes = util.uniq(incs),
+            libdirs = util.uniq(libdirs),
+            libs = util.uniq(libs),
+            linkage = lib and lib.linkage or nil,
+            binaries = util.uniq(bins),
+            bin_map = binMap,
+            cmake_dirs = cmDir and { cmDir } or {},
+            pkgconfig_dirs = util.uniq(pcDirs),
+        }
+    end
+
+    function M.formal_meta(ctx, macros, opts)
+        opts = opts or {}
+        local depsCfg = macros.deps or {}
+        local umb = macros.umbrella or {}
+        local cmDir = nil
+        if umb.cmake_package and umb.cmake_config_file then
+            cmDir = util.join(ctx.prefix, "lib", "cmake", umb.cmake_package)
+            ctx.fs.mkdirs(cmDir)
+            ctx.fs.write(util.join(cmDir, umb.cmake_config_file), "# formal meta umbrella for " .. tostring(macros.family) .. "\n")
+        end
+        local primaryLibId = opts.primary_lib or depsCfg.primary_lib
+        local lib = primaryLibId and ctx.dep(primaryLibId) or nil
+        local hdr = depsCfg.headers and ctx.dep(depsCfg.headers) or nil
+        local cli = depsCfg.cli and ctx.dep(depsCfg.cli) or nil
+        local incs, libdirs, libs, bins, binMap = {}, {}, {}, {}, {}
+        local function merge_lib(d)
+            if not d then return end
+            for _, v in ipairs(d.includes or {}) do incs[#incs + 1] = v end
+            for _, v in ipairs(d.libdirs or {}) do libdirs[#libdirs + 1] = v end
+            for _, v in ipairs(d.libs or {}) do libs[#libs + 1] = v end
+        end
+        local function merge_cli(d)
+            if not d then return end
+            for _, v in ipairs(d.binaries or {}) do bins[#bins + 1] = v end
+            for k, v in pairs(d.bin_map or {}) do binMap[k] = v end
+        end
+        if hdr then for _, v in ipairs(hdr.includes or {}) do incs[#incs + 1] = v end end
+        merge_lib(lib)
+        for _, lid in ipairs(depsCfg.lib_list or {}) do merge_lib(ctx.dep(lid)) end
+        merge_cli(cli)
+        for _, cid in ipairs(depsCfg.cli_list or {}) do merge_cli(ctx.dep(cid)) end
+        ctx.intent.record("meta.forward", tostring(primaryLibId or depsCfg.cli or macros.family), {
+            has_lib = (lib ~= nil) or (#(depsCfg.lib_list or {}) > 0),
+            has_hdr = (hdr ~= nil),
+            has_cli = (cli ~= nil) or (#(depsCfg.cli_list or {}) > 0),
+        }, "ok")
+        return {
+            scope = "store",
+            portable = true,
+            meta = true,
+            includes = util.uniq(incs),
+            libdirs = util.uniq(libdirs),
+            libs = util.uniq(libs),
+            binaries = util.uniq(bins),
+            bin_map = binMap,
+            cmake_dirs = cmDir and { util.join(ctx.final_prefix or ctx.prefix, "lib", "cmake", umb.cmake_package) } or {},
+        }
+    end
+
+    -- Shared atomic family helper: official upstream binary-archive component (build + formal_install).
+    function M.build_binary(ctx, macros, cfgKey)
+        local depsCfg = macros.deps or {}
+        local binCfg = assert(macros[cfgKey], "platform_macros.yaml missing binary section '" .. tostring(cfgKey) .. "'")
+        local recipe = ctx.use(depsCfg.recipe)
+        local ver = tostring(ctx.version or binCfg.version or macros.version)
+        M.check_version_range(ctx.name, ver, macros.version_min, macros.version_max)
+        local src = recipe.acquire_source(ctx)
+        local dirs = binCfg.copy_dirs or { "bin", "include", "lib", "lib64", "share" }
+        for _, sub in ipairs(dirs) do
+            local sp = util.join(src, sub)
+            local dp = util.join(ctx.prefix, sub == "lib64" and "lib" or sub)
+            if ctx.fs.isdir(sp) then
+                ctx.fs.mkdirs(dp)
+                if type(ctx.fs.copy_tree) == "function" then
+                    ctx.fs.copy_tree(sp, dp)
+                else
+                    for _, fn in ipairs(ctx.fs.listdir(sp) or {}) do
+                        local fp = util.join(sp, fn)
+                        if ctx.fs.isfile(fp) then ctx.fs.copy(fp, util.join(dp, fn)) end
+                    end
+                end
+            end
+        end
+        local art = macros.artifacts or {}
+        local defs = macros.abi_defaults or {}
+        local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
+        local exeExt = M.lookup_by_os(art.exe_ext_by_os, osName)
+        local finalPrefix = ctx.final_prefix or ctx.prefix
+        local bins, binMap = {}, {}
+        if #(binCfg.binaries or {}) > 0 then
+            local finalBin = util.join(finalPrefix, "bin")
+            bins[1] = finalBin
+            for _, bName in ipairs(binCfg.binaries) do
+                binMap[bName] = util.join(finalBin, tostring(bName) .. exeExt)
+            end
+        end
+        local incs = (binCfg.has_headers or ctx.fs.isdir(util.join(ctx.prefix, "include")))
+            and { util.join(finalPrefix, "include") } or {}
+        local libs = util.deepcopy(binCfg.libs or {})
+        local libdirs = (#libs > 0 or ctx.fs.isdir(util.join(ctx.prefix, "lib")))
+            and { util.join(finalPrefix, "lib") } or {}
+        return {
+            scope = "store",
+            portable = true,
+            actual_version = ver,
+            binaries = bins,
+            bin_map = binMap,
+            includes = incs,
+            libdirs = libdirs,
+            libs = libs,
+            exports_link_artifacts = (#libs > 0 or #incs > 0),
+        }
+    end
+
+    function M.formal_binary(ctx, macros, cfgKey)
+        local depsCfg = macros.deps or {}
+        local binCfg = assert(macros[cfgKey], "platform_macros.yaml missing binary section '" .. tostring(cfgKey) .. "'")
+        local art = macros.artifacts or {}
+        local defs = macros.abi_defaults or {}
+        local src = binCfg.source or (ctx.mode_def and ctx.mode_def.source) or macros.source or {}
+        ctx.use(depsCfg.recipe)
+        if depsCfg.http_tar then ctx.use(depsCfg.http_tar) end
+        if src.url then
+            ctx.sim:fetch_source(src.url, src.sha256, {
+                cached = (not (ctx.faults and ctx.faults.network_down)),
+            })
+        end
+        local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
+        local exeExt = M.lookup_by_os(art.exe_ext_by_os, osName)
+        local finalPrefix = ctx.final_prefix or ctx.prefix
+        local bins, binMap = {}, {}
+        if #(binCfg.binaries or {}) > 0 then
+            local binDir, finalBin = util.join(ctx.prefix, "bin"), util.join(finalPrefix, "bin")
+            ctx.fs.mkdirs(binDir)
+            bins[1] = finalBin
+            for _, bName in ipairs(binCfg.binaries) do
+                local exe = tostring(bName) .. exeExt
+                ctx.fs.write(util.join(binDir, exe), tostring(art.formal_exe_marker or "FORMAL_BIN"))
+                binMap[bName] = util.join(finalBin, exe)
+            end
+        end
+        local incs = {}
+        if binCfg.has_headers then
+            local incDir = util.join(ctx.prefix, "include")
+            ctx.fs.mkdirs(incDir)
+            if binCfg.marker_header then
+                local dst = util.join(incDir, binCfg.marker_header)
+                ctx.fs.mkdirs(util.dirname(dst))
+                ctx.fs.write(dst, "/* formal binary header */\n")
+            end
+            incs[1] = util.join(finalPrefix, "include")
+        end
+        local libs = util.deepcopy(binCfg.libs or {})
+        local libdirs = {}
+        if #libs > 0 then
+            local libDir = util.join(ctx.prefix, "lib")
+            ctx.fs.mkdirs(libDir)
+            libdirs[1] = util.join(finalPrefix, "lib")
+            local pfx = M.lookup_by_os(art.static_lib_prefix_by_os, osName)
+            local ext = M.lookup_by_os(art.shared_lib_ext_by_os, osName)
+            for _, ln in ipairs(libs) do
+                ctx.fs.write(util.join(libDir, pfx .. tostring(ln) .. ext), tostring(art.formal_shared_marker or "FORMAL_LIB"))
+            end
+        end
+        local ver = tostring(ctx.version or binCfg.version or macros.version)
+        ctx.intent.record("binary.extract", tostring(cfgKey), { version = ver, sha256 = src.sha256 }, "ok")
+        return {
+            scope = "store",
+            portable = true,
+            actual_version = ver,
+            binaries = bins,
+            bin_map = binMap,
+            includes = incs,
+            libdirs = libdirs,
+            libs = libs,
+            exports_link_artifacts = (#libs > 0 or #incs > 0),
+            abi_requirements = M.formal_abi_for(ctx, macros, false),
+        }
+    end
+
+    -- Shared atomic family helper: interpreted/script module or script CLI atom (Perl/Python/M4/Shell).
+    function M.build_script_atom(ctx, macros, atomName, spec)
+        local depsCfg = macros.deps or {}
+        local recipe = ctx.use(depsCfg.recipe)
+        local ver = tostring(ctx.version or macros.version)
+        M.check_version_range(ctx.name, ver, macros.version_min, macros.version_max)
+        local src = recipe.acquire_source(ctx)
+        local shareRoot = util.join(ctx.prefix, "share", tostring(spec.install_subdir or macros.family_slug or atomName))
+        ctx.fs.mkdirs(shareRoot)
+        for _, rel in ipairs(spec.sources or {}) do
+            local sp = util.join(src, rel)
+            assert(ctx.fs.isfile(sp), tostring(ctx.port_id or atomName) .. ": missing script source " .. sp)
+            local dp = util.join(shareRoot, rel)
+            ctx.fs.mkdirs(util.dirname(dp))
+            ctx.fs.copy(sp, dp)
+        end
+        local finalPrefix = ctx.final_prefix or ctx.prefix
+        local bins, binMap = {}, {}
+        if #(spec.binaries or {}) > 0 then
+            local binDir, finalBin = util.join(ctx.prefix, "bin"), util.join(finalPrefix, "bin")
+            ctx.fs.mkdirs(binDir)
+            bins[1] = finalBin
+            for _, bName in ipairs(spec.binaries) do
+                local ep = util.join(binDir, bName)
+                local entry = spec.entry_script and util.join(finalPrefix, "share", tostring(spec.install_subdir or macros.family_slug or atomName), spec.entry_script) or ""
+                ctx.fs.write(ep, "#!/usr/bin/env sh\nexec " .. tostring(spec.interpreter or "sh") .. " '" .. entry .. "' \"$@\"\n")
+                binMap[bName] = util.join(finalBin, bName)
+            end
+        end
+        return {
+            scope = "store",
+            portable = true,
+            binaries = bins,
+            bin_map = binMap,
+            exports_link_artifacts = false,
+        }
+    end
+
+    function M.formal_script_atom(ctx, macros, atomName, spec)
+        local depsCfg = macros.deps or {}
+        local src = macros.source or {}
+        local art = macros.artifacts or {}
+        local defs = macros.abi_defaults or {}
+        ctx.use(depsCfg.recipe)
+        if depsCfg.http_tar then ctx.use(depsCfg.http_tar) end
+        for _, depSpec in ipairs(spec.atom_deps or {}) do
+            assert(ctx.dep(depSpec.id), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing " .. tostring(depSpec.id))
+        end
+        if src.url then
+            ctx.sim:fetch_source(src.url, src.sha256, {
+                cached = (not (ctx.faults and ctx.faults.network_down)),
+            })
+        end
+        local shareRoot = util.join(ctx.prefix, "share", tostring(spec.install_subdir or macros.family_slug or atomName))
+        ctx.fs.mkdirs(shareRoot)
+        for _, rel in ipairs(spec.sources or {}) do
+            local dp = util.join(shareRoot, rel)
+            ctx.fs.mkdirs(util.dirname(dp))
+            ctx.fs.write(dp, "# formal script atom: " .. tostring(atomName) .. "\n")
+        end
+        local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
+        local exeExt = M.lookup_by_os(art.exe_ext_by_os, osName)
+        local finalPrefix = ctx.final_prefix or ctx.prefix
+        local bins, binMap = {}, {}
+        if #(spec.binaries or {}) > 0 then
+            local binDir, finalBin = util.join(ctx.prefix, "bin"), util.join(finalPrefix, "bin")
+            ctx.fs.mkdirs(binDir)
+            bins[1] = finalBin
+            for _, bName in ipairs(spec.binaries) do
+                local exe = tostring(bName) .. exeExt
+                ctx.fs.write(util.join(binDir, exe), tostring(art.formal_exe_marker or "FORMAL_SCRIPT"))
+                binMap[bName] = util.join(finalBin, exe)
+            end
+        end
+        ctx.intent.record("script.install", tostring(atomName), { sources = spec.sources or {} }, "ok")
+        return {
+            scope = "store",
+            portable = true,
+            binaries = bins,
+            bin_map = binMap,
+            exports_link_artifacts = false,
+        }
+    end
+
+    -- Shared helper: check declared version_range against requested/default version.
+    local function check_declared_version(ctx, macros)
+        local ver = tostring((ctx and ctx.version) or (macros and macros.version) or "")
+        local rng = (macros and macros.version_range) or (ctx and ctx.doc and ctx.doc.version_range)
+        if ver ~= "" and rng and not versionMod.satisfies(ver, rng) then
+            error("E_VERSION_OUT_OF_RANGE: " .. tostring((ctx and (ctx.port_id or ctx.name)) or "port")
+                  .. " version " .. ver .. " outside " .. tostring(rng))
+        end
+        return ver
+    end
+
+    -- Shared helper: stage virtual host binaries/libs inside ctx.prefix during formal simulation.
+    local function stage_formal_host_artifacts(ctx, macros, roleSpec, hostOrigin, overrideLibs, overrideBins)
+        local art = (macros and macros.artifacts) or {}
+        local defs = (macros and macros.abi_defaults) or {}
+        local osName = (ctx and ctx.target_facts and ctx.target_facts.os) or defs.default_os or "linux"
+        local exeExt = M.lookup_by_os(art.exe_ext_by_os, osName)
+        local bins, binMap = {}, {}
+        local binList = overrideBins or (roleSpec and roleSpec.binaries) or art.binaries or {}
+        if #binList > 0 then
+            local binDir, finalBin = util.join(ctx.prefix, "bin"), util.join(ctx.final_prefix, "bin")
+            ctx.fs.mkdirs(binDir)
+            bins[1] = finalBin
+            for _, bName in ipairs(binList) do
+                local exe = tostring(bName) .. exeExt
+                ctx.fs.write(util.join(binDir, exe), "#!/bin/sh\nexec '" .. util.join(hostOrigin, exe) .. "' \"$@\"\n")
+                binMap[bName] = util.join(finalBin, exe)
+            end
+        end
+        local libs = overrideLibs or (roleSpec and roleSpec.libs) or art.libs or {}
+        local incs, libdirs = {}, {}
+        local isHeaderOnly = (roleSpec and roleSpec.header_only) or art.header_only
+        if #libs > 0 or isHeaderOnly then
+            local incDir, libDir = util.join(ctx.prefix, "include"), util.join(ctx.prefix, "lib")
+            ctx.fs.mkdirs(incDir)
+            incs[1] = util.join(ctx.final_prefix, "include")
+            if #libs > 0 then
+                ctx.fs.mkdirs(libDir)
+                libdirs[1] = util.join(ctx.final_prefix, "lib")
+                local pfx = M.lookup_by_os(art.static_lib_prefix_by_os, osName)
+                if pfx == "" and osName ~= "windows" then pfx = "lib" end
+                local ext = M.lookup_by_os(art.shared_lib_ext_by_os, osName)
+                if ext == "" then
+                    ext = (osName == "windows") and ".lib" or ((osName == "macos") and ".dylib" or ".so")
+                end
+                for _, ln in ipairs(libs) do
+                    ctx.fs.write(util.join(libDir, pfx .. tostring(ln) .. ext), tostring(art.formal_lib_marker or art.formal_shared_marker or "FORMAL_LIB"))
+                end
+            end
+        end
+        return bins, binMap, incs, libdirs, libs
+    end
+
+    -- Shared channel-mode dispatcher for atomic assembled/CLI ports and multi-mode ports.
+    function M.dispatch_channel_build(ctx, macros)
+        local mode = ctx.mode or (ctx.doc and ctx.doc.default_mode)
+        if mode == "external" and not (ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider) then
+            return ctx.use((macros.deps or {}).external_channel).bind_external(ctx, (ctx.mode_def and ctx.mode_def.probe) or {})
+        end
+        if ctx.mode_def and type(ctx.mode_def.channel) == "table" and ctx.mode_def.channel.provider then
+            local ch = ctx.use(ctx.mode_def.channel.provider)
+            local installFn = ch.install or ch.install_pkg
+            return installFn(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+        end
+        error("E_CHANNEL_UNCONFIGURED: mode '" .. tostring(mode) .. "' has no declared channel.provider")
+    end
+
+    function M.dispatch_channel_formal(ctx, macros, libName, binList)
+        local mode = ctx.mode or "source"
+        local chProv = ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider
+        if chProv then
+            ctx.use(chProv)
+        elseif mode == "external" and macros and macros.deps and macros.deps.external_channel then
+            ctx.use(macros.deps.external_channel)
+        end
+        if ctx.faults and ctx.faults.host_pkg_drifted then
+            error("E_SYSTEM_PACKAGE_DRIFT: virtual host " .. tostring(macros and macros.family) .. " drifted/missing")
+        end
+        if ctx.mode_def and ctx.mode_def.mutates_host and ctx.target_facts and ctx.target_facts.allow_host_install == false then
+            error("E_HOST_MUTATION_FORBIDDEN: installing " .. tostring(macros and macros.family) .. " via " .. mode .. " requires --allow-host-install")
+        end
+        local origin = tostring((macros and macros.external and macros.external.virtual_host_bin_dir) or "/__gcpkg_sim__/bin")
+        local bins, binMap = stage_formal_host_artifacts(ctx, macros, nil, origin, {}, binList or {})
+        ctx.intent.record(mode == "external" and "external.bind" or "channel.install", mode .. ":" .. tostring(libName or (macros and macros.family)), { mode = mode }, "ok")
+        return {
+            scope = "system",
+            portable = false,
+            actual_version = ctx.version or (macros and macros.version),
+            libs = libName and { libName } or {},
+            binaries = bins,
+            bin_map = binMap,
+        }
+    end
+
+    -- Shared multi-mode port build & formal_install dispatcher (eliminates duplicated Lua across multi-mode ports).
+    function M.multimode_build(ctx, macros, roleKey)
+        check_declared_version(ctx, macros)
+        local mode = ctx.mode or (ctx.doc and ctx.doc.default_mode)
+        if mode == "source" then
+            local roleSpec = (roleKey and macros.roles and macros.roles[roleKey]) or macros
+            if roleSpec.header_only or (macros.artifacts and macros.artifacts.header_only) then
+                return M.build_headers(ctx, macros)
+            end
+            if macros.cli then
+                return M.build_cli(ctx, macros, "cli")
+            end
+            error("E_MODE_UNSUPPORTED: source mode requires explicit recipe for " .. tostring(ctx.port_id))
+        end
+        return M.dispatch_channel_build(ctx, macros)
+    end
+
+    function M.multimode_formal(ctx, macros, roleKey)
+        local ver = check_declared_version(ctx, macros)
+        local mode = ctx.mode or (ctx.doc and ctx.doc.default_mode)
+        local roleSpec = (roleKey and macros.roles and macros.roles[roleKey]) or nil
+        if mode == "source" then
+            if (roleSpec and roleSpec.header_only) or (macros.artifacts and macros.artifacts.header_only) then
+                return M.formal_headers(ctx, macros)
+            end
+            return M.formal_cli(ctx, macros, "cli")
+        end
+        local origin = tostring((macros.external or {}).virtual_host_bin_dir or "/__gcpkg_sim__/host/bin")
+        if mode == "external" and not (ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider) then
+            ctx.use((macros.deps or {}).external_channel)
+            if (ctx.faults and ctx.faults.host_pkg_drifted) or (ctx.target_facts and ctx.target_facts.external_present == false) then
+                error("E_EXTERNAL_TOOL_MISSING: formal host probe found no external provider for " .. tostring(ctx.port_id))
+            end
+            local bins, binMap, incs, libdirs, libs = stage_formal_host_artifacts(ctx, macros, roleSpec, origin)
+            ctx.intent.record("external.bind", origin, { port = ctx.port_id, version = ver }, "ok")
+            return {
+                scope = "system",
+                portable = false,
+                actual_version = ver,
+                external_origin = origin,
+                binaries = bins,
+                bin_map = binMap,
+                includes = incs,
+                libdirs = libdirs,
+                libs = libs,
+                exports_link_artifacts = (#libs > 0 or #incs > 0),
+            }
+        end
+        if ctx.mode_def and type(ctx.mode_def.channel) == "table" and ctx.mode_def.channel.provider then
+            ctx.use(ctx.mode_def.channel.provider)
+            local pkgName = ctx.mode_def.channel.package or tostring(ctx.port_id)
+            if ctx.faults and ctx.faults.host_pkg_drifted then
+                error("E_SYSTEM_PACKAGE_DRIFT: virtual host package '" .. tostring(pkgName) .. "' drifted")
+            end
+            if ctx.mode_def.mutates_host and ctx.target_facts and ctx.target_facts.allow_host_install == false then
+                error("E_HOST_MUTATION_FORBIDDEN: installing '" .. tostring(pkgName) .. "' requires --allow-host-install")
+            end
+            local bins, binMap, incs, libdirs, libs = stage_formal_host_artifacts(ctx, macros, roleSpec, origin)
+            ctx.intent.record("channel.install", tostring(mode) .. ":" .. tostring(pkgName), { package = pkgName, version = ver }, "ok")
+            return {
+                scope = "system",
+                portable = false,
+                actual_version = ver,
+                external_origin = origin,
+                binaries = bins,
+                bin_map = binMap,
+                includes = incs,
+                libdirs = libdirs,
+                libs = libs,
+                exports_link_artifacts = (#libs > 0 or #incs > 0),
+            }
+        end
+        error("E_MODE_UNSUPPORTED: " .. tostring(ctx.port_id) .. " does not support mode '" .. tostring(mode) .. "'")
     end
 
     return M

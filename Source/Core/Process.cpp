@@ -79,6 +79,7 @@ std::vector<std::string> g_fsGateReadRoots;
 std::vector<std::string> g_fsGateWriteRoots;
 std::vector<std::string> g_fsGateExactReadFiles;
 std::unordered_map<std::string, std::string> g_fsGateDirCanonCache;
+std::unordered_map<std::string, std::string> g_formalFullCanonCache;
 
 bool pathWithinRootKey(const std::string& p, const std::string& root);
 
@@ -153,22 +154,44 @@ std::string lexicalNormFsPath(const std::string& raw) {
 //     when the final path component itself is a symlink (so symlink escapes are 100% caught!).
 std::string canonicalizeFsPathFast(const std::string& lexAbs, bool checkParentOnly) {
     if (lexAbs.empty()) return "";
+    // In irreversible formal no-exec mode (Seccomp-BPF / JobObject), host FS & symlinks
+    // are 100% immutable: cache verified canonical path per (lexAbs, checkParentOnly) so
+    // repeated reads/stats pay ZERO 9p/NTFS `lstat` syscalls while still catching every
+    // symlink escape on first touch!
+    const bool formalRO = isFormalNoExecMode();
+    if (formalRO) {
+        std::string fkey = checkParentOnly ? ("P|" + lexAbs) : ("F|" + lexAbs);
+        std::shared_lock<std::shared_mutex> lk(g_fsGateMutex);
+        auto it = g_formalFullCanonCache.find(fkey);
+        if (it != g_formalFullCanonCache.end()) {
+            return it->second;
+        }
+    }
+    auto storeFormal = [&](const std::string& res) -> const std::string& {
+        if (formalRO) {
+            std::string fkey = checkParentOnly ? ("P|" + lexAbs) : ("F|" + lexAbs);
+            std::unique_lock<std::shared_mutex> lk(g_fsGateMutex);
+            if (g_formalFullCanonCache.size() > 65536) g_formalFullCanonCache.clear();
+            g_formalFullCanonCache[fkey] = res;
+        }
+        return res;
+    };
     std::size_t slash = lexAbs.rfind('/');
     if (slash == std::string::npos || slash == 0) {
-        if (checkParentOnly) return lexAbs;
+        if (checkParentOnly) return storeFormal(lexAbs);
 #if !defined(_WIN32)
         struct stat st {};
         if (::lstat(lexAbs.c_str(), &st) != 0 || !S_ISLNK(st.st_mode)) {
-            return lexAbs;
+            return storeFormal(lexAbs);
         }
 #endif
         std::error_code ec;
         fs::path can = fs::weakly_canonical(fs::path(lexAbs), ec);
         if (!ec) {
             auto u8 = can.generic_u8string();
-            return normalizeFsPathKey(std::string(reinterpret_cast<const char*>(u8.data()), u8.size()));
+            return storeFormal(normalizeFsPathKey(std::string(reinterpret_cast<const char*>(u8.data()), u8.size())));
         }
-        return lexAbs;
+        return storeFormal(lexAbs);
     }
 
     std::string parent = lexAbs.substr(0, slash);
@@ -203,21 +226,21 @@ std::string canonicalizeFsPathFast(const std::string& lexAbs, bool checkParentOn
 
     std::string combined = (canonParent == "/") ? ("/" + base) : (canonParent + "/" + base);
     if (checkParentOnly) {
-        return combined;
+        return storeFormal(combined);
     }
 #if !defined(_WIN32)
     struct stat st {};
     if (::lstat(combined.c_str(), &st) != 0 || !S_ISLNK(st.st_mode)) {
-        return combined;
+        return storeFormal(combined);
     }
 #endif
     std::error_code ec;
     fs::path can = fs::weakly_canonical(fs::path(combined), ec);
     if (!ec) {
         auto u8 = can.generic_u8string();
-        return normalizeFsPathKey(std::string(reinterpret_cast<const char*>(u8.data()), u8.size()));
+        return storeFormal(normalizeFsPathKey(std::string(reinterpret_cast<const char*>(u8.data()), u8.size())));
     }
-    return combined;
+    return storeFormal(combined);
 }
 
 std::string canonicalizeFsPath(const std::string& raw, bool checkParentOnly) {
@@ -234,11 +257,20 @@ bool pathWithinRootKey(const std::string& p, const std::string& root) {
     return p.size() > root.size() && p.compare(0, root.size(), root) == 0 && p[root.size()] == '/';
 }
 
+std::shared_mutex g_forbiddenDirsMutex;
+std::vector<std::string> g_extraForbiddenDirs;
+
 bool matchesForbiddenPrefix(const std::string& norm) {
     if (norm.empty()) return false;
     static const char* kBanned[] = { "/tmp", "/var/tmp", "/root/.cache" };
     for (const char* b : kBanned) {
         std::string bs(b);
+        if (norm == bs || (norm.size() > bs.size() && norm.compare(0, bs.size(), bs) == 0 && norm[bs.size()] == '/')) {
+            return true;
+        }
+    }
+    std::shared_lock<std::shared_mutex> lk(g_forbiddenDirsMutex);
+    for (const auto& bs : g_extraForbiddenDirs) {
         if (norm == bs || (norm.size() > bs.size() && norm.compare(0, bs.size(), bs) == 0 && norm[bs.size()] == '/')) {
             return true;
         }
@@ -2500,6 +2532,14 @@ bool isForbiddenHostPath(const std::string& rawPath) {
     std::string can = canonicalizeFsPath(rawPath, false);
     if (matchesForbiddenPrefix(can)) return true;
     return false;
+}
+
+void fsGateAddForbiddenDir(const std::string& path) {
+    if (path.empty()) return;
+    std::string lex = lexicalNormFsPath(path);
+    if (lex.empty() || lex == "/" || (lex.size() == 3 && lex[1] == ':' && lex[2] == '/')) return;
+    std::unique_lock<std::shared_mutex> lk(g_forbiddenDirsMutex);
+    pushUniqueStr(g_extraForbiddenDirs, lex);
 }
 
 void assertNotForbiddenHostPath(const char* op, const std::string& rawPath) {

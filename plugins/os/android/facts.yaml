@@ -9,6 +9,8 @@ shared_ext: ".so"
 static_ext: ".a"
 exe_ext: ""
 path_sep: ":"
+lib_path_var: "LD_LIBRARY_PATH"
+executable_extensions: []
 rpath_style: "android_api24"
 rpath_min_api: 24
 default_api_level: 29
@@ -16,6 +18,30 @@ default_page_size: 4096
 cmake_system: "Android"
 default_interp_64: "/system/bin/linker64"
 default_interp_32: "/system/bin/linker"
+safety_policy:
+  protected_exact:
+    - "/system"
+    - "/vendor"
+    - "/dev"
+    - "/proc"
+    - "/sys"
+  protected_subtrees:
+    - "/system"
+    - "/vendor"
+    - "/dev"
+    - "/proc"
+    - "/sys"
+  host_system_prefixes:
+    - "/system"
+    - "/vendor"
+    - "/dev"
+    - "/proc"
+    - "/sys"
+  conventional_system_dirs:
+    - "/system"
+    - "/vendor"
+    - "/proc"
+    - "/sys"
 formal_verify:
   valid_macros: { __ANDROID__: "1" }
   invalid_macros: { __linux__: "1" }

@@ -1,0 +1,171 @@
+# Atomic platform facts for ports/libxml2--gnome 2.14.5 (ZERO static values in Lua!)
+schema: 1
+family: ports/libxml2--gnome
+version: "2.14.5"
+version_min: "2.9.0"
+version_max: "7.99.99"
+version_range: "2.9.0..7.99.99"
+languages: "C"
+source:
+  url: "https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.5.tar.xz"
+  sha256: "03d006f3537616833c16c53addcdc32a0eb20e55443cba4038307e3fa7d8d44b"
+  strip: 1
+deps:
+  recipe: "plugins/recipe"
+  c_toolchain: "plugins/toolchain/c-toolchain"
+  cc: "plugins/systems/cc"
+  http_tar: "plugins/acquire/http-tar"
+  external_channel: "plugins/channels/external"
+  headers: "ports/libxml2--gnome/headers"
+  primary_lib: "ports/libxml2--gnome/libxml2"
+include_subdirs: [".", "include"]
+headers:
+  files:
+    - { src: "include/libxml/parser.h", dst: "libxml/parser.h" }
+    - { src: "include/libxml/tree.h", dst: "libxml/tree.h" }
+    - { src: "include/libxml/xmlstring.h", dst: "libxml/xmlstring.h" }
+    - { src: "include/libxml/xmlerror.h", dst: "libxml/xmlerror.h" }
+    - { src: "include/libxml/xmlIO.h", dst: "libxml/xmlIO.h" }
+    - { src: "include/libxml/xpath.h", dst: "libxml/xpath.h" }
+    - { src: "include/libxml/HTMLparser.h", dst: "libxml/HTMLparser.h" }
+    - { src: "include/libxml/xmlschemas.h", dst: "libxml/xmlschemas.h" }
+  license_src: "Copyright"
+  license_dst: "share/licenses/libxml2/Copyright"
+  cmake_package: "LibXml2Headers"
+  cmake_target: "LibXml2::headers"
+  pc_name: "libxml2-headers"
+  pc_description: "Canonical public headers for libxml2"
+  formal_stub: "/* formal ports/libxml2--gnome 2.14.5 header */\n"
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  soversion: "16"
+  libc_by_os:
+    windows: "ucrt"
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    android: "bionic"
+    default: "glibc"
+  min_glibc: "2.35"
+artifacts:
+  static_lib_ext_by_os:
+    windows: ".lib"
+    default: ".a"
+  static_lib_prefix_by_os:
+    windows: ""
+    default: "lib"
+  shared_lib_ext_by_os:
+    windows: ".dll"
+    macos: ".dylib"
+    default: ".so"
+  exe_ext_by_os:
+    windows: ".exe"
+    default: ""
+  formal_archive_header: "!<arch>\n"
+  formal_shared_marker: "FORMAL_SHARED_XML2"
+  formal_exe_marker: "FORMAL_EXE_LIBXML2__GNOME"
+external:
+  virtual_host_bin_dir: "/__gcpkg_sim__/host/libxml2--gnome/bin"
+atoms:
+  memory-threads:
+    lib_name: "xml2_mem"
+    cmake_package: "LibXml2Mem"
+    cmake_target: "LibXml2::mem"
+    pc_name: "libxml2-mem"
+    pc_description: "Atomic libxml2 memory allocator, globals, error & threads"
+    sources: ["xmlmemory.c", "globals.c", "error.c", "threads.c", "buf.c"]
+    atom_deps: []
+  containers:
+    lib_name: "xml2_containers"
+    cmake_package: "LibXml2Containers"
+    cmake_target: "LibXml2::containers"
+    pc_name: "libxml2-containers"
+    pc_description: "Atomic libxml2 dict, hash, list & string utilities"
+    sources: ["dict.c", "hash.c", "list.c", "xmlstring.c", "chvalid.c"]
+    atom_deps:
+      - { id: "ports/libxml2--gnome/memory-threads", lib: "xml2_mem", cmake_package: "LibXml2Mem", cmake_target: "LibXml2::mem", pc_name: "libxml2-mem" }
+  encoding-io:
+    lib_name: "xml2_io"
+    cmake_package: "LibXml2Io"
+    cmake_target: "LibXml2::io"
+    pc_name: "libxml2-io"
+    pc_description: "Atomic libxml2 character encoding, URI & xmlIO streams"
+    sources: ["encoding.c", "xmlIO.c", "uri.c", "catalog.c", "xzlib.c"]
+    atom_deps:
+      - { id: "ports/libxml2--gnome/containers", lib: "xml2_containers", cmake_package: "LibXml2Containers", cmake_target: "LibXml2::containers", pc_name: "libxml2-containers" }
+  parser:
+    lib_name: "xml2_parser"
+    cmake_package: "LibXml2Parser"
+    cmake_target: "LibXml2::parser"
+    pc_name: "libxml2-parser"
+    pc_description: "Atomic libxml2 XML & SAX2 parser engine"
+    sources: ["parser.c", "parserInternals.c", "SAX2.c", "entities.c", "valid.c"]
+    atom_deps:
+      - { id: "ports/libxml2--gnome/encoding-io", lib: "xml2_io", cmake_package: "LibXml2Io", cmake_target: "LibXml2::io", pc_name: "libxml2-io" }
+  tree-save:
+    lib_name: "xml2_tree"
+    cmake_package: "LibXml2Tree"
+    cmake_target: "LibXml2::tree"
+    pc_name: "libxml2-tree"
+    pc_description: "Atomic libxml2 DOM tree, serializer, reader & writer"
+    sources: ["tree.c", "xmlsave.c", "xmlreader.c", "xmlwriter.c", "c14n.c"]
+    atom_deps:
+      - { id: "ports/libxml2--gnome/parser", lib: "xml2_parser", cmake_package: "LibXml2Parser", cmake_target: "LibXml2::parser", pc_name: "libxml2-parser" }
+  html:
+    lib_name: "xml2_html"
+    cmake_package: "LibXml2Html"
+    cmake_target: "LibXml2::html"
+    pc_name: "libxml2-html"
+    pc_description: "Atomic libxml2 HTML parser & tree serializer"
+    sources: ["HTMLparser.c", "HTMLtree.c"]
+    atom_deps:
+      - { id: "ports/libxml2--gnome/tree-save", lib: "xml2_tree", cmake_package: "LibXml2Tree", cmake_target: "LibXml2::tree", pc_name: "libxml2-tree" }
+  xpath:
+    lib_name: "xml2_xpath"
+    cmake_package: "LibXml2Xpath"
+    cmake_target: "LibXml2::xpath"
+    pc_name: "libxml2-xpath"
+    pc_description: "Atomic libxml2 XPath, XPointer, XInclude & XLink"
+    sources: ["xpath.c", "xpointer.c", "xinclude.c", "xlink.c", "pattern.c"]
+    atom_deps:
+      - { id: "ports/libxml2--gnome/tree-save", lib: "xml2_tree", cmake_package: "LibXml2Tree", cmake_target: "LibXml2::tree", pc_name: "libxml2-tree" }
+  schemas:
+    lib_name: "xml2_schemas"
+    cmake_package: "LibXml2Schemas"
+    cmake_target: "LibXml2::schemas"
+    pc_name: "libxml2-schemas"
+    pc_description: "Atomic libxml2 XML Schema, RelaxNG, Schematron & Regexp"
+    sources: ["xmlschemas.c", "xmlschemastypes.c", "relaxng.c", "schematron.c", "xmlregexp.c"]
+    atom_deps:
+      - { id: "ports/libxml2--gnome/xpath", lib: "xml2_xpath", cmake_package: "LibXml2Xpath", cmake_target: "LibXml2::xpath", pc_name: "libxml2-xpath" }
+libxml2:
+  lib_name: "xml2"
+  cmake_package: "LibXml2"
+  cmake_target: "LibXml2::LibXml2"
+  pc_name: "libxml-2.0"
+  pc_description: "GNOME XML C library"
+  base_atoms:
+    - { id: "ports/libxml2--gnome/memory-threads", lib: "xml2_mem" }
+    - { id: "ports/libxml2--gnome/containers", lib: "xml2_containers" }
+    - { id: "ports/libxml2--gnome/encoding-io", lib: "xml2_io" }
+    - { id: "ports/libxml2--gnome/parser", lib: "xml2_parser" }
+    - { id: "ports/libxml2--gnome/tree-save", lib: "xml2_tree" }
+  feature_atoms:
+    - { feature: "html", id: "ports/libxml2--gnome/html", lib: "xml2_html" }
+    - { feature: "xpath", id: "ports/libxml2--gnome/xpath", lib: "xml2_xpath" }
+    - { feature: "schemas", id: "ports/libxml2--gnome/schemas", lib: "xml2_schemas" }
+umbrella:
+  cmake_package: "LibXml2"
+  cmake_config_file: "LibXml2Config.cmake"
+  guard_prop: "_GCPKG_LIBXML2__GNOME_META_KEY"
+  members:
+    - { id: "ports/libxml2--gnome/headers", pkg: "LibXml2Headers" }
+    - { id: "ports/libxml2--gnome/memory-threads", pkg: "LibXml2Mem" }
+    - { id: "ports/libxml2--gnome/containers", pkg: "LibXml2Containers" }
+    - { id: "ports/libxml2--gnome/encoding-io", pkg: "LibXml2Io" }
+    - { id: "ports/libxml2--gnome/parser", pkg: "LibXml2Parser" }
+    - { id: "ports/libxml2--gnome/tree-save", pkg: "LibXml2Tree" }
+    - { id: "ports/libxml2--gnome/html", pkg: "LibXml2Html" }
+    - { id: "ports/libxml2--gnome/xpath", pkg: "LibXml2Xpath" }
+    - { id: "ports/libxml2--gnome/schemas", pkg: "LibXml2Schemas" }
+    - { id: "ports/libxml2--gnome/libxml2", pkg: "LibXml2" }

@@ -43,14 +43,10 @@ return {
             return nil
         end
 
-        local function norm_path(p)
-            return tostring(p or ""):gsub("\\", "/"):gsub("/+$", "")
-        end
-
         local function push(stageDir, dstTarget, _)
             local dstRoot = dstTarget.path
             -- Guard against same-store self-push destroying dstRoot/pkg/<key>!
-            if norm_path(stageDir) == norm_path(dstRoot) then return true end
+            if util.norm_path(stageDir) == util.norm_path(dstRoot) then return true end
             fs.mkdirs(util.join(dstRoot, "pkg"))
             fs.mkdirs(util.join(dstRoot, "manifest"))
             local srcPkg = util.join(stageDir, "pkg")

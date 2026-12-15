@@ -79,6 +79,7 @@ bool g_ttyTraceLineActive = false;
 #if defined(_WIN32)
 std::wstring utf8ToWide(const char* s);
 #endif
+fs::path fsPathFromUtf8(const std::string& s);
 std::FILE* openUtf8File(const char* path, const char* mode);
 bool readAllUtf8File(const char* path, std::string& out);
 
@@ -98,6 +99,43 @@ std::unordered_map<std::string, Sha256StatEntry> g_sha256Cache;
 
 std::shared_mutex g_immutableTextMu;
 std::unordered_map<std::string, std::string> g_immutableTextCache;
+
+// 3. Formal-mode immutable host filesystem read caches (enabled ONLY after `lockFormalNoExecMode()`
+//    is irreversibly latched with Seccomp-BPF / Windows JobObject, when the host FS is 100% read-only).
+std::shared_mutex g_formalTextMu;
+std::unordered_map<std::string, std::pair<bool, std::string>> g_formalTextCache;
+
+std::shared_mutex g_formalTypeMu;
+// 0 = missing, 1 = regular file, 2 = directory, 3 = other existing
+std::unordered_map<std::string, std::uint8_t> g_formalTypeCache;
+
+std::shared_mutex g_formalListdirMu;
+std::unordered_map<std::string, std::vector<std::string>> g_formalListdirCache;
+
+std::shared_mutex g_formalRealpathMu;
+std::unordered_map<std::string, std::string> g_formalRealpathCache;
+
+std::uint8_t formalCachedPathType(const std::string& path) {
+    {
+        std::shared_lock<std::shared_mutex> lk(g_formalTypeMu);
+        auto it = g_formalTypeCache.find(path);
+        if (it != g_formalTypeCache.end()) return it->second;
+    }
+    std::error_code ec;
+    fs::file_status st = fs::status(fsPathFromUtf8(path), ec);
+    std::uint8_t kind = 0;
+    if (!ec && fs::exists(st)) {
+        if (fs::is_regular_file(st)) kind = 1;
+        else if (fs::is_directory(st)) kind = 2;
+        else kind = 3;
+    }
+    {
+        std::unique_lock<std::shared_mutex> lk(g_formalTypeMu);
+        if (g_formalTypeCache.size() > 65536) g_formalTypeCache.clear();
+        g_formalTypeCache[path] = kind;
+    }
+    return kind;
+}
 
 bool isImmutablePkgSharePath(const std::string& p) {
     if (p.empty()) return false;
@@ -148,6 +186,24 @@ void invalidateFileCachesFor(const std::string& rawPath, bool isTreeMutation) {
 }
 
 bool readFileMaybeImmutableCached(const std::string& path, std::string& out) {
+    if (isFormalNoExecMode()) {
+        {
+            std::shared_lock<std::shared_mutex> lk(g_formalTextMu);
+            auto it = g_formalTextCache.find(path);
+            if (it != g_formalTextCache.end()) {
+                if (!it->second.first) return false;
+                out = it->second.second;
+                return true;
+            }
+        }
+        bool ok = readAllUtf8File(path.c_str(), out);
+        if (!ok || out.size() <= 2u * 1024u * 1024u) {
+            std::unique_lock<std::shared_mutex> lk(g_formalTextMu);
+            if (g_formalTextCache.size() > 16384) g_formalTextCache.clear();
+            g_formalTextCache[path] = {ok, ok ? out : std::string()};
+        }
+        return ok;
+    }
     if (isImmutablePkgSharePath(path)) {
         {
             std::shared_lock<std::shared_mutex> lk(g_immutableTextMu);
@@ -1161,7 +1217,7 @@ int l_read(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
     assertFsGateAllowed("fs.read", path, false, false);
     std::string pathStr(path);
-    if (isImmutablePkgSharePath(pathStr)) {
+    if (isFormalNoExecMode() || isImmutablePkgSharePath(pathStr)) {
         std::string cached;
         if (readFileMaybeImmutableCached(pathStr, cached)) {
             lua_pushlstring(L, cached.data(), cached.size());
@@ -2358,6 +2414,10 @@ int l_chmod(lua_State* L) {
 int l_isdir(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
     assertFsGateAllowed("fs.isdir", path, false, false);
+    if (isFormalNoExecMode()) {
+        lua_pushboolean(L, formalCachedPathType(path) == 2 ? 1 : 0);
+        return 1;
+    }
     std::error_code ec;
     bool r = fs::is_directory(fsPathFromUtf8(path), ec);
     lua_pushboolean(L, (!ec && r) ? 1 : 0);
@@ -2367,6 +2427,10 @@ int l_isdir(lua_State* L) {
 int l_isfile(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
     assertFsGateAllowed("fs.isfile", path, false, false);
+    if (isFormalNoExecMode()) {
+        lua_pushboolean(L, formalCachedPathType(path) == 1 ? 1 : 0);
+        return 1;
+    }
     std::error_code ec;
     bool r = fs::is_regular_file(fsPathFromUtf8(path), ec);
     lua_pushboolean(L, (!ec && r) ? 1 : 0);
@@ -2376,6 +2440,10 @@ int l_isfile(lua_State* L) {
 int l_exists(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
     assertFsGateAllowed("fs.exists", path, false, false);
+    if (isFormalNoExecMode()) {
+        lua_pushboolean(L, formalCachedPathType(path) != 0 ? 1 : 0);
+        return 1;
+    }
     std::error_code ec;
     bool r = fs::exists(fsPathFromUtf8(path), ec);
     lua_pushboolean(L, (!ec && r) ? 1 : 0);
@@ -2395,13 +2463,38 @@ int l_listdir(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
     assertFsGateAllowed("fs.listdir", path, false, false);
     std::vector<std::string> names;
-    std::error_code ec;
-    for (const auto& entry : fs::directory_iterator(fsPathFromUtf8(path), ec)) {
-        if (ec) break;
-        auto u8 = entry.path().filename().u8string();
-        names.emplace_back(reinterpret_cast<const char*>(u8.data()), u8.size());
+    if (isFormalNoExecMode()) {
+        std::string key(path);
+        bool hit = false;
+        {
+            std::shared_lock<std::shared_mutex> lk(g_formalListdirMu);
+            auto it = g_formalListdirCache.find(key);
+            if (it != g_formalListdirCache.end()) {
+                names = it->second;
+                hit = true;
+            }
+        }
+        if (!hit) {
+            std::error_code ec;
+            for (const auto& entry : fs::directory_iterator(fsPathFromUtf8(path), ec)) {
+                if (ec) break;
+                auto u8 = entry.path().filename().u8string();
+                names.emplace_back(reinterpret_cast<const char*>(u8.data()), u8.size());
+            }
+            std::sort(names.begin(), names.end());
+            std::unique_lock<std::shared_mutex> lk(g_formalListdirMu);
+            if (g_formalListdirCache.size() > 16384) g_formalListdirCache.clear();
+            g_formalListdirCache[key] = names;
+        }
+    } else {
+        std::error_code ec;
+        for (const auto& entry : fs::directory_iterator(fsPathFromUtf8(path), ec)) {
+            if (ec) break;
+            auto u8 = entry.path().filename().u8string();
+            names.emplace_back(reinterpret_cast<const char*>(u8.data()), u8.size());
+        }
+        std::sort(names.begin(), names.end());
     }
-    std::sort(names.begin(), names.end());
     lua_createtable(L, static_cast<int>(names.size()), 0);
     markAsArray(L, -1);
     for (std::size_t i = 0; i < names.size(); ++i) {
@@ -2458,8 +2551,28 @@ int l_cwd(lua_State* L) {
 int l_realpath(lua_State* L) {
     std::string p = luaL_checkstring(L, 1);
     assertNotForbiddenHostPath("fs.realpath", p);
-    std::string out = fastCanonicalizeFsPath(p, false);
-    if (out.empty()) out = p;
+    std::string out;
+    if (isFormalNoExecMode()) {
+        bool hit = false;
+        {
+            std::shared_lock<std::shared_mutex> lk(g_formalRealpathMu);
+            auto it = g_formalRealpathCache.find(p);
+            if (it != g_formalRealpathCache.end()) {
+                out = it->second;
+                hit = true;
+            }
+        }
+        if (!hit) {
+            out = fastCanonicalizeFsPath(p, false);
+            if (out.empty()) out = p;
+            std::unique_lock<std::shared_mutex> lk(g_formalRealpathMu);
+            if (g_formalRealpathCache.size() > 32768) g_formalRealpathCache.clear();
+            g_formalRealpathCache[p] = out;
+        }
+    } else {
+        out = fastCanonicalizeFsPath(p, false);
+        if (out.empty()) out = p;
+    }
     assertNotForbiddenHostPath("fs.realpath", out);
     lua_pushlstring(L, out.data(), out.size());
     return 1;
@@ -2796,6 +2909,100 @@ int l_path_sep(lua_State* L) {
     lua_pushliteral(L, ":");
 #endif
     return 1;
+}
+
+int l_host_id(lua_State* L) {
+    std::string osName;
+#if defined(__ANDROID__)
+    osName = "android";
+#elif defined(__APPLE__)
+    osName = "macos";
+#elif defined(_WIN32)
+    osName = "windows";
+#elif defined(__FreeBSD__)
+    osName = "freebsd";
+#elif defined(__OpenBSD__)
+    osName = "openbsd";
+#elif defined(__NetBSD__)
+    osName = "netbsd";
+#elif defined(__linux__)
+    osName = "linux";
+#else
+    osName = "unknown";
+#endif
+    std::string archName;
+#if defined(__x86_64__) || defined(_M_X64)
+    archName = "x86_64";
+#elif defined(__aarch64__) || defined(_M_ARM64)
+    archName = "aarch64";
+#elif defined(__powerpc64__) || defined(__ppc64__)
+#if defined(__BYTE_ORDER__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+    archName = "ppc64le";
+#else
+    archName = "ppc64";
+#endif
+#elif defined(__riscv) && (__riscv_xlen == 64)
+    archName = "riscv64";
+#elif defined(__riscv) && (__riscv_xlen == 32)
+    archName = "riscv32";
+#elif defined(__loongarch64)
+    archName = "loongarch64";
+#elif defined(__s390x__)
+    archName = "s390x";
+#elif defined(__arm__) || defined(_M_ARM)
+    archName = "arm";
+#elif defined(__i386__) || defined(_M_IX86)
+    archName = "i386";
+#else
+    archName = "unknown";
+#endif
+    auto trimStr = [](std::string s) {
+        while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ' || s.back() == '\t')) s.pop_back();
+        std::size_t i = 0;
+        while (i < s.size() && (s[i] == ' ' || s[i] == '\t' || s[i] == '\r' || s[i] == '\n')) ++i;
+        return s.substr(i);
+    };
+    std::string host;
+    std::string mid;
+#if defined(_WIN32)
+    char compBuf[256] = {0};
+    DWORD compSz = sizeof(compBuf);
+    if (GetComputerNameA(compBuf, &compSz) && compSz > 0) {
+        host.assign(compBuf, compSz);
+    } else if (const char* envH = std::getenv("COMPUTERNAME")) {
+        host = envH;
+    }
+#else
+    struct utsname u {};
+    if (::uname(&u) == 0 && u.nodename[0] != '\0') {
+        host = u.nodename;
+    }
+    if (host.empty()) {
+        if (const char* envH = std::getenv("HOSTNAME")) host = envH;
+    }
+    auto readSmall = [&](const char* p) -> std::string {
+        std::FILE* fp = std::fopen(p, "rb");
+        if (!fp) return "";
+        char buf[128] = {0};
+        std::size_t n = std::fread(buf, 1, sizeof(buf) - 1, fp);
+        std::fclose(fp);
+        return trimStr(std::string(buf, n));
+    };
+    if (host.empty()) host = readSmall("/etc/hostname");
+    mid = readSmall("/etc/machine-id");
+    if (mid.size() > 12) mid.resize(12);
+#endif
+    std::string out = osName + ":" + archName;
+    if (!host.empty()) out += ":" + host;
+    if (!mid.empty()) out += ":" + mid;
+    lua_pushlstring(L, out.data(), out.size());
+    return 1;
+}
+
+int l_fs_gate_add_forbidden_dir(lua_State* L) {
+    const char* p = luaL_checkstring(L, 1);
+    fsGateAddForbiddenDir(p ? std::string(p) : std::string());
+    return 0;
 }
 
 int l_nproc(lua_State* L) {
@@ -3587,6 +3794,7 @@ void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
     reg(L, c, "fs_gate_allow_read", l_fs_gate_allow_read);
     reg(L, c, "fs_gate_allow_write", l_fs_gate_allow_write);
     reg(L, c, "fs_gate_revoke_write", l_fs_gate_revoke_write);
+    reg(L, c, "fs_gate_add_forbidden_dir", l_fs_gate_add_forbidden_dir);
     reg(L, c, "fs_gate_set_enforced", l_fs_gate_set_enforced);
     reg(L, c, "fs_gate_is_enforced", l_fs_gate_is_enforced);
     reg(L, c, "fatal_abort", l_fatal_abort);
@@ -3644,6 +3852,7 @@ void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
     reg(L, c, "arch", l_arch);
     reg(L, c, "os", l_os);
     reg(L, c, "uname", l_uname);
+    reg(L, c, "host_id", l_host_id);
     reg(L, c, "path_sep", l_path_sep);
     reg(L, c, "nproc", l_nproc);
     reg(L, c, "pid", l_pid);

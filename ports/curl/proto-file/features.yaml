@@ -1,22 +1,27 @@
 schema: 2
 port: ports/curl/proto-file
-version: "8.13.0"
-version_range: "8.0.0..13.99.99"
-license: "curl"
-homepage: "https://curl.se"
-description: "Atomic curl file:// local filesystem protocol handler"
-url_template: "https://curl.se/download/curl-{version}.tar.gz"
+version: 8.13.0
+version_range: 8.0.0..13.99.99
+license: curl
+homepage: https://curl.se
+description: curl local file:// URI transfer protocol handler
 abi_surface: c
 compat_ring: 1
 default_mode: source
+no_example_reason: Internal libcurl file:// protocol handler coupled to struct Curl_easy; demonstrated via ports/curl/libcurl.
 modes:
   source:
     source:
-      url: "https://curl.se/download/curl-8.13.0.tar.gz"
-      sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
+      url: https://curl.se/download/curl-8.13.0.tar.gz
+      sha256: c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc
       strip: 1
-      extract_paths: ["*/lib/file.c"]
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
-    consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/transfer"]
+      extract_paths:
+      - '*/lib/file.c'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
+    consume_dependencies:
+    - ports/curl/config
     runtime_dependencies: []
 features: {}

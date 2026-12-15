@@ -198,13 +198,19 @@ function M.build_index(portRoots, opts)
             local relId = item.id
             local doc = nil
             local hasProvides = (item.has_provides == true)
+            local lazyFeatText = nil
+            local wantEagerDoc = (hasProvides or eagerDocs == true or item.has_provides == nil)
             if type(item.features_text) == "string" and item.features_text ~= "" then
-                local okY, raw = pcall(yamlMod.parse, item.features_text)
-                if okY and type(raw) == "table" then
-                    doc = features.parse_doc(raw, util.join(dir, "features.yaml"))
+                if wantEagerDoc then
+                    local okY, raw = pcall(yamlMod.parse, item.features_text)
+                    if okY and type(raw) == "table" then
+                        doc = features.parse_doc(raw, util.join(dir, "features.yaml"))
+                    end
+                else
+                    lazyFeatText = item.features_text
                 end
             end
-            if not doc and (hasProvides or eagerDocs == true or item.has_provides == nil) then
+            if not doc and wantEagerDoc then
                 doc = features.load(dir)
             end
             local declaredPort = (doc and doc.port and doc.port ~= "") and tostring(doc.port)
@@ -221,6 +227,7 @@ function M.build_index(portRoots, opts)
                     root = rootDir,
                     root_name = rootName,
                     doc = doc,
+                    features_text = lazyFeatText,
                     quick_version = (doc and doc.version) or item.version_field,
                     quick_description = (doc and doc.description) or item.description_field,
                     has_build = item.has_build == true,
@@ -299,19 +306,21 @@ function M.build_index(portRoots, opts)
         aliases = aliases,
         registries = registries,
         _deferred_full_roots = deferredFullRoots,
+        _scanned_families = {},
         _register_scanned = register_scanned_items,
     }
 end
 
 -- Materialize any shallowly-scanned local roots (used by catalog-wide `search`/`check`/`ports`).
-function M.ensure_full_index(index)
+function M.ensure_full_index(index, includeFeaturesText)
     if not index or not index._deferred_full_roots or #index._deferred_full_roots == 0 then
         return index
     end
     local pending = index._deferred_full_roots
     index._deferred_full_roots = {}
+    local scanOpts = includeFeaturesText and { include_features_text = true } or nil
     for _, item in ipairs(pending) do
-        local scanned = gcpkg.sys.scan_ports({ item.dir }) or {}
+        local scanned = gcpkg.sys.scan_ports({ item.dir }, scanOpts) or {}
         index._register_scanned(item.dir, item.name, scanned, false)
     end
     for _, list in pairs(index.by_cap) do
@@ -336,6 +345,29 @@ local function probe_direct_local_port(index, rawId)
             candRel = id
         end
         if candRel and candRel ~= "" then
+            -- Batch-scan the entire parent family ONCE using 24-thread C++ `scan_ports` with
+            -- `include_features_text = true` (turns 90 sequential 9p round-trips into ONE parallel burst!).
+            local familySeg = candRel:match("^([^/]+)/")
+            local sys = gcpkg and gcpkg.sys
+            if familySeg and index._register_scanned and sys and type(sys.scan_ports) == "function" then
+                local familyDir = util.join(rItem.dir, familySeg)
+                index._scanned_families = index._scanned_families or {}
+                if not index._scanned_families[familyDir] and fs.isdir(familyDir) then
+                    index._scanned_families[familyDir] = true
+                    local scanned = sys.scan_ports({ familyDir }, { include_features_text = true }) or {}
+                    for _, item in ipairs(scanned) do
+                        item.id = familySeg .. "/" .. tostring(item.id or "")
+                    end
+                    index._register_scanned(rItem.dir, rItem.name, scanned, false)
+                end
+                local prefixed = (rItem.name == "plugins" or rItem.name == "sys-ports" or rItem.name == "ports")
+                                 and (rItem.name .. "/" .. candRel) or candRel
+                if index.by_id[prefixed] then return prefixed end
+                if index.by_id[candRel] then return candRel end
+                if index.aliases[candRel] and index.by_id[index.aliases[candRel]] then
+                    return index.aliases[candRel]
+                end
+            end
             local candDir = util.join(rItem.dir, candRel)
             if fs.isdir(candDir) then
                 local files = {}
@@ -650,6 +682,177 @@ function M.search(index, query, opts)
     return results
 end
 
+-- Pure microkernel functional index search across ports' `features.yaml` `examples:` metadata.
+-- Options: `{ root = "...", port = "prefix", tag = "t1,t2", missing = bool, limit = N, min_score = 100 }`
+function M.search_examples(index, query, opts)
+    M.ensure_full_index(index, true)
+    opts = opts or {}
+    local rawQ = util.trim(tostring(query or ""))
+    local tokens = {}
+    for tok in rawQ:lower():gmatch("%S+") do
+        tokens[#tokens + 1] = tok
+    end
+    local rootFilter = opts.root and util.trim(tostring(opts.root)) or nil
+    local portFilter = opts.port and util.trim(tostring(opts.port)):lower() or nil
+    local tagFilters = {}
+    if type(opts.tag) == "string" and util.trim(opts.tag) ~= "" then
+        for t in opts.tag:lower():gmatch("[^,%s]+") do
+            tagFilters[#tagFilters + 1] = t
+        end
+    elseif type(opts.tags) == "table" then
+        for _, rawT in ipairs(opts.tags) do
+            for t in tostring(rawT or ""):lower():gmatch("[^,%s]+") do
+                tagFilters[#tagFilters + 1] = t
+            end
+        end
+    end
+    local minScore = tonumber(opts.min_score) or 100
+
+    local function port_matches(id, e)
+        if rootFilter and rootFilter ~= "" and e.root_name ~= rootFilter then
+            return false
+        end
+        if portFilter and portFilter ~= "" then
+            local lid = id:lower()
+            local lrel = tostring(e.rel_id or ""):lower()
+            if not (lid == portFilter or util.startswith(lid, portFilter .. "/") or util.startswith(lid, portFilter)
+                    or lrel == portFilter or util.startswith(lrel, portFilter .. "/") or util.startswith(lrel, portFilter)) then
+                return false
+            end
+        end
+        return true
+    end
+
+    if opts.missing == true then
+        local missingRows = {}
+        for _, id in ipairs(util.keys(index.by_id)) do
+            local e = index.by_id[id]
+            if port_matches(id, e) then
+                local doc = M.ensure_entry_doc(e, opts)
+                local exList = (doc and type(doc.examples) == "table") and doc.examples or {}
+                local noReason = (doc and type(doc.no_example_reason) == "string" and doc.no_example_reason ~= "")
+                                 and doc.no_example_reason or nil
+                if #exList == 0 and not noReason then
+                    missingRows[#missingRows + 1] = {
+                        port_id = id,
+                        root_name = e.root_name,
+                        port_dir = e.dir,
+                        description = (doc and doc.description) or e.quick_description or "",
+                    }
+                end
+            end
+        end
+        local limit = tonumber(opts.limit)
+        if limit and limit > 0 and #missingRows > limit then
+            local trimmed = {}
+            for i = 1, limit do trimmed[i] = missingRows[i] end
+            missingRows = trimmed
+        end
+        return missingRows
+    end
+
+    local results = {}
+    for _, id in ipairs(util.keys(index.by_id)) do
+        local e = index.by_id[id]
+        if port_matches(id, e) then
+            local doc = M.ensure_entry_doc(e, opts)
+            local exList = (doc and type(doc.examples) == "table") and doc.examples or {}
+            for _, ex in ipairs(exList) do
+                local tagOk = true
+                if #tagFilters > 0 then
+                    local exTagsLow = {}
+                    for _, t in ipairs(ex.tags or {}) do exTagsLow[#exTagsLow + 1] = t:lower() end
+                    for _, want in ipairs(tagFilters) do
+                        local found = false
+                        for _, have in ipairs(exTagsLow) do
+                            if have == want or util.startswith(have, want) or have:find(want, 1, true) then
+                                found = true; break
+                            end
+                        end
+                        if not found then tagOk = false; break end
+                    end
+                end
+                if tagOk then
+                    local fullPath = (e.dir and ex.path ~= "") and util.join(e.dir, ex.path) or ex.path
+                    if #tokens == 0 then
+                        results[#results + 1] = {
+                            port_id = id,
+                            root_name = e.root_name,
+                            port_dir = e.dir,
+                            id = ex.id,
+                            path = ex.path,
+                            full_path = fullPath,
+                            title = ex.title,
+                            description = ex.description,
+                            tags = ex.tags or {},
+                            uses = ex.uses or {},
+                            min_loc = ex.min_loc,
+                            score = 1,
+                        }
+                    else
+                        local totalScore = 0
+                        local allMatched = true
+                        for _, tok in ipairs(tokens) do
+                            local bestTok = 0
+                            if ex.title ~= "" then
+                                bestTok = math.max(bestTok, M.fuzzy_score_token(tok, ex.title, false, true))
+                            end
+                            if ex.id ~= "" then
+                                bestTok = math.max(bestTok, math.floor(M.fuzzy_score_token(tok, ex.id, true, true) * 0.95))
+                            end
+                            for _, t in ipairs(ex.tags or {}) do
+                                bestTok = math.max(bestTok, math.floor(M.fuzzy_score_token(tok, t, false, true) * 0.98))
+                            end
+                            if ex.description ~= "" then
+                                bestTok = math.max(bestTok, math.floor(M.fuzzy_score_token(tok, ex.description, false, false) * 0.90))
+                            end
+                            bestTok = math.max(bestTok, math.floor(M.fuzzy_score_token(tok, id, false, false) * 0.75))
+                            for _, u in ipairs(ex.uses or {}) do
+                                bestTok = math.max(bestTok, math.floor(M.fuzzy_score_token(tok, u, false, false) * 0.72))
+                            end
+                            if bestTok < minScore then
+                                allMatched = false
+                                break
+                            end
+                            totalScore = totalScore + bestTok
+                        end
+                        if allMatched then
+                            results[#results + 1] = {
+                                port_id = id,
+                                root_name = e.root_name,
+                                port_dir = e.dir,
+                                id = ex.id,
+                                path = ex.path,
+                                full_path = fullPath,
+                                title = ex.title,
+                                description = ex.description,
+                                tags = ex.tags or {},
+                                uses = ex.uses or {},
+                                min_loc = ex.min_loc,
+                                score = math.floor(totalScore / #tokens),
+                            }
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    table.sort(results, function(a, b)
+        if a.score ~= b.score then return a.score > b.score end
+        if a.port_id ~= b.port_id then return a.port_id < b.port_id end
+        return a.id < b.id
+    end)
+
+    local limit = tonumber(opts.limit)
+    if limit and limit > 0 and #results > limit then
+        local trimmed = {}
+        for i = 1, limit do trimmed[i] = results[i] end
+        return trimmed
+    end
+    return results
+end
+
 -- Return up to `limit` fuzzy port ID suggestions for "Did you mean?" diagnostics.
 function M.suggest(index, rawQuery, limit)
     local hits = M.search(index, rawQuery, { limit = limit or 5, min_score = 140 })
@@ -852,7 +1055,7 @@ local PORT_HASH_OPTS = {
     skip_top_dirs = { "examples", "test" },
     stop_subdir_marker = "features.yaml",
 }
-local FAMILY_SHARED_FILES = { "_common.lua", "platform_macros.yaml", "facts.yaml" }
+local FAMILY_SHARED_FILES = { "_common.lua", "atoms.yaml", "platform_macros.yaml", "facts.yaml" }
 
 local function resolve_shared_dir(dir, familyDir)
     if familyDir and familyDir ~= dir then

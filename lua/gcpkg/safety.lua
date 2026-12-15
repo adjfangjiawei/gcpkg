@@ -1,22 +1,14 @@
--- gcpkg.safety -- Microkernel Operation Safety Verifier & `--safe` System-Touch
--- Trace / Interactive Confirmation Interceptor (Boundary #87).
+-- gcpkg.safety -- Pure Microkernel Operation Safety Verifier, Declarative Policy
+-- Registry & `--safe` System-Touch Trace / Confirmation Interceptor (Boundary #87).
 --
--- Responsibilities:
---   1. Always hard-block catastrophic / dangerous host operations (deleting or mutating
---      protected OS root directories, unauthorized privilege escalation, raw block
---      device writes) with `E_UNSAFE_OPERATION_BLOCKED`.
---   2. Classify every `exec` and `fs` operation into deterministic risk tiers:
---      SAFE_STORE_INTERNAL | HOST_READ_DECLARED | HOST_SYSTEM_TOUCH |
---      HOST_MUTATION_PRIVILEGED | DANGEROUS_BLOCKED.
---   3. In `--safe` mode (`gcpkg install --safe`, `uninstall --safe`, `run --safe`):
---      - Pre-flight plan safety audit showing all host-touching nodes & permissions
---        before any build/host action executes.
---      - Real-time interception of any command or FS operation that touches the host
---        system, printing a full structured trace (port, mode, key, action, argv/paths,
---        risk reasons, and Lua call stack trace) and requiring explicit user confirmation
---        (`[y]es once / [a]llow port for session / [n]o abort`), or denying with
---        `E_SAFE_MODE_DENIED` in non-interactive terminals.
---   4. Provide static safety assessment for `gcpkg audit safety`.
+-- Microkernel purity invariant (Red Line 1):
+--   ZERO hardcoded OS directory names, OS names, package-manager names, shell names,
+--   or dynamic-loader env vars in this file!
+--   Intrinsic microkernel invariants are strictly structural (`""`, `"/"`, bare drive
+--   roots `^[a-z]:/?$`, path traversal `..`, NUL/CR/LF control chars, and Store-root
+--   containment). ALL OS-specific safety rules and runtime hints are registered
+--   declaratively from YAML (`plugins/os/*/facts.yaml`, installed OS/policy plugins
+--   via `bus.lua`, and `<store>/.gcpkg/config.yaml`).
 local util = require("gcpkg.util")
 local paths = require("gcpkg.paths")
 local sys = gcpkg and gcpkg.sys or nil
@@ -32,122 +24,426 @@ local _state = {
     ctx_stack = {},
 }
 
--- Protected OS system roots (writing/deleting these directly is ALWAYS dangerous).
--- Sensitive credential / kernel-memory / raw-disk paths (even READING these is ALWAYS dangerous!).
-local PROTECTED_EXACT = {
-    [""] = true, ["/"] = true, ["/etc"] = true, ["/usr"] = true, ["/bin"] = true,
-    ["/sbin"] = true, ["/lib"] = true, ["/lib64"] = true, ["/boot"] = true,
-    ["/dev"] = true, ["/proc"] = true, ["/sys"] = true, ["/var"] = true,
-    ["/opt"] = true, ["/root"] = true, ["/system"] = true, ["/vendor"] = true,
-    ["/library"] = true, ["/applications"] = true,
-    ["c:"] = true, ["c:/"] = true, ["c:/windows"] = true,
-    ["c:/program files"] = true, ["c:/program files (x86)"] = true,
-    ["c:/programdata"] = true, ["c:/users"] = true,
-}
-
--- High-sensitivity credential, private-key, kernel-memory & raw-device paths:
--- READING or accessing these is ALWAYS hard-blocked (`DANGEROUS_BLOCKED`), even for channels!
-local FORBIDDEN_READ_EXACT = {
-    ["/etc/shadow"] = true,
-    ["/etc/gshadow"] = true,
-    ["/etc/master.passwd"] = true,
-    ["/etc/sudoers"] = true,
-    ["/proc/kcore"] = true,
-    ["/proc/kmsg"] = true,
-    ["/dev/mem"] = true,
-    ["/dev/kmem"] = true,
-    ["/dev/port"] = true,
-    ["c:/windows/system32/config/sam"] = true,
-    ["c:/windows/system32/config/security"] = true,
-    ["c:/windows/system32/config/system"] = true,
-}
-
-local FORBIDDEN_READ_PATTERNS = {
-    "^/etc/sudoers%.d/",
-    "^/proc/%d+/mem$",
-    "^/proc/%d+/environ$",
-    "^/proc/self/mem$",
-    "^/proc/self/environ$",
-    "^/dev/sd[a-z]",
-    "^/dev/nvme%d",
-    "^/dev/hd[a-z]",
-    "^/dev/vd[a-z]",
-    "^/dev/disk%d",
-    "^c:/windows/ntds/",
-    "/%.ssh/",
-    "/%.ssh$",
-    "/%.aws/",
-    "/%.aws$",
-    "/%.gnupg/",
-    "/%.gnupg$",
-    "/%.kube/config$",
-    "/%.docker/config%.json$",
-    "/%.netrc$",
-    "/%.git%-credentials$",
-    "/%.npmrc$",
-    "/%.pypirc$",
-}
-
-local function is_forbidden_sensitive_path(p)
-    if type(p) ~= "string" or p == "" then return false end
-    local low = p:gsub("\\", "/"):gsub("/+", "/"):gsub("/+$", ""):lower()
-    if low == "/tmp" or low:sub(1, 5) == "/tmp/"
-       or low == "/var/tmp" or low:sub(1, 9) == "/var/tmp/"
-       or low == "/root/.cache" or low:sub(1, 13) == "/root/.cache/" then
-        return true
-    end
-    if FORBIDDEN_READ_EXACT[low] then return true end
-    for _, pat in ipairs(FORBIDDEN_READ_PATTERNS) do
-        if low:match(pat) then return true end
-    end
-    return false
+local function new_policy_store()
+    return {
+        policy_count = 0,
+        loaded_sources = {},
+        forbidden_host_dirs = {},
+        forbidden_host_dirs_set = {},
+        protected_exact = {},
+        protected_subtrees = {},
+        protected_subtrees_set = {},
+        host_system_prefixes = {},
+        host_system_prefixes_set = {},
+        conventional_system_dirs = {},
+        conventional_system_dirs_set = {},
+        critical_write_prefixes = {},
+        critical_write_prefixes_set = {},
+        readonly_pseudo_fs_prefixes = {},
+        readonly_pseudo_fs_prefixes_set = {},
+        low_risk_read_exact = {},
+        low_risk_read_prefixes = {},
+        low_risk_read_prefixes_set = {},
+        forbidden_read_exact = {},
+        forbidden_read_patterns = {},
+        forbidden_read_patterns_set = {},
+        privilege_escalators = {},
+        host_mutators = {},
+        destructive_cmds = {},
+        raw_device_cmds = {},
+        raw_device_tokens = {},
+        raw_device_tokens_set = {},
+        shell_cmds = {},
+        catastrophic_shell_patterns = {},
+        catastrophic_shell_patterns_set = {},
+        os_hints = {},
+        all_exec_exts = {},
+        all_exec_exts_set = {},
+    }
 end
 
-M.is_forbidden_sensitive_path = is_forbidden_sensitive_path
-
--- System directory prefixes considered "host system territory".
-local HOST_SYSTEM_PREFIXES = {
-    "/usr", "/etc", "/bin", "/sbin", "/lib", "/lib64", "/opt", "/var",
-    "/boot", "/dev", "/proc", "/sys", "/system", "/vendor", "/library",
-    "/libexec", "/applications",
-    "c:/windows", "c:/program files", "c:/program files (x86)", "c:/programdata",
-}
-
--- Commands that mutate host OS state or elevate privileges.
-local PRIVILEGED_OR_HOST_MUTATORS = {
-    sudo = true, su = true, doas = true, pkexec = true, runas = true,
-    apt = true, ["apt-get"] = true, dpkg = true, aptitude = true,
-    dnf = true, yum = true, rpm = true, microdnf = true,
-    pacman = true, apk = true, zypper = true, pkg = true,
-    brew = true, port = true,
-    winget = true, choco = true, scoop = true, msiexec = true,
-    systemctl = true, service = true, launchctl = true,
-    ldconfig = true, ["update-ca-certificates"] = true,
-    mount = true, umount = true, losetup = true,
-    modprobe = true, insmod = true, rmmod = true,
-    sysctl = true, useradd = true, usermod = true, userdel = true,
-    groupadd = true, passwd = true, chown = true,
-    reg = true, sc = true, netsh = true, bcdedit = true, diskpart = true,
-}
-
-local PRIVILEGE_ESCALATORS = {
-    sudo = true, su = true, doas = true, pkexec = true, runas = true,
-}
-
-local DESTRUCTIVE_CMDS = {
-    rm = true, rmdir = true, unlink = true, shred = true,
-    del = true, erase = true, rd = true,
-    dd = true, mkfs = true, fdisk = true, parted = true, format = true,
-}
+local _policy = new_policy_store()
+local _canonRootCache = {}
 
 local function norm_lower(p)
     if type(p) ~= "string" then return "" end
-    local s = p:gsub("\\", "/"):gsub("/+$", "")
+    local s = p:gsub("\\", "/"):gsub("/+", "/"):gsub("/+$", "")
     if s == "" and p:sub(1, 1) == "/" then s = "/" end
     return s:lower()
 end
 
-local _canonRootCache = {}
+local function is_structural_root(low)
+    return low == "" or low == "/" or low:match("^[a-z]:/?$") ~= nil
+end
+
+local function matches_prefix_list(low, prefixes)
+    if low == "" then return false, nil end
+    for _, pref in ipairs(prefixes) do
+        if low == pref or util.startswith(low, pref .. "/") then
+            return true, pref
+        end
+    end
+    return false, nil
+end
+
+local function add_norm_set(dstSet, list)
+    if type(list) ~= "table" then return end
+    for _, v in ipairs(list) do
+        local low = norm_lower(tostring(v or ""))
+        if low ~= "" then dstSet[low] = true end
+    end
+end
+
+local function add_norm_list(dstList, dstSet, list)
+    if type(list) ~= "table" then return end
+    for _, v in ipairs(list) do
+        local low = norm_lower(tostring(v or ""))
+        if low ~= "" and not dstSet[low] then
+            dstSet[low] = true
+            dstList[#dstList + 1] = low
+        end
+    end
+end
+
+local function add_raw_list(dstList, dstSet, list)
+    if type(list) ~= "table" then return end
+    for _, v in ipairs(list) do
+        local s = tostring(v or "")
+        if s ~= "" and not dstSet[s] then
+            dstSet[s] = true
+            dstList[#dstList + 1] = s
+        end
+    end
+end
+
+local function add_cmd_set(dstSet, list)
+    if type(list) ~= "table" then return end
+    for _, v in ipairs(list) do
+        local s = tostring(v or ""):lower()
+        if s ~= "" then dstSet[s] = true end
+    end
+end
+
+-------------------------------------------------------------------------------
+-- Declarative Safety Policy & OS Runtime Hints Registry
+-------------------------------------------------------------------------------
+function M.clear_policies()
+    _policy = new_policy_store()
+end
+
+function M.has_policies()
+    return _policy.policy_count > 0
+end
+
+function M.register_policy(pol, sourceId)
+    if type(pol) ~= "table" then return false end
+    local sid = sourceId and tostring(sourceId) or nil
+    if sid and _policy.loaded_sources["pol:" .. sid] then
+        return true
+    end
+    if sid then _policy.loaded_sources["pol:" .. sid] = true end
+    _policy.policy_count = _policy.policy_count + 1
+
+    add_norm_list(_policy.forbidden_host_dirs, _policy.forbidden_host_dirs_set, pol.forbidden_host_dirs)
+    if sys and type(sys.fs_gate_add_forbidden_dir) == "function" and type(pol.forbidden_host_dirs) == "table" then
+        for _, d in ipairs(pol.forbidden_host_dirs) do
+            if type(d) == "string" and d ~= "" then
+                pcall(sys.fs_gate_add_forbidden_dir, d)
+            end
+        end
+    end
+    add_norm_set(_policy.protected_exact, pol.protected_exact)
+    add_norm_list(_policy.protected_subtrees, _policy.protected_subtrees_set, pol.protected_subtrees)
+    add_norm_list(_policy.host_system_prefixes, _policy.host_system_prefixes_set, pol.host_system_prefixes)
+    add_norm_list(_policy.conventional_system_dirs, _policy.conventional_system_dirs_set, pol.conventional_system_dirs)
+    add_norm_list(_policy.critical_write_prefixes, _policy.critical_write_prefixes_set, pol.critical_write_prefixes)
+    add_norm_list(_policy.readonly_pseudo_fs_prefixes, _policy.readonly_pseudo_fs_prefixes_set, pol.readonly_pseudo_fs_prefixes)
+    add_norm_set(_policy.low_risk_read_exact, pol.low_risk_read_exact)
+    add_norm_list(_policy.low_risk_read_prefixes, _policy.low_risk_read_prefixes_set, pol.low_risk_read_prefixes)
+    add_norm_set(_policy.forbidden_read_exact, pol.forbidden_read_exact)
+    add_raw_list(_policy.forbidden_read_patterns, _policy.forbidden_read_patterns_set, pol.forbidden_read_patterns)
+    add_cmd_set(_policy.privilege_escalators, pol.privilege_escalators)
+    add_cmd_set(_policy.host_mutators, pol.host_mutators)
+    add_cmd_set(_policy.destructive_cmds, pol.destructive_cmds)
+    add_cmd_set(_policy.raw_device_cmds, pol.raw_device_cmds)
+    add_raw_list(_policy.raw_device_tokens, _policy.raw_device_tokens_set, pol.raw_device_tokens)
+    add_cmd_set(_policy.shell_cmds, pol.shell_cmds)
+    add_raw_list(_policy.catastrophic_shell_patterns, _policy.catastrophic_shell_patterns_set, pol.catastrophic_shell_patterns)
+    return true
+end
+
+function M.register_os_hints(osName, hints)
+    if type(osName) ~= "string" or osName == "" or type(hints) ~= "table" then return false end
+    local key = osName:lower()
+    local prev = _policy.os_hints[key] or {}
+    if hints.posix ~= nil then prev.posix = (hints.posix == true) end
+    if type(hints.lib_path_var) == "string" and hints.lib_path_var ~= "" then
+        prev.lib_path_var = hints.lib_path_var
+    end
+    if type(hints.executable_extensions) == "table" then
+        local exts = {}
+        for _, e in ipairs(hints.executable_extensions) do
+            local s = tostring(e or ""):lower()
+            if s ~= "" then
+                if s:sub(1, 1) ~= "." then s = "." .. s end
+                exts[#exts + 1] = s
+                if not _policy.all_exec_exts_set[s] then
+                    _policy.all_exec_exts_set[s] = true
+                    _policy.all_exec_exts[#_policy.all_exec_exts + 1] = s
+                end
+            end
+        end
+        prev.executable_extensions = exts
+    end
+    _policy.os_hints[key] = prev
+    return true
+end
+
+function M.load_policy_yaml_file(filePath)
+    if type(filePath) ~= "string" or filePath == "" then return false end
+    if _policy.loaded_sources["file:" .. filePath] then return true end
+    local fs = require("gcpkg.fs")
+    if not fs.isfile(filePath) then return false end
+    local yaml = require("gcpkg.yaml")
+    local ok, doc = pcall(yaml.parse_file, filePath)
+    if not ok or type(doc) ~= "table" then return false end
+    _policy.loaded_sources["file:" .. filePath] = true
+    if type(doc.os) == "string" and doc.os ~= "" then
+        M.register_os_hints(doc.os, {
+            posix = doc.posix,
+            lib_path_var = doc.lib_path_var,
+            executable_extensions = doc.executable_extensions,
+        })
+    end
+    if type(doc.safety_policy) == "table" then
+        M.register_policy(doc.safety_policy, filePath)
+        return true
+    end
+    return false
+end
+
+-- Declaratively load pure YAML safety policies & OS hints (ZERO uninstalled Lua execution!).
+-- Sources:
+--   1. `<store>/.gcpkg/config.yaml` (`safety_policy:` section)
+--   2. Installed `<store>/pkg/*/share/gcpkg/facts.yaml`
+--   3. Discovered `<root>/plugins/os/*/facts.yaml` and `<root>/os/*/facts.yaml` across port roots
+function M.load_policies_from_roots(roots, st)
+    local fs = require("gcpkg.fs")
+    if type(st) == "table" and type(st.state) == "string" and st.state ~= "" then
+        M.load_policy_yaml_file(util.join(st.state, "config.yaml"))
+    end
+    if type(st) == "table" and type(st.pkg) == "string" and fs.isdir(st.pkg) then
+        for _, slot in ipairs(fs.listdir(st.pkg) or {}) do
+            local fp = util.join(st.pkg, slot, "share", "gcpkg", "facts.yaml")
+            if fs.isfile(fp) then M.load_policy_yaml_file(fp) end
+        end
+    end
+    local searchRoots = {}
+    local seenR = {}
+    local function push_root(r)
+        if type(r) == "string" and r ~= "" and not seenR[r] then
+            seenR[r] = true
+            searchRoots[#searchRoots + 1] = r
+        end
+    end
+    for _, r in ipairs(roots or {}) do push_root(r) end
+    if sys and type(sys.roots) == "function" then
+        local okR, sr = pcall(sys.roots)
+        if okR and type(sr) == "table" then
+            for _, r in ipairs(sr) do push_root(r) end
+        end
+    end
+    if sys and type(sys.share) == "function" then
+        local okS, sh = pcall(sys.share)
+        if okS and type(sh) == "string" and sh ~= "" then push_root(sh) end
+    end
+    for _, r in ipairs(searchRoots) do
+        for _, sub in ipairs({ util.join(r, "plugins", "os"), util.join(r, "os") }) do
+            if fs.isdir(sub) then
+                for _, entry in ipairs(fs.listdir(sub) or {}) do
+                    local fp = util.join(sub, entry, "facts.yaml")
+                    if fs.isfile(fp) then M.load_policy_yaml_file(fp) end
+                end
+            end
+        end
+    end
+    return _policy.policy_count
+end
+
+function M.export_state()
+    return {
+        safe = _state.safe,
+        store_root = _state.store_root,
+        policy = util.deepcopy(_policy),
+    }
+end
+
+function M.import_state(snap)
+    if type(snap) ~= "table" then return end
+    if snap.safe ~= nil then _state.safe = (snap.safe == true) end
+    if snap.store_root ~= nil then _state.store_root = snap.store_root end
+    if type(snap.policy) == "table" then
+        _policy = util.deepcopy(snap.policy)
+    end
+end
+
+-------------------------------------------------------------------------------
+-- Policy Queries (100% Driven by Structural Invariants + Registered Policy)
+-------------------------------------------------------------------------------
+function M.is_forbidden_host_dir_lexical(p)
+    if type(p) ~= "string" or p == "" then return false end
+    local low = norm_lower(util.norm_path(p))
+    return (matches_prefix_list(low, _policy.forbidden_host_dirs))
+end
+
+function M.is_forbidden_host_dir(p)
+    if type(p) ~= "string" or p == "" then return false end
+    if M.is_forbidden_host_dir_lexical(p) then return true end
+    if sys and type(sys.realpath) == "function" then
+        local ok, can = pcall(sys.realpath, p)
+        if ok and type(can) == "string" and can ~= "" then
+            if M.is_forbidden_host_dir_lexical(can) then return true end
+        end
+    end
+    return false
+end
+
+function M.first_forbidden_host_dir()
+    return _policy.forbidden_host_dirs[1]
+end
+
+local function is_forbidden_sensitive_path(p)
+    if type(p) ~= "string" or p == "" then return false end
+    local low = norm_lower(p)
+    if matches_prefix_list(low, _policy.forbidden_host_dirs) then
+        return true
+    end
+    if _policy.forbidden_read_exact[low] then return true end
+    for _, pat in ipairs(_policy.forbidden_read_patterns) do
+        if low:match(pat) then return true end
+    end
+    return false
+end
+M.is_forbidden_sensitive_path = is_forbidden_sensitive_path
+
+local function is_protected_exact(p)
+    local low = norm_lower(p)
+    if is_structural_root(low) then return true end
+    return _policy.protected_exact[low] == true
+end
+M.is_protected_exact = is_protected_exact
+
+function M.is_protected_system_path(p)
+    if type(p) ~= "string" or p == "" then return true end
+    local low = norm_lower(util.norm_path(p))
+    if is_structural_root(low) then return true end
+    if _policy.protected_exact[low] then return true end
+    local inSub = matches_prefix_list(low, _policy.protected_subtrees)
+    return inSub == true
+end
+
+local function is_host_system_path(p)
+    if type(p) ~= "string" or p == "" then return false end
+    local low = norm_lower(p)
+    if is_structural_root(low) then return true end
+    local ok = matches_prefix_list(low, _policy.host_system_prefixes)
+    return ok == true
+end
+M.is_host_system_path = is_host_system_path
+
+function M.is_conventional_system_dir(p)
+    if type(p) ~= "string" or p == "" then return false end
+    if M.is_forbidden_host_dir(p) then return false end
+    local low = norm_lower(util.norm_path(p))
+    if is_structural_root(low) then return false end
+    local ok = matches_prefix_list(low, _policy.conventional_system_dirs)
+    return ok == true
+end
+
+function M.get_conventional_system_dirs()
+    return _policy.conventional_system_dirs
+end
+
+function M.is_readonly_pseudo_fs(p)
+    if type(p) ~= "string" or p == "" then return false end
+    local low = norm_lower(util.norm_path(p))
+    local ok = matches_prefix_list(low, _policy.readonly_pseudo_fs_prefixes)
+    return ok == true
+end
+
+function M.classify_external_dir_risk(action, targetPath, opts)
+    opts = opts or {}
+    local low = norm_lower(util.norm_path(tostring(targetPath or "")))
+    if action == "HOST_MUTATE" then
+        return "CRITICAL", "port declares host_mutate=true (may modify host OS packages/files)"
+    end
+    if action == "WRITE" then
+        if matches_prefix_list(low, _policy.critical_write_prefixes) then
+            return "CRITICAL", "requests WRITE access to core OS system directory"
+        end
+        return "HIGH", "requests WRITE access to conventional system installation directory outside --store"
+    end
+    if targetPath == "*" then
+        return "MEDIUM", "authorized external channel requests READ discovery across conventional system installation directories"
+    end
+    if _policy.low_risk_read_exact[low] or matches_prefix_list(low, _policy.low_risk_read_prefixes) then
+        return "LOW", "read-only OS/hardware metadata probe"
+    end
+    return "MEDIUM", "requests READ access to conventional system installation directory outside --store"
+end
+
+function M.get_lib_path_var(osName)
+    local key = tostring(osName or (sys and sys.os and sys.os()) or ""):lower()
+    local h = _policy.os_hints[key]
+    if h and type(h.lib_path_var) == "string" and h.lib_path_var ~= "" then
+        return h.lib_path_var
+    end
+    if util.path_sep() == ";" then return "PATH" end
+    return nil
+end
+
+function M.get_executable_extensions(osName)
+    local key = tostring(osName or (sys and sys.os and sys.os()) or ""):lower()
+    local h = _policy.os_hints[key]
+    if h and type(h.executable_extensions) == "table" then
+        return h.executable_extensions
+    end
+    return {}
+end
+
+function M.has_executable_extension(fname)
+    if type(fname) ~= "string" or fname == "" then return false end
+    local low = fname:lower()
+    for _, ext in ipairs(_policy.all_exec_exts) do
+        if util.endswith(low, ext) then return true end
+    end
+    return false
+end
+
+function M.strip_executable_extension(name)
+    local s = tostring(name or "")
+    local low = s:lower()
+    for _, ext in ipairs(_policy.all_exec_exts) do
+        if util.endswith(low, ext) then
+            return s:sub(1, #s - #ext)
+        end
+    end
+    return s
+end
+
+function M.is_posix_os(osName)
+    local key = tostring(osName or (sys and sys.os and sys.os()) or ""):lower()
+    local h = _policy.os_hints[key]
+    if h and h.posix ~= nil then return h.posix == true end
+    return util.path_sep() ~= ";"
+end
+
+local function prog_basename(prog)
+    local s = tostring(prog or ""):gsub("\\", "/")
+    local b = (s:match("([^/]+)$") or s):lower()
+    return M.strip_executable_extension(b)
+end
+M.prog_basename = prog_basename
 
 local function is_inside_any(p, roots)
     if type(p) ~= "string" or p == "" then return false end
@@ -165,30 +461,6 @@ local function is_inside_any(p, roots)
         end
     end
     return false
-end
-
-local function is_protected_exact(p)
-    local low = norm_lower(p)
-    return PROTECTED_EXACT[low] == true
-end
-
-local function is_host_system_path(p)
-    if type(p) ~= "string" or p == "" then return false end
-    local low = norm_lower(p)
-    if low == "/" then return true end
-    for _, pref in ipairs(HOST_SYSTEM_PREFIXES) do
-        if low == pref or util.startswith(low, pref .. "/") then
-            return true
-        end
-    end
-    return false
-end
-
-local function prog_basename(prog)
-    local s = tostring(prog or ""):gsub("\\", "/")
-    local b = s:match("([^/]+)$") or s
-    b = b:lower():gsub("%.exe$", ""):gsub("%.cmd$", ""):gsub("%.bat$", "")
-    return b
 end
 
 -------------------------------------------------------------------------------
@@ -249,7 +521,6 @@ function M.classify_fs(op, targetPath, extraPath, ctx)
 
     local function inspect_target(p, role)
         if type(p) ~= "string" or p == "" then return nil end
-        -- Reading OR mutating sensitive credentials / kernel memory / raw disks is ALWAYS hard-blocked!
         if is_forbidden_sensitive_path(p) then
             return "DANGEROUS_BLOCKED", role .. " accesses sensitive credential/kernel/device path: " .. tostring(p)
         end
@@ -287,14 +558,12 @@ function M.classify_fs(op, targetPath, extraPath, ctx)
     end
 
     if op == "copy" or op == "copy_tree" then
-        -- src is read, dst is written
         if type(targetPath) == "string" and is_host_system_path(targetPath) and not is_inside_any(targetPath, safeRoots) then
             bump("HOST_SYSTEM_TOUCH", "copy source is host system path: " .. tostring(targetPath))
         end
         local t2, r2 = inspect_target(extraPath, "copy destination")
         bump(t2, r2)
     elseif op == "symlink" then
-        -- targetPath is link target, extraPath is link path
         if type(targetPath) == "string" and is_host_system_path(targetPath) and not is_inside_any(targetPath, safeRoots) then
             bump("HOST_SYSTEM_TOUCH", "symlink points to host system path: " .. tostring(targetPath))
         end
@@ -343,14 +612,20 @@ function M.classify_exec(argv, execOpts, ctx)
         if r then reasons[#reasons + 1] = r end
     end
 
-    -- 1. Always hard-block catastrophic commands targeting protected OS roots or raw devices.
-    if DESTRUCTIVE_CMDS[base] then
+    -- 1. Always hard-block destructive commands targeting protected OS roots or raw devices.
+    if _policy.destructive_cmds[base] then
         for i = 2, #(argv or {}) do
             local a = tostring(argv[i] or "")
+            local aLow = a:lower()
+            local isRawDev = false
+            if _policy.raw_device_cmds[base] then
+                for _, tok in ipairs(_policy.raw_device_tokens) do
+                    if aLow:find(tok, 1, true) then isRawDev = true; break end
+                end
+            end
             if is_protected_exact(a) then
                 bump("DANGEROUS_BLOCKED", "destructive command '" .. base .. "' targets protected OS root: " .. a)
-            elseif (base == "dd" or base == "mkfs" or base == "fdisk" or base == "parted")
-                   and (a:lower():find("/dev/", 1, true) or a:lower():find("of=/dev/", 1, true)) then
+            elseif isRawDev then
                 bump("DANGEROUS_BLOCKED", "raw block device command '" .. base .. "' targets: " .. a)
             elseif is_host_system_path(a) and not is_inside_any(a, safeRoots) then
                 bump("HOST_MUTATION_PRIVILEGED", "destructive command '" .. base .. "' targets host system path: " .. a)
@@ -358,18 +633,17 @@ function M.classify_exec(argv, execOpts, ctx)
         end
     end
 
-    -- 2. Shell one-liner scanning (`sh -c`, `bash -c`, `cmd /c`, `powershell -Command`)
-    if base == "sh" or base == "bash" or base == "dash" or base == "zsh"
-       or base == "cmd" or base == "powershell" or base == "pwsh" then
+    -- 2. Shell one-liner scanning driven by registered policy patterns
+    if _policy.shell_cmds[base] then
         local joined = table.concat(argv or {}, " ")
         local low = joined:lower()
-        if low:match("rm%s+%-[%w]*r[%w]*f?%s+/%s*$")
-           or low:match("rm%s+%-[%w]*r[%w]*f?%s+/([%s;\"'])")
-           or low:match("rm%s+%-[%w]*f[%w]*r%s+/%s*$")
-           or low:match("rm%s+%-[%w]*r[%w]*f?%s+/(etc|usr|bin|sbin|lib|lib64|boot|dev|proc|sys|var|opt)(%s|$|;)") then
-            bump("DANGEROUS_BLOCKED", "shell command contains catastrophic recursive deletion of OS system directory")
+        for _, pat in ipairs(_policy.catastrophic_shell_patterns) do
+            if low:match(pat) then
+                bump("DANGEROUS_BLOCKED", "shell command contains catastrophic recursive deletion of OS system directory")
+                break
+            end
         end
-        for privCmd in pairs(PRIVILEGED_OR_HOST_MUTATORS) do
+        for privCmd in pairs(_policy.host_mutators) do
             if low:match("(^|[%s;|&`%(])" .. privCmd:gsub("%-", "%%-") .. "([%s;|&`%)])") then
                 bump("HOST_MUTATION_PRIVILEGED", "shell command invokes host-mutating tool '" .. privCmd .. "'")
             end
@@ -377,13 +651,13 @@ function M.classify_exec(argv, execOpts, ctx)
     end
 
     -- 3. Privilege escalators & host package managers / system mutators
-    if PRIVILEGE_ESCALATORS[base] then
+    if _policy.privilege_escalators[base] then
         if not (ctx.mutates_host == true or execOpts.allow_host_mutate == true) then
             bump("DANGEROUS_BLOCKED", "unauthorized privilege escalation via '" .. base .. "' (port did not declare mutates_host)")
         else
             bump("HOST_MUTATION_PRIVILEGED", "privilege escalation via '" .. base .. "'")
         end
-    elseif PRIVILEGED_OR_HOST_MUTATORS[base] then
+    elseif _policy.host_mutators[base] then
         bump("HOST_MUTATION_PRIVILEGED", "host system/package mutator command: '" .. base .. "'")
     end
 
@@ -397,7 +671,6 @@ function M.classify_exec(argv, execOpts, ctx)
     -- 5. Arguments referencing sensitive credential/kernel paths OR host system paths outside Store
     for i = 2, #(argv or {}) do
         local a = tostring(argv[i] or "")
-        -- Strip common `-I/usr/...`, `-L/usr/...`, `--prefix=/usr/...` prefixes for path detection
         local candidate = a:match("^%-[IL](.+)$") or a:match("^%-[%w_%-]+=(.+)$") or a
         if is_forbidden_sensitive_path(candidate) then
             bump("DANGEROUS_BLOCKED", "command argument accesses sensitive credential/kernel/device path: " .. a)
@@ -505,7 +778,6 @@ local function prompt_user_confirm(ev)
 end
 
 local function enforce_event(action, cls, ctx)
-    -- Fast exit before allocating event/stack trace when allowed & not in `--safe` mode.
     if cls.tier ~= "DANGEROUS_BLOCKED" then
         if not _state.safe or cls.tier == "SAFE_STORE_INTERNAL" then
             return true
@@ -530,14 +802,11 @@ local function enforce_event(action, cls, ctx)
         stack = stack,
     }
 
-    -- 1. Hard-block DANGEROUS_BLOCKED ALWAYS (even without `--safe`!).
     if cls.tier == "DANGEROUS_BLOCKED" then
         _state.traces[#_state.traces + 1] = ev
         error("E_UNSAFE_OPERATION_BLOCKED: " .. table.concat(cls.reasons or { "unsafe operation" }, "; "))
     end
 
-    -- 2. In `--safe` mode, intercept HOST_READ_DECLARED, HOST_SYSTEM_TOUCH & HOST_MUTATION_PRIVILEGED
-    --    (reading outside the Store is also risky and must be traced + user-confirmed in `--safe` mode!).
     _state.traces[#_state.traces + 1] = ev
     local portKey = tostring(ev.port or "")
     if portKey ~= "" and _state.session_allowed_ports[portKey] == true then
@@ -568,8 +837,6 @@ local MUTATING_FS_OPS = {
 }
 
 function M.guard_fs(op, targetPath, extraPath, ctx)
-    -- Zero-syscall fast path outside `--safe` mode: only `DANGEROUS_BLOCKED` can fail,
-    -- which depends solely on pure-string sensitive/protected-exact path checks.
     if not _state.safe then
         local dangerous = is_forbidden_sensitive_path(targetPath) or is_forbidden_sensitive_path(extraPath)
         if not dangerous then
@@ -703,6 +970,87 @@ function M.confirm_plan_if_safe(plan)
               .. tostring(report.risky_count) .. " host-touching node(s))")
     end
     return true
+end
+
+-- Validate a remote Store path with FULL parity to local host protections:
+--   1. Rejects path traversal (`..`) and control chars (`E_SANDBOX_VIOLATION`).
+--   2. Rejects policy-registered forbidden host dirs (`E_FORBIDDEN_HOST_DIR`).
+--   3. Rejects sensitive credential/kernel/device paths and protected OS roots/subtrees (`E_UNSAFE_OPERATION_BLOCKED`).
+function M.validate_remote_store_path(remotePath, opts)
+    opts = opts or {}
+    if type(remotePath) ~= "string" or remotePath == "" then
+        error("E_SANDBOX_VIOLATION: remote store path must be a non-empty string")
+    end
+    if remotePath:find("[%z\r\n]") then
+        error("E_SANDBOX_VIOLATION: remote store path contains illegal control characters")
+    end
+    local rawSlash = remotePath:gsub("\\", "/")
+    if rawSlash:match("^%.%./") or rawSlash:match("/%.%./") or rawSlash:match("/%.%.$") or rawSlash == ".." then
+        error("E_SANDBOX_VIOLATION: remote store path contains traversal '..': " .. remotePath)
+    end
+    if not opts.allow_relative and not util.isabs(rawSlash) then
+        error("E_SANDBOX_VIOLATION: remote store path must be absolute: " .. remotePath)
+    end
+    local norm = util.norm_path(rawSlash)
+    local low = norm_lower(norm)
+    if opts.allow_rpc_root and (low == "/" or low == "") then
+        return "/"
+    end
+    if matches_prefix_list(low, _policy.forbidden_host_dirs) then
+        error("E_FORBIDDEN_HOST_DIR: remote store path targets permanently forbidden host directory '"
+              .. remotePath .. "'")
+    end
+    if is_forbidden_sensitive_path(norm) then
+        error("E_UNSAFE_OPERATION_BLOCKED: remote store path targets sensitive credential/kernel/device path: " .. remotePath)
+    end
+    if is_protected_exact(norm) then
+        error("E_UNSAFE_OPERATION_BLOCKED: remote store path targets protected OS root: " .. remotePath)
+    end
+    local inSub, pref = matches_prefix_list(low, _policy.protected_subtrees)
+    if inSub then
+        error("E_UNSAFE_OPERATION_BLOCKED: remote store path inside protected OS subtree '"
+              .. tostring(pref) .. "': " .. remotePath)
+    end
+    return norm
+end
+
+local REMOTE_READONLY_OPS = {
+    list = true, info = true, artifacts = true, tree = true, files = true,
+    why = true, rdeps = true, owns = true, logs = true, verify = true, audit = true,
+    probe_host = true, inspect_manifest = true, pull = true, status = true,
+}
+
+function M.guard_remote_op(op, targetOrSpec, detail, ctx)
+    detail = detail or {}
+    local target = (type(targetOrSpec) == "table") and targetOrSpec or { raw = tostring(targetOrSpec or "") }
+    local rPath = target.path
+    if type(rPath) == "string" and rPath ~= "" then
+        M.validate_remote_store_path(rPath, {
+            allow_rpc_root = (target.scheme == "ws" or target.scheme == "wss") and (detail.allow_rpc_root ~= false),
+            allow_relative = (detail.allow_relative == true),
+        })
+    end
+    local opName = tostring(op or "remote_op")
+    local tier = "HOST_SYSTEM_TOUCH"
+    local reasons = {}
+    local uriLabel = tostring(target.raw or target.uri or ((target.scheme or "remote") .. "://" .. tostring(target.host or "") .. tostring(rPath or "")))
+    if REMOTE_READONLY_OPS[opName] then
+        tier = "HOST_READ_DECLARED"
+        reasons[#reasons + 1] = "remote read operation '" .. opName .. "' against " .. uriLabel
+    elseif detail.allow_host_install or detail.purge_host or detail.purge_host_transitive or detail.strict_purge_host then
+        tier = "HOST_MUTATION_PRIVILEGED"
+        reasons[#reasons + 1] = "privileged remote host-mutating operation '" .. opName .. "' against " .. uriLabel
+    else
+        tier = "HOST_SYSTEM_TOUCH"
+        reasons[#reasons + 1] = "remote store mutation '" .. opName .. "' against " .. uriLabel
+    end
+    local cls = {
+        tier = tier,
+        reasons = reasons,
+        target = uriLabel,
+        extra = rPath,
+    }
+    return enforce_event("REMOTE_" .. opName:upper(), cls, ctx)
 end
 
 return M

@@ -55,10 +55,16 @@
 - **唯一静态真源（`.yaml`）**：版本号、URL、SHA-256、依赖端口 ID、二进制名表、源码文件清单、平台宏映射、渠道包名表、ISA 数据与配额常量**全部外置于 `.yaml`**（`features.yaml`、`facts.yaml`、`atoms.yaml`、`platform_macros.yaml`），**严禁在 `.lua` 中硬编码静态值**（例如禁止 `ctx.dep("ports/7zip--ip7zip")` 等静态字符串直写，统一从 YAML 驱动读取）。
 - **主动行为归属本 Port 自身 Lua**：每个 Port 必须通过自身的 `*.lua` 主动定义构建与使用行为（`build.lua` 含 `resolve_inputs`/`build`/`formal_install` + 双契约 `use.lua` 含 `consume` 与 `activate` / `plugin.lua` 含 `init` 与 `formal_verify` / `run.lua`），绝不允许只写纯 YAML 配置清单把逻辑推入内核或其他组件。`gcpkg check` 通过门禁 `E_PORT_MISSING_BEHAVIOR_LUA` 强制校验。
 
-### 红线 6 — 普适功能点原子化（以 `ports/curl` / `ports/curl/rand` 为尺度，基于真实上游源码）
+### 红线 6 — 普适代码行级功能点原子化与第三方库严格唯一归属（完整宪法见 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md)）
 
-- **每个内聚功能点就是一个独立原子 Port**：直接参照 `ports/curl` 标杆（如 `ports/curl/rand`、`ports/curl/parsedate`、`ports/curl/cookie`、`ports/curl/vauth-sigv4`、`ports/curl/proto-mqtt`）。划分尺度以**功能内聚边界**为准，而非机械执着于固定文件数（既不把不相关功能塞入粗粒度单体或 `*-misc`/`core` 垃圾桶，也不为凑数字把单一内聚功能劈成 `*-1`/`*-2` 假桶）。
-- **强制基于真实上游源码分析**：所有原子列表、`extract_paths`、依赖边、平台宏、去 vendoring 边界与源码级 Patch 拆解必须基于真实固定版本上游源码分析得出，绝不凭空编造。
+- **代码行级功能归属公理（严禁按模块、严禁按文件名！）**：
+  - **具体原子化的标准必须以每一行库的具体代码实现的功能为准，不能以模块为单位，也不能以文件名称作为标准！**
+  - 每一个不可再分的单一功能点（算法、数据结构、字典/查找表、编解码阶段、匹配器、解析器、协议/认证/代理/TLS 后端、归档格式、历史版本或独立 CLI 子功能）均须独立成原子（例如 `zstd` 的 `hist`、`ddict`、`huf-decompress`、`fse-compress`、`fse-decompress`、`huf-compress` 等）。
+  - 既**严禁**按上游目录/模块或“≤5 文件”将多个功能合桶（名称或描述含 `A & B`、`A, B, C`、`v01-v04`、`*-misc`/`*-core` 杂烩一律不合格），也**严禁**仅凭文件名把单文件内混装的多独立功能（如 `xxhash.c`、`patchelf.cc`、`zstd_compress.c`、`bzlib.c`）糊成单个原子——必须逐行审读代码并通过 §7.0.4 声明式 Patch 按代码功能边界拆解！
+- **第三方库严格唯一归属且绝不乱放**：
+  - 不属于本 Port 的第三方库（如 `xxhash`、`libb2`、`libdivsufsort`、`zlib`、`zstd`、`openssl`、`grpc`、`cpp-httplib`）**只能归属其唯一顶级 `ports/<pkg>--<owner>`**，严禁在消费方 Port 内编译 vendored 源码或设立越权包装子包；
+  - 第三方依赖边**只能挂在代码行中真正 `#include`/调用它的精确功能原子**（及对应薄组装层）上，严禁乱挂到不引用该第三方的原子、L0 `config`/`headers` 或其他 Port！
+- **强制基于真实上游源码逐行分析 + 真机 `gcpkg install` 编译验收**：所有原子边界、`extract_paths`、依赖边、L0 渲染 `config.h`、`when:` 平台/架构门控与解耦 Patch 必须基于真实锁定版本上游源码得出，且经真实 `gcpkg install` 编译链接与 API/CLI 断言通过。
 - 领域原子化门禁由可安装策略插件 `plugins/policy/atomic`（`gcpkg check --policy atomic`）提供，微内核保持零领域知识。
 
 ---
@@ -100,10 +106,9 @@
    - Python / CLI / 其他语言包提供该生态原生验证脚本与真实断言。
 9. **谁的问题谁处理（Patch-for-Clang-First）**：导出缺陷、头文件缺失或跨平台编译问题必须在真正责任方 Port 或对应驱动插件中修复，绝不在微内核加特判补丁。
 
-**活跃标杆参考**：
-- 权威功能点标杆：`ports/curl/`（48 个功能点原子，如 `ports/curl/rand`、`ports/curl/parsedate`、`ports/curl/cookie`）；
-- 超大规模工具链标杆：`ports/llvm-project/`（LLVM `23.1.7`，141 个功能点原子，含官方声明式 `apt-llvm` via `https://apt.llvm.org/`）与 `ports/gcc--gnu/`（`16.2.0`，58 原子）、`ports/zig--ziglang/`（`0.17.1`，52 原子）；
-- 归档与 Windows 工具链标杆：`ports/7zip--ip7zip/`（`26.06`，83 原子，去 vendored `Blake2s`/`Xxh64`）、`ports/tar--gnu/`（`1.35`，51 原子）、`ports/winsdk--microsoft/`（`10.0.28000.3231`，56 原子，支持 `binary` NuGet/`winget`/`choco`/`external`）、`ports/msvc--microsoft/`（`19.44.35230`，49 原子）。
+**权威尺度参考（详见 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md)）**：
+- 单功能点精确拆解示范：`ports/pkgconf/`（`libpkgconf/*.c` 逐文件单职责原子）、`ports/xxhash--cyan4973/`（单文件 Patch 拆解 `xxh32`/`xxh64`/`xxh3`/`x86dispatch`）、`ports/libb2--blake2/`（逐算法拆解），以及 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md) §3 写死的 `zstd`（`hist`/`ddict`/`huf-decompress` 等全量功能点）与 `curl` 整改清单；
+- **严禁虚假标榜**：凡仍存在粗粒度合桶（如 `zstd` 旧 `entropy`/`decompress`、`bzip2` 旧 `huffman`+`blocksort`、`curl` 旧 `containers`/`cfilters`/`vtls`、及尚未完成源码级功能点重拆的 `llvm-project`/`gcc`/`zig` 等），均按 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md) 逐家族彻底整改并经真机 `gcpkg install` 实编验收后方可标记合格。
 
 ---
 
@@ -170,5 +175,5 @@ lua5.4 tests/test_safety_and_audit.lua
 - [ ] 所有静态元数据均位于 `.yaml`（`features.yaml`/`facts.yaml`/`atoms.yaml`/`platform_macros.yaml`），`.lua` 中**零静态值硬编码**；
 - [ ] 具备完整主动行为脚本：`build.lua`（`resolve_inputs` + `build` + `formal_install`）与双契约 `use.lua`（`consume` + `activate`）或 `plugin.lua`（`init` + `formal_verify`）或 `run.lua`；
 - [ ] 无未声明的构建/消费/运行依赖，无未注册的宿主机裸可执行调用，无 vendored 第三方副本；
-- [ ] 原子子包按 `ports/curl` 功能点尺度拆分，无顶层大配置脚本调用、无 `post_install` 删除兄弟产物、无绝对路径残留；
+- [ ] 原子子包严格符合 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md) 不可再分单功能点尺度（通过单概念检验、0 粗粒度合桶、100% 源码覆盖守恒、第三方依赖精准归属零乱放、无顶层大配置脚本调用、无 `post_install` 删除兄弟产物、无绝对路径残留），且通过真机 `gcpkg install` 实编与 API 断言；
 - [ ] 共享库具备正确 `SONAME` 与纯相对 `$ORIGIN` / `@loader_path` RPATH，`.pc` 与 `*Config.cmake` 完整可重定位，通过 `--formal-test` 与全部 9 道门禁。

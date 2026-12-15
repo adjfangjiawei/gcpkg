@@ -1,0 +1,16 @@
+schema: 1
+name: glob-artifact-classifier
+version: 1.0.0
+description: Independent workspace project classifying build/release artifacts via prioritized glob rules using standalone ports/curl/fnmatch, composing ports/xxhash--cyan4973/xxh64, ports/abseil/strings, ports/folly--facebook, CLI11, nlohmann::json, {fmt}, and tabulate (ZERO libcurl)
+dependencies:
+  - ports/curl/fnmatch
+  - ports/xxhash--cyan4973/xxh64
+  - ports/abseil/strings
+  - ports/folly--facebook
+  - ports/cli11--cliutils
+  - ports/nlohmann-json--nlohmann
+  - ports/fmt--fmtlib/format
+  - ports/tabulate--p-ranav
+build:
+  script: build.lua
+  output: bin/glob-artifact-classifier

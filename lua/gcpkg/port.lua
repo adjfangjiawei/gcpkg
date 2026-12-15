@@ -1440,16 +1440,22 @@ end
 M.requires_main_vm = requires_main_vm
 
 -- Worker VM entry points invoked by C++ Scheduler `parallel_dag` / `parallel_map`.
-local function worker_ensure_manifest_closure(st, cache, key)
-    if not key or key == "" or cache[key] then return cache[key] end
-    local m = store.read_manifest(st, key)
-    if not m then return nil end
-    m.key = m.key or key
-    cache[key] = m
+local function worker_ensure_manifest_closure(st, cache, key, seen)
+    if not key or key == "" then return nil end
+    seen = seen or {}
+    if seen[key] then return cache[key] end
+    seen[key] = true
+    local m = cache[key]
+    if not m then
+        m = store.read_manifest(st, key)
+        if not m then return nil end
+        m.key = m.key or key
+        cache[key] = m
+    end
     for _, listKey in ipairs({ "runtime_deps", "consume_deps" }) do
         for _, dk in ipairs(m[listKey] or {}) do
             local k = type(dk) == "table" and (dk.output_key or dk.key) or dk
-            if k and not cache[k] then worker_ensure_manifest_closure(st, cache, k) end
+            if k then worker_ensure_manifest_closure(st, cache, k, seen) end
         end
     end
     return m
@@ -1653,6 +1659,7 @@ function M.install(st, requests, opts)
                     tx_id = tx.id,
                     allow_roots = paths.roots,
                     manifest_keys = util.keys(allManifestsCache),
+                    safety_state = safety.export_state(),
                     opts = workerPlanOpts,
                 },
                 jobs = jobs,
@@ -1728,6 +1735,7 @@ function M.install(st, requests, opts)
                             store_root = st.root,
                             allow_roots = paths.roots,
                             manifest_keys = util.keys(allNow),
+                            safety_state = safety.export_state(),
                         },
                         jobs = jobs,
                     })
@@ -1751,10 +1759,8 @@ function M.install(st, requests, opts)
         -- Monotonic Operation Commit failure semantics (§8.11 Contract 6):
         --   1. Do NOT delete already-committed shared outputs.
         --   2. Do NOT register failed roots in `ExplicitInstallRoots`.
-        tx.state = "aborted"
         tx.published = publishedKeys
-        tx.error = tostring(execErr)
-        store.update_transaction(st, tx)
+        store.abort_transaction(st, tx, execErr)
         error(execErr, 0)
     end
 
@@ -1762,9 +1768,7 @@ function M.install(st, requests, opts)
     local finalAll = store.all_manifests(st)
     local okAcyc, cyc = graph.verify_acyclic(finalAll, function(rec) return rec.runtime_deps or {} end)
     if not okAcyc then
-        tx.state = "aborted"
-        tx.error = "E_DEPENDENCY_CYCLE"
-        store.update_transaction(st, tx)
+        store.abort_transaction(st, tx, "E_DEPENDENCY_CYCLE")
         error("E_DEPENDENCY_CYCLE: post-convergence InstalledRuntimeGraph cycle detected: " .. table.concat(cyc or {}, " -> "))
     end
 
@@ -1815,6 +1819,18 @@ function M.check(roots, opts)
         -- 3. Verify EVERY declared concrete port reference exists (all modes, all features incl. default:false)
         for _, f in ipairs(graph.check_declared_references(index, entry, opts)) do
             errors[#errors + 1] = f.message
+        end
+        -- 4. Verify declared local `examples:` paths exist on disk
+        if entry.dir and entry.doc and type(entry.doc.examples) == "table" then
+            for _, ex in ipairs(entry.doc.examples) do
+                if ex.path ~= "" then
+                    local exFull = util.join(entry.dir, ex.path)
+                    if not fs.exists(exFull) then
+                        errors[#errors + 1] = id .. ": E_EXAMPLE_PATH_MISSING: declared example '" .. tostring(ex.id)
+                                              .. "' path does not exist: " .. ex.path
+                    end
+                end
+            end
         end
     end
 
@@ -2515,6 +2531,27 @@ function M.simulate_plan(st, plan, opts)
         return d
     end
 
+    -- Pre-hash all uncached local port directories in ONE multi-threaded C++ batch!
+    local portHashCache = opts._port_hash_cache or {}
+    do
+        local batchItems, batchDirs, seenDir = {}, {}, {}
+        for _, node in ipairs(plan.order or {}) do
+            if not node.pinned_manifest and node.dir and portHashCache[node.dir] == nil and not seenDir[node.dir] then
+                seenDir[node.dir] = true
+                batchDirs[#batchDirs + 1] = node.dir
+                batchItems[#batchItems + 1] = { dir = node.dir, family_dir = family_root_dir(node) }
+            end
+        end
+        if #batchItems >= 4 then
+            local hashes = graph.hash_port_dirs_batch(batchItems)
+            for i, d in ipairs(batchDirs) do
+                if hashes[i] then portHashCache[d] = hashes[i] end
+            end
+        end
+    end
+    local storePol = st and config.read_policy(st) or {}
+    local verifiedMemo = {}
+
     for _, node in ipairs(plan.order or {}) do
         if node.pinned_manifest then
             local pm = node.pinned_manifest
@@ -2542,13 +2579,12 @@ function M.simulate_plan(st, plan, opts)
         else
             local familyDir = node.dir and family_root_dir(node) or nil
             local portHash = ""
-            if node.dir and fs.isdir(node.dir) then
-                local cache = opts._port_hash_cache
-                if cache and cache[node.dir] ~= nil then
-                    portHash = cache[node.dir]
-                else
+            if node.dir then
+                if portHashCache[node.dir] ~= nil then
+                    portHash = portHashCache[node.dir]
+                elseif fs.isdir(node.dir) then
                     portHash = hash_port_dir(node.dir, familyDir)
-                    if cache then cache[node.dir] = portHash end
+                    portHashCache[node.dir] = portHash
                 end
             end
             local buildDepKeys, consumeDepKeys, runtimeDepKeys, allDepManifests = {}, {}, {}, {}
@@ -2583,21 +2619,29 @@ function M.simulate_plan(st, plan, opts)
                 for _, dk in ipairs(util.uniq(util.concat(buildDepKeys, consumeDepKeys, runtimeDepKeys))) do
                     if allInstalled[dk] then existingDepKeys[#existingDepKeys + 1] = dk end
                 end
-                local okSc, sc = pcall(bus.create_scope, st, existingDepKeys, {
-                    lifecycle = "build",
-                    owner_id = node.port_id,
-                    build_dep_keys = buildDepKeys,
-                    consume_dep_keys = consumeDepKeys,
-                    runtime_dep_keys = runtimeDepKeys,
-                    read_roots = node.dir and { node.dir, familyDir } or {},
-                    permissions = (node.doc and node.doc.permissions) or {},
-                })
-                if okSc and sc then
-                    local nodeFacts = (node.profile_id == "none") and {}
-                                      or ((node.profile_id == (opts.host_profile_id or "host") and opts.host_facts)
-                                          or opts.target_facts or { profile = node.profile_id })
-                    local okA, dec = pcall(abi.declared_constraints, sc, nodeFacts, {})
+                local nodeFacts = (node.profile_id == "none") and {}
+                                  or ((node.profile_id == (opts.host_profile_id or "host") and opts.host_facts)
+                                      or opts.target_facts or { profile = node.profile_id })
+                if #existingDepKeys == 0 then
+                    local okA, dec = pcall(abi.declared_constraints, nil, nodeFacts, {})
                     if okA and type(dec) == "table" and dec.digest then abiDigest = dec.digest end
+                else
+                    local okSc, sc = pcall(bus.create_scope, st, existingDepKeys, {
+                        all_manifests = allInstalled,
+                        _store_policy = storePol,
+                        _verified_memo = verifiedMemo,
+                        lifecycle = "build",
+                        owner_id = node.port_id,
+                        build_dep_keys = buildDepKeys,
+                        consume_dep_keys = consumeDepKeys,
+                        runtime_dep_keys = runtimeDepKeys,
+                        read_roots = node.dir and { node.dir, familyDir } or {},
+                        permissions = (node.doc and node.doc.permissions) or {},
+                    })
+                    if okSc and sc then
+                        local okA, dec = pcall(abi.declared_constraints, sc, nodeFacts, {})
+                        if okA and type(dec) == "table" and dec.digest then abiDigest = dec.digest end
+                    end
                 end
             end
             local fp, _ = compute_derivation_digest(node, portHash, allDepManifests, abiDigest, nil, "")

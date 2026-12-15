@@ -418,6 +418,39 @@ local function normalize_mode_def(name, def)
     return out
 end
 
+local function normalize_examples(rawExamples)
+    local out = {}
+    if type(rawExamples) ~= "table" then return out end
+    for _, item in ipairs(rawExamples) do
+        if type(item) == "table" then
+            local tags = {}
+            if type(item.tags) == "table" then
+                for _, t in ipairs(item.tags) do
+                    local s = util.trim(tostring(t or ""))
+                    if s ~= "" then tags[#tags + 1] = s end
+                end
+            end
+            local uses = {}
+            if type(item.uses) == "table" then
+                for _, u in ipairs(item.uses) do
+                    local s = util.trim(tostring(u or ""))
+                    if s ~= "" then uses[#uses + 1] = s end
+                end
+            end
+            out[#out + 1] = {
+                id = util.trim(tostring(item.id or "")),
+                path = util.trim(tostring(item.path or "")),
+                title = util.trim(tostring(item.title or "")),
+                description = util.trim(tostring(item.description or "")),
+                tags = tags,
+                uses = uses,
+                min_loc = tonumber(item.min_loc),
+            }
+        end
+    end
+    return out
+end
+
 function M.parse_doc(raw, path)
     if type(raw) ~= "table" then
         error("gcpkg.features: invalid YAML in " .. tostring(path or "<memory>"))
@@ -440,6 +473,9 @@ function M.parse_doc(raw, path)
         description = raw.description or "",
         homepage = raw.homepage or "",
         license = raw.license or "",
+        examples = normalize_examples(raw.examples),
+        no_example_reason = (type(raw.no_example_reason) == "string" and util.trim(raw.no_example_reason) ~= "")
+                            and util.trim(raw.no_example_reason) or nil,
         provides = M.normalize_provides(raw.provides),
         install_when = raw.install_when,
         when = raw.when,
@@ -909,7 +945,84 @@ function M.validate(doc)
     for _, oName in ipairs(outNames) do
         if not color[oName] then dfs_out(oName) end
     end
+    -- Validate optional `examples:` metadata structure (pure microkernel metadata check).
+    if type(doc.examples) == "table" and #doc.examples > 0 then
+        local seenEx = {}
+        for idx, ex in ipairs(doc.examples) do
+            local label = "examples[" .. tostring(idx) .. "]"
+            if ex.id == "" then
+                errs[#errs + 1] = label .. " missing required `id`"
+            elseif seenEx[ex.id] then
+                errs[#errs + 1] = label .. " duplicate example id '" .. ex.id .. "'"
+            else
+                seenEx[ex.id] = true
+            end
+            if ex.path == "" then
+                errs[#errs + 1] = label .. " missing required `path`"
+            elseif ex.path:find("..", 1, true) or ex.path:sub(1, 1) == "/" or ex.path:match("^[A-Za-z]:") then
+                errs[#errs + 1] = label .. " path must be relative inside the port directory: " .. ex.path
+            end
+            if ex.description == "" then
+                errs[#errs + 1] = label .. " missing required functional `description`"
+            end
+        end
+    end
     return errs
+end
+
+-- Match an installed manifest `m` against a parsed 4-tuple dep spec (`version_req`, `mode`, `+/-features`).
+function M.match_manifest(m, parsed)
+    if type(m) ~= "table" or type(parsed) ~= "table" then return false end
+    local verOk = (not parsed.version_req)
+        or version.satisfies(m.version or "0", parsed.version_req)
+        or (m.actual_version and version.satisfies(m.actual_version, parsed.version_req))
+    if not verOk then return false end
+    if parsed.mode and m.mode ~= parsed.mode then return false end
+    if #(parsed.features or {}) > 0 then
+        local mf = {}
+        for _, f in ipairs(m.features or {}) do mf[f] = true end
+        for _, rf in ipairs(parsed.features) do
+            if rf:sub(1, 1) == "-" then
+                if mf[rf:sub(2)] then return false end
+            else
+                local cf = rf:sub(1, 1) == "+" and rf:sub(2) or rf
+                if not mf[cf] then return false end
+            end
+        end
+    end
+    return true
+end
+
+-- Disambiguate matching manifests using optional `targetProf` and `activeSlots` pin;
+-- throws `E_AMBIGUOUS_VERSION` if multiple variants remain unresolved.
+function M.select_matching_manifest(matches, parsed, activeSlots, targetProf, contextLabel)
+    if type(matches) ~= "table" or #matches == 0 then return nil end
+    local pool = matches
+    if #pool > 1 and targetProf and targetProf ~= "" then
+        local profMatches = {}
+        for _, m in ipairs(pool) do
+            if m.profile_id == targetProf then profMatches[#profMatches + 1] = m end
+        end
+        if #profMatches > 0 then pool = profMatches end
+    end
+    if #pool == 1 then return pool[1] end
+    if type(activeSlots) == "table" then
+        local pinKey = activeSlots[parsed.id] or (pool[1].name and activeSlots[pool[1].name]) or nil
+        if pinKey then
+            for _, m in ipairs(pool) do
+                if m.key == pinKey then return m end
+            end
+        end
+    end
+    local cands = {}
+    for _, m in ipairs(pool) do
+        cands[#cands + 1] = string.format("%s (version=%s mode=%s profile=%s)",
+            tostring(m.key), tostring(m.version), tostring(m.mode), tostring(m.profile_id))
+    end
+    error("E_AMBIGUOUS_VERSION: multiple installed variants match '" .. tostring(parsed.raw or parsed.id)
+          .. "'" .. (contextLabel and (" " .. tostring(contextLabel)) or "")
+          .. "; specify exact @ver / [mode=...] / manifest key:\n  - "
+          .. table.concat(cands, "\n  - "))
 end
 
 M.STRUCTURAL_KEYS = STRUCTURAL_KEYS

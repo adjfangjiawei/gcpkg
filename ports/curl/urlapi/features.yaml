@@ -1,26 +1,64 @@
 schema: 2
 port: ports/curl/urlapi
-version: "8.13.0"
-version_range: "8.0.0..13.99.99"
-license: "curl"
-homepage: "https://curl.se"
-description: "Atomic curl URL parser API, percent-escaping, IDN, and fnmatch"
-url_template: "https://curl.se/download/curl-{version}.tar.gz"
+version: 8.13.0
+version_range: 8.0.0..13.99.99
+license: curl
+homepage: https://curl.se
+description: curl RFC 3986 URL parser, normalizer, relative resolver, and query builder (curl_url_*)
 abi_surface: c
 compat_ring: 1
 default_mode: source
+examples:
+- id: url-sitemap-auditor
+  path: examples/url-sitemap-auditor
+  title: Domain-Migration SEO Sitemap, Redirect-Graph & URL Security Cutover Auditor
+  description: Verifies pre-cutover website domain migrations by canonicalizing XML sitemaps (pugixml) and redirect tables via curl_url_*; audits SSRF CIDRs via ports/curl/noproxy, cross-site open redirects via libpsl, robots.txt crawl conflicts via googlebot::RobotsMatcher (robotstxt), redirect-graph cycles/reachability via Boost.Graph (boost::strong_components), and legacy-to-target URL equivalence with CLI11, nlohmann::json, {fmt}, and tabulate.
+  tags: [url, rfc3986, sitemap, migration, security, ssrf, redirect-audit, robots-txt]
+  uses:
+  - ports/curl/noproxy
+  - ports/pugixml--zeux
+  - ports/libpsl--rockdaboot
+  - ports/boost--boostorg/graph
+  - ports/robotstxt--google
+  - ports/abseil/strings
+  - ports/cli11--cliutils
+  - ports/nlohmann-json--nlohmann
+  - ports/fmt--fmtlib/format
+  - ports/tabulate--p-ranav
+  min_loc: 500
 modes:
   source:
     source:
-      url: "https://curl.se/download/curl-8.13.0.tar.gz"
-      sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
+      url: https://curl.se/download/curl-8.13.0.tar.gz
+      sha256: c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc
       strip: 1
-      extract_paths: ["*/lib/urlapi.c", "*/lib/escape.c", "*/lib/idn.c", "*/lib/curl_fnmatch.c", "*/lib/strequal.c", "*/lib/strdup.c", "*/lib/curl_memrchr.c"]
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
-    consume_dependencies: ["ports/curl/config", "ports/curl/curlx"]
+      extract_paths:
+      - '*/lib/urlapi.c'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
+    consume_dependencies:
+    - ports/curl/config
+    - ports/curl/runtime-shims
+    - ports/curl/dynbuf
+    - ports/curl/mprintf
+    - ports/curl/strparse
+    - ports/curl/escape
+    - ports/curl/inet-addr
     runtime_dependencies: []
 features:
+  no-idn2:
+    default: true
+    conflicts:
+    - idn2
+    description: Use urlapi without GNU libidn2
+    consume_requires:
+    - ports/curl/idn[no-idn2]
   idn2:
     default: false
-    description: "Enable Internationalized Domain Names (IDNA 2008) via standalone ports/libidn2--gnu"
-    runtime_requires: ["ports/libidn2--gnu"]
+    conflicts:
+    - no-idn2
+    description: Enable IDN hostname conversion via ports/curl/idn[idn2]
+    consume_requires:
+    - ports/curl/idn[idn2]

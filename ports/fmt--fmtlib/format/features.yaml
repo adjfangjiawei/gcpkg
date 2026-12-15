@@ -1,0 +1,38 @@
+schema: 2
+port: ports/fmt--fmtlib/format
+version: "12.1.0"
+version_range: "11.0.0..17.99.99"
+license: "MIT"
+homepage: "https://fmt.dev"
+description: "Atomic {fmt} core formatting engine (src/format.cc only)"
+url_template: "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/{version}"
+abi_surface: cxx
+compat_ring: 2
+stdlib_support: [libstdc++, libc++]
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/12.1.0"
+      sha256: "ea7de4299689e12b6dddd392f9896f08fb0777ac7168897a244a6d6085043fea"
+      strip: 1
+      extract_paths:
+        - "*/src/format.cc"
+        - "*/include/fmt/*"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/systems/cc"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/fmt--fmtlib/headers"
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: [shared]
+    description: Build static libfmt_format.a
+  shared:
+    default: false
+    conflicts: [static]
+    description: Build shared libfmt_format.so

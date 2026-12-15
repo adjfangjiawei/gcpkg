@@ -18,6 +18,7 @@ local store = require("gcpkg.store")
 local config = require("gcpkg.config")
 local features = require("gcpkg.features")
 local sandbox = require("gcpkg.sandbox")
+local safety = require("gcpkg.safety")
 local exec = require("gcpkg.exec")
 local paths = require("gcpkg.paths")
 local log = require("gcpkg.log")
@@ -927,6 +928,13 @@ local function attach_plugin_exports(targetScope, manifest, res)
                 owner_id = ownerId,
             }
         end
+    end
+
+    if type(res.safety_policy) == "table" then
+        safety.register_policy(res.safety_policy, ownerId)
+    end
+    if type(res.os_runtime_hints) == "table" and type(res.os_runtime_hints.os) == "string" then
+        safety.register_os_hints(res.os_runtime_hints.os, res.os_runtime_hints)
     end
 
     if type(res.abi_axes) == "table" then

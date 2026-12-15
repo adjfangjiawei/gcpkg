@@ -122,6 +122,13 @@ return {
         return {
             api = api,
             abi_axes = { axis },
+            safety_policy = facts.safety_policy,
+            os_runtime_hints = {
+                os = facts.os,
+                posix = facts.posix,
+                lib_path_var = facts.lib_path_var,
+                executable_extensions = facts.executable_extensions,
+            },
             services = { os = { freebsd = { name = "freebsd", impl = api, priority = 10 } } },
         }
     end,

@@ -243,12 +243,11 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm, effPerms)
         if #libDirs > 0 then
             local sep = util.path_sep()
             local joined = table.concat(libDirs, sep)
-            if sys.os() == "windows" then
-                env.PATH = (env.PATH ~= "" and (joined .. sep .. env.PATH) or joined)
-            elseif sys.os() == "darwin" then
-                env.DYLD_LIBRARY_PATH = joined
-            else
-                env.LD_LIBRARY_PATH = joined
+            local safety = require("gcpkg.safety")
+            local osSvc = (scope and scope.select_service) and scope:select_service("os") or nil
+            local libVar = (osSvc and osSvc.facts and osSvc.facts.lib_path_var) or safety.get_lib_path_var(sys.os())
+            if type(libVar) == "string" and libVar ~= "" then
+                env[libVar] = (env[libVar] and env[libVar] ~= "") and (joined .. sep .. env[libVar]) or joined
             end
         end
     end

@@ -1,0 +1,25 @@
+schema: 2
+port: sys-ports/macports-cli
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+license: "BSD-3-Clause"
+description: "macOS MacPorts host CLI boundary (thin isolated wrapper)"
+abi_surface: tool
+compat_ring: 0
+exports_link_artifacts: false
+install_when:
+  os: "macos"
+default_mode: external
+modes:
+  external:
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: false
+    build_dependencies:
+      - "plugins/channels/external"
+    runtime_dependencies: []
+    probe:
+      binaries: ["port"]
+      version_cmd: ["port", "version"]
+features: {}

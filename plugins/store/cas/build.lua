@@ -1,7 +1,1 @@
-return {
-    build = function(ctx)
-        ctx.install_plugin_files({
-            { src = "plugin.lua", dst = "plugin.lua" },
-        })
-    end,
-}
+return load_local("../_common.lua")

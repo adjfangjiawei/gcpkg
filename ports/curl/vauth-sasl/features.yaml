@@ -1,26 +1,43 @@
 schema: 2
 port: ports/curl/vauth-sasl
-version: "8.13.0"
-version_range: "8.0.0..13.99.99"
-license: "curl"
-homepage: "https://curl.se"
-description: "Atomic curl SASL / GSASL authentication dispatcher"
-url_template: "https://curl.se/download/curl-{version}.tar.gz"
+version: 8.13.0
+version_range: 8.0.0..13.99.99
+license: curl
+homepage: https://curl.se
+description: curl RFC 4422 SASL state machine & built-in PLAIN/LOGIN/EXTERNAL/CRAM-MD5/OAUTHBEARER/XOAUTH2 encoders
 abi_surface: c
 compat_ring: 1
 default_mode: source
+no_example_reason: Internal libcurl SASL authentication engine coupled to struct Curl_easy.
 modes:
   source:
     source:
-      url: "https://curl.se/download/curl-8.13.0.tar.gz"
-      sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
+      url: https://curl.se/download/curl-8.13.0.tar.gz
+      sha256: c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc
       strip: 1
-      extract_paths: ["*/lib/curl_sasl.c", "*/lib/vauth/gsasl.c"]
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
-    consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/vauth-basic"]
+      extract_paths:
+      - '*/lib/curl_sasl.c'
+      - '*/lib/vauth/cleartext.c'
+      - '*/lib/vauth/cram.c'
+      - '*/lib/vauth/oauth2.c'
+      - '*/lib/vauth/vauth.c'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
+    consume_dependencies:
+    - ports/curl/config
     runtime_dependencies: []
 features:
+  no-gsasl:
+    default: true
+    conflicts:
+    - gsasl
+    description: Disable GNU SASL
   gsasl:
     default: false
-    description: "Enable GNU SASL authentication mechanisms via standalone ports/libgsasl--gnu"
-    runtime_requires: ["ports/libgsasl--gnu"]
+    conflicts:
+    - no-gsasl
+    description: Enable GNU SASL
+    consume_requires:
+    - ports/libgsasl--gnu

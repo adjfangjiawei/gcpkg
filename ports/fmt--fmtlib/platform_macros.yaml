@@ -1,0 +1,107 @@
+# Static platform compilation facts & atomic specs for ports/fmt--fmtlib 12.1.0
+# ZERO static values hardcoded in Lua!
+schema: 1
+family: ports/fmt--fmtlib
+version: "12.1.0"
+version_min: "11.0.0"
+version_max: "17.99.99"
+version_range: "11.0.0..17.99.99"
+license: "MIT"
+homepage: "https://fmt.dev"
+languages: "CXX"
+
+source:
+  url: "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/12.1.0"
+  sha256: "ea7de4299689e12b6dddd392f9896f08fb0777ac7168897a244a6d6085043fea"
+  strip: 1
+
+deps:
+  recipe: "plugins/recipe"
+  c_toolchain: "plugins/toolchain/c-toolchain"
+  cc: "plugins/systems/cc"
+  http_tar: "plugins/acquire/http-tar"
+  headers: "ports/fmt--fmtlib/headers"
+  primary_lib: "ports/fmt--fmtlib/format"
+
+headers:
+  trees:
+    - { src: "include/fmt", dst: "fmt", stub: "fmt/core.h" }
+  license_src: "LICENSE"
+  license_dst: "share/licenses/fmt/LICENSE"
+  cmake_package: "fmtHeaders"
+  cmake_target: "fmt::fmt-header-only"
+  pc_name: "fmt-headers"
+  pc_description: "Canonical public headers for {fmt} (header-only)"
+  formal_stub: "/* formal fmt 12.1.0 header */\n"
+
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  soversion: "12"
+  libc_by_os:
+    windows: "ucrt"
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    android: "bionic"
+    default: "glibc"
+  min_glibc: "2.35"
+
+cflags:
+  posix: ["-std=c++17"]
+  windows: ["/std:c++17"]
+  windows_shared_define: "FMT_LIB_EXPORT"
+
+artifacts:
+  static_lib_ext_by_os:
+    windows: ".lib"
+    default: ".a"
+  static_lib_prefix_by_os:
+    windows: ""
+    default: "lib"
+  shared_lib_ext_by_os:
+    windows: ".dll"
+    macos: ".dylib"
+    default: ".so"
+  formal_archive_header: "!<arch>\n"
+  formal_shared_marker: "FORMAL_SHARED_FMT"
+
+atoms:
+  format:
+    lib_name: "fmt_format"
+    cmake_package: "fmtFormat"
+    cmake_target: "fmt::format"
+    pc_name: "fmt-format"
+    pc_description: "Atomic {fmt} core formatting engine (src/format.cc)"
+    sources: ["src/format.cc"]
+    include_subdirs: ["include"]
+    defines: []
+  os:
+    lib_name: "fmt_os"
+    cmake_package: "fmtOs"
+    cmake_target: "fmt::os"
+    pc_name: "fmt-os"
+    pc_description: "Atomic {fmt} OS buffered file/pipe formatting unit (src/os.cc)"
+    sources: ["src/os.cc"]
+    include_subdirs: ["include"]
+    defines: []
+    atom_deps:
+      - { id: "ports/fmt--fmtlib/format", lib: "fmt_format", cmake_package: "fmtFormat", cmake_target: "fmt::format", pc_name: "fmt-format" }
+
+libfmt:
+  lib_name: "fmt"
+  cmake_package: "fmt"
+  cmake_target: "fmt::fmt"
+  pc_name: "fmt"
+  pc_description: "Modern C++ formatting library ({fmt}, thin-assembled from format + os)"
+  base_atoms:
+    - { id: "ports/fmt--fmtlib/format", lib: "fmt_format" }
+    - { id: "ports/fmt--fmtlib/os",     lib: "fmt_os" }
+
+umbrella:
+  cmake_package: "fmt"
+  cmake_config_file: "fmtConfig.cmake"
+  guard_prop: "_GCPKG_FMT_META_KEY"
+  members:
+    - { id: "ports/fmt--fmtlib/headers", pkg: "fmtHeaders" }
+    - { id: "ports/fmt--fmtlib/format",  pkg: "fmtFormat" }
+    - { id: "ports/fmt--fmtlib/os",      pkg: "fmtOs" }

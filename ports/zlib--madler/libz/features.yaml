@@ -1,0 +1,106 @@
+schema: 2
+port: ports/zlib--madler/libz
+version: "1.3.1"
+version_range: "1.2.11..2.99.99"
+license: "Zlib"
+homepage: "https://zlib.net"
+description: "Standard zlib compression library (thin-assembled, ZERO C recompilation)"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "zlib"
+      provides_features: ["static", "shared"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "zlib1g-dev"
+      provides_features: ["static", "shared"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "zlib-devel"
+      provides_features: ["static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "zlib"
+      provides_features: ["static", "shared"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "zlib"
+      provides_features: ["static", "shared"]
+  apk:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apk", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apk"
+      package: "zlib-dev"
+      provides_features: ["static", "shared"]
+  source:
+    scope: store
+    portable: true
+    build_dependencies:
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+      - port: "ports/zlib--madler/adler32[static]"
+        profile: target
+      - port: "ports/zlib--madler/crc32[static]"
+        profile: target
+      - port: "ports/zlib--madler/zutil[static]"
+        profile: target
+      - port: "ports/zlib--madler/deflate[static]"
+        profile: target
+      - port: "ports/zlib--madler/inflate[static]"
+        profile: target
+      - port: "ports/zlib--madler/gzio[static]"
+        profile: target
+    consume_dependencies: ["ports/zlib--madler/headers"]
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Thin-assemble static libz.a from pre-built atoms"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Thin-assemble shared libz.so from pre-built atoms"

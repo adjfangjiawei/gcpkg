@@ -1,0 +1,8 @@
+external_channel: "plugins/channels/external"
+version: "1.0.0"
+version_range: "0.20.0..99.99.99"
+virtual_host_bin_dir: "/__gcpkg_sim__/host/pkgconfig/bin"
+exe_ext: ""
+binaries:
+  - "pkg-config"
+  - "pkgconf"

@@ -1,232 +1,19 @@
--- Unified Lightweight Atomic Build Engine for `ports/curl/*` (Redline 6 / §7.3).
--- Architecture (ZERO upstream root CMakeLists.txt, ZERO proto-mail/proto-misc/giant core):
---   L0 `ports/curl/config`            : pure-platform `curl_config.h`, public `curl/*.h`, ABI-stable patched `urldata.h`
---   L1 Shared internal `curlx`        : shared between `libcurl` and `cli` (ZERO duplicate compilation!)
---   L1 Core functional atoms (16)     : containers, mprintf, parsedate, rand, speedcheck, thrdqueue, netrc,
---                                       urlapi, cookie, mime, hsts, altsvc, pingpong, cfilters, transfer, easy
---   L1 Networking/Auth/Crypto (12)    : vdns, vauth-{basic,digest,ntlm,sasl,spnego,oauth2,sigv4},
---                                       vtls (-> openssl/ssl), vssh (-> libssh2/lib), vquic, proxy, encoding (-> zlib/zstd)
---   L1 Per-protocol atoms (14)        : proto-{http,ftp,file,smtp,imap,pop3,tftp,rtsp,dict,telnet,gopher,smb,mqtt,ldap}
---   L2 Thin assembly `libcurl`        : compiles ONLY 5 tiny dispatch/option glue files (`url.c` patched per enabled protocols!)
---                                       and thin-assembles all enabled atom `.a` archives (ZERO atom C recompilation!)
---   L3 `cli`                          : strictly `src/*.c` linking `curlx` + `libcurl`
---   Root `ports/curl`                 : zero-rebuild umbrella meta port
+-- Behavior-only Atomic Build Engine for `ports/curl/*` (Red Line 5: ZERO static data in Lua!).
+-- All source lists, patch anchors, protocol handlers, external dep descriptors, and versions
+-- are loaded declaratively from `ports/curl/atoms.yaml` and `ports/curl/platform_macros.yaml`.
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 
 local M = {}
 
--- Exact 100% complete, disjoint classification of all 179 `lib/*.c` files in curl 8.13.x.
-local SOURCE_MAP = {
-    -- curlx (shared with CLI)
-    ["base64.c"]              = "curlx",
-    ["curl_multibyte.c"]      = "curlx",
-    ["dynbuf.c"]              = "curlx",
-    ["nonblock.c"]            = "curlx",
-    ["strparse.c"]            = "curlx",
-    ["strcase.c"]             = "curlx",
-    ["timediff.c"]            = "curlx",
-    ["timeval.c"]             = "curlx",
-    ["version_win32.c"]       = "curlx",
-    ["warnless.c"]            = "curlx",
-    -- containers
-    ["hash.c"]                = "containers",
-    ["hash_offt.c"]           = "containers",
-    ["llist.c"]               = "containers",
-    ["slist.c"]               = "containers",
-    ["splay.c"]               = "containers",
-    ["bufq.c"]                = "containers",
-    ["bufref.c"]              = "containers",
-    ["dynhds.c"]              = "containers",
-    -- single-point core functional atoms
-    ["mprintf.c"]             = "mprintf",
-    ["parsedate.c"]           = "parsedate",
-    ["rand.c"]                = "rand",
-    ["speedcheck.c"]          = "speedcheck",
-    ["progress.c"]            = "speedcheck",
-    ["curl_threads.c"]        = "thrdqueue",
-    ["thrdqueue.c"]           = "thrdqueue",
-    ["socketpair.c"]          = "thrdqueue",
-    ["select.c"]              = "thrdqueue",
-    ["netrc.c"]               = "netrc",
-    ["curl_get_line.c"]       = "netrc",
-    ["urlapi.c"]              = "urlapi",
-    ["escape.c"]              = "urlapi",
-    ["idn.c"]                 = "urlapi",
-    ["curl_fnmatch.c"]        = "urlapi",
-    ["strequal.c"]            = "urlapi",
-    ["strdup.c"]              = "urlapi",
-    ["curl_memrchr.c"]        = "urlapi",
-    ["cookie.c"]              = "cookie",
-    ["psl.c"]                 = "cookie",
-    ["mime.c"]                = "mime",
-    ["formdata.c"]            = "mime",
-    ["fopen.c"]               = "mime",
-    ["rename.c"]              = "mime",
-    ["hsts.c"]                = "hsts",
-    ["altsvc.c"]              = "altsvc",
-    ["pingpong.c"]            = "pingpong",
-    -- cfilters & socket/platform transport base
-    ["cfilters.c"]            = "cfilters",
-    ["cf-socket.c"]           = "cfilters",
-    ["cf-https-connect.c"]    = "cfilters",
-    ["connect.c"]             = "cfilters",
-    ["conncache.c"]           = "cfilters",
-    ["cshutdn.c"]             = "cfilters",
-    ["if2ip.c"]               = "cfilters",
-    ["inet_ntop.c"]           = "cfilters",
-    ["inet_pton.c"]           = "cfilters",
-    ["curl_addrinfo.c"]       = "cfilters",
-    ["curl_gethostname.c"]    = "cfilters",
-    ["curl_endian.c"]         = "cfilters",
-    ["getenv.c"]              = "cfilters",
-    ["strerror.c"]            = "cfilters",
-    ["curl_trc.c"]            = "cfilters",
-    ["memdebug.c"]            = "cfilters",
-    ["dllmain.c"]             = "cfilters",
-    ["system_win32.c"]        = "cfilters",
-    ["macos.c"]               = "cfilters",
-    ["amigaos.c"]             = "cfilters",
-    -- transfer & multi event engine
-    ["transfer.c"]            = "transfer",
-    ["request.c"]             = "transfer",
-    ["multi.c"]               = "transfer",
-    ["multi_ev.c"]            = "transfer",
-    ["share.c"]               = "transfer",
-    ["sendf.c"]               = "transfer",
-    ["cw-out.c"]              = "transfer",
-    ["cw-pause.c"]            = "transfer",
-    ["headers.c"]             = "transfer",
-    ["curl_range.c"]          = "transfer",
-    ["getinfo.c"]             = "transfer",
-    -- easy
-    ["easy.c"]                = "easy",
-    -- vdns
-    ["hostip.c"]              = "vdns",
-    ["hostip4.c"]             = "vdns",
-    ["hostip6.c"]             = "vdns",
-    ["hostasyn.c"]            = "vdns",
-    ["hostsyn.c"]             = "vdns",
-    ["asyn-thread.c"]         = "vdns",
-    ["asyn-ares.c"]           = "vdns",
-    ["doh.c"]                 = "vdns",
-    ["httpsrr.c"]             = "vdns",
-    -- vauth-* (7 distinct auth atoms)
-    ["vauth/vauth.c"]         = "vauth-basic",
-    ["vauth/cleartext.c"]     = "vauth-basic",
-    ["vauth/cram.c"]          = "vauth-basic",
-    ["hmac.c"]                = "vauth-basic",
-    ["md4.c"]                 = "vauth-basic",
-    ["md5.c"]                 = "vauth-basic",
-    ["sha256.c"]              = "vauth-basic",
-    ["curl_sha512_256.c"]     = "vauth-basic",
-    ["curl_des.c"]            = "vauth-basic",
-    ["vauth/digest.c"]        = "vauth-digest",
-    ["vauth/digest_sspi.c"]   = "vauth-digest",
-    ["http_digest.c"]         = "vauth-digest",
-    ["vauth/ntlm.c"]          = "vauth-ntlm",
-    ["vauth/ntlm_sspi.c"]     = "vauth-ntlm",
-    ["curl_ntlm_core.c"]      = "vauth-ntlm",
-    ["http_ntlm.c"]           = "vauth-ntlm",
-    ["curl_sasl.c"]           = "vauth-sasl",
-    ["vauth/gsasl.c"]         = "vauth-sasl",
-    ["vauth/spnego_gssapi.c"] = "vauth-spnego",
-    ["vauth/spnego_sspi.c"]   = "vauth-spnego",
-    ["vauth/krb5_gssapi.c"]   = "vauth-spnego",
-    ["vauth/krb5_sspi.c"]     = "vauth-spnego",
-    ["curl_gssapi.c"]         = "vauth-spnego",
-    ["curl_sspi.c"]           = "vauth-spnego",
-    ["http_negotiate.c"]      = "vauth-spnego",
-    ["krb5.c"]                = "vauth-spnego",
-    ["vauth/oauth2.c"]        = "vauth-oauth2",
-    ["http_aws_sigv4.c"]      = "vauth-sigv4",
-    -- vtls (OpenSSL backend; alternative TLS backends explicitly excluded)
-    ["vtls/vtls.c"]           = "vtls",
-    ["vtls/vtls_scache.c"]    = "vtls",
-    ["vtls/vtls_spack.c"]     = "vtls",
-    ["vtls/hostcheck.c"]      = "vtls",
-    ["vtls/keylog.c"]         = "vtls",
-    ["vtls/cipher_suite.c"]   = "vtls",
-    ["vtls/x509asn1.c"]       = "vtls",
-    ["vtls/openssl.c"]        = "vtls",
-    ["vtls/bearssl.c"]        = "_excluded",
-    ["vtls/gtls.c"]           = "_excluded",
-    ["vtls/mbedtls.c"]        = "_excluded",
-    ["vtls/mbedtls_threadlock.c"] = "_excluded",
-    ["vtls/rustls.c"]         = "_excluded",
-    ["vtls/schannel.c"]       = "_excluded",
-    ["vtls/schannel_verify.c"] = "_excluded",
-    ["vtls/sectransp.c"]      = "_excluded",
-    ["vtls/wolfssl.c"]        = "_excluded",
-    -- vssh (libssh2 backend)
-    ["vssh/curl_path.c"]      = "vssh",
-    ["vssh/libssh2.c"]        = "vssh",
-    ["vssh/libssh.c"]         = "_excluded",
-    ["vssh/wolfssh.c"]        = "_excluded",
-    -- vquic
-    ["vquic/vquic.c"]         = "vquic",
-    ["vquic/vquic-tls.c"]     = "vquic",
-    ["vquic/curl_msh3.c"]     = "_excluded",
-    ["vquic/curl_ngtcp2.c"]   = "_excluded",
-    ["vquic/curl_osslq.c"]    = "_excluded",
-    ["vquic/curl_quiche.c"]   = "_excluded",
-    -- proxy (cf-h1-proxy + cf-h2-proxy + cf-haproxy + http_proxy + noproxy + socks*)
-    ["cf-h1-proxy.c"]         = "proxy",
-    ["cf-h2-proxy.c"]         = "proxy",
-    ["cf-haproxy.c"]          = "proxy",
-    ["http_proxy.c"]          = "proxy",
-    ["noproxy.c"]             = "proxy",
-    ["socks.c"]               = "proxy",
-    ["socks_gssapi.c"]        = "proxy",
-    ["socks_sspi.c"]          = "proxy",
-    -- encoding
-    ["content_encoding.c"]    = "encoding",
-    -- 14 per-protocol atoms (ZERO proto-mail / ZERO proto-misc!)
-    ["http.c"]                = "proto-http",
-    ["http1.c"]               = "proto-http",
-    ["http2.c"]               = "proto-http",
-    ["http_chunks.c"]         = "proto-http",
-    ["ws.c"]                  = "proto-http",
-    ["ftp.c"]                 = "proto-ftp",
-    ["ftplistparser.c"]       = "proto-ftp",
-    ["fileinfo.c"]            = "proto-ftp",
-    ["file.c"]                = "proto-file",
-    ["smtp.c"]                = "proto-smtp",
-    ["imap.c"]                = "proto-imap",
-    ["pop3.c"]                = "proto-pop3",
-    ["tftp.c"]                = "proto-tftp",
-    ["rtsp.c"]                = "proto-rtsp",
-    ["curl_rtmp.c"]           = "proto-rtsp",
-    ["dict.c"]                = "proto-dict",
-    ["telnet.c"]              = "proto-telnet",
-    ["gopher.c"]              = "proto-gopher",
-    ["smb.c"]                 = "proto-smb",
-    ["mqtt.c"]                = "proto-mqtt",
-    ["ldap.c"]                = "proto-ldap",
-    ["openldap.c"]            = "proto-ldap",
-    -- thin-assembly glue (ONLY 5 tiny files compiled in ports/curl/libcurl)
-    ["url.c"]                 = "_assembly_glue",
-    ["version.c"]             = "_assembly_glue",
-    ["setopt.c"]              = "_assembly_glue",
-    ["easyoptions.c"]         = "_assembly_glue",
-    ["easygetopt.c"]          = "_assembly_glue",
-}
+local function load_yaml_sibling(ctx, filename)
+    local p = util.join(ctx.port_dir, "..", filename)
+    local text = assert(ctx.fs.read(p), "curl/_common: missing declarative data file " .. tostring(p))
+    return yaml.parse(text) or {}
+end
 
-local ALL_ATOMS_ORDER = {
-    "easy",
-    "proto-http", "proto-ftp", "proto-file", "proto-smtp", "proto-imap",
-    "proto-pop3", "proto-tftp", "proto-rtsp", "proto-dict", "proto-telnet",
-    "proto-gopher", "proto-smb", "proto-mqtt", "proto-ldap",
-    "proxy", "encoding", "vtls", "vssh", "vquic",
-    "vauth-sigv4", "vauth-oauth2", "vauth-spnego", "vauth-sasl", "vauth-ntlm", "vauth-digest", "vauth-basic",
-    "vdns", "transfer", "cfilters", "pingpong",
-    "altsvc", "hsts", "mime", "cookie", "urlapi", "netrc",
-    "thrdqueue", "speedcheck", "rand", "parsedate", "mprintf", "containers", "curlx",
-}
-
-local function resolve_source_inputs(ctx)
-    if ctx.mode ~= "source" then return nil end
-    return ctx.use("plugins/recipe").resolve_inputs(ctx)
+local function load_catalog(ctx)
+    return load_yaml_sibling(ctx, "atoms.yaml")
 end
 
 local function first_inc(dep)
@@ -236,42 +23,105 @@ local function first_inc(dep)
     return nil
 end
 
-local function collect_atom_sources(fs, libDir, atomName, activeFeatures)
-    local af = activeFeatures or {}
-    local extraAllowed = {}
-    if atomName == "vtls" then
-        if af.mbedtls then extraAllowed["vtls/mbedtls.c"] = true; extraAllowed["vtls/mbedtls_threadlock.c"] = true end
-        if af.wolfssl then extraAllowed["vtls/wolfssl.c"] = true end
-        if af.gnutls then extraAllowed["vtls/gtls.c"] = true end
-        if af.schannel then extraAllowed["vtls/schannel.c"] = true; extraAllowed["vtls/schannel_verify.c"] = true end
-        if af.sectransp then extraAllowed["vtls/sectransp.c"] = true end
-    elseif atomName == "vquic" then
-        if af["http3-ngtcp2"] then extraAllowed["vquic/curl_ngtcp2.c"] = true end
-        if af["http3-openssl"] then extraAllowed["vquic/curl_osslq.c"] = true end
+local function resolve_ext_dep(ctx, extDesc)
+    for _, portId in ipairs(extDesc.ports or {}) do
+        local d = ctx.dep(portId)
+        if d then return d end
     end
+    return nil
+end
+
+local function index_ext_deps(catalog)
+    local byId = {}
+    for _, e in ipairs(catalog.external_deps or {}) do
+        byId[e.id] = e
+    end
+    return byId
+end
+
+local function resolve_source_inputs(ctx)
+    if ctx.mode ~= "source" then return nil end
+    local cat = load_catalog(ctx)
+    return ctx.use(cat.meta.plugin_deps.recipe).resolve_inputs(ctx)
+end
+
+local function resolve_sys_libs(sysMap, prof)
     local out = {}
-    local files = fs.walk_files(libDir) or {}
-    table.sort(files)
-    for _, rel in ipairs(files) do
-        local norm = rel:gsub("\\", "/")
-        if norm:match("%.c$") then
-            -- Support curl 8.14+ curlx/ subdir transparently
-            local lookup = norm:gsub("^curlx/", "")
-            local owner = SOURCE_MAP[norm] or SOURCE_MAP[lookup]
-            if not owner then
-                error("E_RECIPE_SOURCE_DRIFT: curl unclassified upstream source lib/" .. norm)
-            end
-            if owner == atomName then
-                if not (atomName == "vtls" and norm == "vtls/openssl.c" and af["no-openssl"] == true) then
-                    out[#out + 1] = util.join(libDir, norm)
-                end
-            elseif extraAllowed[norm] then
-                out[#out + 1] = util.join(libDir, norm)
-            end
-        end
+    local key = (prof.os == "windows") and "windows"
+        or ((prof.posix and prof.os ~= "macos") and "posix_non_macos" or "macos")
+    for _, lib in ipairs((sysMap and sysMap[key]) or {}) do
+        out[#out + 1] = lib
     end
-    assert(#out > 0, "curl/" .. atomName .. ": resolved 0 source files in " .. libDir)
     return out
+end
+
+local function resolve_atom_name(ctx, legacySpec)
+    if type(legacySpec) == "table" and legacySpec.atom_name then
+        return legacySpec.atom_name
+    end
+    local fromName = tostring(ctx.name or ""):match("([^/]+)$")
+    if fromName and fromName ~= "" then return fromName end
+    return tostring(ctx.port_dir or ""):gsub("\\", "/"):match("([^/]+)$")
+end
+
+local function apply_source_patch(ctx, atomic, srcPath, rules, subTag)
+    local dst = util.join(ctx.build_dir, "patched", subTag, util.basename(srcPath))
+    atomic.patch_file_anchors(srcPath, dst, rules, { port = ctx.name, fs = ctx.fs })
+    return dst
+end
+
+local function append_all(dst, items)
+    for _, v in ipairs(items or {}) do dst[#dst + 1] = v end
+end
+
+local function formal_fetch_if_source(ctx)
+    local src = ctx.mode_def and ctx.mode_def.source
+    if src and src.url then
+        local cached = (src.sha256 ~= nil and src.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down))
+        ctx.sim:fetch_source(src.url, src.sha256, { cached = cached })
+    end
+end
+
+local function formal_handle_channel(ctx, fallbackPkg, isCli, ver)
+    local mode = tostring(ctx.mode or "source")
+    local fprefix = ctx.final_prefix or ctx.prefix
+    local vfs = ctx.fs
+    local pkg = (ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.package) or fallbackPkg
+    if ctx.faults and ctx.faults.host_pkg_drifted then
+        error("E_SYSTEM_PACKAGE_DRIFT: virtual host package '" .. tostring(pkg) .. "' drifted")
+    end
+    if ctx.mode_def and ctx.mode_def.mutates_host == true
+       and ctx.target_facts and ctx.target_facts.allow_host_install == false then
+        error("E_HOST_MUTATION_FORBIDDEN: installing '" .. tostring(pkg) .. "' via " .. mode .. " requires --allow-host-install")
+    end
+    ctx.intent.record("channel_install", ctx.name, { mode = mode, package = pkg }, "ok")
+    if isCli then
+        local isWin = ((ctx.target_facts and ctx.target_facts.os) == "windows")
+        local exeName = isWin and (fallbackPkg .. ".exe") or fallbackPkg
+        local stageBin = util.join(ctx.prefix, "bin")
+        local finalBin = util.join(fprefix, "bin")
+        vfs.mkdirs(stageBin)
+        vfs.write(util.join(stageBin, exeName), "FORMAL-CHANNEL-" .. ver)
+        return {
+            scope = "system",
+            portable = false,
+            binaries = { finalBin },
+            bin_map = { [fallbackPkg] = util.join(finalBin, exeName) },
+            exports_link_artifacts = false,
+        }
+    end
+    vfs.mkdirs(util.join(ctx.prefix, "include", "curl"))
+    vfs.mkdirs(util.join(ctx.prefix, "lib"))
+    vfs.write(util.join(ctx.prefix, "include", "curl", "curl.h"), "/* formal channel header */\n")
+    vfs.write(util.join(ctx.prefix, "lib", "libcurl.so"), "ELF-FORMAL")
+    return {
+        scope = "system",
+        portable = false,
+        linkage = "shared",
+        includes = { util.join(fprefix, "include") },
+        libdirs = { util.join(fprefix, "lib") },
+        libs = { "curl" },
+    }
 end
 
 function M.config()
@@ -279,15 +129,17 @@ function M.config()
         resolve_inputs = resolve_source_inputs,
         build = function(ctx)
             local fs = ctx.fs
-            local recipe = ctx.use("plugins/recipe")
+            local cat = load_catalog(ctx)
+            local meta = cat.meta
+            local recipe = ctx.use(meta.plugin_deps.recipe)
             local atomic = recipe.atomic
-            local tc = ctx.use("plugins/toolchain/c-toolchain")
+            local tc = ctx.use(meta.plugin_deps.toolchain)
             local prof = tc.target_profile(ctx.target_facts)
-            local ver = tostring(ctx.version or "8.13.0")
-            atomic.check_version_range(ctx.name, ver, "8.0.0", "13.99.99")
+            local ver = tostring(ctx.version or meta.version)
+            atomic.check_version_range(ctx.name, ver, meta.version_min, meta.version_max)
 
             local srcDir = recipe.acquire_source(ctx)
-            local pmRaw = yaml.parse(assert(fs.read(util.join(ctx.port_dir, "..", "platform_macros.yaml")))) or {}
+            local pmRaw = load_yaml_sibling(ctx, "platform_macros.yaml")
             local macros = atomic.resolve_platform_macros(pmRaw.macros or {}, prof)
             local af = ctx.active_features or {}
             if af["no-ipv6"] ~= true then
@@ -299,13 +151,18 @@ function M.config()
 
             local incDir = util.join(ctx.prefix, "include")
             local pubCurlDir = util.join(incDir, "curl")
-            local privDir = util.join(ctx.prefix, "share", "curl-internal")
+            local privDir = util.join(ctx.prefix, meta.internal_inc_subdir)
+            local cliPrivDir = util.join(ctx.prefix, meta.cli_internal_inc_subdir)
             fs.mkdirs(pubCurlDir)
             fs.mkdirs(privDir)
+            fs.mkdirs(cliPrivDir)
 
-            atomic.render_config_h({ output = util.join(privDir, "curl_config.h"), macros = macros, guard = "GCPKG_CURL_CONFIG_H" })
+            atomic.render_config_h({
+                output = util.join(privDir, "curl_config.h"),
+                macros = macros,
+                guard = meta.config_guard,
+            })
 
-            -- Install public include/curl/*.h
             local srcPub = util.join(srcDir, "include", "curl")
             for _, rel in ipairs(fs.walk_files(srcPub) or {}) do
                 if rel:match("%.h$") then
@@ -313,7 +170,6 @@ function M.config()
                 end
             end
 
-            -- Copy internal lib/**/*.h headers into privDir
             local srcLib = util.join(srcDir, "lib")
             for _, rel in ipairs(fs.walk_files(srcLib) or {}) do
                 if rel:match("%.h$") then
@@ -323,95 +179,42 @@ function M.config()
                 end
             end
 
-            -- §7.0.4 Patch `urldata.h` in privDir so `struct Curl_easy` / `struct connectdata` have
-            -- 100% IDENTICAL ABI layout across all 44 atoms without polluting L0 config with optional
-            -- external library headers (`libssh2.h`, `openssl/*.h`, `nghttp2/*.h`)!
-            local origUrldata = util.join(srcLib, "urldata.h")
-            local patchedUrldata = util.join(privDir, "urldata.h")
-            atomic.patch_file_anchors(origUrldata, patchedUrldata, {
-                {
-                    desc = "pad union proto so optional sshc member never alters struct connectdata size",
-                    find = "unsigned int unused:1; /* avoids empty union */",
-                    replace = "unsigned char _gcpkg_proto_pad[1024];\n    unsigned int unused:1; /* avoids empty union */",
-                    min_matches = 1,
-                    max_matches = 1,
-                },
-                {
-                    desc = "keep pure-curl-type OpenSSL pointer/flags slot ABI-invariant",
-                    find = "#if defined(USE_OPENSSL)\n  /* void instead of ENGINE to avoid bleeding OpenSSL into this header */",
-                    replace = "#if 1 /* gcpkg ABI-invariant slot (USE_OPENSSL) */\n  /* void instead of ENGINE to avoid bleeding OpenSSL into this header */",
-                    min_matches = 1,
-                    max_matches = 1,
-                },
-                {
-                    desc = "keep pure-curl-type nghttp2 priority struct ABI-invariant",
-                    find = "#ifdef USE_NGHTTP2\nstruct Curl_data_prio_node {",
-                    replace = "#if 1 /* gcpkg ABI-invariant slot (USE_NGHTTP2) */\nstruct Curl_data_prio_node {",
-                    min_matches = 1,
-                    max_matches = 1,
-                },
-                {
-                    desc = "keep pure-curl-type nghttp2 priority fields ABI-invariant",
-                    find = "#ifdef USE_NGHTTP2\n  /* tree like dependencies only implemented in nghttp2 */",
-                    replace = "#if 1 /* gcpkg ABI-invariant slot (USE_NGHTTP2) */\n  /* tree like dependencies only implemented in nghttp2 */",
-                    min_matches = 1,
-                    max_matches = 1,
-                },
-                {
-                    desc = "keep pure-curl-type nghttp2 exclusive bit ABI-invariant",
-                    find = "  int weight;\n#ifdef USE_NGHTTP2\n  BIT(exclusive);\n#endif",
-                    replace = "  int weight;\n  BIT(exclusive);",
-                    min_matches = 1,
-                    max_matches = 1,
-                },
-                {
-                    desc = "keep pure-curl-type SSH string enum slots ABI-invariant",
-                    find = "#ifdef USE_SSH\n  STRING_SSH_PRIVATE_KEY,",
-                    replace = "#if 1 /* gcpkg ABI-invariant slot (USE_SSH) */\n  STRING_SSH_PRIVATE_KEY,",
-                    min_matches = 1,
-                    max_matches = 1,
-                },
-                {
-                    desc = "keep pure-curl-type libssh2 hostkey callback slots ABI-invariant",
-                    find = "#ifdef USE_LIBSSH2\n  curl_sshhostkeycallback ssh_hostkeyfunc;",
-                    replace = "#if 1 /* gcpkg ABI-invariant slot (USE_LIBSSH2) */\n  curl_sshhostkeycallback ssh_hostkeyfunc;",
-                    min_matches = 1,
-                    max_matches = 1,
-                },
-                {
-                    desc = "keep pure-curl-type SSH key callback slots ABI-invariant",
-                    find = "#ifdef USE_SSH\n  curl_sshkeycallback ssh_keyfunc;",
-                    replace = "#if 1 /* gcpkg ABI-invariant slot (USE_SSH) */\n  curl_sshkeycallback ssh_keyfunc;",
-                    min_matches = 1,
-                    max_matches = 1,
-                },
-                {
-                    desc = "keep pure-curl-type SSH compression bit ABI-invariant",
-                    find = "#ifdef USE_SSH\n  BIT(ssh_compression);",
-                    replace = "#if 1 /* gcpkg ABI-invariant slot (USE_SSH) */\n  BIT(ssh_compression);",
-                    min_matches = 1,
-                    max_matches = 1,
-                },
-            }, { port = ctx.name, fs = ctx.fs })
+            local srcCli = util.join(srcDir, "src")
+            if fs.isdir(srcCli) then
+                for _, rel in ipairs(fs.walk_files(srcCli) or {}) do
+                    if rel:match("%.h$") then
+                        local dstF = util.join(cliPrivDir, rel)
+                        fs.mkdirs(util.dirname(dstF))
+                        fs.copy(util.join(srcCli, rel), dstF)
+                    end
+                end
+            end
 
-            local lic = util.join(srcDir, "COPYING")
+            atomic.patch_file_anchors(
+                util.join(srcLib, "urldata.h"),
+                util.join(privDir, "urldata.h"),
+                cat.urldata_patches or {},
+                { port = ctx.name, fs = ctx.fs }
+            )
+
+            local lic = util.join(srcDir, meta.license_file)
             if fs.isfile(lic) then
-                fs.mkdirs(util.join(ctx.prefix, "share", "doc", "curl"))
-                fs.copy(lic, util.join(ctx.prefix, "share", "doc", "curl", "COPYING"))
+                fs.mkdirs(util.join(ctx.prefix, meta.doc_subdir))
+                fs.copy(lic, util.join(ctx.prefix, meta.doc_subdir, meta.license_file))
             end
 
             atomic.write_cmake_config({
                 prefix = ctx.prefix,
-                package = "curl_config",
-                target = "CURL::config",
+                package = meta.config_cmake_package,
+                target = meta.config_cmake_target,
                 version = ver,
                 kind = "INTERFACE",
                 artifact_key = ctx.key,
             })
             atomic.write_pc({
                 prefix = ctx.prefix,
-                name = "curl_config",
-                file = "curl_config",
+                name = meta.config_pc_name,
+                file = meta.config_pc_name,
                 description = "curl L0 pure-platform config and canonical headers",
                 version = ver,
                 libs = {},
@@ -420,45 +223,42 @@ function M.config()
                 includes = { incDir },
                 libdirs = {},
                 libs = {},
-                cmake_package = "curl_config",
-                cmake_target = "CURL::config",
-                pc_name = "curl_config",
+                cmake_package = meta.config_cmake_package,
+                cmake_target = meta.config_cmake_target,
+                pc_name = meta.config_pc_name,
             }
         end,
         formal_install = function(ctx)
             local vfs = ctx.fs
-            local ver = tostring(ctx.version or "8.13.0")
+            local cat = load_catalog(ctx)
+            local meta = cat.meta
+            local ver = tostring(ctx.version or meta.version)
             local fprefix = ctx.final_prefix or ctx.prefix
             local facts = ctx.target_facts or {}
-            local src = ctx.mode_def and ctx.mode_def.source
-            if src and src.url then
-                ctx.sim:fetch_source(src.url, src.sha256, { cached = (src.sha256 ~= nil and src.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down)) })
-            end
-            local pmPath = util.join(ctx.port_dir, "..", "platform_macros.yaml")
-            local pmText = vfs.read(pmPath)
-            local pmRaw = pmText and yaml.parse(pmText) or {}
+            formal_fetch_if_source(ctx)
+
+            local pmRaw = load_yaml_sibling(ctx, "platform_macros.yaml")
             local osName = tostring(facts.os or "linux")
             local arch = tostring(facts.arch or "x86_64")
             local bits = (arch == "x86" or arch == "armv7" or arch == "wasm32") and "32" or "64"
-            local posix = (osName ~= "windows")
             local macros = {}
             local function merge(t) if type(t) == "table" then for k, v in pairs(t) do macros[k] = v end end end
             local m = pmRaw.macros or {}
             merge(m.base)
-            if posix then merge(m.posix) end
+            if osName ~= "windows" then merge(m.posix) end
             if type(m.os) == "table" then merge(m.os[osName]) end
             if type(m.bits) == "table" then merge(m.bits[bits]) end
-            local af = ctx.active_features or {}
-            if af["no-ipv6"] ~= true then
+            if not (ctx.active_features and ctx.active_features["no-ipv6"] == true) then
                 macros.USE_IPV6 = 1
             end
             macros.OS = string.format('"%s-unknown-%s"', arch, osName)
             macros.CURL_OS = macros.OS
 
             local pubCurlDir = util.join(ctx.prefix, "include", "curl")
-            local privDir = util.join(ctx.prefix, "share", "curl-internal")
-            vfs.mkdirs(pubCurlDir); vfs.mkdirs(privDir)
-            local lines = { "#ifndef GCPKG_CURL_CONFIG_H", "#define GCPKG_CURL_CONFIG_H" }
+            local privDir = util.join(ctx.prefix, meta.internal_inc_subdir)
+            local cliPrivDir = util.join(ctx.prefix, meta.cli_internal_inc_subdir)
+            vfs.mkdirs(pubCurlDir); vfs.mkdirs(privDir); vfs.mkdirs(cliPrivDir)
+            local lines = { "#ifndef " .. meta.config_guard, "#define " .. meta.config_guard }
             local ks = {}
             for k in pairs(macros) do ks[#ks + 1] = k end
             table.sort(ks)
@@ -466,204 +266,177 @@ function M.config()
             lines[#lines + 1] = "#endif\n"
             vfs.write(util.join(privDir, "curl_config.h"), table.concat(lines, "\n"))
             vfs.write(util.join(pubCurlDir, "curl.h"), "/* formal curl.h " .. ver .. " */\n")
-            vfs.write(util.join(privDir, "urldata.h"), "/* formal ABI-invariant patched urldata.h */\n")
+            vfs.write(util.join(privDir, "urldata.h"), "/* formal ABI-invariant urldata.h */\n")
+            vfs.write(util.join(cliPrivDir, "tool_setup.h"), "/* formal CLI tool_setup.h */\n")
             local pcDir = util.join(ctx.prefix, "lib", "pkgconfig")
-            local cmDir = util.join(ctx.prefix, "lib", "cmake", "curl_config")
+            local cmDir = util.join(ctx.prefix, "lib", "cmake", meta.config_cmake_package)
             vfs.mkdirs(pcDir); vfs.mkdirs(cmDir)
-            vfs.write(util.join(pcDir, "curl_config.pc"), "Name: curl_config\nVersion: " .. ver .. "\n")
-            vfs.write(util.join(cmDir, "curl_configConfig.cmake"), "# formal CURL::config\n")
-            ctx.intent.record("config_render", ctx.name, { version = ver, os = osName, arch = arch, macro_count = #ks, patched_urldata = true }, "ok")
+            vfs.write(util.join(pcDir, meta.config_pc_name .. ".pc"), "Name: " .. meta.config_pc_name .. "\nVersion: " .. ver .. "\n")
+            vfs.write(util.join(cmDir, meta.config_cmake_package .. "Config.cmake"), "# formal " .. meta.config_cmake_target .. "\n")
+            ctx.intent.record("config_render", ctx.name, {
+                version = ver, os = osName, arch = arch,
+                macro_count = #ks, urldata_patches = #(cat.urldata_patches or {}),
+            }, "ok")
             return {
                 includes = { util.join(fprefix, "include") },
                 libdirs = {},
                 libs = {},
-                cmake_package = "curl_config",
-                cmake_target = "CURL::config",
-                pc_name = "curl_config",
+                cmake_package = meta.config_cmake_package,
+                cmake_target = meta.config_cmake_target,
+                pc_name = meta.config_pc_name,
             }
         end,
     }
 end
 
-function M.atom(spec)
-    assert(type(spec) == "table" and spec.atom_name and spec.lib_name, "curl/_common: missing atom spec")
+function M.atom(legacySpec)
     return {
         resolve_inputs = resolve_source_inputs,
         build = function(ctx)
             local fs = ctx.fs
-            local recipe = ctx.use("plugins/recipe")
-            local atomic = recipe.atomic
-            local tc = ctx.use("plugins/toolchain/c-toolchain")
-            local prof = tc.target_profile(ctx.target_facts)
-            local ver = tostring(ctx.version or "8.13.0")
-            atomic.check_version_range(ctx.name, ver, "8.0.0", "13.99.99")
+            local cat = load_catalog(ctx)
+            local meta = cat.meta
+            local atomName = resolve_atom_name(ctx, legacySpec)
+            local spec = assert(cat.atoms and cat.atoms[atomName], "curl/_common: unknown atom '" .. tostring(atomName) .. "' in atoms.yaml")
 
-            local cfgDep = assert(ctx.dep("ports/curl/config"), "missing ports/curl/config")
+            local recipe = ctx.use(meta.plugin_deps.recipe)
+            local atomic = recipe.atomic
+            local tc = ctx.use(meta.plugin_deps.toolchain)
+            local prof = tc.target_profile(ctx.target_facts)
+            local ver = tostring(ctx.version or meta.version)
+            atomic.check_version_range(ctx.name, ver, meta.version_min, meta.version_max)
+
+            local cfgDep = assert(ctx.dep(meta.config_port), "missing " .. meta.config_port)
             local srcDir = recipe.acquire_source(ctx)
             local af = ctx.active_features or {}
-            local sources = collect_atom_sources(fs, util.join(srcDir, "lib"), spec.atom_name, af)
 
-            -- Put privInc FIRST so patched ABI-invariant `urldata.h` and `curl_config.h` shadow raw src/lib!
-            local privInc = util.join(cfgDep.prefix, "share", "curl-internal")
+            local privInc = util.join(cfgDep.prefix, meta.internal_inc_subdir)
             local pubInc = util.join(cfgDep.prefix, "include")
-            local incDirs = { privInc, pubInc, util.join(srcDir, "lib"), util.join(srcDir, "include") }
-            local defs = { "HAVE_CONFIG_H", "BUILDING_LIBCURL", "CURL_STATICLIB" }
+            local incDirs = { privInc, pubInc }
+            if spec.kind == "cli" then
+                incDirs[#incDirs + 1] = util.join(cfgDep.prefix, meta.cli_internal_inc_subdir)
+                if fs.isdir(util.join(srcDir, "src")) then
+                    incDirs[#incDirs + 1] = util.join(srcDir, "src")
+                end
+            else
+                if fs.isdir(util.join(srcDir, "lib")) then
+                    incDirs[#incDirs + 1] = util.join(srcDir, "lib")
+                end
+            end
+
+            local defs = { "HAVE_CONFIG_H" }
+            if spec.kind ~= "cli" then
+                defs[#defs + 1] = "BUILDING_LIBCURL"
+                if prof.os == "windows" then
+                    defs[#defs + 1] = "CURL_STATICLIB"
+                end
+            end
             if af["no-ipv6"] == true then defs[#defs + 1] = "USE_IPV6=0" end
+            append_all(defs, spec.extra_defines)
 
-            -- Feature-scoped defines ONLY on the exact atom owning that feature (§7.0.2).
-            -- Explicitly disable unrequested third-party backends so ZERO host headers (<ldap.h>, <gssapi.h>, etc.) leak in!
-            local sslDep = ctx.dep("ports/openssl/ssl")
-            local cryptoDep = ctx.dep("ports/openssl/crypto")
-            local mbedDep = ctx.dep("ports/mbedtls--mbed-tls")
-            local wolfDep = ctx.dep("ports/wolfssl--wolfssl")
-            local gnutlsDep = ctx.dep("ports/gnutls--gnu")
-            local ngDep = ctx.dep("ports/nghttp2/libnghttp2") or ctx.dep("ports/nghttp2")
-            local ngtcp2Dep = ctx.dep("ports/ngtcp2--ngtcp2")
-            local nghttp3Dep = ctx.dep("ports/nghttp3--ngtcp2")
-            local sshDep = ctx.dep("ports/libssh2/lib") or ctx.dep("ports/libssh2")
-            local zDep = ctx.dep("ports/zlib--madler/libz") or ctx.dep("ports/zlib--madler")
-            local zstdDep = ctx.dep("ports/zstd--facebook/libzstd") or ctx.dep("ports/zstd--facebook")
-            local brotliDep = ctx.dep("ports/brotli--google/libbrotlidec") or ctx.dep("ports/brotli--google")
-            local caresDep = ctx.dep("ports/c-ares--c-ares")
-            local idn2Dep = ctx.dep("ports/libidn2--gnu")
-            local pslDep = ctx.dep("ports/libpsl--rockdaboot")
-            local ldapDep = ctx.dep("ports/openldap--openldap")
-            local krb5Dep = ctx.dep("ports/krb5--mit")
-            local gsaslDep = ctx.dep("ports/libgsasl--gnu")
-            local rtmpDep = ctx.dep("ports/rtmpdump--mplayerhq")
+            -- Feature-scoped defines declared in atoms.yaml
+            for featName, featDefs in pairs(spec.feature_defines or {}) do
+                if af[featName] == true then
+                    append_all(defs, featDefs)
+                end
+            end
 
-            if not ldapDep then
+            -- External third-party dep bindings ONLY for deps explicitly attached to this atom
+            local extById = index_ext_deps(cat)
+            local hasKrb5, hasLdap = false, false
+            for _, bind in ipairs(spec.dep_binds or {}) do
+                local extDesc = assert(extById[bind.ext], "curl/_common: unknown ext dep '" .. tostring(bind.ext) .. "'")
+                local dep = resolve_ext_dep(ctx, extDesc)
+                if dep then
+                    if bind.ext == "krb5" then hasKrb5 = true end
+                    if bind.ext == "openldap" then hasLdap = true end
+                    append_all(defs, bind.defines)
+                    local inc = first_inc(dep)
+                    if inc then incDirs[#incDirs + 1] = inc end
+                end
+            end
+
+            -- Explicitly guard unrequested host LDAP/Kerberos headers
+            if not hasLdap and spec.kind ~= "cli" then
                 defs[#defs + 1] = "CURL_DISABLE_LDAP=1"
                 defs[#defs + 1] = "CURL_DISABLE_LDAPS=1"
             end
-            if not krb5Dep and prof.os ~= "windows" then
+            if not hasKrb5 and prof.os ~= "windows" and spec.kind ~= "cli" then
                 defs[#defs + 1] = "CURL_DISABLE_KERBEROS_AUTH=1"
                 defs[#defs + 1] = "CURL_DISABLE_NEGOTIATE_AUTH=1"
             end
-            if af["no-websockets"] == true then
-                defs[#defs + 1] = "CURL_DISABLE_WEBSOCKETS=1"
-            end
 
-            if spec.atom_name == "vtls" then
-                if sslDep and af["no-openssl"] ~= true then
-                    defs[#defs + 1] = "USE_OPENSSL"
-                    defs[#defs + 1] = "USE_SSL"
-                    local si = first_inc(sslDep); if si then incDirs[#incDirs + 1] = si end
-                    local ci = first_inc(cryptoDep); if ci then incDirs[#incDirs + 1] = ci end
-                elseif mbedDep and af.mbedtls then
-                    defs[#defs + 1] = "USE_MBEDTLS"
-                    defs[#defs + 1] = "USE_SSL"
-                    local mi = first_inc(mbedDep); if mi then incDirs[#incDirs + 1] = mi end
-                elseif wolfDep and af.wolfssl then
-                    defs[#defs + 1] = "USE_WOLFSSL"
-                    defs[#defs + 1] = "USE_SSL"
-                    local wi = first_inc(wolfDep); if wi then incDirs[#incDirs + 1] = wi end
-                elseif gnutlsDep and af.gnutls then
-                    defs[#defs + 1] = "USE_GNUTLS"
-                    defs[#defs + 1] = "USE_SSL"
-                    local gi = first_inc(gnutlsDep); if gi then incDirs[#incDirs + 1] = gi end
-                elseif af.schannel and prof.os == "windows" then
-                    defs[#defs + 1] = "USE_SCHANNEL"
-                    defs[#defs + 1] = "USE_SSL"
-                elseif af.sectransp and prof.os == "macos" then
-                    defs[#defs + 1] = "USE_SECTRANSP"
-                    defs[#defs + 1] = "USE_SSL"
-                end
-            elseif spec.atom_name == "vssh" and sshDep then
-                defs[#defs + 1] = "USE_LIBSSH2"
-                defs[#defs + 1] = "USE_SSH"
-                local shi = first_inc(sshDep); if shi then incDirs[#incDirs + 1] = shi end
-            elseif spec.atom_name == "proto-http" then
-                if ngDep then
-                    defs[#defs + 1] = "USE_NGHTTP2"
-                    defs[#defs + 1] = "USE_HTTP2"
-                    local ni = first_inc(ngDep); if ni then incDirs[#incDirs + 1] = ni end
-                end
-            elseif spec.atom_name == "vquic" then
-                if ngtcp2Dep and nghttp3Dep and af["http3-ngtcp2"] then
-                    defs[#defs + 1] = "USE_NGTCP2"
-                    defs[#defs + 1] = "USE_NGHTTP3"
-                    defs[#defs + 1] = "USE_HTTP3"
-                    local i1 = first_inc(ngtcp2Dep); if i1 then incDirs[#incDirs + 1] = i1 end
-                    local i2 = first_inc(nghttp3Dep); if i2 then incDirs[#incDirs + 1] = i2 end
-                elseif nghttp3Dep and sslDep and af["http3-openssl"] then
-                    defs[#defs + 1] = "USE_OPENSSL_QUIC"
-                    defs[#defs + 1] = "USE_NGHTTP3"
-                    defs[#defs + 1] = "USE_HTTP3"
-                    local i1 = first_inc(nghttp3Dep); if i1 then incDirs[#incDirs + 1] = i1 end
-                    local i2 = first_inc(sslDep); if i2 then incDirs[#incDirs + 1] = i2 end
-                end
-            elseif spec.atom_name == "encoding" then
-                if zDep then
-                    defs[#defs + 1] = "HAVE_LIBZ"
-                    local zi = first_inc(zDep); if zi then incDirs[#incDirs + 1] = zi end
-                end
-                if zstdDep then
-                    defs[#defs + 1] = "HAVE_ZSTD"
-                    local zsi = first_inc(zstdDep); if zsi then incDirs[#incDirs + 1] = zsi end
-                end
-                if brotliDep then
-                    defs[#defs + 1] = "HAVE_BROTLI"
-                    local bi = first_inc(brotliDep); if bi then incDirs[#incDirs + 1] = bi end
-                end
-            elseif spec.atom_name == "vdns" and caresDep then
-                defs[#defs + 1] = "USE_ARES"
-                local ci = first_inc(caresDep); if ci then incDirs[#incDirs + 1] = ci end
-            elseif spec.atom_name == "urlapi" and idn2Dep then
-                defs[#defs + 1] = "USE_LIBIDN2"
-                local ii = first_inc(idn2Dep); if ii then incDirs[#incDirs + 1] = ii end
-            elseif spec.atom_name == "cookie" and pslDep then
-                defs[#defs + 1] = "USE_LIBPSL"
-                local pi = first_inc(pslDep); if pi then incDirs[#incDirs + 1] = pi end
-            elseif spec.atom_name == "proto-ldap" and ldapDep then
-                defs[#defs + 1] = "USE_OPENLDAP"
-                local li = first_inc(ldapDep); if li then incDirs[#incDirs + 1] = li end
-            elseif spec.atom_name == "vauth-spnego" and krb5Dep then
-                defs[#defs + 1] = "HAVE_GSSAPI"
-                defs[#defs + 1] = "HAVE_GSSGNU"
-                local ki = first_inc(krb5Dep); if ki then incDirs[#incDirs + 1] = ki end
-            elseif spec.atom_name == "vauth-sasl" and gsaslDep then
-                defs[#defs + 1] = "USE_GSASL"
-                local gi = first_inc(gsaslDep); if gi then incDirs[#incDirs + 1] = gi end
-            elseif spec.atom_name == "proto-rtsp" and rtmpDep then
-                defs[#defs + 1] = "USE_LIBRTMP"
-                local ri = first_inc(rtmpDep); if ri then incDirs[#incDirs + 1] = ri end
-            elseif spec.atom_name == "proxy" then
-                if ngDep then
-                    defs[#defs + 1] = "USE_NGHTTP2"
-                    defs[#defs + 1] = "USE_HTTP2"
-                    local ni = first_inc(ngDep); if ni then incDirs[#incDirs + 1] = ni end
-                end
-                if krb5Dep then
-                    defs[#defs + 1] = "HAVE_GSSAPI"
-                    local ki = first_inc(krb5Dep); if ki then incDirs[#incDirs + 1] = ki end
-                end
-            elseif spec.atom_name == "rand" or spec.atom_name == "vauth-basic" or spec.atom_name == "vauth-ntlm" then
-                if cryptoDep and af["no-openssl"] ~= true then
-                    defs[#defs + 1] = "USE_OPENSSL"
-                    defs[#defs + 1] = "USE_SSL"
-                    local ci = first_inc(cryptoDep); if ci then incDirs[#incDirs + 1] = ci end
+            -- Resolve source files + optional OS-conditional sources + declarative §7.0.4 patches
+            local shouldPatch = (spec.patch_rule ~= nil)
+                and (spec.patch_when_feature == nil or af[spec.patch_when_feature] == true)
+            local patchRules = shouldPatch and assert(cat.patch_rules[spec.patch_rule], "missing patch_rule " .. tostring(spec.patch_rule)) or nil
+            local perFileRules = spec.patch_file_rules or {}
+
+            local rawSrcs = {}
+            append_all(rawSrcs, spec.sources)
+            if type(spec.os_sources) == "table" then
+                if prof.os == "windows" then
+                    append_all(rawSrcs, spec.os_sources.windows)
+                elseif prof.os == "macos" then
+                    append_all(rawSrcs, spec.os_sources.macos)
+                    append_all(rawSrcs, spec.os_sources.posix)
+                else
+                    append_all(rawSrcs, spec.os_sources.posix)
                 end
             end
 
-            -- On POSIX, drop CURL_STATICLIB during compilation so exported symbols keep default visibility for shared assembly
-            if prof.os ~= "windows" then
-                for i = #defs, 1, -1 do
-                    if defs[i] == "CURL_STATICLIB" then table.remove(defs, i) end
+            local sources = {}
+            for _, rel in ipairs(rawSrcs) do
+                local subDir = rel:match("^lib/(.+)/[^/]+$")
+                if subDir then
+                    incDirs[#incDirs + 1] = util.join(privInc, subDir)
+                end
+                local p = util.join(srcDir, rel)
+                if not fs.isfile(p) and rel:match("^lib/") then
+                    -- Transparent compatibility with curl 8.14+ lib/curlx/ layout
+                    local alt = util.join(srcDir, "lib", "curlx", rel:sub(5))
+                    if fs.isfile(alt) then p = alt end
+                end
+                assert(fs.isfile(p), "curl/" .. atomName .. ": missing upstream source " .. tostring(rel))
+                local fileRuleName = perFileRules[rel]
+                local activeRules = fileRuleName
+                    and assert(cat.patch_rules[fileRuleName], "missing patch_rule " .. tostring(fileRuleName))
+                    or patchRules
+                if activeRules then
+                    p = apply_source_patch(ctx, atomic, p, activeRules, atomName)
+                end
+                sources[#sources + 1] = p
+            end
+
+            -- Optional declarative generated C files (e.g. curlx_* dual-symbol aliases, default allocator hooks)
+            if type(spec.extra_c_files) == "table" and #spec.extra_c_files > 0 then
+                local genDir = util.join(ctx.build_dir, "atom-gen", atomName)
+                fs.mkdirs(genDir)
+                for _, gf in ipairs(spec.extra_c_files) do
+                    local gp = util.join(genDir, gf.name)
+                    fs.write(gp, gf.content)
+                    sources[#sources + 1] = gp
                 end
             end
 
-            fs.mkdirs(util.join(ctx.prefix, "include"))
+            local ownInc = util.join(ctx.prefix, "include")
+            fs.mkdirs(ownInc)
+            if type(spec.standalone_header) == "table" and spec.standalone_header.rel_path and spec.standalone_header.content then
+                local hdrDst = util.join(ctx.prefix, spec.standalone_header.rel_path)
+                fs.mkdirs(util.dirname(hdrDst))
+                fs.write(hdrDst, spec.standalone_header.content)
+            end
+
             atomic.build_atomic_lib(ctx, {
                 lib_name = spec.lib_name,
                 version = ver,
                 shared = false,
                 sources = sources,
                 include_dirs = util.uniq(incDirs),
-                defines = defs,
+                defines = util.uniq(defs),
             })
 
-            local libNames = atomic.shared_lib_names(spec.lib_name, ver, "4", prof.os)
+            local libNames = atomic.shared_lib_names(spec.lib_name, ver, meta.soversion, prof.os)
             atomic.write_cmake_config({
                 prefix = ctx.prefix,
                 package = spec.cmake_package,
@@ -677,13 +450,14 @@ function M.atom(spec)
                 prefix = ctx.prefix,
                 name = spec.pc_name,
                 file = spec.pc_name,
-                description = spec.description or ("curl atomic component: " .. spec.atom_name),
+                description = spec.description or ("curl atomic unit: " .. atomName),
                 version = ver,
                 libs = { "-l" .. spec.lib_name },
             })
+            local retIncs = (type(spec.standalone_header) == "table") and { ownInc, pubInc } or { pubInc }
             return {
                 linkage = "static",
-                includes = { pubInc },
+                includes = retIncs,
                 libdirs = { util.join(ctx.prefix, "lib") },
                 libs = { spec.lib_name },
                 cmake_package = spec.cmake_package,
@@ -693,32 +467,43 @@ function M.atom(spec)
         end,
         formal_install = function(ctx)
             local vfs = ctx.fs
-            local ver = tostring(ctx.version or "8.13.0")
+            local cat = load_catalog(ctx)
+            local meta = cat.meta
+            local atomName = resolve_atom_name(ctx, legacySpec)
+            local spec = assert(cat.atoms and cat.atoms[atomName], "formal curl/_common: unknown atom '" .. tostring(atomName) .. "'")
+            local ver = tostring(ctx.version or meta.version)
             local fprefix = ctx.final_prefix or ctx.prefix
-            local src = ctx.mode_def and ctx.mode_def.source
-            if src and src.url then
-                ctx.sim:fetch_source(src.url, src.sha256, { cached = (src.sha256 ~= nil and src.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down)) })
-            end
-            local cfgDep = assert(ctx.dep("ports/curl/config"), "formal curl/" .. spec.atom_name .. ": missing ports/curl/config")
+            formal_fetch_if_source(ctx)
+
+            local cfgDep = assert(ctx.dep(meta.config_port), "formal curl/" .. atomName .. ": missing " .. meta.config_port)
             local pubInc = (type(cfgDep.includes) == "table" and cfgDep.includes[1]) or util.join(cfgDep.prefix, "include")
-            local atomFiles = {}
-            for f, owner in pairs(SOURCE_MAP) do
-                if owner == spec.atom_name then atomFiles[#atomFiles + 1] = "lib/" .. f end
-            end
-            table.sort(atomFiles)
             local stageLib = util.join(ctx.prefix, "lib")
             local pcDir = util.join(stageLib, "pkgconfig")
             local cmDir = util.join(stageLib, "cmake", spec.cmake_package)
             vfs.mkdirs(stageLib); vfs.mkdirs(pcDir); vfs.mkdirs(cmDir)
+            if type(spec.standalone_header) == "table" and spec.standalone_header.rel_path then
+                local hdrDst = util.join(ctx.prefix, spec.standalone_header.rel_path)
+                vfs.mkdirs(util.dirname(hdrDst))
+                vfs.write(hdrDst, "/* formal standalone header */\n")
+            end
             local isWin = ((ctx.target_facts and ctx.target_facts.os) == "windows")
             local archiveFile = isWin and (spec.lib_name .. ".lib") or ("lib" .. spec.lib_name .. ".a")
             vfs.write(util.join(stageLib, archiveFile), "!<arch>\n# formal " .. spec.lib_name .. " " .. ver .. "\n")
             vfs.write(util.join(pcDir, spec.pc_name .. ".pc"), "Name: " .. spec.pc_name .. "\nVersion: " .. ver .. "\nLibs: -L${libdir} -l" .. spec.lib_name .. "\n")
             vfs.write(util.join(cmDir, spec.cmake_package .. "Config.cmake"), "# formal " .. spec.cmake_target .. "\n")
-            ctx.intent.record("compile_atom", ctx.name, { atom = spec.atom_name, lib_name = spec.lib_name, sources = atomFiles, source_count = #atomFiles }, "ok")
+            ctx.intent.record("compile_atom", ctx.name, {
+                atom = atomName,
+                kind = spec.kind,
+                lib_name = spec.lib_name,
+                sources = spec.sources,
+                source_count = #(spec.sources or {}),
+                patch_rule = spec.patch_rule,
+            }, "ok")
+            local retIncs = (type(spec.standalone_header) == "table")
+                and { util.join(fprefix, "include"), pubInc } or { pubInc }
             return {
                 linkage = "static",
-                includes = { pubInc },
+                includes = retIncs,
                 libdirs = { util.join(fprefix, "lib") },
                 libs = { spec.lib_name },
                 cmake_package = spec.cmake_package,
@@ -733,195 +518,101 @@ function M.libcurl()
     return {
         resolve_inputs = resolve_source_inputs,
         build = function(ctx)
+            local cat = load_catalog(ctx)
+            local meta = cat.meta
             if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
-                return ctx.use("plugins/recipe").install_channel(ctx)
+                return ctx.use(meta.plugin_deps.recipe).install_channel(ctx)
             end
 
             local fs = ctx.fs
-            local recipe = ctx.use("plugins/recipe")
+            local recipe = ctx.use(meta.plugin_deps.recipe)
             local atomic = recipe.atomic
-            local tc = ctx.use("plugins/toolchain/c-toolchain")
+            local tc = ctx.use(meta.plugin_deps.toolchain)
             local prof = tc.target_profile(ctx.target_facts)
-            local ver = tostring(ctx.version or "8.13.0")
-            local sover = "4"
-            local isShared = (ctx.active_features and ctx.active_features.shared == true)
-            atomic.check_version_range(ctx.name, ver, "8.0.0", "13.99.99")
+            local ver = tostring(ctx.version or meta.version)
+            local sover = tostring(meta.soversion)
+            local af = ctx.active_features or {}
+            local isShared = (af.shared == true)
+            atomic.check_version_range(ctx.name, ver, meta.version_min, meta.version_max)
 
-            local cfgDep = assert(ctx.dep("ports/curl/config"), "missing ports/curl/config")
+            local cfgDep = assert(ctx.dep(meta.config_port), "missing " .. meta.config_port)
             local srcDir = recipe.acquire_source(ctx)
-            local privInc = util.join(cfgDep.prefix, "share", "curl-internal")
+            local privInc = util.join(cfgDep.prefix, meta.internal_inc_subdir)
             local pubInc = util.join(cfgDep.prefix, "include")
 
             local glueIncDirs = { privInc, pubInc, util.join(srcDir, "lib"), util.join(srcDir, "include") }
-            local af = ctx.active_features or {}
             local glueDefs = { "HAVE_CONFIG_H", "BUILDING_LIBCURL" }
             if (not isShared) and prof.os == "windows" then glueDefs[#glueDefs + 1] = "CURL_STATICLIB" end
             if af["no-websockets"] == true then glueDefs[#glueDefs + 1] = "CURL_DISABLE_WEBSOCKETS=1" end
             if af["no-ipv6"] == true then glueDefs[#glueDefs + 1] = "USE_IPV6=0" end
 
             local extLibs, rpathDeps, findDeps, linkTargets, pcReqs = {}, {}, {}, {}, {}
-            local function add_ext(dep, libNames, defPkg, defTgt, defPc)
-                if not dep then return end
-                local p = assert(atomic.find_dep_lib(dep, libNames, { fs = ctx.fs }), "curl/libcurl: missing library for " .. tostring(dep.name or defPkg))
-                extLibs[#extLibs + 1] = p
-                local inc = first_inc(dep)
-                if inc then glueIncDirs[#glueIncDirs + 1] = inc end
-                if dep.scope ~= "system" and dep.key then
-                    rpathDeps[#rpathDeps + 1] = dep.key
-                    findDeps[#findDeps + 1] = {
-                        package = dep.cmake_package or defPkg,
-                        target = dep.cmake_target or defTgt,
-                        key = dep.key,
-                    }
-                    linkTargets[#linkTargets + 1] = dep.cmake_target or defTgt
-                else
-                    linkTargets[#linkTargets + 1] = libNames[1]
+            local activeExt = {}
+            for _, extDesc in ipairs(cat.external_deps or {}) do
+                local dep = resolve_ext_dep(ctx, extDesc)
+                if dep then
+                    activeExt[extDesc.id] = true
+                    append_all(glueDefs, extDesc.glue_defines)
+                    local p = assert(atomic.find_dep_lib(dep, extDesc.libs, { fs = ctx.fs }),
+                        "curl/libcurl: missing library for " .. tostring(dep.name or extDesc.cmake_package))
+                    extLibs[#extLibs + 1] = p
+                    local inc = first_inc(dep)
+                    if inc then glueIncDirs[#glueIncDirs + 1] = inc end
+                    if dep.scope ~= "system" and dep.key then
+                        rpathDeps[#rpathDeps + 1] = dep.key
+                        findDeps[#findDeps + 1] = {
+                            package = dep.cmake_package or extDesc.cmake_package,
+                            target = dep.cmake_target or extDesc.cmake_target,
+                            key = dep.key,
+                        }
+                        linkTargets[#linkTargets + 1] = dep.cmake_target or extDesc.cmake_target
+                    else
+                        linkTargets[#linkTargets + 1] = extDesc.libs[1]
+                    end
+                    pcReqs[#pcReqs + 1] = dep.pc_name or extDesc.pc
                 end
-                pcReqs[#pcReqs + 1] = dep.pc_name or defPc
             end
 
-            local sslDep = ctx.dep("ports/openssl/ssl")
-            local cryptoDep = ctx.dep("ports/openssl/crypto")
-            local mbedDep = ctx.dep("ports/mbedtls--mbed-tls")
-            local wolfDep = ctx.dep("ports/wolfssl--wolfssl")
-            local gnutlsDep = ctx.dep("ports/gnutls--gnu")
-            local ngDep = ctx.dep("ports/nghttp2/libnghttp2") or ctx.dep("ports/nghttp2")
-            local ngtcp2Dep = ctx.dep("ports/ngtcp2--ngtcp2")
-            local nghttp3Dep = ctx.dep("ports/nghttp3--ngtcp2")
-            local sshDep = ctx.dep("ports/libssh2/lib") or ctx.dep("ports/libssh2")
-            local zDep = ctx.dep("ports/zlib--madler/libz") or ctx.dep("ports/zlib--madler")
-            local zstdDep = ctx.dep("ports/zstd--facebook/libzstd") or ctx.dep("ports/zstd--facebook")
-            local brotliDep = ctx.dep("ports/brotli--google/libbrotlidec") or ctx.dep("ports/brotli--google")
-            local caresDep = ctx.dep("ports/c-ares--c-ares")
-            local idn2Dep = ctx.dep("ports/libidn2--gnu")
-            local pslDep = ctx.dep("ports/libpsl--rockdaboot")
-            local ldapDep = ctx.dep("ports/openldap--openldap")
-            local krb5Dep = ctx.dep("ports/krb5--mit")
-            local gsaslDep = ctx.dep("ports/libgsasl--gnu")
-            local rtmpDep = ctx.dep("ports/rtmpdump--mplayerhq")
-
-            if not ldapDep then
+            if not activeExt.openldap then
                 glueDefs[#glueDefs + 1] = "CURL_DISABLE_LDAP=1"
                 glueDefs[#glueDefs + 1] = "CURL_DISABLE_LDAPS=1"
             end
-            if not krb5Dep and prof.os ~= "windows" then
+            if not activeExt.krb5 and prof.os ~= "windows" then
                 glueDefs[#glueDefs + 1] = "CURL_DISABLE_KERBEROS_AUTH=1"
                 glueDefs[#glueDefs + 1] = "CURL_DISABLE_NEGOTIATE_AUTH=1"
             end
-            if sslDep and af["no-openssl"] ~= true then
-                glueDefs[#glueDefs + 1] = "USE_OPENSSL"
-                glueDefs[#glueDefs + 1] = "USE_SSL"
-                add_ext(sslDep, { "ssl" }, "OpenSSLSSL", "OpenSSL::SSL", "libssl")
-            elseif mbedDep and af.mbedtls then
-                glueDefs[#glueDefs + 1] = "USE_MBEDTLS"
-                glueDefs[#glueDefs + 1] = "USE_SSL"
-                add_ext(mbedDep, { "mbedtls" }, "MbedTLS", "MbedTLS::mbedtls", "mbedtls")
-            elseif wolfDep and af.wolfssl then
-                glueDefs[#glueDefs + 1] = "USE_WOLFSSL"
-                glueDefs[#glueDefs + 1] = "USE_SSL"
-                add_ext(wolfDep, { "wolfssl" }, "WolfSSL", "WolfSSL::wolfssl", "wolfssl")
-            elseif gnutlsDep and af.gnutls then
-                glueDefs[#glueDefs + 1] = "USE_GNUTLS"
-                glueDefs[#glueDefs + 1] = "USE_SSL"
-                add_ext(gnutlsDep, { "gnutls" }, "GnuTLS", "GnuTLS::GnuTLS", "gnutls")
-            elseif af.schannel and prof.os == "windows" then
-                glueDefs[#glueDefs + 1] = "USE_SCHANNEL"
-                glueDefs[#glueDefs + 1] = "USE_SSL"
-            elseif af.sectransp and prof.os == "macos" then
-                glueDefs[#glueDefs + 1] = "USE_SECTRANSP"
-                glueDefs[#glueDefs + 1] = "USE_SSL"
-            end
-            if cryptoDep and af["no-openssl"] ~= true then
-                add_ext(cryptoDep, { "crypto" }, "OpenSSLCrypto", "OpenSSL::Crypto", "libcrypto")
-            end
-            if ngDep then
-                glueDefs[#glueDefs + 1] = "USE_NGHTTP2"
-                glueDefs[#glueDefs + 1] = "USE_HTTP2"
-                add_ext(ngDep, { "nghttp2" }, "nghttp2", "nghttp2::nghttp2", "libnghttp2")
-            end
-            if ngtcp2Dep and nghttp3Dep and af["http3-ngtcp2"] then
-                glueDefs[#glueDefs + 1] = "USE_NGTCP2"
-                glueDefs[#glueDefs + 1] = "USE_NGHTTP3"
-                glueDefs[#glueDefs + 1] = "USE_HTTP3"
-                add_ext(ngtcp2Dep, { "ngtcp2" }, "ngtcp2", "ngtcp2::ngtcp2", "libngtcp2")
-                add_ext(nghttp3Dep, { "nghttp3" }, "nghttp3", "nghttp3::nghttp3", "libnghttp3")
-            elseif nghttp3Dep and sslDep and af["http3-openssl"] then
+            if af["http3-openssl"] == true then
                 glueDefs[#glueDefs + 1] = "USE_OPENSSL_QUIC"
-                glueDefs[#glueDefs + 1] = "USE_NGHTTP3"
-                glueDefs[#glueDefs + 1] = "USE_HTTP3"
-                add_ext(nghttp3Dep, { "nghttp3" }, "nghttp3", "nghttp3::nghttp3", "libnghttp3")
-            end
-            if sshDep then
-                glueDefs[#glueDefs + 1] = "USE_LIBSSH2"
-                glueDefs[#glueDefs + 1] = "USE_SSH"
-                add_ext(sshDep, { "ssh2" }, "libssh2", "libssh2::libssh2", "libssh2")
-            end
-            if zDep then
-                glueDefs[#glueDefs + 1] = "HAVE_LIBZ"
-                add_ext(zDep, { "z", "zlib" }, "ZLIB", "ZLIB::ZLIB", "zlib")
-            end
-            if zstdDep then
-                glueDefs[#glueDefs + 1] = "HAVE_ZSTD"
-                add_ext(zstdDep, { "zstd" }, "zstd", "zstd::libzstd", "libzstd")
-            end
-            if brotliDep then
-                glueDefs[#glueDefs + 1] = "HAVE_BROTLI"
-                add_ext(brotliDep, { "brotlidec" }, "Brotli", "Brotli::decoder", "libbrotlidec")
-            end
-            if caresDep then
-                glueDefs[#glueDefs + 1] = "USE_ARES"
-                add_ext(caresDep, { "cares" }, "c-ares", "c-ares::cares", "libcares")
-            end
-            if idn2Dep then
-                glueDefs[#glueDefs + 1] = "USE_LIBIDN2"
-                add_ext(idn2Dep, { "idn2" }, "libidn2", "libidn2::libidn2", "libidn2")
-            end
-            if pslDep then
-                glueDefs[#glueDefs + 1] = "USE_LIBPSL"
-                add_ext(pslDep, { "psl" }, "libpsl", "libpsl::libpsl", "libpsl")
-            end
-            if ldapDep then
-                glueDefs[#glueDefs + 1] = "USE_OPENLDAP"
-                add_ext(ldapDep, { "ldap" }, "OpenLDAP", "OpenLDAP::ldap", "ldap")
-            end
-            if krb5Dep then
-                glueDefs[#glueDefs + 1] = "HAVE_GSSAPI"
-                add_ext(krb5Dep, { "gssapi_krb5" }, "KRB5", "KRB5::gssapi_krb5", "krb5-gssapi")
-            end
-            if gsaslDep then
-                glueDefs[#glueDefs + 1] = "USE_GSASL"
-                add_ext(gsaslDep, { "gsasl" }, "libgsasl", "libgsasl::gsasl", "libgsasl")
-            end
-            if rtmpDep then
-                glueDefs[#glueDefs + 1] = "USE_LIBRTMP"
-                add_ext(rtmpDep, { "rtmp" }, "librtmp", "librtmp::rtmp", "librtmp")
             end
 
-            -- §7.0.4 Patch `lib/url.c` in isolated work dir to strip disabled protocol handlers
-            -- WITHOUT defining `CURL_DISABLE_*` (keeping 100% identical struct ABI across all atoms!).
+            -- Patch lib/url.c and lib/version.c to strip handlers & advertised names for disabled protocol atoms
             local urlSrc = util.join(srcDir, "lib", "url.c")
-            local protoHandlers = {
-                { atom = "proto-ftp",    syms = { "&Curl_handler_ftp,", "&Curl_handler_ftps," } },
-                { atom = "proto-file",   syms = { "&Curl_handler_file," } },
-                { atom = "proto-smtp",   syms = { "&Curl_handler_smtp,", "&Curl_handler_smtps," } },
-                { atom = "proto-imap",   syms = { "&Curl_handler_imap,", "&Curl_handler_imaps," } },
-                { atom = "proto-pop3",   syms = { "&Curl_handler_pop3,", "&Curl_handler_pop3s," } },
-                { atom = "proto-tftp",   syms = { "&Curl_handler_tftp," } },
-                { atom = "proto-rtsp",   syms = { "&Curl_handler_rtsp," } },
-                { atom = "proto-dict",   syms = { "&Curl_handler_dict," } },
-                { atom = "proto-telnet", syms = { "&Curl_handler_telnet," } },
-                { atom = "proto-gopher", syms = { "&Curl_handler_gopher,", "&Curl_handler_gophers," } },
-                { atom = "proto-smb",    syms = { "&Curl_handler_smb,", "&Curl_handler_smbs," } },
-                { atom = "proto-mqtt",   syms = { "&Curl_handler_mqtt," } },
-                { atom = "proto-ldap",   syms = { "&Curl_handler_ldap,", "&Curl_handler_ldaps," } },
-            }
-            local patchRules = {}
-            for _, ph in ipairs(protoHandlers) do
-                if not ctx.dep("ports/curl/" .. ph.atom) then
-                    for _, sym in ipairs(ph.syms) do
-                        patchRules[#patchRules + 1] = {
+            local verSrc = util.join(srcDir, "lib", "version.c")
+            local urlPatchRules, verPatchRules = {}, {}
+            for _, ph in ipairs(cat.proto_handlers or {}) do
+                local present = (ctx.dep(meta.port_prefix .. "/" .. ph.atom) ~= nil)
+                if not present and ph.alt_atom then
+                    present = (ctx.dep(meta.port_prefix .. "/" .. ph.alt_atom) ~= nil)
+                end
+                if not present and type(ph.alt_atoms) == "table" then
+                    for _, aa in ipairs(ph.alt_atoms) do
+                        if ctx.dep(meta.port_prefix .. "/" .. aa) ~= nil then present = true; break end
+                    end
+                end
+                if not present then
+                    for _, sym in ipairs(ph.syms or {}) do
+                        urlPatchRules[#urlPatchRules + 1] = {
                             desc = "omit disabled protocol handler " .. sym,
                             find = sym,
+                            replace = "NULL, /* gcpkg: " .. ph.atom .. " disabled */",
+                            min_matches = 1,
+                            max_matches = 1,
+                        }
+                    end
+                    for _, vn in ipairs(ph.version_names or {}) do
+                        verPatchRules[#verPatchRules + 1] = {
+                            desc = "omit disabled protocol name " .. vn,
+                            find = vn,
                             replace = "/* gcpkg: " .. ph.atom .. " disabled */",
                             min_matches = 1,
                             max_matches = 1,
@@ -929,77 +620,142 @@ function M.libcurl()
                     end
                 end
             end
-            if #patchRules > 0 then
-                local patchedUrl = util.join(ctx.build_dir, "glue-src", "url.c")
-                atomic.patch_file_anchors(urlSrc, patchedUrl, patchRules, { port = ctx.name, fs = ctx.fs })
-                urlSrc = patchedUrl
+            if #urlPatchRules > 0 then
+                urlSrc = apply_source_patch(ctx, atomic, urlSrc, urlPatchRules, "libcurl_url")
+            end
+            if #verPatchRules > 0 then
+                verSrc = apply_source_patch(ctx, atomic, verSrc, verPatchRules, "libcurl_ver")
             end
 
-            local glueSources = {
-                urlSrc,
-                util.join(srcDir, "lib", "version.c"),
-                util.join(srcDir, "lib", "setopt.c"),
-                util.join(srcDir, "lib", "easyoptions.c"),
-                util.join(srcDir, "lib", "easygetopt.c"),
+            -- Generate thin-assembly content-encoding registry (decouples encoding from zlib/zstd/brotli!)
+            local glueGenDir = util.join(ctx.build_dir, "glue-gen")
+            fs.mkdirs(glueGenDir)
+            local encLines = {
+                '#include "curl_setup.h"',
+                '#include "urldata.h"',
+                '#include "sendf.h"',
+                'extern const struct Curl_cwtype Curl_identity_encoding;',
             }
+            local encEntries = { "  &Curl_identity_encoding," }
+            for _, reg in ipairs(cat.encoding_registry or {}) do
+                if ctx.dep(meta.port_prefix .. "/" .. reg.atom) then
+                    for _, sym in ipairs(reg.symbols or {}) do
+                        encLines[#encLines + 1] = "extern const struct Curl_cwtype " .. sym .. ";"
+                        encEntries[#encEntries + 1] = "  &" .. sym .. ","
+                    end
+                end
+            end
+            encLines[#encLines + 1] = "const struct Curl_cwtype * const Curl_general_unencoders[] = {"
+            append_all(encLines, encEntries)
+            encLines[#encLines + 1] = "  NULL"
+            encLines[#encLines + 1] = "};"
+            local encRegPath = util.join(glueGenDir, "gcpkg_encoding_reg.c")
+            fs.write(encRegPath, table.concat(encLines, "\n") .. "\n")
 
-            local atomArchives = {}
-            for _, atomName in ipairs(ALL_ATOMS_ORDER) do
-                local dm = ctx.dep("ports/curl/" .. atomName)
-                if dm then
-                    local libBase = "curl_" .. atomName:gsub("%-", "_")
-                    atomArchives[#atomArchives + 1] = assert(atomic.find_dep_lib(dm, { libBase }, { static_only = true, fs = ctx.fs }), "missing archive for curl/" .. atomName)
+            local glueSources = { encRegPath }
+            if not ctx.dep(meta.port_prefix .. "/proto-ws") then
+                local wsStub = util.join(glueGenDir, "gcpkg_ws_stub.c")
+                fs.write(wsStub, table.concat({
+                    '#include "curl_setup.h"',
+                    '#include "urldata.h"',
+                    '#include "dynbuf.h"',
+                    '#undef Curl_ws_request',
+                    '#undef Curl_ws_accept',
+                    'CURLcode Curl_ws_request(struct Curl_easy *data, struct dynbuf *req) { (void)data; (void)req; return CURLE_UNSUPPORTED_PROTOCOL; }',
+                    'CURLcode Curl_ws_accept(struct Curl_easy *data, const char *mem, size_t len) { (void)data; (void)mem; (void)len; return CURLE_UNSUPPORTED_PROTOCOL; }',
+                    '',
+                }, "\n"))
+                glueSources[#glueSources + 1] = wsStub
+            end
+            for _, rel in ipairs(meta.glue_sources or {}) do
+                if rel == "lib/url.c" then
+                    glueSources[#glueSources + 1] = urlSrc
+                elseif rel == "lib/version.c" then
+                    glueSources[#glueSources + 1] = verSrc
+                else
+                    glueSources[#glueSources + 1] = util.join(srcDir, rel)
                 end
             end
 
-            local sysLibs = {}
-            if prof.os == "windows" then
-                sysLibs[#sysLibs + 1] = "ws2_32"
-                sysLibs[#sysLibs + 1] = "crypt32"
-                sysLibs[#sysLibs + 1] = "bcrypt"
-            elseif prof.posix and prof.os ~= "macos" then
-                sysLibs[#sysLibs + 1] = "pthread"
-                sysLibs[#sysLibs + 1] = "dl"
+            -- Generate thin-assembly vtls backend registry whenever any vtls-* backend atom is linked
+            local tlsSyms = {}
+            for _, treg in ipairs(cat.vtls_registry or {}) do
+                if ctx.dep(meta.port_prefix .. "/" .. treg.atom) then
+                    tlsSyms[#tlsSyms + 1] = treg.symbol
+                    append_all(glueDefs, treg.defines)
+                end
             end
+            if #tlsSyms > 0 then
+                glueDefs[#glueDefs + 1] = "CURL_WITH_MULTI_SSL"
+                local tlsLines = { '#include "curl_setup.h"', '#include "urldata.h"', '#include "vtls/vtls_int.h"' }
+                for _, sym in ipairs(tlsSyms) do
+                    tlsLines[#tlsLines + 1] = "extern const struct Curl_ssl " .. sym .. ";"
+                end
+                tlsLines[#tlsLines + 1] = "const struct Curl_ssl *Curl_gcpkg_ssl_backends[] = {"
+                for _, sym in ipairs(tlsSyms) do
+                    tlsLines[#tlsLines + 1] = "  &" .. sym .. ","
+                end
+                tlsLines[#tlsLines + 1] = "  NULL"
+                tlsLines[#tlsLines + 1] = "};"
+                local tlsRegPath = util.join(glueGenDir, "gcpkg_vtls_reg.c")
+                fs.write(tlsRegPath, table.concat(tlsLines, "\n") .. "\n")
+                glueSources[#glueSources + 1] = tlsRegPath
+            end
+
+            local atomArchives = {}
+            for _, atomName in ipairs(cat.libcurl_atoms_order or {}) do
+                local dm = ctx.dep(meta.port_prefix .. "/" .. atomName)
+                if dm then
+                    local spec = cat.atoms[atomName]
+                    atomArchives[#atomArchives + 1] = assert(
+                        atomic.find_dep_lib(dm, { spec.lib_name }, { static_only = true, fs = ctx.fs }),
+                        "missing archive for " .. meta.port_prefix .. "/" .. atomName
+                    )
+                end
+            end
+
+            local sysLibs = resolve_sys_libs(meta.sys_libs, prof)
             local allLinkLibs = {}
-            for _, l in ipairs(extLibs) do allLinkLibs[#allLinkLibs + 1] = l end
-            for _, s in ipairs(sysLibs) do allLinkLibs[#allLinkLibs + 1] = s end
+            append_all(allLinkLibs, extLibs)
+            append_all(allLinkLibs, sysLibs)
 
             atomic.assemble_library(ctx, {
-                lib_name = "curl",
+                lib_name = meta.lib_name,
                 version = ver,
                 soversion = sover,
                 shared = isShared,
                 atom_archives = atomArchives,
                 glue_sources = glueSources,
                 include_dirs = util.uniq(glueIncDirs),
-                defines = glueDefs,
+                defines = util.uniq(glueDefs),
                 link_libs = allLinkLibs,
-                dep_keys = rpathDeps,
+                dep_keys = util.uniq(rpathDeps),
             })
-            local names = atomic.shared_lib_names("curl", ver, sover, prof.os)
+            local names = atomic.shared_lib_names(meta.lib_name, ver, sover, prof.os)
 
-            -- Install public headers into libcurl prefix
             local dstPub = util.join(ctx.prefix, "include", "curl")
             local srcPub = util.join(cfgDep.prefix, "include", "curl")
             fs.mkdirs(dstPub)
             for _, rel in ipairs(fs.walk_files(srcPub) or {}) do
                 if rel:match("%.h$") then fs.copy(util.join(srcPub, rel), util.join(dstPub, rel)) end
             end
-            local docSrc = util.join(cfgDep.prefix, "share", "doc", "curl", "COPYING")
+            local docSrc = util.join(cfgDep.prefix, meta.doc_subdir, meta.license_file)
             if fs.isfile(docSrc) then
-                fs.mkdirs(util.join(ctx.prefix, "share", "doc", "curl"))
-                fs.copy(docSrc, util.join(ctx.prefix, "share", "doc", "curl", "COPYING"))
+                fs.mkdirs(util.join(ctx.prefix, meta.doc_subdir))
+                fs.copy(docSrc, util.join(ctx.prefix, meta.doc_subdir, meta.license_file))
             end
 
             local fullLinkTargets = {}
-            for _, t in ipairs(linkTargets) do fullLinkTargets[#fullLinkTargets + 1] = t end
-            for _, s in ipairs(sysLibs) do fullLinkTargets[#fullLinkTargets + 1] = s end
+            append_all(fullLinkTargets, linkTargets)
+            append_all(fullLinkTargets, sysLibs)
+
+            local libsPrivate = {}
+            for _, s in ipairs(sysLibs) do libsPrivate[#libsPrivate + 1] = "-l" .. s end
 
             atomic.write_cmake_config({
                 prefix = ctx.prefix,
-                package = "CURL",
-                target = "CURL::libcurl",
+                package = meta.cmake_package,
+                target = meta.cmake_target,
                 version = ver,
                 kind = isShared and "SHARED" or "STATIC",
                 location = "lib/" .. (isShared and names.real or names.static),
@@ -1011,78 +767,79 @@ function M.libcurl()
             })
             atomic.write_pc({
                 prefix = ctx.prefix,
-                name = "libcurl",
-                file = "libcurl",
-                description = "Library to transfer files with URLs (thin-assembled from 44 functional atoms)",
+                name = meta.pc_name,
+                file = meta.pc_name,
+                description = "Library to transfer files with URLs (thin-assembled from zero-bucket atoms)",
                 version = ver,
                 requires_private = util.uniq(pcReqs),
-                libs = { "-lcurl" },
+                libs = { "-l" .. meta.lib_name },
                 cflags = isShared and {} or { "-DCURL_STATICLIB" },
-                libs_private = (prof.posix and prof.os ~= "macos") and { "-lpthread", "-ldl" } or {},
+                libs_private = libsPrivate,
             })
             return {
                 linkage = isShared and "shared" or "static",
                 includes = { util.join(ctx.prefix, "include") },
                 libdirs = { util.join(ctx.prefix, "lib") },
-                libs = { "curl" },
+                libs = { meta.lib_name },
                 defines = isShared and {} or { "CURL_STATICLIB" },
                 binaries = {},
-                cmake_package = "CURL",
-                cmake_target = "CURL::libcurl",
-                pc_name = "libcurl",
+                cmake_package = meta.cmake_package,
+                cmake_target = meta.cmake_target,
+                pc_name = meta.pc_name,
             }
         end,
         formal_install = function(ctx)
             local vfs = ctx.fs
-            local ver = tostring(ctx.version or "8.13.0")
+            local cat = load_catalog(ctx)
+            local meta = cat.meta
+            local ver = tostring(ctx.version or meta.version)
             local mode = tostring(ctx.mode or "source")
             local fprefix = ctx.final_prefix or ctx.prefix
             if mode ~= "source" and ctx.mode_def and ctx.mode_def.channel then
-                local pkg = ctx.mode_def.channel.package or "libcurl"
-                if ctx.faults and ctx.faults.host_pkg_drifted then
-                    error("E_SYSTEM_PACKAGE_DRIFT: virtual host package '" .. tostring(pkg) .. "' drifted")
-                end
-                if ctx.mode_def.mutates_host == true and ctx.target_facts and ctx.target_facts.allow_host_install == false then
-                    error("E_HOST_MUTATION_FORBIDDEN: installing '" .. tostring(pkg) .. "' via " .. tostring(mode) .. " requires --allow-host-install")
-                end
-                ctx.intent.record("channel_install", ctx.name, { mode = mode, package = pkg }, "ok")
-                vfs.mkdirs(util.join(ctx.prefix, "include", "curl")); vfs.mkdirs(util.join(ctx.prefix, "lib"))
-                vfs.write(util.join(ctx.prefix, "include", "curl", "curl.h"), "/* formal channel curl.h */\n")
-                vfs.write(util.join(ctx.prefix, "lib", "libcurl.so"), "ELF-FORMAL-LIBCURL")
-                return { scope = "system", portable = false, linkage = "shared", includes = { util.join(fprefix, "include") }, libdirs = { util.join(fprefix, "lib") }, libs = { "curl" }, cmake_package = "CURL", cmake_target = "CURL::libcurl", pc_name = "libcurl" }
+                local res = formal_handle_channel(ctx, meta.pc_name, false, ver)
+                res.cmake_package = meta.cmake_package
+                res.cmake_target = meta.cmake_target
+                res.pc_name = meta.pc_name
+                return res
             end
-            local src = ctx.mode_def and ctx.mode_def.source
-            if src and src.url then
-                ctx.sim:fetch_source(src.url, src.sha256, { cached = (src.sha256 ~= nil and src.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down)) })
-            end
+            formal_fetch_if_source(ctx)
             local isShared = (ctx.active_features and ctx.active_features.shared == true)
-            local cfgDep = assert(ctx.dep("ports/curl/config"), "formal curl/libcurl: missing ports/curl/config")
+            local cfgDep = assert(ctx.dep(meta.config_port), "formal curl/libcurl: missing " .. meta.config_port)
             local linkedAtoms = {}
-            for _, atomName in ipairs(ALL_ATOMS_ORDER) do
-                if ctx.dep("ports/curl/" .. atomName) then linkedAtoms[#linkedAtoms + 1] = atomName end
+            for _, atomName in ipairs(cat.libcurl_atoms_order or {}) do
+                if ctx.dep(meta.port_prefix .. "/" .. atomName) then
+                    linkedAtoms[#linkedAtoms + 1] = atomName
+                end
             end
             local stageInc = util.join(ctx.prefix, "include")
             local stageLib = util.join(ctx.prefix, "lib")
             local pcDir = util.join(stageLib, "pkgconfig")
-            local cmDir = util.join(stageLib, "cmake", "CURL")
+            local cmDir = util.join(stageLib, "cmake", meta.cmake_package)
             vfs.mkdirs(util.join(stageInc, "curl")); vfs.mkdirs(stageLib); vfs.mkdirs(pcDir); vfs.mkdirs(cmDir)
-            vfs.write(util.join(stageInc, "curl", "curl.h"), "/* formal libcurl public header " .. ver .. " */\n")
+            vfs.write(util.join(stageInc, "curl", "curl.h"), "/* formal libcurl header " .. ver .. " */\n")
             local osName = tostring((ctx.target_facts and ctx.target_facts.os) or "linux")
-            local libFile = isShared and (osName == "macos" and "libcurl.4.dylib" or (osName == "windows" and "curl.dll" or "libcurl.so.4")) or (osName == "windows" and "curl.lib" or "libcurl.a")
-            vfs.write(util.join(stageLib, libFile), "FORMAL-ASSEMBLED-LIBCURL-" .. ver .. "\n")
-            vfs.write(util.join(pcDir, "libcurl.pc"), "Name: libcurl\nVersion: " .. ver .. "\nLibs: -L${libdir} -lcurl\n")
-            vfs.write(util.join(cmDir, "CURLConfig.cmake"), "# formal CURL::libcurl\n")
-            ctx.intent.record("assemble_lib", ctx.name, { version = ver, shared = isShared, glue_count = 5, atom_count = #linkedAtoms, atoms = linkedAtoms, cfg_prefix = cfgDep.prefix }, "ok")
+            local libFile = isShared
+                and (osName == "macos" and ("lib" .. meta.lib_name .. "." .. meta.soversion .. ".dylib")
+                    or (osName == "windows" and (meta.lib_name .. ".dll")
+                        or ("lib" .. meta.lib_name .. ".so." .. meta.soversion)))
+                or (osName == "windows" and (meta.lib_name .. ".lib") or ("lib" .. meta.lib_name .. ".a"))
+            vfs.write(util.join(stageLib, libFile), "FORMAL-ASSEMBLED-" .. ver .. "\n")
+            vfs.write(util.join(pcDir, meta.pc_name .. ".pc"), "Name: " .. meta.pc_name .. "\nVersion: " .. ver .. "\nLibs: -L${libdir} -l" .. meta.lib_name .. "\n")
+            vfs.write(util.join(cmDir, meta.cmake_package .. "Config.cmake"), "# formal " .. meta.cmake_target .. "\n")
+            ctx.intent.record("assemble_lib", ctx.name, {
+                version = ver, shared = isShared, glue_count = #(meta.glue_sources or {}),
+                atom_count = #linkedAtoms, cfg_prefix = cfgDep.prefix,
+            }, "ok")
             return {
                 linkage = isShared and "shared" or "static",
                 includes = { util.join(fprefix, "include") },
                 libdirs = { util.join(fprefix, "lib") },
-                libs = { "curl" },
+                libs = { meta.lib_name },
                 defines = isShared and {} or { "CURL_STATICLIB" },
                 binaries = {},
-                cmake_package = "CURL",
-                cmake_target = "CURL::libcurl",
-                pc_name = "libcurl",
+                cmake_package = meta.cmake_package,
+                cmake_target = meta.cmake_target,
+                pc_name = meta.pc_name,
             }
         end,
     }
@@ -1092,81 +849,69 @@ function M.cli()
     return {
         resolve_inputs = resolve_source_inputs,
         build = function(ctx)
+            local cat = load_catalog(ctx)
+            local meta = cat.meta
             if ctx.mode == "external" then
-                return ctx.use("plugins/channels/external").bind_external(ctx, ctx.mode_def.probe or {})
+                return ctx.use(meta.plugin_deps.external).bind_external(ctx, ctx.mode_def.probe or {})
             end
             if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
-                return ctx.use("plugins/recipe").install_channel(ctx)
+                return ctx.use(meta.plugin_deps.recipe).install_channel(ctx)
             end
+
             local fs = ctx.fs
-            local recipe = ctx.use("plugins/recipe")
+            local recipe = ctx.use(meta.plugin_deps.recipe)
             local atomic = recipe.atomic
-            local tc = ctx.use("plugins/toolchain/c-toolchain")
+            local tc = ctx.use(meta.plugin_deps.toolchain)
             local prof = tc.target_profile(ctx.target_facts)
-            local ver = tostring(ctx.version or "8.13.0")
-            atomic.check_version_range(ctx.name, ver, "8.0.0", "13.99.99")
+            local ver = tostring(ctx.version or meta.version)
+            atomic.check_version_range(ctx.name, ver, meta.version_min, meta.version_max)
 
-            local cfgDep = assert(ctx.dep("ports/curl/config"), "missing ports/curl/config")
-            local curlxDep = assert(ctx.dep("ports/curl/curlx"), "missing ports/curl/curlx")
-            local libDep = assert(ctx.dep("ports/curl/libcurl"), "missing ports/curl/libcurl")
+            local cfgDep = assert(ctx.dep(meta.config_port), "missing " .. meta.config_port)
+            local libDep = assert(ctx.dep(meta.libcurl_port), "missing " .. meta.libcurl_port)
             local srcDir = recipe.acquire_source(ctx)
-
-            -- Strictly compile ONLY src/*.c (ZERO duplicate lib/curlx compilation!)
-            local srcSub = util.join(srcDir, "src")
-            local sources = {}
-            local files = fs.walk_files(srcSub) or {}
-            table.sort(files)
-            for _, rel in ipairs(files) do
-                local norm = rel:gsub("\\", "/")
-                if not norm:find("/") and norm:match("%.c$") then
-                    sources[#sources + 1] = util.join(srcSub, norm)
-                end
-            end
-            assert(#sources > 0, "curl/cli: resolved 0 src/*.c files")
-
-            -- Provide empty tool_hugehelp.c if absent (without requiring perl/nroff manual generation)
-            local hasHuge = false
-            for _, s in ipairs(sources) do if s:match("tool_hugehelp%.c$") then hasHuge = true; break end end
-            if not hasHuge then
-                local stub = util.join(ctx.build_dir, "tool_hugehelp.c")
-                fs.write(stub, '#include "tool_setup.h"\n#include "tool_hugehelp.h"\nvoid hugehelp(void) {}\n')
-                sources[#sources + 1] = stub
+            local cliSrcs = {}
+            for _, rel in ipairs(meta.cli_sources or {}) do
+                local sp = util.join(srcDir, rel)
+                assert(fs.isfile(sp), "curl/cli: missing source " .. tostring(rel))
+                cliSrcs[#cliSrcs + 1] = sp
             end
 
             local linkLibs, rpathDeps = {}, {}
-            local libcurlPath = assert(atomic.find_dep_lib(libDep, { "curl" }, { fs = ctx.fs }), "curl/cli: missing libcurl")
-            local curlxPath = assert(atomic.find_dep_lib(curlxDep, { "curl_curlx" }, { static_only = true, fs = ctx.fs }), "curl/cli: missing curlx")
-            linkLibs[#linkLibs + 1] = libcurlPath
-            linkLibs[#linkLibs + 1] = curlxPath
+            -- 1. Shared base/curlx static archives (zero duplicate compilation of lib/*.c!)
+            for _, aname in ipairs(meta.cli_shared_atoms or {}) do
+                local dm = ctx.dep(meta.port_prefix .. "/" .. aname)
+                if dm then
+                    local spec = cat.atoms[aname]
+                    linkLibs[#linkLibs + 1] = assert(
+                        atomic.find_dep_lib(dm, { spec.lib_name }, { static_only = true, fs = ctx.fs }),
+                        "curl/cli: missing shared archive for " .. aname
+                    )
+                end
+            end
+            -- 2. libcurl + transitive runtime link closure
+            linkLibs[#linkLibs + 1] = assert(atomic.find_dep_lib(libDep, { meta.lib_name }, { fs = ctx.fs }), "curl/cli: missing libcurl")
             if libDep.scope ~= "system" and libDep.key then rpathDeps[#rpathDeps + 1] = libDep.key end
             for _, dm in ipairs(atomic.collect_link_closure(ctx, { libDep })) do
-                if dm.key ~= libDep.key and dm.key ~= curlxDep.key and dm.exports_link_artifacts ~= false and #(dm.libs or {}) > 0 then
+                if dm.key ~= libDep.key and dm.exports_link_artifacts ~= false and #(dm.libs or {}) > 0 then
                     local lp = atomic.find_dep_lib(dm, dm.libs, { fs = ctx.fs })
                     if lp then linkLibs[#linkLibs + 1] = lp end
                     if dm.scope ~= "system" and dm.key then rpathDeps[#rpathDeps + 1] = dm.key end
                 end
             end
-            if prof.posix and prof.os ~= "macos" then
-                linkLibs[#linkLibs + 1] = "pthread"
-                linkLibs[#linkLibs + 1] = "dl"
-            elseif prof.os == "windows" then
-                linkLibs[#linkLibs + 1] = "ws2_32"
-                linkLibs[#linkLibs + 1] = "crypt32"
-            end
+            append_all(linkLibs, resolve_sys_libs(meta.cli_sys_libs, prof))
 
             local defs = { "HAVE_CONFIG_H" }
-            if libDep.linkage ~= "shared" then defs[#defs + 1] = "CURL_STATICLIB" end
+            if libDep.linkage ~= "shared" and prof.os == "windows" then defs[#defs + 1] = "CURL_STATICLIB" end
 
             atomic.build_atomic_exe(ctx, {
-                exe_name = "curl",
+                exe_name = meta.exe_name,
                 version = ver,
-                sources = sources,
+                sources = cliSrcs,
                 include_dirs = {
-                    util.join(cfgDep.prefix, "share", "curl-internal"),
+                    util.join(cfgDep.prefix, meta.internal_inc_subdir),
+                    util.join(cfgDep.prefix, meta.cli_internal_inc_subdir),
                     util.join(cfgDep.prefix, "include"),
                     util.join(srcDir, "src"),
-                    util.join(srcDir, "lib"),
-                    util.join(srcDir, "include"),
                 },
                 defines = defs,
                 link_libs = linkLibs,
@@ -1176,44 +921,48 @@ function M.cli()
         end,
         formal_install = function(ctx)
             local vfs = ctx.fs
-            local ver = tostring(ctx.version or "8.13.0")
+            local cat = load_catalog(ctx)
+            local meta = cat.meta
+            local ver = tostring(ctx.version or meta.version)
             local mode = tostring(ctx.mode or "source")
             local fprefix = ctx.final_prefix or ctx.prefix
             local isWin = ((ctx.target_facts and ctx.target_facts.os) == "windows")
-            local exeName = isWin and "curl.exe" or "curl"
+            local exeName = isWin and (meta.exe_name .. ".exe") or meta.exe_name
             local stageBin = util.join(ctx.prefix, "bin")
             local finalBin = util.join(fprefix, "bin")
             vfs.mkdirs(stageBin)
+
             if mode == "external" then
                 if ctx.faults and ctx.faults.host_pkg_drifted then
-                    error("E_EXTERNAL_TOOL_MISSING: virtual external curl binary missing on host")
+                    error("E_EXTERNAL_TOOL_MISSING: virtual external " .. meta.exe_name .. " binary missing on host")
                 end
-                ctx.intent.record("probe_external", ctx.name, { binary = "curl", resolved = "/__gcpkg_sim__/bin/curl" }, "ok")
-                vfs.write(util.join(stageBin, exeName), "#!/bin/sh\nexec '/__gcpkg_sim__/bin/curl' \"$@\"\n")
-                return { scope = "system", portable = false, binaries = { finalBin }, bin_map = { curl = util.join(finalBin, exeName) }, exports_link_artifacts = false }
+                ctx.intent.record("probe_external", ctx.name, { binary = meta.exe_name, resolved = "/__gcpkg_sim__/bin/" .. meta.exe_name }, "ok")
+                vfs.write(util.join(stageBin, exeName), "#!/bin/sh\nexec '/__gcpkg_sim__/bin/" .. meta.exe_name .. "' \"$@\"\n")
+                return {
+                    scope = "system",
+                    portable = false,
+                    binaries = { finalBin },
+                    bin_map = { [meta.exe_name] = util.join(finalBin, exeName) },
+                    exports_link_artifacts = false,
+                }
             end
             if mode ~= "source" and ctx.mode_def and ctx.mode_def.channel then
-                local pkg = ctx.mode_def.channel.package or "curl"
-                if ctx.faults and ctx.faults.host_pkg_drifted then
-                    error("E_SYSTEM_PACKAGE_DRIFT: virtual host package '" .. tostring(pkg) .. "' drifted")
-                end
-                if ctx.mode_def.mutates_host == true and ctx.target_facts and ctx.target_facts.allow_host_install == false then
-                    error("E_HOST_MUTATION_FORBIDDEN: installing '" .. tostring(pkg) .. "' via " .. tostring(mode) .. " requires --allow-host-install")
-                end
-                ctx.intent.record("channel_install", ctx.name, { mode = mode, package = pkg }, "ok")
-                vfs.write(util.join(stageBin, exeName), "FORMAL-CHANNEL-CURL-" .. ver)
-                return { scope = "system", portable = false, binaries = { finalBin }, bin_map = { curl = util.join(finalBin, exeName) }, exports_link_artifacts = false }
+                return formal_handle_channel(ctx, meta.exe_name, true, ver)
             end
-            local src = ctx.mode_def and ctx.mode_def.source
-            if src and src.url then
-                ctx.sim:fetch_source(src.url, src.sha256, { cached = (src.sha256 ~= nil and src.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down)) })
-            end
-            assert(ctx.dep("ports/curl/config"), "formal curl/cli: missing config")
-            assert(ctx.dep("ports/curl/curlx"), "formal curl/cli: missing curlx")
-            assert(ctx.dep("ports/curl/libcurl"), "formal curl/cli: missing libcurl")
-            vfs.write(util.join(stageBin, exeName), "FORMAL-CURL-CLI-" .. ver .. "\n")
-            ctx.intent.record("build_cli", ctx.name, { exe = exeName, version = ver, links = { "curl_curlx", "libcurl" } }, "ok")
-            return { binaries = { finalBin }, bin_map = { curl = util.join(finalBin, exeName) }, exports_link_artifacts = false }
+
+            formal_fetch_if_source(ctx)
+            assert(ctx.dep(meta.config_port), "formal curl/cli: missing " .. meta.config_port)
+            assert(ctx.dep(meta.libcurl_port), "formal curl/cli: missing " .. meta.libcurl_port)
+            local cliCount = #(meta.cli_sources or {})
+            vfs.write(util.join(stageBin, exeName), "FORMAL-CLI-" .. ver .. "\n")
+            ctx.intent.record("build_cli", ctx.name, {
+                exe = exeName, version = ver, cli_sources = cliCount,
+            }, "ok")
+            return {
+                binaries = { finalBin },
+                bin_map = { [meta.exe_name] = util.join(finalBin, exeName) },
+                exports_link_artifacts = false,
+            }
         end,
     }
 end

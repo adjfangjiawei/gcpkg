@@ -1,9 +1,9 @@
 # Port 目录与 `schema: 2` 规范（Ports）
 
-`gcpkg` 当前纯净活跃仓库提供 **678 个**规范 `schema: 2` 端口，分布在三个职责正交的根目录中：
-- **`plugins/`（110 个）**：纯能力插件（二进制格式解析、OS/架构/运行时/硬件因子、获取与压缩、VCS、工具链驱动与编译拦截器、构建系统、策略校验 `policy/atomic`、渠道、Store 协议、远程注册表、重定位、迁移、沙箱、工作区等）；
-- **`sys-ports/`（10 个活跃 OS 包管理器 CLI 薄封装，随生态按需扩展）**：OS、内核与硬件驱动边界系统库及各平台包管理器 CLI 薄封装（`apt-cli`/`dnf-cli`/`pacman-cli`/`apk-cli`/`zypper-cli`/`pkg-cli`/`brew-cli`/`winget-cli`/`scoop-cli`/`choco-cli`）；
-- **`ports/`（558 个活跃功能点原子端口）**：9 个按 `ports/curl` 功能点尺度重建的核心上游软件家族（`llvm-project` 23.1.7、`7zip--ip7zip` 26.06、`gcc--gnu` 16.2.0、`winsdk--microsoft` 10.0.28000.3231、`zig--ziglang` 0.17.1、`tar--gnu` 1.35、`msvc--microsoft` 19.44.35230、`curl`、`pkgconf`）。
+`gcpkg` 当前纯净活跃仓库的规范 `schema: 2` 端口分布在三个职责正交的根目录中（随时以 `gcpkg ports --ports ./plugins:./sys-ports:./ports` 查询实时清单）：
+- **`plugins/`**：纯能力插件（二进制格式解析、OS/架构/运行时/硬件因子、获取与压缩、VCS、工具链驱动与编译拦截器、构建系统、策略校验 `policy/atomic`、渠道、Store 协议、远程注册表、重定位、迁移、沙箱、工作区等）；
+- **`sys-ports/`**：OS、内核与硬件驱动边界系统库及各平台包管理器 CLI 薄封装（`apt-cli`/`dnf-cli`/`pacman-cli`/`apk-cli`/`zypper-cli`/`pkg-cli`/`brew-cli`/`winget-cli`/`scoop-cli`/`choco-cli`/`codesign-cli`/`conan-cli`/`macports-cli`/`nix-cli`/`pkg-config-cli`/`vcpkg-cli` 等）；
+- **`ports/`**：上游软件本体与可重定位数据 Port，**全部必须严格遵守 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md) 写死的“不可再分单功能点原子化尺度”与“第三方库唯一归属、绝不乱放”铁律**。
 
 ---
 
@@ -25,6 +25,12 @@ gcpkg search "llvm clang" --ports "$PORTS"
 gcpkg search ltbl --limit 5 --ports "$PORTS"
 gcpkg search @store:ssh --root plugins --ports "$PORTS"
 gcpkg search --installed curl --json
+
+# 按软件功能/关键词/标签查询全仓原子真实软件示例（读取 features.yaml 的 examples: 声明）
+gcpkg examples "URL 防火墙" --ports "$PORTS"
+gcpkg examples --tag parser --ports "$PORTS"
+gcpkg examples --port ports/curl --ports "$PORTS"
+gcpkg examples --missing --root ports --ports "$PORTS"
 
 # 列出全部已发现端口（可带模糊过滤词与 --root plugins|sys-ports|ports）
 gcpkg ports --ports "$PORTS"
@@ -76,7 +82,7 @@ gcpkg gc --prune --clean-build --cache --registry-cache
 
 | 文件 | 适用范围 | 职责 |
 | --- | --- | --- |
-| `features.yaml` | 所有端口（必填） | 唯一静态元数据真源：版本、`outputs:`、模式（`modes:`）、三类正交依赖（`build_dependencies` / `consume_dependencies` / `runtime_dependencies`）、延迟宿主契约（`runtime_contracts:`）、特性（`features:`）、条件谓词（`when:` / `host_when:`）、提供能力（`provides:`）、最小权限（`permissions:`） |
+| `features.yaml` | 所有端口（必填） | 唯一静态元数据真源：版本、`outputs:`、模式（`modes:`）、三类正交依赖（`build_dependencies` / `consume_dependencies` / `runtime_dependencies`）、延迟宿主契约（`runtime_contracts:`）、特性（`features:`）、条件谓词（`when:` / `host_when:`）、提供能力（`provides:`）、最小权限（`permissions:`）、真实软件示例功能说明（`examples:` 或 `no_example_reason:`） |
 | `build.lua` | 所有端口（必填） | 实现 `resolve_inputs(ctx)`、`build(ctx)` 与 `formal_install(ctx)`，定义如何获取、构建、投影并支持零副作用形式化验证 |
 | `use.lua` | 库 / 工具 / 数据 / 系统边界端口 | 主动实现双契约 `consume(ctx, env, manifest)`（开发消费）与 `activate(ctx, env, manifest)`（运行激活），二者独立权限、绝不共享可变 `env` 表 |
 | `plugin.lua` | `plugins/*` 能力插件 | 实现 `init(scope, manifest)`（暴露 `api`/`services`/`hooks`/`commands`/`abi_axes`/`formal_env_policy`）与深度行为模拟验证 `formal_verify(vctx)` |
@@ -190,23 +196,36 @@ features:
 
 ---
 
-## 4. 活跃功能点原子化家族（以 `ports/curl` 为尺度）
+## 4. 功能点原子化尺度与第三方库唯一归属铁律（强制规范见 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md)）
 
-所有活跃软件家族均直接参照 `ports/curl`（如 `ports/curl/rand`、`ports/curl/parsedate`、`ports/curl/cookie`）的**内聚功能点尺度**拆分为独立原子子包（不教条执着于绝对文件数，严禁编号假桶 `*-1`/`*-2`、`*-misc` 垃圾桶、vendored 第三方副本及上游顶层 `./configure` / 根级 `CMakeLists.txt`），且 `.lua` 中**零静态值硬编码**，全部统一产出 `VERSION`/`SOVERSION`、纯相对 `$ORIGIN`/`@loader_path` RPATH、带防重入守卫的纯相对 `*Config.cmake`（含 `IMPORTED_SONAME`）与 `${pcfiledir}/../..` `.pc` 文件：
+> [!IMPORTANT]
+> **全仓唯一原子化尺度（写死规范，详见 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md)）**：
+> 1. **代码行级功能归属公理（严禁按模块、严禁按文件名！）**：具体原子化的标准**必须以每一行库的具体代码实现的功能为准**，绝对不能以“上游模块/目录”为单位，也绝对不能以“文件名称”作为标准！既不能把多个独立功能糊成粗桶（如 `zstd` 把 `hist`/`fse-compress`/`fse-decompress`/`huf-compress` 糊成 `entropy`，或把 `huf-decompress`/`ddict`/`decompress-block`/`decompress-frame` 糊成 `decompress`，或 `bzip2` 把 `blocksort`+`huffman` 糊成 `huffman`），也不能看到单个大文件（如 `xxhash.c`、`patchelf.cc`、`zstd_compress.c`、`bzlib.c`）内含多个独立功能就因“它是同一个文件”而不做源码级 Patch 拆解！
+> 2. **第三方库严格单一归属、绝不乱放**：
+>    - 不属于本 Port 的第三方库（如 `xxhash`、`libb2`、`libdivsufsort`、`zlib`、`zstd`、`openssl`、`grpc`、`cpp-httplib`）**只能放在其唯一归属的顶级 `ports/<pkg>--<owner>`**，严禁在消费方 Port 内编译 vendored 副本或设立越权包装子包；
+>    - 第三方依赖边**只能挂在代码行中真正 `#include`/调用它的精确功能原子上**（例如 `zstd/hist` 绝不能乱挂 `xxhash`，`curl/vtls-openssl` 与 `curl/vtls-mbedtls` 各自独立挂载各自 TLS 依赖，L0 `config`/`headers` 零可选第三方依赖）。
+> 3. **100% 真实源码覆盖守恒 + 真机 `gcpkg install` 编译链接实证**：禁止抽样丢弃源码、禁止拷贝未渲染 `.h.in`、禁止无 `when:` 混编多架构汇编；所有 `.lua` 零静态值硬编码；所有薄组装库统一产出 `VERSION`/`SOVERSION`、纯相对 `$ORIGIN`/`@loader_path` RPATH、带防重入守卫的纯相对 `*Config.cmake`（含 `IMPORTED_SONAME`）与 `${pcfiledir}/../..` `.pc` 文件，且必须经真机 `gcpkg install` 实编 + 真实 API/CLI 断言通过方可视为达标。
 
-| 活跃家族 | 当前版本 | 原子端口数 | 核心模式与覆盖特性 |
-| --- | --- | :---: | --- |
-| **`ports/llvm-project/`** | `23.1.7` | **141** | `external`、`binary`、官方声明式 **`apt-llvm`**（`https://apt.llvm.org/`，受 `allow_host_install` 与边界 79 保护）、`source`（85 节点无环 DAG，含 L0 `llvm/config` + `clang/config`、分层 TableGen、`llvm/*`/`clang/*`/`lld/*`/`compiler-rt/*`/`libcxx` 等）及 10 个 OS 渠道 |
-| **`ports/7zip--ip7zip/`** | `26.06` | **83** | 100% 源码覆盖守恒（320/320 POSIX `7zz` 源文件，0 重复、0 vendored `Blake2s.c`/`Xxh64.c` 经声明式 Patch 解耦），支持 `external` / `binary` / `source` 与 OS 渠道 |
-| **`ports/gcc--gnu/`** | `16.2.0` | **58** | 按真实编译器前端/中间层/后端/运行库（`libgcc`/`libstdc++`/`libgomp`/`libgfortran` 等）拆分，支持 `external`、`source` 与多 OS 渠道 |
-| **`ports/winsdk--microsoft/`** | `10.0.28000.3231` | **56** | 完整覆盖 UCRT / UM / Shared / WinRT / DirectX / 签名与调试工具功能点，支持非外部 **`binary`（NuGet Store 布局）**、`winget`、`choco` 与 `external` 多安装方式 |
-| **`ports/zig--ziglang/`** | `0.17.1` | **52** | 覆盖编译器核心、`std-*` 标准库功能点与 `compiler-rt`/`ubsan-rt`/`musl`/`mingw` 交叉运行库，支持 `external`、`binary`、`source` 与 OS 渠道 |
-| **`ports/tar--gnu/`** | `1.35` | **51** | 覆盖归档格式、压缩过滤器、`gnulib` 功能点与 CLI，支持 `external`、`source` 与多 OS 渠道 |
-| **`ports/msvc--microsoft/`** | `19.44.35230` (VS `17.14.46`) | **49** | 覆盖 `cl`/`link`/`lib`/STL/VCRuntime/ATLMFC/AddressSanitizer 等功能点，支持非外部 **`binary`（Store 布局）**、`winget`、`choco` 与 `external` 多安装方式 |
-| **`ports/curl/`** | `8.13.0` | **48** | **全仓功能点原子化权威标杆**（`rand`/`parsedate`/`cookie`/`vauth-*`/`proto-*`/`vtls`/`libcurl`/`cli`），支持 `source`、`external`、`apt` 等模式 |
-| **`ports/pkgconf/`** | `2.4.3` | **20** | 覆盖 `libpkgconf` 各功能点原子与 `cli`，支持经 `plugins/systems/cc` 直接无 CMake 编译 |
+### 当前活跃 `ports/` 家族原子化整改状态（实事求是追踪）
 
-> 其余 C/C++ 应用与系统库生态将随插件验证进度按 `ports/curl` 同一真实上游源码分析标准逐家族清洁重建（随时运行 `gcpkg ports --ports ./plugins:./sys-ports:./ports` 查看当前仓库实时端口目录）。
+| 活跃家族 | 当前版本 | 当前状态 | 整改方向（严格对齐 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md)） |
+| --- | --- | --- | --- |
+| **`ports/pkgconf/`** | `2.3.0` | **最接近达标（需补 `bomtool` + 实编复检）** | `libpkgconf/*.c` 已做到 1 功能点 = 1 原子，补齐 `cli/bomtool` 并通过真机编译 API 验收 |
+| **`ports/xxhash--cyan4973/`** | `0.8.4` | **算法级拆分成型（待实编与 Patch 锚点验收）** | 核验单文件 Patch 拆解 `xxh32`/`xxh64`/`xxh3`/`x86dispatch` 实机编译与最小原子消费 |
+| **`ports/libb2--blake2/`** | `0.98.1` | **算法级拆分成型（待实编验收）** | 核验 `blake2s`/`blake2b`/`blake2sp`/`blake2bp` 实机编译与 API 断言 |
+| **`ports/zstd--facebook/`** | `1.5.7` | **不合格（待彻底重拆）** | 彻底打散 `entropy`/`decompress`/`compress-core`/`common`/`dictbuilder`/`legacy-*`/`cli-*`，拆出 `hist`、`ddict`、`huf-decompress`（含 `when: x86_64` 汇编）等全量单功能点原子，剥离 vendored `xxhash.c` 与独立三方 `divsufsort` |
+| **`ports/zlib--madler/`** | `1.3.1` | **不合格（待彻底重拆）** | 拆散 `deflate`/`inflate`/`gzio` 合桶为全量 15 个单功能点原子 + `libz` 并实编验收 |
+| **`ports/bzip2--sourceware/`** | `1.0.8` | **不合格（待彻底重拆）** | 拆开 `blocksort`/`huffman` 与 `crctable`/`randtable`，补 `bzip2recover` 并实编验收 |
+| **`ports/attr--savannah/`** | `2.5.2` | **不合格（待彻底重拆）** | 补 L0 `config`、拆散 `copy`、补全 `libmisc/*` 与 `attr`/`getfattr`/`setfattr` CLI 并实编验收 |
+| **`ports/libxml2--gnome/`** | `2.14.5` | **不合格（待彻底重拆）** | 补 L0 `config`（渲染 `config.h`/`xmlversion.h`），拆散 `schemas`/`xpath`/`containers`/`parser`/`tree-save`/`encoding-io` 并补 `xmllint`/`xmlcatalog` |
+| **`ports/curl/`** | `8.13.0` | **相对较好但仍未完全合格（待深化整改）** | 拆散 `containers`/`proto-http`/`proto-rtsp`/`cfilters`/`vauth-basic`/`proxy`/`vdns`/`vtls`（各 TLS 后端独立原子）/`cli`，并将 `_common.lua` 静态表外置 `atoms.yaml` |
+| **`ports/ninja--ninja-build/`** | `1.12.1` | **部分合桶（待细化）** | 拆开 `build-engine`/`depfile-parser`/`deps-log`/`util`/`metrics`/`line-printer`/`lexer`/`state`/`dyndep` |
+| **`ports/7zip--ip7zip/`** | `26.06` | **部分合桶（待细化）** | 拆开 `archive-arj-lzh`/`archive-bin-enc` 等多格式合桶，保持零 vendored `Blake2s`/`Xxh64` |
+| **`ports/tar--gnu/`** | `1.35` | **部分合桶（待细化）** | 拆开 `gnulib-safer-io`/`gnulib-parse-datetime`/`gnulib-progname` 等多职责 gnulib 桶 |
+| **`ports/patchelf--nixos/`** | `0.18.0` | **单体（待源码审计拆分）** | 审计 `src/patchelf.cc` 真实结构并按功能点判定是否需 Patch 解耦 |
+| **`ports/llvm-project/`、`gcc--gnu/`、`zig--ziglang/`、`msvc--microsoft/`、`winsdk--microsoft/`** | — | **粗粒度/待源码驱动重建** | 须逐一拉取锁定版本上游源码做全量 `#include`/符号分析后按单功能点尺度逐步重建并真机编译验收 |
+
+> 随时运行 `gcpkg ports --ports ./plugins:./sys-ports:./ports` 查看当前仓库实时端口目录。
 
 ---
 
@@ -254,19 +273,9 @@ gcpkg run my-app
 
 ---
 
-## 6. 活跃核心工具与基础 Port 索引
+## 6. 实时目录查询与验证命令
 
-| 端口 | 版本 | 家族规模 | 说明 |
-| --- | --- | :---: | --- |
-| `ports/llvm-project` | `23.1.7` | 141 端口 | Clang / LLD / LLVM / MLIR / libc++ / compiler-rt，含官方声明式 `apt-llvm`（`https://apt.llvm.org/`） |
-| `ports/7zip--ip7zip` | `26.06` | 83 端口 | 7-Zip 全功能点原子化家族（0 vendored `Blake2s`/`Xxh64`） |
-| `ports/gcc--gnu` | `16.2.0` | 58 端口 | GNU 编译器套件与 `libstdc++`/`libgcc`/`libgomp` 功能点家族 |
-| `ports/winsdk--microsoft` | `10.0.28000.3231` | 56 端口 | Windows SDK（支持非外部 `binary` NuGet Store + `winget` + `choco` + `external`） |
-| `ports/zig--ziglang` | `0.17.1` | 52 端口 | Zig 编译器与交叉标准库/运行库功能点家族 |
-| `ports/tar--gnu` | `1.35` | 51 端口 | GNU Tar 与 `gnulib` 归档功能点家族 |
-| `ports/msvc--microsoft` | `19.44.35230` | 49 端口 | MSVC 工具链与 STL/VCRuntime（支持非外部 `binary` Store + `winget` + `choco` + `external`） |
-| `ports/curl` | `8.13.0` | 48 端口 | **权威功能点原子化标杆**（`rand`/`parsedate`/`cookie`/`vtls`/`libcurl`/`cli`） |
-| `ports/pkgconf` | `2.4.3` | 20 端口 | 轻量纯 C `pkg-config` 替代实现（无 CMake 自举底座） |
-| `sys-ports/*-cli` | — | 10 端口 | 10 个 OS 包管理器 CLI 薄封装（`apt`/`dnf`/`pacman`/`apk`/`zypper`/`pkg`/`brew`/`winget`/`scoop`/`choco`） |
-
-> 查看当前仓库完整实时清单请运行：`gcpkg ports --ports ./plugins:./sys-ports:./ports`；对任一家族执行零副作用全分支验证请运行：`gcpkg install --formal-test --all-modes --require-formal-hook --fault-matrix --ports ./plugins:./sys-ports:./ports <port>`。
+- 查看当前仓库全部活跃端口清单：`gcpkg ports --ports ./plugins:./sys-ports:./ports`
+- 查阅原子化尺度与第三方归属完整规则：[ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md)
+- 执行真机安装编译验收（严守双目录铁律，使用 `gcpkgtest`）：`gcpkg install --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/<suite> --ports ./plugins:./sys-ports:./ports <port>`
+- 执行零副作用全分支形式化验证：`gcpkg install --formal-test --all-modes --require-formal-hook --fault-matrix --ports ./plugins:./sys-ports:./ports <port>`

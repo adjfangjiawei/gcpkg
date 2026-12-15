@@ -25,6 +25,7 @@ deps:
   external_channel: "plugins/channels/external"
   headers: "ports/xxhash--cyan4973/headers"
   libxxhash: "ports/xxhash--cyan4973/libxxhash"
+  primary_lib: "ports/xxhash--cyan4973/libxxhash"
 
 headers:
   files: ["xxhash.h", "xxh3.h", "xxh_x86dispatch.h"]
@@ -124,6 +125,8 @@ cli:
   cli_subdir: "cli"
   source_pattern: "%.c$"
   aliases: ["xxh32sum", "xxh64sum", "xxh128sum", "xxh3sum"]
+  link_deps:
+    - { id: "ports/xxhash--cyan4973/libxxhash", lib: "xxhash" }
   virtual_host_bin: "/__gcpkg_sim__/bin/xxhsum"
 
 umbrella:

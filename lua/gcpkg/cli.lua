@@ -38,6 +38,7 @@ local function print_help(st)
     print("  uninstall <port>...     Cleanly remove port(s) & slot artifacts (--safe/--cascade/--autoremove/--all/--purge-host/--dry-run)")
     print("  audit [all|bins|dirs|perms|safety]  Full Store audit: managed commands (store vs system), typed dirs, permissions table, safety")
     print("  search <query>...       Fuzzy search ports across local roots & configured registries")
+    print("  examples [query]...     Search declared real-software examples by functionality/tags (--tag/--port/--root/--missing/--json)")
     print("  list [query]            List installed ports (supports --mode/--profile/--scope/--orphans/--broken)")
     print("  artifacts [port...]     List ALL coexisting artifacts across one or more --store(s) with full settings")
     print("  info <port|key>         Show complete artifact metadata, dependency graph (--tree/--full), and files (--files)")
@@ -62,7 +63,7 @@ local function print_help(st)
     print("")
     print("Universal formal verification flag (works on ANY command: install, run, uninstall, gc, verify, <plugin-cmd>, ...):")
     print("  --formal-test           Run command with zero real side effects under kernel Seccomp-BPF/JobObject guard")
-    print("                          (supports --env/--if/--target/--matrix/--preset/--fault/--fault-matrix/--all-modes/--all-features/--discover-all/--sim-remote/--require-formal-hook/--json)")
+    print("                          (supports --env/--if/--target/--matrix/--preset/--fault/--fault-matrix/--all-modes/--all-features/--discover-all/--sim-remote/--remote-matrix/--require-formal-hook/--json)")
 
     if st then
         local scope = bus.load_installed(st)
@@ -129,6 +130,9 @@ local function parse_args(argv)
         strict_purge_host = false,
         installed_only = false,
         root = nil,
+        tag = nil,
+        port_filter = nil,
+        missing = false,
         limit = nil,
         json = false,
         frozen = false,
@@ -154,6 +158,7 @@ local function parse_args(argv)
         faults = {},
         fault_matrix = false,
         sim_remotes = {},
+        remote_matrix = false,
         fail_fast = false,
         formal_test = false,
         run_formal_argv = nil,
@@ -339,6 +344,8 @@ local function parse_args(argv)
             i = i + 1; if argv[i] then opts.sim_remotes[#opts.sim_remotes + 1] = argv[i] end
         elseif util.startswith(a, "--sim-remote=") then
             opts.sim_remotes[#opts.sim_remotes + 1] = a:sub(14)
+        elseif a == "--remote-matrix" then
+            opts.remote_matrix = true
         elseif a == "--fail-fast" then
             opts.fail_fast = true
         elseif a == "--formal-test" then
@@ -431,6 +438,16 @@ local function parse_args(argv)
             i = i + 1; opts.root = argv[i]
         elseif util.startswith(a, "--root=") then
             opts.root = a:sub(8)
+        elseif a == "--tag" then
+            i = i + 1; opts.tag = argv[i]
+        elseif util.startswith(a, "--tag=") then
+            opts.tag = a:sub(7)
+        elseif a == "--port" then
+            i = i + 1; opts.port_filter = argv[i]
+        elseif util.startswith(a, "--port=") then
+            opts.port_filter = a:sub(8)
+        elseif a == "--missing" then
+            opts.missing = true
         elseif a == "--limit" or a == "-n" then
             i = i + 1; opts.limit = tonumber(argv[i])
         elseif util.startswith(a, "--limit=") then
@@ -503,6 +520,8 @@ local function parse_args(argv)
                     j = j + 1; if rawAfterCmd[j] then opts.sim_remotes[#opts.sim_remotes + 1] = rawAfterCmd[j] end
                 elseif util.startswith(a, "--sim-remote=") then
                     opts.sim_remotes[#opts.sim_remotes + 1] = a:sub(14)
+                elseif a == "--remote-matrix" then
+                    opts.remote_matrix = true
                 elseif a == "--require-formal-hook" then
                     opts.require_formal_hook = true
                 elseif a == "--all-modes" or a == "--all-branches" then
@@ -540,7 +559,7 @@ local function resolve_profile_facts(st, targetSpec, preloadedManifests)
     local hostFacts = {
         os = sys.os(),
         arch = sys.arch(),
-        posix = (sys.os() ~= "windows"),
+        posix = safety.is_posix_os(sys.os()),
     }
     local uname = sys.uname() or {}
     if uname.page_size then hostFacts.page_size = uname.page_size end
@@ -580,7 +599,7 @@ local function resolve_profile_facts(st, targetSpec, preloadedManifests)
             if tOs and tArch then
                 targetFacts.os = tOs
                 targetFacts.arch = tArch
-                targetFacts.posix = (tOs ~= "windows")
+                targetFacts.posix = safety.is_posix_os(tOs)
             end
             targetProfileId = targetSpec
         end
@@ -628,6 +647,9 @@ local function open_store_or_remote(opts, createLocal)
     if st and sys and type(sys.fs_gate_set_enforced) == "function" then
         sys.fs_gate_set_enforced(true)
     end
+    if st then
+        pcall(safety.load_policies_from_roots, port.resolve_roots({ ports = opts.ports, store = st }), st)
+    end
     return st, nil, parsed, st
 end
 
@@ -635,6 +657,7 @@ function M.main(argv)
     local cmd, opts, rest, rawAfterCmd = parse_args(argv or {})
     if opts.verbose then sys.set_verbose(true) end
     if opts.json then log.set_json_mode(true) end
+    pcall(safety.load_policies_from_roots, opts.ports or {}, nil)
     -- Real-time live step/phase + process-tree CPU telemetry monitor:
     -- Enabled by `--trace`, `GCPKG_TRACE=1`, or automatically on long-running store ops (unless `--json`/`--no-trace`).
     local envTrace = sys.getenv and sys.getenv("GCPKG_TRACE") or nil
@@ -720,9 +743,12 @@ function M.main(argv)
     -- Irreversibly locks C++20 Seccomp-BPF/JobObject zero-side-effect guard BEFORE executing!
     if opts.formal_test then
         if sys.lock_formal_mode then sys.lock_formal_mode() end
+        local parsedFormalStore = (opts.store and opts.store ~= "") and store.parse_spec(opts.store) or nil
+        local remoteStoreSpec = (parsedFormalStore and parsedFormalStore.kind == "remote") and parsedFormalStore or nil
         local okSt, st = pcall(function() return open_store_or_remote(opts, false) end)
         if not okSt then st = nil end
         local roots = port.resolve_roots({ ports = opts.ports, store = st })
+        safety.load_policies_from_roots(roots, st)
         local idx = graph.build_index(roots, {
             store = st,
             offline = true,
@@ -760,6 +786,8 @@ function M.main(argv)
             faults = opts.faults,
             fault_matrix = opts.fault_matrix,
             sim_remotes = opts.sim_remotes,
+            remote_matrix = opts.remote_matrix,
+            remote_store_spec = remoteStoreSpec,
             fail_fast = opts.fail_fast,
             force = opts.force,
             cascade = opts.cascade,
@@ -1108,6 +1136,47 @@ function M.main(argv)
         return "E_PORT_NOT_FOUND: '" .. tostring(rawTarget) .. "' not found"
     end
 
+    -- `examples`: query declared port examples by functionality, tags, port prefix, or audit `--missing`
+    if cmd == "examples" then
+        local queryStr = util.trim(table.concat(rest, " "))
+        local okSt, stOpt = pcall(function() return open_store_or_remote(opts, false) end)
+        local roots = port.resolve_roots({ ports = opts.ports, store = okSt and stOpt or nil })
+        local idx = graph.build_index(roots, {
+            store = okSt and stOpt or nil,
+            offline = opts.offline,
+            allow_insecure_registry = opts.allow_insecure_registry,
+        })
+        local hits = graph.search_examples(idx, queryStr, {
+            root = opts.root,
+            port = opts.port_filter,
+            tag = opts.tag,
+            missing = opts.missing == true,
+            limit = opts.limit,
+            store = okSt and stOpt or nil,
+            offline = opts.offline,
+            allow_insecure_registry = opts.allow_insecure_registry,
+        })
+        if opts.json then
+            print(json.encode(hits, true))
+        elseif opts.missing then
+            for _, h in ipairs(hits) do
+                print(string.format("%-44s %s", tostring(h.port_id), tostring(h.description or "")))
+            end
+            print(string.format("(%d port(s) without examples or no_example_reason)", #hits))
+        else
+            for _, h in ipairs(hits) do
+                local tagStr = (#(h.tags or {}) > 0) and (" [" .. table.concat(h.tags, ", ") .. "]") or ""
+                local usesStr = (#(h.uses or {}) > 0) and (" (uses: " .. table.concat(h.uses, ", ") .. ")") or ""
+                local titleStr = (h.title and h.title ~= "") and (" — " .. h.title) or ""
+                print(string.format("%s :: %s%s%s", h.port_id, h.id, titleStr, tagStr))
+                print(string.format("    path: %s%s", tostring(h.full_path or h.path), usesStr))
+                print(string.format("    func: %s", tostring(h.description or "")))
+            end
+            print(string.format("(%d example(s))", #hits))
+        end
+        return 0
+    end
+
     -- `search` & `ports`: fuzzy search or list discovered ports across configured roots
     if cmd == "search" or cmd == "ports" then
         local queryStr = util.trim(table.concat(rest, " "))
@@ -1240,6 +1309,7 @@ function M.main(argv)
         local st = open_store_or_remote(opts, false)
         local preloadedM = st and store.all_manifests(st) or nil
         local roots = port.resolve_roots({ ports = opts.ports, store = st })
+        safety.load_policies_from_roots(roots, st)
         local idx = graph.build_index(roots, {
             store = st,
             offline = opts.offline,
@@ -1420,6 +1490,12 @@ function M.main(argv)
     local st, remoteProv, parsedStore, ctrlStore = open_store_or_remote(opts, needsWrite)
 
     if remoteProv then
+        if opts.safe then
+            safety.configure({ safe = true, store_root = ctrlStore and ctrlStore.root or nil })
+        end
+        safety.guard_remote_op(cmd, parsedStore, {
+            allow_rpc_root = (parsedStore.scheme == "ws" or parsedStore.scheme == "wss"),
+        })
         if type(remoteProv.dispatch_cli) == "function" then
             return remoteProv.dispatch_cli(cmd, parsedStore, opts, rest, ctrlStore) or 0
         end
@@ -1930,11 +2006,7 @@ function M.main(argv)
         local storePolicy = config.read_policy(st) or {}
         local cwdAbs = util.abs(fs.cwd())
         local function is_under(p, root)
-            if not p or not root or root == "" then return false end
-            local np = p:gsub("\\", "/"):gsub("/+$", "")
-            local nr = root:gsub("\\", "/"):gsub("/+$", "")
-            if sys.os() == "windows" then np = np:lower(); nr = nr:lower() end
-            return np == nr or util.startswith(np, nr .. "/")
+            return util.is_within(p, root)
         end
         local extraWriteRoots = {}
         local cliCtx = {
@@ -1958,15 +2030,10 @@ function M.main(argv)
                 local absDir = util.abs(dir)
                 local sb = require("gcpkg.sandbox")
                 if sb.is_forbidden_host_dir(absDir) then
-                    error("E_FORBIDDEN_HOST_DIR: refusing allow_write_root on permanently banned host directory: " .. absDir)
+                    error("E_FORBIDDEN_HOST_DIR: refusing allow_write_root on permanently forbidden host directory: " .. absDir)
                 end
-                local norm = absDir:gsub("\\", "/"):gsub("/+$", "")
-                local low = norm:lower()
-                for _, bad in ipairs({ "", "/", "/etc", "/usr", "/bin", "/sbin", "/lib", "/boot", "/dev", "/proc", "/sys",
-                                       "c:", "c:/windows", "c:/program files", "c:/program files (x86)", "c:/programdata" }) do
-                    if low == bad or (bad ~= "" and bad ~= "/" and bad ~= "c:" and util.startswith(low, bad .. "/")) then
-                        error("E_SANDBOX_VIOLATION: refusing allow_write_root on protected system path: " .. absDir)
-                    end
+                if safety.is_protected_system_path(absDir) then
+                    error("E_SANDBOX_VIOLATION: refusing allow_write_root on protected system path: " .. absDir)
                 end
                 local allowed = is_under(absDir, cwdAbs) or is_under(absDir, st.root)
                 if not allowed and type(storePolicy.allowed_write_roots) == "table" then

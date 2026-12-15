@@ -9,10 +9,55 @@ shared_ext: ".dylib"
 static_ext: ".a"
 exe_ext: ""
 path_sep: ":"
+lib_path_var: "DYLD_LIBRARY_PATH"
+executable_extensions: []
 rpath_style: "loader_path"
 default_interp: "/usr/lib/dyld"
 default_page_size: 16384
 cmake_system: "Darwin"
+safety_policy:
+  forbidden_host_dirs:
+    - "/tmp"
+    - "/var/tmp"
+  protected_exact:
+    - "/system"
+    - "/library"
+    - "/applications"
+    - "/usr"
+    - "/etc"
+    - "/bin"
+    - "/sbin"
+    - "/var"
+    - "/opt"
+  protected_subtrees:
+    - "/system"
+    - "/usr"
+    - "/etc"
+    - "/bin"
+    - "/sbin"
+  host_system_prefixes:
+    - "/system"
+    - "/library"
+    - "/applications"
+    - "/usr"
+    - "/etc"
+    - "/bin"
+    - "/sbin"
+    - "/opt"
+    - "/var"
+  conventional_system_dirs:
+    - "/system/library"
+    - "/library"
+    - "/applications"
+    - "/usr"
+    - "/opt"
+    - "/etc"
+  host_mutators:
+    - "brew"
+    - "port"
+    - "launchctl"
+    - "sudo"
+    - "su"
 formal_verify:
   valid_macros: { __APPLE__: "1", __MACH__: "1" }
   invalid_macros: { __linux__: "1" }

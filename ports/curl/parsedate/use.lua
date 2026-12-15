@@ -3,8 +3,10 @@ local util = require("gcpkg.util")
 return {
     consume = function(ctx, env, m)
         if not m or not m.prefix then return end
-        local incDir = (type(m.includes) == "table" and m.includes[1]) or util.join(m.prefix, "include")
-        util.prepend(env, "CPATH", incDir)
+        local incs = (type(m.includes) == "table" and #m.includes > 0) and m.includes or { util.join(m.prefix, "include") }
+        for _, incDir in ipairs(incs) do
+            util.prepend(env, "CPATH", incDir)
+        end
         local libDir = (type(m.libdirs) == "table" and m.libdirs[1]) or util.join(m.prefix, "lib")
         util.prepend(env, "LIBRARY_PATH", libDir)
         util.prepend(env, "CMAKE_PREFIX_PATH", m.prefix)

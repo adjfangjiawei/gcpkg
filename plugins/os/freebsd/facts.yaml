@@ -9,10 +9,67 @@ shared_ext: ".so"
 static_ext: ".a"
 exe_ext: ""
 path_sep: ":"
+lib_path_var: "LD_LIBRARY_PATH"
+executable_extensions: []
 rpath_style: "origin_elf"
 default_interp: "/libexec/ld-elf.so.1"
 default_page_size: 4096
 cmake_system: "FreeBSD"
+safety_policy:
+  forbidden_host_dirs:
+    - "/tmp"
+    - "/var/tmp"
+  protected_exact:
+    - "/etc"
+    - "/usr"
+    - "/bin"
+    - "/sbin"
+    - "/lib"
+    - "/libexec"
+    - "/boot"
+    - "/dev"
+    - "/var"
+    - "/opt"
+    - "/root"
+  protected_subtrees:
+    - "/etc"
+    - "/usr"
+    - "/bin"
+    - "/sbin"
+    - "/lib"
+    - "/libexec"
+    - "/boot"
+    - "/dev"
+    - "/root"
+  host_system_prefixes:
+    - "/usr"
+    - "/etc"
+    - "/bin"
+    - "/sbin"
+    - "/lib"
+    - "/libexec"
+    - "/opt"
+    - "/var"
+    - "/boot"
+    - "/dev"
+  conventional_system_dirs:
+    - "/usr"
+    - "/opt"
+    - "/lib"
+    - "/libexec"
+    - "/bin"
+    - "/sbin"
+    - "/etc"
+    - "/var/lib"
+    - "/var/cache"
+  forbidden_read_exact:
+    - "/etc/master.passwd"
+  host_mutators:
+    - "pkg"
+    - "doas"
+    - "sudo"
+    - "su"
+    - "service"
 formal_verify:
   valid_macros: { __FreeBSD__: "14" }
   invalid_macros: { __linux__: "1" }

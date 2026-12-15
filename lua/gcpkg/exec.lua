@@ -124,10 +124,13 @@ function M.register_manifest_executables(m)
             if type(m.prefix) == "string" and m.prefix ~= "" and type(bName) == "string" and bName ~= "" then
                 local wrap = util.join(m.prefix, "bin", bName)
                 if fs.isfile(wrap) then add_file(wrap) end
-                if util.path_sep() == ";" then
-                    local stem = bName:gsub("%.exe$", ""):gsub("%.cmd$", ""):gsub("%.bat$", "")
-                    local wrapCmd = util.join(m.prefix, "bin", stem .. ".cmd")
-                    if fs.isfile(wrapCmd) then add_file(wrapCmd) end
+                local exts = safety.get_executable_extensions(sys and sys.os and sys.os())
+                if #exts > 0 then
+                    local stem = safety.strip_executable_extension(bName)
+                    for _, ext in ipairs(exts) do
+                        local wrapExt = util.join(m.prefix, "bin", stem .. ext)
+                        if fs.isfile(wrapExt) then add_file(wrapExt) end
+                    end
                 end
             end
         end
@@ -196,8 +199,10 @@ local function resolve_in_path(prog, pathEnv, opts)
     if not pathEnv or pathEnv == "" then
         return ""
     end
-    local isWin = (util.path_sep() == ";")
-    local suffixes = isWin and { "", ".exe", ".cmd", ".bat" } or { "" }
+    local suffixes = { "" }
+    for _, ext in ipairs(safety.get_executable_extensions(sys and sys.os and sys.os())) do
+        suffixes[#suffixes + 1] = ext
+    end
     for _, dir in ipairs(util.split_path_list(pathEnv)) do
         for _, ext in ipairs(suffixes) do
             local cand = util.join(dir, prog .. ext)

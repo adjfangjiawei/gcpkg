@@ -15,144 +15,27 @@ local sys = gcpkg.sys
 
 local M = {}
 
--- Permanently banned host directories: NEVER accessible by gcpkg and NEVER requestable
--- by any port or plugin (even channels or store policy!).
-local FORBIDDEN_UNREQUESTABLE_DIRS = {
-    "/tmp",
-    "/var/tmp",
-    "/root/.cache",
-}
-
--- Conventional system installation & OS metadata directories: the ONLY external directories
--- outside `--store` that a port or plugin is permitted to request in `permissions.fs_read`/`fs_write`.
-local CONVENTIONAL_SYSTEM_INSTALL_DIRS = {
-    "/usr",
-    "/opt",
-    "/lib",
-    "/lib64",
-    "/libexec",
-    "/bin",
-    "/sbin",
-    "/etc",
-    "/var/lib",
-    "/var/cache",
-    "/proc",
-    "/sys",
-    "/system",
-    "/vendor",
-    "/system/library",
-    "/library",
-    "/applications",
-    "c:/program files",
-    "c:/program files (x86)",
-    "c:/windows",
-    "c:/programdata",
-}
-M.CONVENTIONAL_SYSTEM_INSTALL_DIRS = CONVENTIONAL_SYSTEM_INSTALL_DIRS
-
+-- Declarative OS host-directory rules live strictly in OS/policy YAML (`gcpkg.safety`),
+-- ZERO hardcoded OS directories in the microkernel (Red Line 1).
 local _hostDirWarned = {}
 local _hostDirAccessLog = {}
 local _registeredFsGateRead = {}
 local _registeredFsGateWrite = {}
 
-local function norm_path_lexical(p)
-    if type(p) ~= "string" or p == "" then return "" end
-    local s = p:gsub("\\", "/"):gsub("/+", "/")
-    local isAbs = (s:sub(1, 1) == "/")
-    local drive = s:match("^([A-Za-z]:)/")
-    local segs = {}
-    local rest = drive and s:sub(4) or (isAbs and s:sub(2) or s)
-    for seg in rest:gmatch("[^/]+") do
-        if seg == ".." then
-            if #segs > 0 then segs[#segs] = nil end
-        elseif seg ~= "." and seg ~= "" then
-            segs[#segs + 1] = seg
-        end
-    end
-    local out
-    if drive then
-        out = drive .. "/" .. table.concat(segs, "/")
-    elseif isAbs then
-        out = "/" .. table.concat(segs, "/")
-    else
-        out = table.concat(segs, "/")
-    end
-    if #out > 1 and out:sub(-1) == "/" and not out:match("^[A-Za-z]:/$") then
-        out = out:sub(1, -2)
-    end
-    return out
-end
-
-local function matches_prefix_list(lowPath, prefixes)
-    for _, pref in ipairs(prefixes) do
-        if lowPath == pref or util.startswith(lowPath, pref .. "/") then
-            return true, pref
-        end
-    end
-    return false, nil
-end
-
 local function is_forbidden_lexical(p)
-    if type(p) ~= "string" or p == "" then return false end
-    local low = norm_path_lexical(p):lower()
-    return matches_prefix_list(low, FORBIDDEN_UNREQUESTABLE_DIRS)
+    return safety.is_forbidden_host_dir_lexical(p)
 end
 
 function M.is_forbidden_host_dir(p)
-    if type(p) ~= "string" or p == "" then return false end
-    if is_forbidden_lexical(p) then
-        return true
-    end
-    -- Also check canonical target if path exists on disk (blocks symlink into /tmp or /root/.cache).
-    if sys and type(sys.realpath) == "function" then
-        local ok, can = pcall(sys.realpath, p)
-        if ok and type(can) == "string" and can ~= "" then
-            if is_forbidden_lexical(can) then
-                return true
-            end
-        end
-    end
-    return false
+    return safety.is_forbidden_host_dir(p)
 end
 
 function M.is_conventional_system_dir(p)
-    if type(p) ~= "string" or p == "" then return false end
-    if M.is_forbidden_host_dir(p) then return false end
-    local norm = norm_path_lexical(p)
-    local low = norm:lower()
-    -- Bare root "/" or "c:/" is NEVER an acceptable permission target!
-    if low == "/" or low == "" or low == "c:" or low == "c:/" then return false end
-    local ok = matches_prefix_list(low, CONVENTIONAL_SYSTEM_INSTALL_DIRS)
-    return ok == true
+    return safety.is_conventional_system_dir(p)
 end
 
 function M.classify_external_dir_risk(action, targetPath, opts)
-    opts = opts or {}
-    local low = norm_path_lexical(tostring(targetPath or "")):lower()
-    if action == "HOST_MUTATE" then
-        return "CRITICAL", "port declares host_mutate=true (may modify host OS packages/files)"
-    end
-    if action == "WRITE" then
-        if low == "/etc" or util.startswith(low, "/etc/")
-           or low == "/usr/bin" or util.startswith(low, "/usr/bin/")
-           or low == "/usr/lib" or util.startswith(low, "/usr/lib/")
-           or low == "/lib" or util.startswith(low, "/lib/")
-           or low == "/lib64" or util.startswith(low, "/lib64/")
-           or low == "/bin" or util.startswith(low, "/bin/")
-           or low == "/sbin" or util.startswith(low, "/sbin/")
-           or util.startswith(low, "c:/windows") then
-            return "CRITICAL", "requests WRITE access to core OS system directory"
-        end
-        return "HIGH", "requests WRITE access to conventional system installation directory outside --store"
-    end
-    if targetPath == "*" then
-        return "MEDIUM", "authorized external channel requests READ discovery across conventional system installation directories"
-    end
-    if low == "/etc/os-release" or util.startswith(low, "/proc/") or low == "/proc"
-       or util.startswith(low, "/sys/") or low == "/sys" then
-        return "LOW", "read-only OS/hardware metadata probe"
-    end
-    return "MEDIUM", "requests READ access to conventional system installation directory outside --store"
+    return safety.classify_external_dir_risk(action, targetPath, opts)
 end
 
 function M.get_host_dir_access_warnings()
@@ -229,10 +112,19 @@ local function get_safe_features()
             normalize_provides = raw.normalize_provides,
             capability_satisfies = raw.capability_satisfies,
             parse_dep_spec = raw.parse_dep_spec,
+            match_manifest = raw.match_manifest,
+            select_matching_manifest = raw.select_matching_manifest,
         }
     end
     return _safeFeaturesCache
 end
+
+-- Read-only safety validator facade for sealed plugins (NEVER exposes configure/state mutation!).
+local SAFE_SAFETY = {
+    validate_remote_store_path = function(p, o) return safety.validate_remote_store_path(p, o) end,
+    is_forbidden_sensitive_path = function(p) return safety.is_forbidden_sensitive_path(p) end,
+    guard_remote_op = function(op, t, d, c) return safety.guard_remote_op(op, t, d, c) end,
+}
 
 local SAFE_MODULES = {
     ["gcpkg.util"] = true,
@@ -399,8 +291,7 @@ function M.synthesize_permissions(requested, storePolicy, userGrant, meta)
             if p ~= "" then
                 if M.is_forbidden_host_dir(p) then
                     error("E_FORBIDDEN_HOST_DIR: port '" .. (ownerId ~= "" and ownerId or "<unknown>")
-                          .. "' attempted to request permanently banned directory '" .. p
-                          .. "' (/tmp, /var/tmp, and /root/.cache can NEVER be accessed or requested)")
+                          .. "' attempted to request permanently forbidden host directory '" .. p .. "'")
                 end
                 if safety.is_forbidden_sensitive_path and safety.is_forbidden_sensitive_path(p) then
                     error("E_UNSAFE_OPERATION_BLOCKED: port '" .. (ownerId ~= "" and ownerId or "<unknown>")
@@ -412,9 +303,7 @@ function M.synthesize_permissions(requested, storePolicy, userGrant, meta)
                               .. "' requested non-system external directory '" .. p
                               .. "' (external directory permissions may ONLY target conventional system installation directories)")
                     end
-                    local low = norm_path_lexical(p):lower()
-                    if action == "WRITE" and (low == "/proc" or util.startswith(low, "/proc/")
-                       or low == "/sys" or util.startswith(low, "/sys/")) then
+                    if action == "WRITE" and safety.is_readonly_pseudo_fs(p) then
                         error("E_PERMISSION_DENIED: port '" .. (ownerId ~= "" and ownerId or "<unknown>")
                               .. "' cannot request WRITE access to read-only kernel pseudo-FS '" .. p .. "'")
                     end
@@ -447,8 +336,9 @@ function M.synthesize_permissions(requested, storePolicy, userGrant, meta)
     if effFsRead == "*" and allowWildcardRead then
         warn_external_dir_access(ownerId, "READ", "*")
         if sys and type(sys.fs_gate_allow_read) == "function" then
-            for _, sysDir in ipairs(CONVENTIONAL_SYSTEM_INSTALL_DIRS) do
-                if (not sysDir:match("^c:") or (sys.os and sys.os() == "windows")) and not _registeredFsGateRead[sysDir] then
+            local isDriveHost = (util.path_sep() == ";")
+            for _, sysDir in ipairs(safety.get_conventional_system_dirs()) do
+                if (not sysDir:match("^%a:") or isDriveHost) and not _registeredFsGateRead[sysDir] then
                     sys.fs_gate_allow_read(sysDir)
                     _registeredFsGateRead[sysDir] = true
                 end
@@ -630,8 +520,7 @@ function M.make_fs_proxy(opts)
 
     local function fail_forbidden(opName, p)
         local msg = "port '" .. ownerId .. "' attempted forbidden " .. opName
-            .. " on permanently banned path '" .. tostring(p)
-            .. "' (/tmp, /var/tmp, and /root/.cache are permanently banned)"
+            .. " on permanently forbidden host directory '" .. tostring(p) .. "'"
         if sys and type(sys.fatal_abort) == "function" then
             sys.fatal_abort("E_FORBIDDEN_HOST_DIR", msg)
         end
@@ -910,6 +799,9 @@ function M.create_env(opts)
         end
         if modName == "gcpkg.features" then
             return get_safe_features()
+        end
+        if modName == "gcpkg.safety" then
+            return SAFE_SAFETY
         end
         if SAFE_MODULES[modName] then
             return require(modName)

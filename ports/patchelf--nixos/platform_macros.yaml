@@ -1,0 +1,42 @@
+schema: 1
+family: ports/patchelf--nixos
+version: "0.18.0"
+version_range: "0.14.0..1.99.99"
+languages: "CXX"
+source:
+  url: "https://github.com/NixOS/patchelf/releases/download/0.18.0/patchelf-0.18.0.tar.gz"
+  sha256: "64de10e4c6b8b8379db7e87f58030f336ea747c0515f381132e810dbf84a86e7"
+  strip: 1
+deps:
+  recipe: "plugins/recipe"
+  c_toolchain: "plugins/toolchain/c-toolchain"
+  cc: "plugins/systems/cc"
+  http_tar: "plugins/acquire/http-tar"
+  external_channel: "plugins/channels/external"
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  libc_by_os:
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    default: "glibc"
+  stdlib_by_os:
+    macos: "libc++"
+    freebsd: "libc++"
+    default: "libstdc++"
+  min_glibc: "2.35"
+artifacts:
+  binaries: ["patchelf"]
+  exe_ext_by_os:
+    windows: ".exe"
+    default: ""
+  formal_exe_marker: "ELF_VIRTUAL_PATCHELF_0_18_0"
+external:
+  virtual_host_bin_dir: "/__gcpkg_sim__/host/patchelf/bin"
+cli:
+  exe_name: "patchelf"
+  languages: "CXX"
+  sources: ["src/patchelf.cc"]
+  include_subdirs: ["src"]
+  defines: ['PACKAGE_STRING="patchelf 0.18.0"']
+  cflags: ["-std=c++17", "-D_FILE_OFFSET_BITS=64"]

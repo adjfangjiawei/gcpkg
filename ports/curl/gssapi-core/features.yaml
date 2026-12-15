@@ -1,0 +1,32 @@
+schema: 2
+port: ports/curl/gssapi-core
+version: 8.13.0
+version_range: 8.0.0..13.99.99
+license: curl
+homepage: https://curl.se
+description: curl POSIX Kerberos 5 / GSS-API core, SPNEGO, SASL KRB5, FTP KRB5 & SOCKS5 GSSAPI (sole krb5 dep)
+abi_surface: c
+compat_ring: 1
+default_mode: source
+no_example_reason: Internal libcurl GSSAPI/Kerberos5 auth backend coupled to struct Curl_easy/FTP/SOCKS.
+modes:
+  source:
+    source:
+      url: https://curl.se/download/curl-8.13.0.tar.gz
+      sha256: c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc
+      strip: 1
+      extract_paths:
+      - '*/lib/curl_gssapi.c'
+      - '*/lib/krb5.c'
+      - '*/lib/socks_gssapi.c'
+      - '*/lib/vauth/krb5_gssapi.c'
+      - '*/lib/vauth/spnego_gssapi.c'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
+    consume_dependencies:
+    - ports/curl/config
+    - ports/krb5--mit
+    runtime_dependencies: []
+features: {}

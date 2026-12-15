@@ -132,6 +132,7 @@ std::vector<std::string> listObservedExecutions();
 //     `--store` (and explicitly approved read/write roots) triggers an immediate uncatchable
 //     C++20 `std::abort()` (`FATAL [E_OUTSIDE_STORE_ACCESS_FORBIDDEN]`).
 bool isForbiddenHostPath(const std::string& rawPath);
+void fsGateAddForbiddenDir(const std::string& path);
 void assertNotForbiddenHostPath(const char* op, const std::string& rawPath);
 void fsGateConfigure(const std::string& storeRoot, const std::vector<std::string>& extraReadRoots = {});
 void fsGateAllowRead(const std::string& path);

@@ -1,0 +1,48 @@
+schema: 2
+port: ports/curl/base64
+version: 8.13.0
+version_range: 8.0.0..13.99.99
+license: curl
+homepage: https://curl.se
+description: curl RFC 4648 Base64 & Base64URL encoder/decoder (dual Curl_*/curlx_* symbols)
+abi_surface: c
+compat_ring: 1
+default_mode: source
+examples:
+- id: jwt-pem-envelope-inspector
+  path: examples/jwt-pem-envelope-inspector
+  title: Zero-Trust RFC 8705 mTLS-Bound JWT, PEM Chain & data: URI Policy Gate
+  description: Evaluates zero-trust auth-pipeline envelopes using standalone curlx_base64_{encode,url_encode,decode}: cross-verifies RFC 8705 mTLS certificate-bound JWT thumbprints (cnf.x5t#S256) against PEM client certs parsed via OpenSSL::Crypto (d2i_X509/EVP_PKEY), checks HS256 signatures via crypto-hmac/crypto-sha256 + libsodium, detects polyglot RFC 2397 data: URIs via libmagic (ports/file--file), and enforces YAML org policies via yaml-cpp, abseil, re2, CLI11, nlohmann::json, {fmt}, and tabulate.
+  tags: [base64, base64url, rfc8705, mtls, jwt, pem, data-uri, zero-trust, security]
+  uses:
+  - ports/curl/crypto-hmac
+  - ports/curl/crypto-sha256
+  - ports/openssl/crypto
+  - ports/file--file
+  - ports/libsodium--jedisct1
+  - ports/yaml-cpp--jbeder
+  - ports/abseil/strings
+  - ports/abseil/time
+  - ports/re2--google
+  - ports/cli11--cliutils
+  - ports/nlohmann-json--nlohmann
+  - ports/fmt--fmtlib/format
+  - ports/tabulate--p-ranav
+  min_loc: 500
+modes:
+  source:
+    source:
+      url: https://curl.se/download/curl-8.13.0.tar.gz
+      sha256: c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc
+      strip: 1
+      extract_paths:
+      - '*/lib/base64.c'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
+    consume_dependencies:
+    - ports/curl/config
+    - ports/curl/runtime-shims
+    runtime_dependencies: []
+features: {}

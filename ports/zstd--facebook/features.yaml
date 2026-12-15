@@ -1,0 +1,77 @@
+schema: 2
+port: ports/zstd--facebook
+version: "1.5.7"
+version_range: "1.5.0..2.99.99"
+license: "BSD-3-Clause OR GPL-2.0-only"
+homepage: "https://github.com/facebook/zstd"
+description: "Zstandard fast real-time compression family umbrella (zero vendored xxhash.c — links ports/xxhash--cyan4973/xxh64)"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zstd--facebook/libzstd[mode=external]"]
+    runtime_dependencies: ["ports/zstd--facebook/libzstd[mode=external]", "ports/zstd--facebook/cli[mode=external]"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zstd--facebook/libzstd[mode=apt]"]
+    runtime_dependencies: ["ports/zstd--facebook/libzstd[mode=apt]", "ports/zstd--facebook/cli[mode=apt]"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zstd--facebook/libzstd[mode=dnf]"]
+    runtime_dependencies: ["ports/zstd--facebook/libzstd[mode=dnf]", "ports/zstd--facebook/cli[mode=dnf]"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zstd--facebook/libzstd[mode=brew]"]
+    runtime_dependencies: ["ports/zstd--facebook/libzstd[mode=brew]", "ports/zstd--facebook/cli[mode=brew]"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zstd--facebook/libzstd[mode=pacman]"]
+    runtime_dependencies: ["ports/zstd--facebook/libzstd[mode=pacman]", "ports/zstd--facebook/cli[mode=pacman]"]
+  source:
+    scope: store
+    portable: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    runtime_dependencies: []
+features:
+  headers:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/headers"]
+    description: "L0 public headers for ports/zstd--facebook"
+  libzstd:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/libzstd"]
+    runtime_dependencies: ["ports/zstd--facebook/libzstd"]
+    description: "Thin-assembled standard zstd library"
+  cli:
+    default: true
+    runtime_dependencies: ["ports/zstd--facebook/cli"]
+    description: "Zstandard command-line compression utility (zstd, unzstd, zstdcat)"
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Prefer static library mode"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Prefer shared library mode"

@@ -1,10 +1,11 @@
 schema: 2
 port: ports/curl/cli
-version: "8.13.0"
-version_range: "7.68.0..13.99.99"
-license: "curl"
-homepage: "https://curl.se"
-description: "Atomic curl CLI executable (strictly src/*.c, links ports/curl/curlx + ports/curl/libcurl with ZERO curlx duplication)"
+version: 8.13.0
+version_range: 7.68.0..13.99.99
+license: curl
+homepage: https://curl.se
+description: Cohesive curl CLI executable (compiles src/*.c once; links shared base64/dynbuf/timeval/strparse/inet-addr/runtime-shims
+  + libcurl with zero duplication)
 abi_surface: tool
 compat_ring: 0
 exports_link_artifacts: false
@@ -14,67 +15,131 @@ modes:
     scope: system
     portable: false
     mutates_host: false
-    build_dependencies: ["plugins/channels/external"]
+    build_dependencies:
+    - plugins/channels/external
     runtime_dependencies: []
     probe:
-      binaries: ["curl"]
-      version_cmd: ["curl", "--version"]
-      version_pattern: "curl ([%d%.]+)"
+      binaries:
+      - curl
+      version_cmd:
+      - curl
+      - --version
+      version_pattern: curl ([%d%.]+)
   apt:
-    when: { os: "linux" }
+    when:
+      os: linux
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt", "plugins/recipe"]
+    build_dependencies:
+    - plugins/channels/apt
+    - plugins/recipe
     runtime_dependencies: []
     channel:
-      provider: "plugins/channels/apt"
-      package: "curl"
+      provider: plugins/channels/apt
+      package: curl
   dnf:
-    when: { os: "linux" }
+    when:
+      os: linux
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf", "plugins/recipe"]
+    build_dependencies:
+    - plugins/channels/dnf
+    - plugins/recipe
     runtime_dependencies: []
     channel:
-      provider: "plugins/channels/dnf"
-      package: "curl"
+      provider: plugins/channels/dnf
+      package: curl
   brew:
-    when: { os: "macos" }
+    when:
+      os: macos
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew", "plugins/recipe"]
+    build_dependencies:
+    - plugins/channels/brew
+    - plugins/recipe
     runtime_dependencies: []
     channel:
-      provider: "plugins/channels/brew"
-      package: "curl"
+      provider: plugins/channels/brew
+      package: curl
   pacman:
-    when: { os: "linux" }
+    when:
+      os: linux
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman", "plugins/recipe"]
+    build_dependencies:
+    - plugins/channels/pacman
+    - plugins/recipe
     runtime_dependencies: []
     channel:
-      provider: "plugins/channels/pacman"
-      package: "curl"
+      provider: plugins/channels/pacman
+      package: curl
   source:
     source:
-      url: "https://curl.se/download/curl-8.13.0.tar.gz"
-      sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
+      url: https://curl.se/download/curl-8.13.0.tar.gz
+      sha256: c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc
       strip: 1
       extract_paths:
-        - "*/src/*"
-        - "*/COPYING"
+      - '*/src/slist_wc.c'
+      - '*/src/terminal.c'
+      - '*/src/tool_bname.c'
+      - '*/src/tool_cb_dbg.c'
+      - '*/src/tool_cb_hdr.c'
+      - '*/src/tool_cb_prg.c'
+      - '*/src/tool_cb_rea.c'
+      - '*/src/tool_cb_see.c'
+      - '*/src/tool_cb_soc.c'
+      - '*/src/tool_cb_wrt.c'
+      - '*/src/tool_cfgable.c'
+      - '*/src/tool_dirhie.c'
+      - '*/src/tool_doswin.c'
+      - '*/src/tool_easysrc.c'
+      - '*/src/tool_filetime.c'
+      - '*/src/tool_findfile.c'
+      - '*/src/tool_formparse.c'
+      - '*/src/tool_getparam.c'
+      - '*/src/tool_getpass.c'
+      - '*/src/tool_help.c'
+      - '*/src/tool_helpers.c'
+      - '*/src/tool_hugehelp.c'
+      - '*/src/tool_ipfs.c'
+      - '*/src/tool_libinfo.c'
+      - '*/src/tool_listhelp.c'
+      - '*/src/tool_main.c'
+      - '*/src/tool_msgs.c'
+      - '*/src/tool_operate.c'
+      - '*/src/tool_operhlp.c'
+      - '*/src/tool_paramhlp.c'
+      - '*/src/tool_parsecfg.c'
+      - '*/src/tool_progress.c'
+      - '*/src/tool_setopt.c'
+      - '*/src/tool_sleep.c'
+      - '*/src/tool_ssls.c'
+      - '*/src/tool_stderr.c'
+      - '*/src/tool_strdup.c'
+      - '*/src/tool_urlglob.c'
+      - '*/src/tool_util.c'
+      - '*/src/tool_writeout.c'
+      - '*/src/tool_writeout_json.c'
+      - '*/src/tool_xattr.c'
+      - '*/src/var.c'
+      - '*/COPYING'
     build_dependencies:
-      - "plugins/acquire/http-tar"
-      - "plugins/toolchain/c-toolchain"
-      - "plugins/recipe"
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
     consume_dependencies:
-      - "ports/curl/config"
-      - "ports/curl/curlx"
+    - ports/curl/config
+    - ports/curl/runtime-shims
+    - ports/curl/base64
+    - ports/curl/dynbuf
+    - ports/curl/mprintf
+    - ports/curl/timeval
+    - ports/curl/strparse
+    - ports/curl/inet-addr
     runtime_dependencies:
-      - "ports/curl/libcurl"
+    - ports/curl/libcurl
 features: {}

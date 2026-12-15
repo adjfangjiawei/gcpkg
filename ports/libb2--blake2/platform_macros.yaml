@@ -21,6 +21,9 @@ deps:
   http_tar: "plugins/acquire/http-tar"
   headers: "ports/libb2--blake2/headers"
   libb2: "ports/libb2--blake2/libb2"
+  primary_lib: "ports/libb2--blake2/libb2"
+
+include_subdirs: ["src"]
 
 headers:
   source_header: "src/blake2.h"

@@ -1,0 +1,7 @@
+schema: 2
+name: tls-cipher-auditor
+version: "1.0.0"
+inherit_global: false
+systems: ["cc"]
+dependencies:
+  - ports/curl/vtls-cipher-suite

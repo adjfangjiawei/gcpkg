@@ -1,0 +1,73 @@
+schema: 2
+port: ports/zlib--madler
+version: "1.3.1"
+version_range: "1.2.11..2.99.99"
+license: "Zlib"
+homepage: "https://zlib.net"
+description: "zlib compression library family umbrella (zero-recompile meta over adler32, crc32, zutil, deflate, inflate, gzio, libz)"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zlib--madler/libz[mode=external]"]
+    runtime_dependencies: ["ports/zlib--madler/libz[mode=external]"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zlib--madler/libz[mode=apt]"]
+    runtime_dependencies: ["ports/zlib--madler/libz[mode=apt]"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zlib--madler/libz[mode=dnf]"]
+    runtime_dependencies: ["ports/zlib--madler/libz[mode=dnf]"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zlib--madler/libz[mode=brew]"]
+    runtime_dependencies: ["ports/zlib--madler/libz[mode=brew]"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zlib--madler/libz[mode=pacman]"]
+    runtime_dependencies: ["ports/zlib--madler/libz[mode=pacman]"]
+  source:
+    scope: store
+    portable: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    runtime_dependencies: []
+features:
+  headers:
+    default: true
+    consume_dependencies: ["ports/zlib--madler/headers"]
+    description: "L0 public headers for ports/zlib--madler"
+  libz:
+    default: true
+    consume_dependencies: ["ports/zlib--madler/libz"]
+    runtime_dependencies: ["ports/zlib--madler/libz"]
+    description: "Thin-assembled standard z library"
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Prefer static library mode"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Prefer shared library mode"

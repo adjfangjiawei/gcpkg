@@ -9,10 +9,8 @@
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 local json = require("gcpkg.json")
-
-local function shquote(s)
-    return "'" .. tostring(s or ""):gsub("'", "'\\''") .. "'"
-end
+local safety = require("gcpkg.safety")
+local shquote = util.shquote
 
 local function extract_host_only(userHost)
     local h = tostring(userHost or "")
@@ -129,6 +127,7 @@ return {
         -- 1. If remote `gcpkg` exists, run `gcpkg _host-probe --json` (pure Lua ELF/OS probe);
         -- 2. Otherwise minimal portable POSIX fallback (no GNU awk/ldd/getconf assumptions!).
         local function probe_host(target, opts)
+            safety.guard_remote_op("probe_host", target, opts)
             local cmd = remote_gcpkg_prefix(target, opts) .. "; "
                 .. 'if [ -n "$GCPKG_BIN" ]; then "$GCPKG_BIN" _host-probe --store ' .. shquote(target.path)
                 .. ' 2>/dev/null && exit 0; fi; '
@@ -176,8 +175,8 @@ return {
         -- Boundary #21 + #83/#84: Inspect remote manifest with exact 4-tuple disambiguation
         -- (`@ver`, `[mode=...]`, `[feat]`, `store-active.yaml`, else `E_AMBIGUOUS_VERSION`)!
         local function inspect_manifest(target, pkgSpec, opts)
+            safety.guard_remote_op("inspect_manifest", target, opts)
             local features = require("gcpkg.features")
-            local version = require("gcpkg.version")
             local qRaw = tostring(pkgSpec or "")
             local parsed = features.parse_dep_spec(qRaw)
             local qName = parsed.id
@@ -215,51 +214,43 @@ return {
                 local nextS = rest:find(marker, e + 1, true)
                 local rawJson = nextS and rest:sub(e + 1, nextS - 1) or rest:sub(e + 1)
                 local okJ, m = pcall(json.decode, rawJson)
-                if okJ and type(m) == "table" then
-                    local verOk = (not parsed.version_req)
-                                  or version.satisfies(m.version or "0", parsed.version_req)
-                                  or (m.actual_version and version.satisfies(m.actual_version, parsed.version_req))
-                    local modeOk = (not parsed.mode) or (m.mode == parsed.mode)
-                    local featOk = true
-                    if #(parsed.features or {}) > 0 then
-                        local mf = {}
-                        for _, f in ipairs(m.features or {}) do mf[f] = true end
-                        for _, rf in ipairs(parsed.features) do
-                            if rf:sub(1, 1) == "-" then
-                                if mf[rf:sub(2)] then featOk = false; break end
-                            else
-                                local cf = rf:sub(1, 1) == "+" and rf:sub(2) or rf
-                                if not mf[cf] then featOk = false; break end
-                            end
-                        end
-                    end
-                    if verOk and modeOk and featOk then
-                        matches[#matches + 1] = m
-                    end
+                if okJ and type(m) == "table" and features.match_manifest(m, parsed) then
+                    matches[#matches + 1] = m
                 end
                 if not nextS then break end
                 pos = nextS
             end
-            if #matches == 0 then return nil end
-            if #matches == 1 then return matches[1] end
-            local pinKey = activeSlots[qName] or activeSlots[matches[1].name]
-            if pinKey then
-                for _, m in ipairs(matches) do
-                    if m.key == pinKey then return m end
-                end
-            end
-            local cands = {}
-            for _, m in ipairs(matches) do
-                cands[#cands + 1] = string.format("%s (version=%s mode=%s profile=%s)",
-                    tostring(m.key), tostring(m.version), tostring(m.mode), tostring(m.profile_id))
-            end
-            error("E_AMBIGUOUS_VERSION: multiple remote variants match '" .. qRaw .. "' on " .. target.raw
-                  .. ":\n  - " .. table.concat(cands, "\n  - "))
+            return features.select_matching_manifest(matches, parsed, activeSlots, nil, "on " .. tostring(target.raw))
         end
 
-        -- Boundary #23 + #26: Two-phase atomic push using byte-stream channel (ZERO `bash -c`!).
+        -- Audit every staged file & symlink before packing tar so no traversal or escaping symlink reaches remote!
+        local function audit_stage_tree(stageDir)
+            if type(fs.walk_tree) ~= "function" then return end
+            local normStage = util.norm_path(stageDir)
+            for _, item in ipairs(fs.walk_tree(stageDir) or {}) do
+                local rel = tostring(item.path or ""):gsub("\\", "/")
+                if rel == "" or rel:sub(1, 1) == "/" or rel:match("^%.%./") or rel:match("/%.%./") or rel:match("/%.%.$") or rel == ".." then
+                    error("E_SANDBOX_VIOLATION: staged archive entry has illegal path '" .. rel .. "'")
+                end
+                if item.type == "symlink" and type(item.target) == "string" and item.target ~= "" then
+                    local tgt = item.target:gsub("\\", "/")
+                    if tgt:sub(1, 1) == "/" or tgt:match("^[A-Za-z]:") then
+                        error("E_SANDBOX_VIOLATION: staged symlink '" .. rel .. "' points to absolute path '" .. tgt .. "'")
+                    end
+                    local resolved = util.norm_path(util.join(util.dirname(util.join(normStage, rel)), tgt))
+                    if not util.is_within(resolved, normStage) then
+                        error("E_SANDBOX_VIOLATION: staged symlink '" .. rel .. "' escapes staging root -> '" .. tgt .. "'")
+                    end
+                end
+            end
+        end
+
+        -- Boundary #23 + #26: Two-phase atomic push with full remote safety parity
+        -- (remote path guard, staged symlink audit, remote lock, active lease check, content_digest immutability, rollback).
         local function push(stageDir, dstTarget, opts)
             opts = opts or {}
+            safety.guard_remote_op("push", dstTarget, opts)
+            audit_stage_tree(stageDir)
             txSeq = txSeq + 1
             local txId = "tx-" .. tostring(os.time()) .. "-" .. tostring(txSeq) .. "-" .. tostring(math.random(100000, 999999))
             local localTar = stageDir .. "." .. txId .. ".tar"
@@ -281,18 +272,24 @@ return {
 
             -- Declare incoming directory BEFORE constructing manifest commit commands!
             local incoming = dstTarget.path .. "/.gcpkg/incoming/" .. txId
+            local lockDir = dstTarget.path .. "/.gcpkg/locks/push.lock"
 
             -- Monotonic leaf-first manifest commit order (dependencies BEFORE dependents) so remote
             -- readers NEVER observe a partial closure even if the connection drops mid-commit!
             local stageManDir = util.join(stageDir, "manifest")
             local orderedKeys = {}
+            local stagedDigests = {}
             if fs.isdir(stageManDir) then
                 local stagedMap = {}
                 for _, fn in ipairs(fs.listdir(stageManDir) or {}) do
                     local k = fn:match("^(.+)%.json$")
                     if k then
                         local okJ, m = pcall(json.decode, fs.read(util.join(stageManDir, fn)) or "")
-                        stagedMap[k] = (okJ and type(m) == "table") and m or {}
+                        local doc = (okJ and type(m) == "table") and m or {}
+                        stagedMap[k] = doc
+                        if type(doc.content_digest) == "string" and doc.content_digest ~= "" then
+                            stagedDigests[k] = doc.content_digest
+                        end
                     end
                 end
                 local vis = {}
@@ -300,13 +297,30 @@ return {
                     if vis[k] or not stagedMap[k] then return end
                     vis[k] = true
                     for _, dep in ipairs(stagedMap[k].runtime_deps or {}) do
-                        -- Support both plain string keys and P0-05 ImmutableOutputRef tables
                         local dk = (type(dep) == "table") and (dep.output_key or dep.key) or dep
                         if type(dk) == "string" and stagedMap[dk] then visit_k(dk) end
                     end
                     orderedKeys[#orderedKeys + 1] = k
                 end
                 for _, k in ipairs(util.keys(stagedMap)) do visit_k(k) end
+            end
+
+            -- Build remote pre-commit safety checks: active lease check (E_PORT_IN_USE) + content_digest conflict check (E_ARTIFACT_CONTENT_CONFLICT)
+            local guardChecks = {}
+            local forceOverwrite = (opts.force == true or opts.force_overwrite == true)
+            for _, k in ipairs(orderedKeys) do
+                guardChecks[#guardChecks + 1] =
+                    "if [ -d " .. shquote(dstTarget.path .. "/.gcpkg/leases") .. " ]; then "
+                    .. "for lf in " .. shquote(dstTarget.path .. "/.gcpkg/leases") .. "/*.json; do [ -f \"$lf\" ] || continue; "
+                    .. "if grep -Fq " .. shquote('"' .. k .. '"') .. " \"$lf\"; then "
+                    .. "echo " .. shquote("E_PORT_IN_USE: remote artifact '" .. k .. "' has an active run lease") .. " >&2; exit 1; fi; done; fi"
+                if not forceOverwrite and stagedDigests[k] then
+                    local remMan = dstTarget.path .. "/manifest/" .. k .. ".json"
+                    guardChecks[#guardChecks + 1] =
+                        "if [ -f " .. shquote(remMan) .. " ] && grep -Fq '\"content_digest\"' " .. shquote(remMan) .. " "
+                        .. "&& ! grep -Fq " .. shquote(stagedDigests[k]) .. " " .. shquote(remMan) .. "; then "
+                        .. "echo " .. shquote("E_ARTIFACT_CONTENT_CONFLICT: remote store already contains '" .. k .. "' with different content_digest") .. " >&2; exit 1; fi"
+                end
             end
             local manifestMoves = {}
             for _, k in ipairs(orderedKeys) do
@@ -319,22 +333,32 @@ return {
                     .. "for m in " .. shquote(incoming .. "/manifest") .. "/*.json; do [ -f \"$m\" ] || continue; "
                     .. "mv \"$m\" " .. shquote(dstTarget.path .. "/manifest/") .. "\"$(basename \"$m\")\"; done; fi")
 
-            local remoteCmd = table.concat({
+            local remoteSteps = {
                 "set -e",
-                "mkdir -p " .. shquote(incoming) .. " " .. shquote(dstTarget.path .. "/pkg") .. " " .. shquote(dstTarget.path .. "/manifest"),
+                "mkdir -p " .. shquote(dstTarget.path .. "/.gcpkg/locks") .. " " .. shquote(incoming)
+                    .. " " .. shquote(dstTarget.path .. "/pkg") .. " " .. shquote(dstTarget.path .. "/manifest"),
+                "mkdir " .. shquote(lockDir) .. " 2>/dev/null || { echo 'E_STORE_LOCKED: remote push lock held' >&2; exit 1; }",
+                "trap 'rm -rf " .. shquote(lockDir) .. " " .. shquote(incoming) .. "' EXIT",
                 "tar -xf - -C " .. shquote(incoming),
-                -- Two-phase monotonic commit: all pkg/<key> first, then leaf-first manifest/<key>.json (NEVER touch installed-plugins.json!)
+            }
+            for _, gc in ipairs(guardChecks) do remoteSteps[#remoteSteps + 1] = gc end
+            -- Two-phase monotonic commit with atomic backup + rollback on failure (NEVER touch installed-plugins.json!)
+            remoteSteps[#remoteSteps + 1] =
                 "if [ -d " .. shquote(incoming .. "/pkg") .. " ]; then "
-                    .. "for p in " .. shquote(incoming .. "/pkg") .. "/*; do [ -e \"$p\" ] || continue; "
-                    .. "k=$(basename \"$p\"); rm -rf " .. shquote(dstTarget.path .. "/pkg/") .. "\"$k\"; "
-                    .. "mv \"$p\" " .. shquote(dstTarget.path .. "/pkg/") .. "\"$k\"; done; fi",
-                commitManifestCmd,
+                .. "for p in " .. shquote(incoming .. "/pkg") .. "/*; do [ -e \"$p\" ] || continue; "
+                .. "k=$(basename \"$p\"); dstp=" .. shquote(dstTarget.path .. "/pkg/") .. "\"$k\"; "
+                .. "bakp=" .. shquote(dstTarget.path .. "/pkg/.old-") .. "\"$k-" .. txId .. "\"; "
+                .. "if [ -e \"$dstp\" ]; then mv \"$dstp\" \"$bakp\"; fi; "
+                .. "if ! mv \"$p\" \"$dstp\"; then [ -e \"$bakp\" ] && mv \"$bakp\" \"$dstp\"; exit 1; fi; "
+                .. "done; fi"
+            remoteSteps[#remoteSteps + 1] = commitManifestCmd
+            remoteSteps[#remoteSteps + 1] = "rm -rf " .. shquote(dstTarget.path .. "/pkg/.old-*") .. "-" .. shquote(txId)
+            remoteSteps[#remoteSteps + 1] =
                 "for extra in compdb bin lib share; do "
-                    .. "if [ -d " .. shquote(incoming) .. "/\"$extra\" ]; then "
-                    .. "mkdir -p " .. shquote(dstTarget.path) .. "/\"$extra\"; "
-                    .. "cp -Rp " .. shquote(incoming) .. "/\"$extra\"/. " .. shquote(dstTarget.path) .. "/\"$extra\"/; fi; done",
-                "rm -rf " .. shquote(incoming),
-            }, "; ")
+                .. "if [ -d " .. shquote(incoming) .. "/\"$extra\" ]; then "
+                .. "mkdir -p " .. shquote(dstTarget.path) .. "/\"$extra\"; "
+                .. "cp -Rp " .. shquote(incoming) .. "/\"$extra\"/. " .. shquote(dstTarget.path) .. "/\"$extra\"/; fi; done"
+            local remoteCmd = table.concat(remoteSteps, "; ")
 
             local ch = scope:spawn_channel(build_ssh_argv(dstTarget, opts, remoteCmd), {
                 clean_env = true,
@@ -368,6 +392,7 @@ return {
 
         local function pull(srcTarget, dstRoot, opts)
             opts = opts or {}
+            safety.guard_remote_op("pull", srcTarget, opts)
             local remoteCmd = "cd " .. shquote(srcTarget.path)
                 .. " && dirs=''; for d in pkg manifest compdb; do [ -e \"$d\" ] && dirs=\"$dirs $d\"; done;"
                 .. " [ -n \"$dirs\" ] && tar -cf - $dirs"
@@ -412,6 +437,7 @@ return {
         -- advertising target host and tying remote process group lifetime to SSH stdin EOF.
         local function build_remote_run_cmd(target, childArgs, opts)
             opts = opts or {}
+            safety.validate_remote_store_path(target.path)
             local envParts = {
                 "GCPKG_REMOTE_ADVERTISE_HOST=" .. shquote(opts.advertise_host or target.advertise_host or target.host),
                 "GCPKG_READY_STDOUT=1",
@@ -447,20 +473,26 @@ return {
             if not target then
                 error("E_INVALID_SSH_TARGET: cannot parse SSH store URI '" .. tostring(parsedStore and (parsedStore.raw or parsedStore.uri)) .. "'")
             end
+            safety.guard_remote_op(cmd, target, cliOpts)
             local childArgs = { "--store", target.path, cmd }
             for _, a in ipairs(rest or {}) do childArgs[#childArgs + 1] = a end
             if cliOpts then
-                if cliOpts.json then childArgs[#childArgs + 1] = "--json" end
-                if cliOpts.all then childArgs[#childArgs + 1] = "--all" end
-                if cliOpts.tree then childArgs[#childArgs + 1] = "--tree" end
-                if cliOpts.files then childArgs[#childArgs + 1] = "--files" end
-                if cliOpts.full then childArgs[#childArgs + 1] = "--full" end
-                if cliOpts.runtime_only then childArgs[#childArgs + 1] = "--runtime-only" end
-                if cliOpts.build_only then childArgs[#childArgs + 1] = "--build-only" end
-                if cliOpts.expand_shared then childArgs[#childArgs + 1] = "--expand-shared" end
-                if cliOpts.orphans then childArgs[#childArgs + 1] = "--orphans" end
-                if cliOpts.broken then childArgs[#childArgs + 1] = "--broken" end
-                if cliOpts.dry_run then childArgs[#childArgs + 1] = "--dry-run" end
+                local BOOL_FLAGS = {
+                    { "json", "--json" }, { "all", "--all" }, { "tree", "--tree" }, { "files", "--files" },
+                    { "full", "--full" }, { "runtime_only", "--runtime-only" }, { "build_only", "--build-only" },
+                    { "expand_shared", "--expand-shared" }, { "orphans", "--orphans" }, { "broken", "--broken" },
+                    { "dry_run", "--dry-run" }, { "safe", "--safe" }, { "force", "--force" },
+                    { "offline", "--offline" }, { "frozen", "--frozen" },
+                    { "allow_host_install", "--allow-host-install" }, { "allow_network_build", "--allow-network-build" },
+                    { "purge_host", "--purge-host" }, { "purge_host_transitive", "--purge-host-transitive" },
+                    { "strict_purge_host", "--strict-purge-host" }, { "cascade", "--cascade" },
+                    { "autoremove", "--autoremove" }, { "prune", "--prune" },
+                    { "clean_build", "--clean-build" }, { "clean_cache", "--clean-cache" },
+                    { "formal_test", "--formal-test" }, { "fault_matrix", "--fault-matrix" },
+                }
+                for _, pair in ipairs(BOOL_FLAGS) do
+                    if cliOpts[pair[1]] then childArgs[#childArgs + 1] = pair[2] end
+                end
                 if cliOpts.depth then childArgs[#childArgs + 1] = "--depth=" .. tostring(cliOpts.depth) end
                 if cliOpts.mode then childArgs[#childArgs + 1] = "--mode=" .. tostring(cliOpts.mode) end
                 if cliOpts.profile then childArgs[#childArgs + 1] = "--profile=" .. tostring(cliOpts.profile) end

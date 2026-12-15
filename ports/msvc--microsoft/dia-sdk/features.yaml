@@ -1,0 +1,25 @@
+schema: 2
+port: ports/msvc--microsoft/dia-sdk
+version: "19.44.35230"
+version_range: "19.20..19.99"
+license: "Proprietary-Microsoft-Visual-Studio-Build-Tools"
+description: "MSVC 19.44.35230 atom: Microsoft Debug Interface Access (DIA) SDK headers, diaguids.lib & msdia140.dll for PDB inspection"
+abi_surface: cxx
+compat_ring: 0
+default_mode: binary
+modes:
+  binary:
+    when: { os: "windows" }
+    scope: store
+    portable: true
+    mutates_host: false
+    build_dependencies:
+      - "plugins/acquire/source-acquire"
+      - "plugins/acquire/7zip-archive"
+    consume_dependencies:
+      - "ports/winsdk--microsoft/ucrt-headers"
+      - "ports/winsdk--microsoft/shared-headers"
+      - "ports/winsdk--microsoft/um-kernel32"
+      - "ports/winsdk--microsoft/um-ole-com"
+    runtime_dependencies: []
+features: {}

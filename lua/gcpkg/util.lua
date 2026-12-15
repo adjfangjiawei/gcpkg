@@ -61,6 +61,59 @@ function U.abs(p, base)
     return U.join(base or gcpkg.sys.cwd(), p)
 end
 
+-- Pure lexical path normalizer (slashes -> '/', collapses '//', resolves '.' & '..', strips trailing '/').
+function U.norm_path(p)
+    if type(p) ~= "string" or p == "" then return "" end
+    local s = p:gsub("\\", "/"):gsub("/+", "/")
+    local drive = s:match("^([A-Za-z]:)/")
+    local isAbs = (s:sub(1, 1) == "/")
+    local rest = drive and s:sub(4) or (isAbs and s:sub(2) or s)
+    local segs = {}
+    for seg in rest:gmatch("[^/]+") do
+        if seg == ".." then
+            if #segs > 0 and segs[#segs] ~= ".." then
+                segs[#segs] = nil
+            elseif not isAbs and not drive then
+                segs[#segs + 1] = ".."
+            end
+        elseif seg ~= "." and seg ~= "" then
+            segs[#segs + 1] = seg
+        end
+    end
+    local out
+    if drive then
+        out = drive .. "/" .. table.concat(segs, "/")
+    elseif isAbs then
+        out = "/" .. table.concat(segs, "/")
+    else
+        out = table.concat(segs, "/")
+    end
+    if #out > 1 and out:sub(-1) == "/" and not out:match("^[A-Za-z]:/$") then
+        out = out:sub(1, -2)
+    end
+    return out
+end
+
+function U.is_within(childPath, rootPath)
+    if not childPath or not rootPath or rootPath == "" then return false end
+    local c = U.norm_path(tostring(childPath))
+    local r = U.norm_path(tostring(rootPath))
+    if U.path_sep() == ";" then c = c:lower(); r = r:lower() end
+    return c == r or U.startswith(c, r .. "/")
+end
+
+function U.rel_path(childPath, rootPath)
+    local c = U.norm_path(tostring(childPath or ""))
+    local r = U.norm_path(tostring(rootPath or ""))
+    if c == r then return "." end
+    if U.startswith(c, r .. "/") then return c:sub(#r + 2) end
+    return c
+end
+
+function U.shquote(s)
+    return "'" .. tostring(s or ""):gsub("'", "'\\''") .. "'"
+end
+
 function U.basename(p)
     local s = tostring(p or ""):gsub("\\", "/"):gsub("/+$", "")
     return s:match("([^/]+)$") or ""

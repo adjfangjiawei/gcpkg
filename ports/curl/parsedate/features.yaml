@@ -1,27 +1,35 @@
 schema: 2
 port: ports/curl/parsedate
-version: "8.13.0"
-version_range: "8.0.0..13.99.99"
-license: "curl"
-homepage: "https://curl.se"
-description: "Atomic curl RFC 822/2822/5322 date parser"
-url_template: "https://curl.se/download/curl-{version}.tar.gz"
+version: 8.13.0
+version_range: 8.0.0..13.99.99
+license: curl
+homepage: https://curl.se
+description: curl RFC 822/850/1123/2822/asctime HTTP & email date parser (curl_getdate)
 abi_surface: c
 compat_ring: 1
 default_mode: source
+examples:
+- id: http-cache-timeline-analyzer
+  path: examples/http-cache-timeline-analyzer
+  title: HTTP Cache Freshness, RFC Date Parser & CDN Clock-Skew Analyzer
+  description: Parses RFC 1123, RFC 850, RFC 2822 and ANSI C asctime HTTP/email timestamps via curl_getdate; computes RFC 9111 Cache-Control max-age/s-maxage/stale-while-revalidate/Expires freshness lifetimes, validates conditional 304 If-Modified-Since responses, and detects multi-POP CDN origin clock skew.
+  tags: [http, date, rfc1123, cache, rfc9111, cdn, clock-skew]
+  min_loc: 500
 modes:
   source:
     source:
-      url: "https://curl.se/download/curl-8.13.0.tar.gz"
-      sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
+      url: https://curl.se/download/curl-8.13.0.tar.gz
+      sha256: c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc
       strip: 1
-      extract_paths: ["*/lib/parsedate.c"]
+      extract_paths:
+      - '*/lib/parsedate.c'
     build_dependencies:
-      - "plugins/acquire/http-tar"
-      - "plugins/toolchain/c-toolchain"
-      - "plugins/recipe"
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
     consume_dependencies:
-      - "ports/curl/config"
-      - "ports/curl/curlx"
+    - ports/curl/config
+    - ports/curl/runtime-shims
+    - ports/curl/strparse
     runtime_dependencies: []
 features: {}

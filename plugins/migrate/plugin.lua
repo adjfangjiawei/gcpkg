@@ -10,6 +10,9 @@ local util = require("gcpkg.util")
 local json = require("gcpkg.json")
 local abi = require("gcpkg.abi")
 local log = require("gcpkg.log")
+local safety = require("gcpkg.safety")
+local shquote = util.shquote
+local norm_store_path = util.norm_path
 
 return {
     init = function(scope, _)
@@ -34,14 +37,6 @@ return {
             end
             table.sort(out)
             return out
-        end
-
-        local function shquote(s)
-            return "'" .. tostring(s or ""):gsub("'", "'\\''") .. "'"
-        end
-
-        local function norm_store_path(p)
-            return tostring(p or ""):gsub("\\", "/"):gsub("/+$", "")
         end
 
         local function extract_dep_key(entry)
@@ -91,7 +86,6 @@ return {
             local all = list_keys(storeRoot)
             if not names or #names == 0 then return all end
             local features = require("gcpkg.features")
-            local version = require("gcpkg.version")
             local yaml = require("gcpkg.yaml")
             local activeSlots = {}
             local actPath = util.join(storeRoot, ".gcpkg", "store-active.yaml")
@@ -113,61 +107,17 @@ return {
                     local matches = {}
                     for _, k in ipairs(all) do
                         local m = read_manifest(storeRoot, k)
-                        if m and (m.name == parsed.id or m.rel_id == parsed.id or util.endswith(tostring(m.name or ""), "/" .. parsed.id)) then
-                            local verOk = (not parsed.version_req)
-                                          or version.satisfies(m.version or "0", parsed.version_req)
-                                          or (m.actual_version and version.satisfies(m.actual_version, parsed.version_req))
-                            local modeOk = (not parsed.mode) or (m.mode == parsed.mode)
-                            local featOk = true
-                            if #(parsed.features or {}) > 0 then
-                                local mf = {}
-                                for _, f in ipairs(m.features or {}) do mf[f] = true end
-                                for _, rf in ipairs(parsed.features) do
-                                    if rf:sub(1, 1) == "-" then
-                                        if mf[rf:sub(2)] then featOk = false; break end
-                                    else
-                                        local cf = rf:sub(1, 1) == "+" and rf:sub(2) or rf
-                                        if not mf[cf] then featOk = false; break end
-                                    end
-                                end
-                            end
-                            if verOk and modeOk and featOk then
-                                matches[#matches + 1] = { key = k, m = m }
-                            end
+                        if m and (m.name == parsed.id or m.rel_id == parsed.id or util.endswith(tostring(m.name or ""), "/" .. parsed.id))
+                           and features.match_manifest(m, parsed) then
+                            m.key = m.key or k
+                            matches[#matches + 1] = m
                         end
                     end
                     if #matches == 0 then
                         error("migrate: package '" .. q .. "' not found in store " .. storeRoot)
                     end
-                    if #matches > 1 and targetProf and targetProf ~= "" then
-                        local profMatches = {}
-                        for _, item in ipairs(matches) do
-                            if item.m.profile_id == targetProf then profMatches[#profMatches + 1] = item end
-                        end
-                        if #profMatches > 0 then matches = profMatches end
-                    end
-                    if #matches == 1 then
-                        seeds[#seeds + 1] = matches[1].key
-                    else
-                        local pinKey = activeSlots[parsed.id] or activeSlots[matches[1].m.name]
-                        local chosen = nil
-                        if pinKey then
-                            for _, item in ipairs(matches) do
-                                if item.key == pinKey then chosen = item.key; break end
-                            end
-                        end
-                        if not chosen then
-                            local cands = {}
-                            for _, item in ipairs(matches) do
-                                cands[#cands + 1] = string.format("%s (version=%s mode=%s profile=%s)",
-                                    item.key, tostring(item.m.version), tostring(item.m.mode), tostring(item.m.profile_id))
-                            end
-                            error("E_AMBIGUOUS_VERSION: multiple installed variants match '" .. q
-                                  .. "' for migration; specify exact @ver / [mode=...] / manifest key:\n  - "
-                                  .. table.concat(cands, "\n  - "))
-                        end
-                        seeds[#seeds + 1] = chosen
-                    end
+                    local chosen = features.select_matching_manifest(matches, parsed, activeSlots, targetProf, "for migration")
+                    seeds[#seeds + 1] = chosen.key
                 end
             end
             return collect_runtime_closure(storeRoot, seeds)
@@ -177,6 +127,8 @@ return {
             opts = opts or {}
             local src = storeApi.parse_target(srcSpec)
             local dst = storeApi.parse_target(dstSpec)
+            if src.kind ~= "local" then safety.guard_remote_op("pull", src, opts) end
+            if dst.kind ~= "local" then safety.guard_remote_op("migrate", dst, opts) end
             if src.kind ~= "local" and dst.kind ~= "local" then
                 error("migrate: remote-to-remote direct transfer unsupported; pull locally then push")
             end
@@ -266,11 +218,18 @@ return {
                                 report.warnings[#report.warnings + 1] = "skipped non-portable system dep " .. tostring(m.name or key)
                             end
                         else
-                            -- P0-05: Refuse silent overwrite when destination already has same key with conflicting ContentDigest!
-                            if dst.kind == "local" and m.content_digest and m.content_digest ~= "" then
-                                local dstM = read_manifest(dst.path, key)
+                            -- P0-05 + Remote Safety Parity: Refuse silent overwrite when local OR remote destination
+                            -- already contains the same key with a conflicting ContentDigest!
+                            if m.content_digest and m.content_digest ~= "" and not opts.force_overwrite then
+                                local dstM = nil
+                                if dst.kind == "local" then
+                                    dstM = read_manifest(dst.path, key)
+                                elseif dst._provider and type(dst._provider.inspect_manifest) == "function" then
+                                    local okI, rm = pcall(dst._provider.inspect_manifest, dst, key, opts)
+                                    if okI and type(rm) == "table" then dstM = rm end
+                                end
                                 if dstM and dstM.content_digest and dstM.content_digest ~= ""
-                                    and dstM.content_digest ~= m.content_digest and not opts.force_overwrite then
+                                    and dstM.content_digest ~= m.content_digest then
                                     error("E_ARTIFACT_CONTENT_CONFLICT: destination store already contains '" .. key
                                           .. "' with different content_digest (" .. tostring(dstM.content_digest)
                                           .. " != " .. tostring(m.content_digest) .. ")")

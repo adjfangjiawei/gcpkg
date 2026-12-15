@@ -9,9 +9,69 @@ shared_ext: ".dll"
 static_ext: ".lib"
 exe_ext: ".exe"
 path_sep: ";"
+lib_path_var: "PATH"
+executable_extensions:
+  - ".exe"
+  - ".cmd"
+  - ".bat"
 rpath_style: "none_dll_dir"
 default_page_size: 4096
 cmake_system: "Windows"
+safety_policy:
+  protected_exact:
+    - "c:"
+    - "c:/"
+    - "c:/windows"
+    - "c:/program files"
+    - "c:/program files (x86)"
+    - "c:/programdata"
+    - "c:/users"
+  protected_subtrees:
+    - "c:/windows"
+    - "c:/program files"
+    - "c:/program files (x86)"
+    - "c:/programdata"
+  host_system_prefixes:
+    - "c:/windows"
+    - "c:/program files"
+    - "c:/program files (x86)"
+    - "c:/programdata"
+  conventional_system_dirs:
+    - "c:/program files"
+    - "c:/program files (x86)"
+    - "c:/windows"
+    - "c:/programdata"
+  critical_write_prefixes:
+    - "c:/windows"
+  forbidden_read_exact:
+    - "c:/windows/system32/config/sam"
+    - "c:/windows/system32/config/security"
+    - "c:/windows/system32/config/system"
+  forbidden_read_patterns:
+    - "^c:/windows/ntds/"
+  privilege_escalators:
+    - "runas"
+  host_mutators:
+    - "runas"
+    - "winget"
+    - "choco"
+    - "scoop"
+    - "msiexec"
+    - "reg"
+    - "sc"
+    - "netsh"
+    - "bcdedit"
+    - "diskpart"
+  destructive_cmds:
+    - "del"
+    - "erase"
+    - "rd"
+    - "rmdir"
+    - "format"
+  shell_cmds:
+    - "cmd"
+    - "powershell"
+    - "pwsh"
 formal_verify:
   valid_macros: { _WIN32: "1" }
   invalid_macros: { __linux__: "1" }

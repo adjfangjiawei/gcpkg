@@ -1,0 +1,9 @@
+external_channel: "plugins/channels/external"
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+virtual_host_bin_dir: "/__gcpkg_sim__/host/codesign/bin"
+exe_ext: ""
+binaries:
+  - "codesign"
+  - "install_name_tool"
+  - "otool"

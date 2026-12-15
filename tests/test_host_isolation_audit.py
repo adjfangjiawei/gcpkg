@@ -87,42 +87,17 @@ EXEMPTIONS = {
     "Source/Core/Engine.cpp": {
         "category": "microkernel_primitive",
         "allowed_tags": {"unix_host_path"},
-        "reason": "Reads /proc/self/exe on Linux to locate the gcpkg executable itself.",
+        "reason": "Reads /proc/self/exe, /etc/hostname, /etc/machine-id in C++20 OS primitive layer.",
     },
     "Source/Core/Process.cpp": {
         "category": "microkernel_primitive",
         "allowed_tags": {"unix_host_path"},
         "reason": "Reads /proc/<pid>/stat for process-tree cleanup; cleanEnv==false fallback PATH.",
     },
-    "lua/gcpkg/sim_env.lua": {
-        "category": "formal_virtual_simulator",
-        "allowed_tags": {"unix_host_path", "win_host_path"},
-        "reason": "In-memory VirtualFS mock OS/stdlib/driver layout strictly inside --formal-test simulator; never accesses real host filesystem (enforced by C++20 hard-abort + Seccomp-BPF).",
-    },
-    "lua/gcpkg/cli.lua": {
-        "category": "microkernel_security_denylist",
-        "allowed_tags": {"unix_host_path", "win_host_path"},
-        "reason": "Hardcoded DENYLIST of protected OS root paths that gcpkg refuses to delete/mutate.",
-    },
-    "lua/gcpkg/safety.lua": {
-        "category": "microkernel_security_denylist",
-        "allowed_tags": {"unix_host_path", "win_host_path"},
-        "reason": "Safety verifier & --safe interceptor denylist of protected OS system roots.",
-    },
-    "lua/gcpkg/sandbox.lua": {
-        "category": "microkernel_security_denylist",
-        "allowed_tags": {"unix_host_path", "win_host_path"},
-        "reason": "Permanent denylist of forbidden host dirs (/tmp, /var/tmp, /root/.cache) and conventional system dir allowlist (/usr, /opt, /lib, /lib64, C:/Program Files, C:/Windows) for outside-store permission validation and [HOST-DIR-ACCESS] risk-graded warning logs.",
-    },
     "lua/gcpkg/exec.lua": {
         "category": "microkernel_primitive",
         "allowed_tags": {"getenv_path"},
         "reason": "Reads PATH ONLY when clean_env ~= true (authorized host channel execution).",
-    },
-    "lua/gcpkg/store.lua": {
-        "category": "microkernel_host_identity",
-        "allowed_tags": {"unix_host_path"},
-        "reason": "Reads /etc/hostname and /etc/machine-id strictly to compute immutable host_id.",
     },
 
     # --- 2. CPU architecture read-only ISA probes (/proc/cpuinfo) ---
@@ -141,9 +116,11 @@ EXEMPTIONS = {
     "plugins/arch/x86_64/features.yaml": {"category": "arch_cpuinfo_probe", "allowed_tags": {"unix_host_path"}, "reason": "Read-only /proc/cpuinfo ISA feature probe."},
     "plugins/arch/x86_64/plugin.lua": {"category": "arch_cpuinfo_probe", "allowed_tags": {"unix_host_path"}, "reason": "Read-only /proc/cpuinfo ISA feature probe."},
 
-    # --- 3. OS kernel/distro read-only facts & dynamic linker identity ---
+    # --- 3. OS kernel/distro read-only facts, dynamic linker identity & declarative OS safety policies ---
+    "plugins/os/linux/facts.yaml": {"category": "os_safety_policy", "allowed_tags": {"unix_host_path"}, "reason": "Declarative Linux OS safety_policy (protected roots, forbidden host dirs, conventional system dirs)."},
     "plugins/os/linux/features.yaml": {"category": "os_kernel_probe", "allowed_tags": {"unix_host_path"}, "reason": "Read-only /proc/sys/kernel/osrelease & /etc/os-release."},
     "plugins/os/linux/plugin.lua": {"category": "os_kernel_probe", "allowed_tags": {"unix_host_path"}, "reason": "Read-only /proc/sys/kernel/osrelease & /etc/os-release."},
+    "plugins/os/windows/facts.yaml": {"category": "os_safety_policy", "allowed_tags": {"win_host_path"}, "reason": "Declarative Windows OS safety_policy (protected roots, conventional system dirs)."},
     "plugins/os/freebsd/facts.yaml": {"category": "os_kernel_probe", "allowed_tags": {"unix_host_path"}, "reason": "FreeBSD ELF dynamic linker path /libexec/ld-elf.so.1."},
     "plugins/os/freebsd/features.yaml": {"category": "os_kernel_probe", "allowed_tags": {"unix_host_path"}, "reason": "Read-only /etc/os-release."},
     "plugins/os/freebsd/plugin.lua": {"category": "os_kernel_probe", "allowed_tags": {"unix_host_path"}, "reason": "Read-only /etc/os-release & /libexec/ld-elf.so.1."},

@@ -21,8 +21,9 @@
 3. **100% 整文件阅读 + 小文件必须 `cat` 合并阅读**:
    - **任何文件永不得只看一部分**（无论 `.cpp`/`.h`/`.lua`/`.yaml`/`.py`/`.json`/`.md`/日志/输出文件）：打开即必须从第 1 行读到最后 1 行；遇到工具截断必须立刻连续读完剩余区间。
    - 涉及多个 `< 1000` 行文件时，必须先用探查脚本一次性 `cat` 合并到一个 bundle 文件再整份通读，严禁零碎逐个点开。
-4. **绝对禁止越权内嵌/复制第三方库 (`Zero 3rd-Party Vendoring`)**:
-   - 绝不允许把某个 port 依赖的第三方库源码放在该 port 内部一起编译，也绝不允许任何 port 越权包含或冒充另一个独立项目的库；所有第三方依赖必须拆分为独立原子化 `ports/<lib>--<org>` 并通过声明式依赖 + ABI 桥接接入。
+4. **绝对禁止越权内嵌第三方库、严禁乱放第三方依赖 & 严守代码行级功能点原子尺度（[ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md)）**:
+   - **第三方唯一归属且绝不乱放**: 不属于本 Port 的第三方库（如 `xxhash`、`libb2`、`libdivsufsort`、`zlib`、`zstd`、`openssl`、`grpc`、`cpp-httplib`）**只能放在它唯一应该归属的顶级 `ports/<lib>--<org>`**，严禁在消费方 Port 内编译 vendored 源码或私设包装子包；并且第三方依赖边**只能挂在代码行中真正 `#include`/调用它的精确功能原子上**，严禁乱挂到不引用它的原子（如 `zstd/hist` 绝不挂 `xxhash`）、L0 `config`/`headers` 或其他 Port！
+   - **代码行级双向功能点尺度 + ≥500 行真实软件 Example（防过粗 + 防过碎！）**: 必须严格遵守 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md) 的 G1–G6 硬判据——**具体原子化的标准必须以每一行库的具体代码实现的功能为准，绝对不能以模块为单位或以文件名称作为标准**（既严禁粗暴模块合桶或单文件多独立功能不拆解，也**严禁机械切碎成没有独立语义、单个节点无法单独使用的碎渣**）；每个保留的独立原子必须做好可用解耦 Patch，并**亲手逐个编写**一个 **≥500 行真正干活、功能绝不雷同、真正解决实际问题的独立软件 Example**（严禁批量生成/占位/复制粘贴），同时在 `features.yaml` 声明 `examples:` 功能说明以供 `gcpkg examples <功能>` 检索；若某原子实在无独立软用，绝不硬凑 example，果断干掉/归并，确不可干掉者须写明 `no_example_reason`。
 5. **`.lua` 零静态值铁律 (`Data / Behavior Separation`) & 微内核纯净 (`Red Line 1`)**:
    - 所有 port/plugin 的 `.lua`（`build.lua`/`plugin.lua`/`use.lua`/`run.lua`/`_common.lua`）只允许包含行为逻辑，**严禁硬编码任何静态值**（依赖 ID、二进制名、URL/版本/SHA-256、源文件列表、配额、OS 包名等必须全部放在 `.yaml` 或独立补丁/源码文件中）。
    - 微内核（`Source/` 与 `lua/gcpkg/*.lua`，包括 `formal.lua`/`sim_env.lua`）严禁出现任何领域词汇、具体编译器/构建系统/环境变量硬编码。
@@ -133,8 +134,8 @@ Architectural rules enforced on every reachable `(port, counterfactual_env, mode
 5. **Full Option Auto-Discovery & 10-Fault Chaos Matrix**: `--discover-all` enumerates all `when:` facts, external environment toggles, multi-candidate `@capability` providers, `modes:`, and `features:`; `--fault-matrix` injects `remote_crash`, `power_loss`, `network_down`, `host_pkg_drifted`, `host_pkg_protected`, `content_tamper`, `lease_held`, `plugin_crash`, `cpp_stdlib_drift`, and `gpu_driver_missing`, verifying fail-closed `E_*` handling and post-fault store integrity.
 6. **Plugin-by-Plugin Formal-Install Verification, Source-Code-Driven Functional-Point Atomization (`ports/curl` / `ports/curl/rand` Bar) & Manual Step-by-Step Review**:
    - EVERY test run and EVERY acceptance verification (`AC-*`) MUST run `gcpkg install --formal-test` (plus `uninstall`/`run`/`gc`/`verify` `--formal-test` checks where applicable) **plugin-by-plugin (one plugin at a time)** across the active `plugins/` tree (plus directly modified active ports), **strictly NEVER referencing quarantined legacy ports in `_trash/`**.
-   - **Functional-Point Atomization Floor (`ports/curl` & `ports/curl/rand` Exemplar — Guided by Functional Cohesion, NOT an Arbitrary File Count)**: Every cohesive functional point MUST be its own independent atomic port (like `ports/curl/rand`, `ports/curl/parsedate`, `ports/curl/cookie`, `ports/curl/vauth-sigv4`). Do NOT fixate on an arbitrary absolute file count; derive exact atoms, `extract_paths`, `#include`/symbol edges, L0 `platform_macros.yaml`, vendored-3rd-party exclusions, and decoupling patches strictly from analyzing the **actual pinned upstream source code**.
-   - **Mandatory Manual Inspection of Every Formal-Install Step (No Blind Automation)**: Carefully inspect every step, dependency node, build behavior, and recorded intent emitted by `gcpkg <cmd> --formal-test`. If ANY package anywhere in the closure is broken, unatomized, or below the `ports/curl` bar, strictly judge the test **FAILED**, fix it from real source code, and re-verify until every single step passes.
+   - **Line-Level Functional-Point Atomization Floor ([docs/ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md))**: Atomization MUST be governed by **the exact functionality implemented by every line of library code** — NEVER by upstream modules/directories and NEVER mechanically by filenames! Every indivisible functional point MUST be its own independent atomic port (e.g., `zstd/hist`, `zstd/ddict`, `zstd/huf-decompress`, `bzip2/blocksort`, `curl/rand`), including splitting multi-function single files via §7.0.4 declarative patches (`xxhash.c`, `patchelf.cc`, `zstd_compress.c`, `bzlib.c`). NEVER bundle multiple distinct concepts into coarse module buckets (`entropy`, `decompress`, `tables`, `containers`, `legacy-v01-v04`). Derive 100% conserved code coverage, exact `extract_paths`, `#include`/symbol edges, rendered L0 `config.h`, `when:` arch/OS guards, vendored-3rd-party exclusions, exact minimal third-party dep placement (zero misplaced deps), and decoupling patches strictly from reading the **actual pinned upstream source code**, and PROVE every family with a **real `gcpkg install` compilation & API/CLI test**.
+   - **Mandatory Manual Inspection of Every Formal-Install Step (No Blind Automation)**: Carefully inspect every step, dependency node, build behavior, and recorded intent emitted by `gcpkg <cmd> --formal-test`. If ANY package anywhere in the closure is broken, coarsely bucketed, has misplaced third-party dependencies, or violates [docs/ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md), strictly judge the test **FAILED**, fix it from real source code, and re-verify until every single step passes.
 
 Any reachable branch failing `gcpkg <cmd> --formal-test` MUST be fixed and re-run until convergence (`failed == 0`, `REAL_FILES == 0`).
 
@@ -157,3 +158,31 @@ gcpkg install --formal-test --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/forma
 ```
 
 After all 9 gates exit `0`, commit cleanly with a concise summary and push immediately to all configured remotes (`origin` and `github`).
+
+---
+
+## 7. Code Deduplication & Anti-Boilerplate Long-Term Governance (长期代码去重治理规范)
+
+Code deduplication is a **permanent, continuous engineering objective** across `Source/`, `lua/gcpkg/`, `plugins/`, `ports/`, and `sys-ports/` — every refactor and every newly authored port/plugin MUST actively minimize duplicated logic while **strictly obeying `architecture_refactor_plan.md`**:
+
+### 7.1 Mandatory Reuse Layers (严禁重复造轮子)
+1. **Domain-Pure Microkernel Helpers (`lua/gcpkg/util.lua`, `lua/gcpkg/fs.lua`)**:
+   - Reuse `util.prepend`, `util.merge_into`, `util.make_env_helper`, `util.uniq`, `util.merge`, `util.concat`, `fs.move_tree_contents` instead of re-implementing local prepend/merge/env/tree-move loops.
+2. **Atomic Port Family Execution Toolbox (`plugins/recipe/atomic.lua`)**:
+   - All atomic C/C++ port families (outside Stage-1 bootstrap ports that intentionally avoid `plugins/recipe` cycles) MUST delegate `headers`, `atom`, `assemble`, `cli`, and `meta` build + `formal_install` pipelines to `plugins/recipe/atomic.lua` (`build_headers`/`formal_headers`, `build_atom`/`formal_atom`, `build_assembled_lib`/`formal_assembled_lib`, `build_cli`/`formal_cli`, `build_meta`/`formal_meta`, `export_lib_metadata`, `formal_abi_for`, `lookup_by_os`, `patch_file_anchors`), keeping each family's `_common.lua` concise (~60–110 lines) and 100% behavior-only (all data in `platform_macros.yaml` / `atoms.yaml`).
+3. **Shared OS-Channel Skeletons (`plugins/channels/external/plugin.lua`)**:
+   - All OS/external channel plugins MUST reuse `resolve_cli_tool`, `make_liveness_check`, `make_probe_binding`, `run_os_pkg_install`, `run_os_pkg_uninstall`, and `make_rpm_helpers` rather than duplicating host-lock, provenance-snapshot, or Boundary #79 5-gate uninstall state machines.
+4. **Category & Family `_common.lua` (`load_local("../_common.lua")`)**:
+   - Verbatim-identical `build.lua` files within a plugin category (`plugins/<cat>/*`) or `sys-ports/*` MUST share a sibling `_common.lua` via `return load_local("../_common.lua")` (strictly inside `family_dir` per gate `N-02`).
+
+### 7.2 Four Non-Negotiable Plan Guardrails (去重绝不可触碰的架构底线)
+1. **Red Line 1 (Microkernel Purity)**: NEVER move domain vocabulary (OS/arch/libc/stdlib/compiler/env-var/channel names) into `Source/` or `lua/gcpkg/*.lua` just to save lines; domain helpers belong in `plugins/`.
+2. **Red Line 2 & AC-093 (Installed `use.lua` Self-Containment)**: Installed `<store>/pkg/<key>/share/gcpkg/use.lua` MUST remain 100% self-contained without `--ports`. NEVER call `load_local(...)` inside `use.lua`; deduplicate `use.lua` strictly via `require("gcpkg.util")` (`util.prepend`, `util.merge_into`).
+3. **Tier 0 `plugins/arch/*` Independence**: Every `plugins/arch/*/plugin.lua` MUST keep `deps: []` and remain self-contained (zero central arch runtime interpreter). Only build-time `plugins/arch/_common.lua` may be shared.
+4. **Boundary #76 & Zero-Static-Data-in-Lua**: NEVER collapse ports into inert YAML-only stubs without active `build.lua` + `use.lua`, and NEVER introduce hardcoded static values into shared Lua helpers.
+
+### 7.3 Continuous Measurement
+Before every major merge/wave completion, measure and track:
+- Exact duplicate line ratio across `*.lua` (excluding generated test fixtures and `_trash/`),
+- Cross-file 12-line sliding-window clones across `_common.lua` and `plugin.lua`,
+- Ensuring every new port wave adds near-zero Lua boilerplate duplication by reusing `plugins/recipe/atomic.lua` and `sys-ports/_common.lua`.

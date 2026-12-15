@@ -8,6 +8,9 @@ local M = {}
 function M.init(opts)
     opts = opts or {}
     _G.GCPKG_WORKER_VM = true
+    if opts.safety_state then
+        safety.import_state(opts.safety_state)
+    end
     if opts.store_root and opts.store_root ~= "" then
         paths.configure(opts.store_root)
         safety.configure({ store_root = opts.store_root })

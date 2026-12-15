@@ -1,0 +1,234 @@
+# Atomic platform facts for ports/zstd--facebook 1.5.7 (ZERO static values in Lua!)
+schema: 1
+family: ports/zstd--facebook
+version: "1.5.7"
+version_min: "1.5.0"
+version_max: "2.99.99"
+version_range: "1.5.0..2.99.99"
+languages: "C"
+source:
+  url: "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
+  sha256: "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
+  strip: 1
+deps:
+  recipe: "plugins/recipe"
+  c_toolchain: "plugins/toolchain/c-toolchain"
+  cc: "plugins/systems/cc"
+  http_tar: "plugins/acquire/http-tar"
+  external_channel: "plugins/channels/external"
+  headers: "ports/zstd--facebook/headers"
+  primary_lib: "ports/zstd--facebook/libzstd"
+  cli: "ports/zstd--facebook/cli"
+include_subdirs: ["lib", "lib/common", "lib/compress", "lib/decompress", "lib/dictBuilder", "lib/legacy", "programs"]
+defines:
+  base: ["ZSTD_DISABLE_ASM=1", "XXH_NAMESPACE=ZSTD_", "ZSTD_MULTITHREAD=1"]
+headers:
+  files:
+    - { src: "lib/zstd.h", dst: "zstd.h" }
+    - { src: "lib/zstd_errors.h", dst: "zstd_errors.h" }
+    - { src: "lib/zdict.h", dst: "zdict.h" }
+  license_src: "LICENSE"
+  license_dst: "share/licenses/zstd/LICENSE"
+  cmake_package: "zstdHeaders"
+  cmake_target: "zstd::headers"
+  pc_name: "zstd-headers"
+  pc_description: "Canonical public headers for Zstandard (zstd.h, zstd_errors.h, zdict.h)"
+  formal_stub: "/* formal ports/zstd--facebook 1.5.7 header */\n"
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  soversion: "1"
+  libc_by_os:
+    windows: "ucrt"
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    android: "bionic"
+    default: "glibc"
+  min_glibc: "2.35"
+artifacts:
+  static_lib_ext_by_os:
+    windows: ".lib"
+    default: ".a"
+  static_lib_prefix_by_os:
+    windows: ""
+    default: "lib"
+  shared_lib_ext_by_os:
+    windows: ".dll"
+    macos: ".dylib"
+    default: ".so"
+  exe_ext_by_os:
+    windows: ".exe"
+    default: ""
+  formal_archive_header: "!<arch>\n"
+  formal_shared_marker: "FORMAL_SHARED_ZSTD"
+  formal_exe_marker: "FORMAL_EXE_ZSTD__FACEBOOK"
+external:
+  virtual_host_bin_dir: "/__gcpkg_sim__/host/zstd--facebook/bin"
+atoms:
+  common:
+    lib_name: "zstd_common"
+    cmake_package: "zstdCommon"
+    cmake_target: "zstd::common"
+    pc_name: "zstd-common"
+    pc_description: "Atomic zstd common runtime, thread pool & error helpers (links external xxhash xxh64)"
+    sources: ["lib/common/debug.c", "lib/common/error_private.c", "lib/common/pool.c", "lib/common/threading.c", "lib/common/zstd_common.c"]
+    atom_deps:
+      - { id: "ports/xxhash--cyan4973/xxh64", lib: "xxh64", cmake_package: "xxh64", cmake_target: "xxHash::xxh64", pc_name: "libxxh64" }
+  entropy:
+    lib_name: "zstd_entropy"
+    cmake_package: "zstdEntropy"
+    cmake_target: "zstd::entropy"
+    pc_name: "zstd-entropy"
+    pc_description: "Atomic zstd FSE & Huffman entropy coders"
+    sources: ["lib/common/entropy_common.c", "lib/common/fse_decompress.c", "lib/compress/fse_compress.c", "lib/compress/hist.c", "lib/compress/huf_compress.c"]
+    atom_deps:
+      - { id: "ports/zstd--facebook/common", lib: "zstd_common", cmake_package: "zstdCommon", cmake_target: "zstd::common", pc_name: "zstd-common" }
+  compress-core:
+    lib_name: "zstd_compress_core"
+    cmake_package: "zstdCompressCore"
+    cmake_target: "zstd::compress_core"
+    pc_name: "zstd-compress-core"
+    pc_description: "Atomic zstd core block & superblock compression engine"
+    sources: ["lib/compress/zstd_compress.c", "lib/compress/zstd_compress_literals.c", "lib/compress/zstd_compress_sequences.c", "lib/compress/zstd_compress_superblock.c", "lib/compress/zstd_preSplit.c"]
+    atom_deps:
+      - { id: "ports/zstd--facebook/entropy", lib: "zstd_entropy", cmake_package: "zstdEntropy", cmake_target: "zstd::entropy", pc_name: "zstd-entropy" }
+  compress-fast:
+    lib_name: "zstd_compress_fast"
+    cmake_package: "zstdCompressFast"
+    cmake_target: "zstd::compress_fast"
+    pc_name: "zstd-compress-fast"
+    pc_description: "Atomic zstd fast & double-fast match finders"
+    sources: ["lib/compress/zstd_fast.c", "lib/compress/zstd_double_fast.c"]
+    atom_deps:
+      - { id: "ports/zstd--facebook/compress-core", lib: "zstd_compress_core", cmake_package: "zstdCompressCore", cmake_target: "zstd::compress_core", pc_name: "zstd-compress-core" }
+  compress-lazy:
+    lib_name: "zstd_compress_lazy"
+    cmake_package: "zstdCompressLazy"
+    cmake_target: "zstd::compress_lazy"
+    pc_name: "zstd-compress-lazy"
+    pc_description: "Atomic zstd lazy & long-distance match finders"
+    sources: ["lib/compress/zstd_lazy.c", "lib/compress/zstd_ldm.c"]
+    atom_deps:
+      - { id: "ports/zstd--facebook/compress-core", lib: "zstd_compress_core", cmake_package: "zstdCompressCore", cmake_target: "zstd::compress_core", pc_name: "zstd-compress-core" }
+  compress-opt:
+    lib_name: "zstd_compress_opt"
+    cmake_package: "zstdCompressOpt"
+    cmake_target: "zstd::compress_opt"
+    pc_name: "zstd-compress-opt"
+    pc_description: "Atomic zstd optimal parser compressor"
+    sources: ["lib/compress/zstd_opt.c"]
+    atom_deps:
+      - { id: "ports/zstd--facebook/compress-core", lib: "zstd_compress_core", cmake_package: "zstdCompressCore", cmake_target: "zstd::compress_core", pc_name: "zstd-compress-core" }
+  compress-mt:
+    lib_name: "zstd_compress_mt"
+    cmake_package: "zstdCompressMt"
+    cmake_target: "zstd::compress_mt"
+    pc_name: "zstd-compress-mt"
+    pc_description: "Atomic zstd multi-threaded frame compressor"
+    sources: ["lib/compress/zstdmt_compress.c"]
+    atom_deps:
+      - { id: "ports/zstd--facebook/compress-core", lib: "zstd_compress_core", cmake_package: "zstdCompressCore", cmake_target: "zstd::compress_core", pc_name: "zstd-compress-core" }
+  decompress:
+    lib_name: "zstd_decompress"
+    cmake_package: "zstdDecompress"
+    cmake_target: "zstd::decompress"
+    pc_name: "zstd-decompress"
+    pc_description: "Atomic zstd frame, block & dictionary decompressor"
+    sources: ["lib/decompress/huf_decompress.c", "lib/decompress/zstd_ddict.c", "lib/decompress/zstd_decompress.c", "lib/decompress/zstd_decompress_block.c"]
+    atom_deps:
+      - { id: "ports/zstd--facebook/entropy", lib: "zstd_entropy", cmake_package: "zstdEntropy", cmake_target: "zstd::entropy", pc_name: "zstd-entropy" }
+  dictbuilder:
+    lib_name: "zstd_dictbuilder"
+    cmake_package: "zstdDictbuilder"
+    cmake_target: "zstd::dictbuilder"
+    pc_name: "zstd-dictbuilder"
+    pc_description: "Atomic zstd COVER/FastCOVER dictionary builder"
+    sources: ["lib/dictBuilder/cover.c", "lib/dictBuilder/divsufsort.c", "lib/dictBuilder/fastcover.c", "lib/dictBuilder/zdict.c"]
+    atom_deps:
+      - { id: "ports/zstd--facebook/compress-core", lib: "zstd_compress_core", cmake_package: "zstdCompressCore", cmake_target: "zstd::compress_core", pc_name: "zstd-compress-core" }
+  legacy-v01-v04:
+    lib_name: "zstd_legacy_a"
+    cmake_package: "zstdLegacyA"
+    cmake_target: "zstd::legacy_a"
+    pc_name: "zstd-legacy-a"
+    pc_description: "Atomic zstd legacy v0.1..v0.4 decoders"
+    sources: ["lib/legacy/zstd_v01.c", "lib/legacy/zstd_v02.c", "lib/legacy/zstd_v03.c", "lib/legacy/zstd_v04.c"]
+    atom_deps:
+      - { id: "ports/zstd--facebook/common", lib: "zstd_common", cmake_package: "zstdCommon", cmake_target: "zstd::common", pc_name: "zstd-common" }
+  legacy-v05-v07:
+    lib_name: "zstd_legacy_b"
+    cmake_package: "zstdLegacyB"
+    cmake_target: "zstd::legacy_b"
+    pc_name: "zstd-legacy-b"
+    pc_description: "Atomic zstd legacy v0.5..v0.7 decoders"
+    sources: ["lib/legacy/zstd_v05.c", "lib/legacy/zstd_v06.c", "lib/legacy/zstd_v07.c"]
+    atom_deps:
+      - { id: "ports/zstd--facebook/common", lib: "zstd_common", cmake_package: "zstdCommon", cmake_target: "zstd::common", pc_name: "zstd-common" }
+  cli-io:
+    lib_name: "zstd_cli_io"
+    cmake_package: "zstdCliIo"
+    cmake_target: "zstd::cli_io"
+    pc_name: "zstd-cli-io"
+    pc_description: "Atomic zstd CLI async file I/O & timing helpers"
+    sources: ["programs/fileio.c", "programs/fileio_asyncio.c", "programs/util.c", "programs/timefn.c"]
+    atom_deps:
+      - { id: "ports/zstd--facebook/common", lib: "zstd_common", cmake_package: "zstdCommon", cmake_target: "zstd::common", pc_name: "zstd-common" }
+  cli-bench:
+    lib_name: "zstd_cli_bench"
+    cmake_package: "zstdCliBench"
+    cmake_target: "zstd::cli_bench"
+    pc_name: "zstd-cli-bench"
+    pc_description: "Atomic zstd CLI benchmark, datagen & dictionary I/O helpers"
+    sources: ["programs/benchfn.c", "programs/benchzstd.c", "programs/datagen.c", "programs/dibio.c", "programs/lorem.c"]
+    atom_deps:
+      - { id: "ports/zstd--facebook/cli-io", lib: "zstd_cli_io", cmake_package: "zstdCliIo", cmake_target: "zstd::cli_io", pc_name: "zstd-cli-io" }
+libzstd:
+  lib_name: "zstd"
+  cmake_package: "zstd"
+  cmake_target: "zstd::libzstd"
+  pc_name: "libzstd"
+  pc_description: "Standard Zstandard compression library"
+  base_atoms:
+    - { id: "ports/zstd--facebook/common", lib: "zstd_common" }
+    - { id: "ports/zstd--facebook/entropy", lib: "zstd_entropy" }
+    - { id: "ports/zstd--facebook/compress-core", lib: "zstd_compress_core" }
+    - { id: "ports/zstd--facebook/compress-fast", lib: "zstd_compress_fast" }
+    - { id: "ports/zstd--facebook/compress-lazy", lib: "zstd_compress_lazy" }
+    - { id: "ports/zstd--facebook/compress-opt", lib: "zstd_compress_opt" }
+    - { id: "ports/zstd--facebook/compress-mt", lib: "zstd_compress_mt" }
+    - { id: "ports/zstd--facebook/decompress", lib: "zstd_decompress" }
+  feature_atoms:
+    - { feature: "dictbuilder", id: "ports/zstd--facebook/dictbuilder", lib: "zstd_dictbuilder" }
+    - { feature: "legacy", id: "ports/zstd--facebook/legacy-v01-v04", lib: "zstd_legacy_a" }
+    - { feature: "legacy", id: "ports/zstd--facebook/legacy-v05-v07", lib: "zstd_legacy_b" }
+  external_deps:
+    - { id: "ports/xxhash--cyan4973/xxh64", lib: "xxh64" }
+cli:
+  exe_name: "zstd"
+  sources: ["programs/zstdcli.c", "programs/zstdcli_trace.c"]
+  aliases: ["unzstd", "zstdcat"]
+  include_subdirs: ["programs", "lib"]
+  link_deps:
+    - { id: "ports/zstd--facebook/libzstd", lib: "zstd" }
+    - { id: "ports/zstd--facebook/cli-io", lib: "zstd_cli_io" }
+    - { id: "ports/zstd--facebook/cli-bench", lib: "zstd_cli_bench" }
+umbrella:
+  cmake_package: "zstd"
+  cmake_config_file: "zstdConfig.cmake"
+  guard_prop: "_GCPKG_ZSTD__FACEBOOK_META_KEY"
+  members:
+    - { id: "ports/zstd--facebook/headers", pkg: "zstdHeaders" }
+    - { id: "ports/zstd--facebook/common", pkg: "zstdCommon" }
+    - { id: "ports/zstd--facebook/entropy", pkg: "zstdEntropy" }
+    - { id: "ports/zstd--facebook/compress-core", pkg: "zstdCompressCore" }
+    - { id: "ports/zstd--facebook/compress-fast", pkg: "zstdCompressFast" }
+    - { id: "ports/zstd--facebook/compress-lazy", pkg: "zstdCompressLazy" }
+    - { id: "ports/zstd--facebook/compress-opt", pkg: "zstdCompressOpt" }
+    - { id: "ports/zstd--facebook/compress-mt", pkg: "zstdCompressMt" }
+    - { id: "ports/zstd--facebook/decompress", pkg: "zstdDecompress" }
+    - { id: "ports/zstd--facebook/dictbuilder", pkg: "zstdDictbuilder" }
+    - { id: "ports/zstd--facebook/legacy-v01-v04", pkg: "zstdLegacyA" }
+    - { id: "ports/zstd--facebook/legacy-v05-v07", pkg: "zstdLegacyB" }
+    - { id: "ports/zstd--facebook/cli-io", pkg: "zstdCliIo" }
+    - { id: "ports/zstd--facebook/cli-bench", pkg: "zstdCliBench" }
+    - { id: "ports/zstd--facebook/libzstd", pkg: "zstd" }

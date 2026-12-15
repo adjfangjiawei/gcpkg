@@ -174,26 +174,28 @@ def main() -> int:
     for m in re.finditer(r"if opts\.strict_purge_host then\s*\n\s*error\([\"'](E_HOST_PACKAGE_[^\"']+)", port_txt):
         findings["N-10"].append(f"lua/gcpkg/port.lua: {m.group(1)} aborts even under --dry-run")
 
-    # N-11: Red Line 1 Microkernel Purity — ZERO hardcoded domain vocabulary in lua/gcpkg/*.lua!
+    # N-11: Red Line 1 Microkernel Purity — ZERO hardcoded OS paths, OS names, loader vars,
+    # host package managers, or domain vocabulary ANYWHERE in lua/gcpkg/*.lua!
     domain_vocab_re = re.compile(
         r"\b(glibc|musl|ucrt|bionic|libstdc\+\+|libc\+\+|msvc-stl|darwin-libsystem|freebsd-libc"
         r"|nvidia|cuda|GLIBCXX|CXXABI|CPATH|PKG_CONFIG_PATH|CMAKE_PREFIX_PATH|LIBRARY_PATH"
-        r"|ACLOCAL_PATH|C_INCLUDE_PATH|CPLUS_INCLUDE_PATH|ucrtbase\.dll|msvcp140\.dll"
-        r"|nvidia-smi|remote-prod-glibc231|remote-gpu-cuda|remote-edge-musl)\b"
-    )
-    formal_os_re = re.compile(
-        r"\b(linux|macos|freebsd|android|x86_64|aarch64|riscv64|ppc64le|stdlib|libc|brew|winget|apt|dnf|pacman)\b",
+        r"|ACLOCAL_PATH|C_INCLUDE_PATH|CPLUS_INCLUDE_PATH|LD_LIBRARY_PATH|DYLD_LIBRARY_PATH"
+        r"|ucrtbase\.dll|msvcp140\.dll|nvidia-smi|remote-prod-glibc231|remote-gpu-cuda|remote-edge-musl"
+        r"|apt-get|dpkg|rpm|pacman|zypper|winget|choco|scoop|brew|sudo|doas|pkexec|runas|systemctl|msiexec"
+        r"|windows|linux|macos|darwin|freebsd|android)\b",
         re.IGNORECASE,
+    )
+    os_host_path_re = re.compile(
+        r"""(["']/(?:etc|usr|bin|sbin|lib|lib64|libexec|boot|dev|proc|sys|var|opt|root|tmp|system|vendor|library|applications)(?:/[^"']*)?["']|["'][cC]:(?:/[^"']*)?["'])"""
     )
     for lf in sorted((REPO / "lua" / "gcpkg").glob("*.lua")):
         raw_txt = lf.read_text(encoding="utf-8", errors="replace")
         code_txt = strip_lua_comments(raw_txt)
         rel = lf.relative_to(REPO).as_posix()
         for m in domain_vocab_re.finditer(code_txt):
-            findings["N-11"].append(f"{rel}: domain vocabulary '{m.group(0)}' leaked into microkernel")
-        if lf.name in ("formal.lua", "sim_env.lua"):
-            for m in formal_os_re.finditer(code_txt):
-                findings["N-11"].append(f"{rel}: OS/arch/runtime token '{m.group(0)}' hardcoded in formal/sim_env microkernel")
+            findings["N-11"].append(f"{rel}: domain/OS vocabulary '{m.group(0)}' leaked into microkernel")
+        for m in os_host_path_re.finditer(code_txt):
+            findings["N-11"].append(f"{rel}: hardcoded OS path {m.group(0)} leaked into microkernel")
 
     total = sum(len(v) for v in findings.values())
     print("=== gcpkg Negative-Impact & Regression Convergence Gate (N-01..N-11) ===")

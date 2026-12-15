@@ -1,0 +1,17 @@
+schema: 1
+name: cert-san-policy-verifier
+version: 1.0.0
+description: Independent workspace project verifying X.509 SAN wildcard certificate policies via standalone ports/curl/vtls-hostcheck, composing ports/curl/inet-addr, ports/libpsl--rockdaboot, ports/abseil/strings, CLI11, nlohmann::json, {fmt}, yaml-cpp, and tabulate (ZERO libcurl)
+dependencies:
+  - ports/curl/vtls-hostcheck
+  - ports/curl/inet-addr
+  - ports/libpsl--rockdaboot
+  - ports/abseil/strings
+  - ports/cli11--cliutils
+  - ports/nlohmann-json--nlohmann
+  - ports/fmt--fmtlib/format
+  - ports/yaml-cpp--jbeder
+  - ports/tabulate--p-ranav
+build:
+  script: build.lua
+  output: bin/cert-san-policy-verifier
