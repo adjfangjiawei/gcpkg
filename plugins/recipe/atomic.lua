@@ -1193,5 +1193,68 @@ endif()
         end
     end
 
+    -- Shared atomic family helper: look up an OS-keyed value with `.default` fallback.
+    function M.lookup_by_os(tbl, osName)
+        if type(tbl) ~= "table" then return "" end
+        if tbl[osName] ~= nil then return tbl[osName] end
+        return tbl.default or ""
+    end
+
+    -- Shared atomic family helper: synthesize formal ABI table from `platform_macros.yaml` `abi_defaults`.
+    function M.formal_abi_for(ctx, macros)
+        local defs = (macros and macros.abi_defaults) or {}
+        local tgt = (ctx and ctx.target_facts) or {}
+        local osName = tgt.os or defs.default_os
+        local libc = tgt.libc or M.lookup_by_os(defs.libc_by_os, osName)
+        local abi = { os = osName, arch = tgt.arch or defs.default_arch, libc = libc }
+        if libc == M.lookup_by_os(defs.libc_by_os, defs.default_os) and defs.min_glibc then
+            abi.min_glibc = defs.min_glibc
+        end
+        return abi
+    end
+
+    -- Shared atomic family helper: emit relocatable `*Config.cmake`, `.pc`, and standard manifest export record.
+    function M.export_lib_metadata(ctx, prof, macros, opts)
+        local isShared = opts.shared == true
+        local verInfo = M.parse_semver(opts.version or ctx.version or (macros and macros.version))
+        local sover = tostring(opts.soversion or (macros and macros.abi_defaults and macros.abi_defaults.soversion))
+        local names = M.shared_lib_names(opts.lib_name, verInfo.version, sover, prof.os)
+        ctx.fs.mkdirs(util.join(ctx.prefix, "include"))
+        local loc = isShared and ((prof.os == "windows") and ("bin/" .. names.real) or ("lib/" .. names.real))
+            or ("lib/" .. names.static)
+        M.write_cmake_config({
+            prefix = ctx.prefix,
+            package = opts.cmake_package,
+            target = opts.cmake_target,
+            version = verInfo.version,
+            kind = isShared and "SHARED" or "STATIC",
+            location = loc,
+            soname = isShared and names.soname or nil,
+            find_deps = opts.find_deps,
+            link_libraries = opts.link_libraries,
+            artifact_key = ctx.key,
+        })
+        M.write_pc({
+            prefix = ctx.prefix,
+            name = opts.pc_name,
+            description = opts.pc_description or opts.pc_name,
+            version = verInfo.version,
+            requires = opts.pc_requires,
+            libs = { "-l" .. opts.lib_name },
+        })
+        local incs = {}
+        if opts.hdr_inc then incs[#incs + 1] = opts.hdr_inc end
+        return {
+            scope = "store",
+            portable = true,
+            includes = incs,
+            libdirs = { util.join(ctx.prefix, "lib") },
+            libs = { opts.lib_name },
+            linkage = isShared and "shared" or "static",
+            cmake_dirs = { util.join(ctx.prefix, "lib", "cmake", opts.cmake_package) },
+            pkgconfig_dirs = { util.join(ctx.prefix, "lib", "pkgconfig") },
+        }
+    end
+
     return M
 end

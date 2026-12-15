@@ -335,4 +335,75 @@ function U.shellsplit(s)
     return out
 end
 
+-- Prepend a non-empty string (or ordered list of strings) onto `env[key]` using `U.path_sep()`.
+function U.prepend(env, key, val)
+    if type(env) ~= "table" or not key or val == nil then return end
+    local sep = U.path_sep()
+    if type(val) == "table" then
+        for _, item in ipairs(val) do
+            if type(item) == "string" and item ~= "" then
+                local cur = env[key]
+                env[key] = (cur and cur ~= "") and (item .. sep .. cur) or item
+            end
+        end
+        return
+    end
+    local s = tostring(val)
+    if s == "" then return end
+    local cur = env[key]
+    env[key] = (cur and cur ~= "") and (s .. sep .. cur) or s
+end
+
+-- Copy non-empty string key/value entries from `src` into `dst`.
+function U.merge_into(dst, src)
+    if type(dst) ~= "table" or type(src) ~= "table" then return end
+    for k, v in pairs(src) do
+        if type(v) == "string" and v ~= "" then dst[k] = v end
+    end
+end
+
+-- Structured `env` helper supporting §9.2 conflict policies (`exclusive|append|prepend|merge_unique|replace_if_absent`).
+function U.make_env_helper(envTbl, opts)
+    local sep = U.path_sep()
+    local label = (opts and opts.label) or "environment variable"
+    local owners = {}
+    local helper = {}
+    function helper.set(k, v, policy, owner)
+        k = tostring(k)
+        v = tostring(v)
+        policy = policy or "exclusive"
+        local cur = envTbl[k]
+        if policy == "replace_if_absent" then
+            if cur == nil or cur == "" then
+                envTbl[k] = v
+                owners[k] = owner
+            end
+        elseif policy == "append" then
+            envTbl[k] = (cur and cur ~= "") and (cur .. sep .. v) or v
+        elseif policy == "prepend" then
+            envTbl[k] = (cur and cur ~= "") and (v .. sep .. cur) or v
+        elseif policy == "merge_unique" then
+            if not cur or cur == "" then
+                envTbl[k] = v
+            else
+                local parts = U.split_path_list(cur)
+                if not U.contains(parts, v) then
+                    envTbl[k] = cur .. sep .. v
+                end
+            end
+        elseif policy == "exclusive" then
+            if cur ~= nil and cur ~= "" and cur ~= v then
+                error("E_ENV_CONFLICT: " .. label .. " '" .. k .. "' conflict between '"
+                      .. tostring(owners[k] or "existing") .. "' (" .. tostring(cur)
+                      .. ") and '" .. tostring(owner or "provider") .. "' (" .. v .. ")")
+            end
+            envTbl[k] = v
+            owners[k] = owner
+        else
+            error("E_ENV_CONFLICT: unknown env merge policy '" .. tostring(policy) .. "' for '" .. k .. "'")
+        end
+    end
+    return helper
+end
+
 return U

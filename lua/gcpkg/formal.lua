@@ -1401,6 +1401,51 @@ local function verify_single_branch(idx, st, entry, scenario, branch, basePlanOp
     end
     rec.invariants.acyclic = true
 
+    -- 4b. Static declared-reference completeness across EVERY node in the planned DAG
+    -- (catches missing ports in ANY declared mode or feature, including `default: false`
+    -- optional features on transitive subports!).
+    local refCache = formalOpts and formalOpts._ref_cache
+    if formalOpts and not refCache then
+        refCache = {}
+        formalOpts._ref_cache = refCache
+    end
+    local seenRefEntries, danglingRefs = {}, {}
+    local function inspect_entry_refs(ent)
+        if not ent or not ent.id or seenRefEntries[ent.id] then return end
+        seenRefEntries[ent.id] = true
+        local list = refCache and refCache[ent.id]
+        if list == nil then
+            list = graph.check_declared_references(idx, ent)
+            if refCache then refCache[ent.id] = list end
+        end
+        for _, f in ipairs(list or {}) do
+            danglingRefs[#danglingRefs + 1] = f
+        end
+    end
+    inspect_entry_refs(entry)
+    for _, node in ipairs(plan.order or {}) do
+        inspect_entry_refs(node.entry)
+    end
+    if #danglingRefs > 0 then
+        local sample = {}
+        local limit = math.min(#danglingRefs, 8)
+        for i = 1, limit do
+            local d = danglingRefs[i]
+            sample[#sample + 1] = d.owner .. " (" .. d.context .. ") -> " .. d.target
+        end
+        local suffix = (#danglingRefs > limit) and (" ... (+" .. tostring(#danglingRefs - limit) .. " more)") or ""
+        rec.status = "FAIL"
+        rec.error_code = "E_FORMAL_DANGLING_DEPENDENCY"
+        rec.error_message = string.format(
+            "E_FORMAL_DANGLING_DEPENDENCY: %d missing declared port reference(s) in planned closure: %s%s",
+            #danglingRefs, table.concat(sample, "; "), suffix
+        )
+        rec.dangling_dependencies = danglingRefs
+        rec.invariants.declared_refs_complete = false
+        return rec
+    end
+    rec.invariants.declared_refs_complete = true
+
     -- 5. Formal 5-Closure Projection Non-Leakage Invariants
     local deployP = graph.project(plan.nodes, plan.roots, { purpose = "deploy" })
     local runtimeP = graph.project(plan.nodes, plan.roots, { purpose = "runtime" })
@@ -2124,28 +2169,55 @@ function M.discover_all_dimensions(idx, entry)
     local capCandidates = {}
     local visited = {}
 
-    local function scan_doc(d)
-        if not d or visited[d.port or ""] then return end
+    local scannedCount = 0
+    local MAX_SCAN_DOCS = 512
+    local scan_doc
+
+    local function follow_dep_ref(sp)
+        if not sp or sp.id == "" then return end
+        collect_when_facts(sp.when, discoveredFacts)
+        if sp.is_capability and idx.by_cap and idx.by_cap[sp.id] then
+            local cands = {}
+            for _, c in ipairs(idx.by_cap[sp.id]) do
+                if not util.contains(cands, c.port_id) then cands[#cands + 1] = c.port_id end
+            end
+            if #cands > 1 then capCandidates[sp.id] = cands end
+        elseif not sp.is_capability and scannedCount < MAX_SCAN_DOCS then
+            local subId = graph.resolve_id(idx, sp.id)
+            local subEnt = subId and idx.by_id and idx.by_id[subId] or nil
+            if subEnt and not visited[subId] then
+                local subDoc = graph.ensure_entry_doc(subEnt)
+                if subDoc then scan_doc(subDoc) end
+            end
+        end
+    end
+
+    function scan_doc(d)
+        if not d or visited[d.port or ""] or scannedCount >= MAX_SCAN_DOCS then return end
         visited[d.port or ""] = true
+        scannedCount = scannedCount + 1
         collect_when_facts(d.install_when, discoveredFacts)
         collect_when_facts(d.host_when, discoveredFacts)
+        for _, list in ipairs({ d.build_dependencies, d.consume_dependencies, d.runtime_dependencies }) do
+            for _, raw in ipairs(list or {}) do
+                follow_dep_ref(features.parse_dep_spec(raw))
+            end
+        end
         for _, md in pairs(d.modes or {}) do
             collect_when_facts(md.when, discoveredFacts)
             for _, list in ipairs({ md.build_deps, md.consume_deps, md.runtime_deps }) do
                 for _, sp in ipairs(list or {}) do
-                    collect_when_facts(sp.when, discoveredFacts)
-                    if sp.is_capability and idx.by_cap and idx.by_cap[sp.id] then
-                        local cands = {}
-                        for _, c in ipairs(idx.by_cap[sp.id]) do
-                            if not util.contains(cands, c.port_id) then cands[#cands + 1] = c.port_id end
-                        end
-                        if #cands > 1 then capCandidates[sp.id] = cands end
-                    end
+                    follow_dep_ref(sp)
                 end
             end
         end
         for _, fd in pairs(d.features or {}) do
             collect_when_facts(fd.when, discoveredFacts)
+            for _, list in ipairs({ fd.build_requires, fd.consume_requires, fd.runtime_requires }) do
+                for _, raw in ipairs(list or {}) do
+                    follow_dep_ref(features.parse_dep_spec(raw))
+                end
+            end
         end
     end
     scan_doc(doc)
@@ -2415,6 +2487,7 @@ local function run_store_level_command(cmd, idx, st, rest, opts)
             local intent = world:port_intent_api("<" .. tostring(cmd) .. ">")
             if cmd == "check" then
                 local checked = 0
+                local danglingAll = {}
                 for _, pid in ipairs(util.keys(idx.by_id or {})) do
                     local ent = idx.by_id[pid]
                     local doc = graph.ensure_entry_doc(ent)
@@ -2422,7 +2495,22 @@ local function run_store_level_command(cmd, idx, st, rest, opts)
                     if #errs > 0 then error(pid .. ": " .. table.concat(errs, "; ")) end
                     local okB, bErr = graph.check_behavior_lua(ent)
                     if not okB then error(bErr) end
+                    for _, f in ipairs(graph.check_declared_references(idx, ent)) do
+                        danglingAll[#danglingAll + 1] = f
+                    end
                     checked = checked + 1
+                end
+                if #danglingAll > 0 then
+                    local sample = {}
+                    local limit = math.min(#danglingAll, 8)
+                    for i = 1, limit do
+                        local d = danglingAll[i]
+                        sample[#sample + 1] = d.owner .. " (" .. d.context .. ") -> " .. d.target
+                    end
+                    error(string.format(
+                        "E_FORMAL_DANGLING_DEPENDENCY: %d missing declared port reference(s): %s",
+                        #danglingAll, table.concat(sample, "; ")
+                    ), 0)
                 end
                 rec.node_count = checked
                 intent.record("command.check", "index", { checked = checked }, "ok")

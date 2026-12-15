@@ -789,6 +789,11 @@ function M.make_fs_proxy(opts)
             safety.guard_fs("rename", src, dst, { write_roots = writeRoots })
             return fs.rename(src, dst, ropts)
         end,
+        move_tree_contents = function(src, dst)
+            assertWrite(src, "move_tree_contents", true); assertWrite(dst, "move_tree_contents", true)
+            safety.guard_fs("rename", src, dst, { write_roots = writeRoots })
+            return fs.move_tree_contents(src, dst)
+        end,
         chmod = function(p, mode) assertWrite(p, "chmod"); return fs.chmod(p, mode) end,
         rm = function(p) assertUnlink(p); return fs.rm(p) end,
         with_lock = function(lockPath, fn, lopts) assertWrite(lockPath, "write"); return fs.with_lock(lockPath, fn, lopts) end,

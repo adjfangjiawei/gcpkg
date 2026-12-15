@@ -11,14 +11,7 @@ return {
         local cli = scope:dep("sys-ports/conan-cli")
 
         local function conan_bin()
-            if cli and type(cli.bin_map) == "table" and cli.bin_map.conan then return cli.bin_map.conan end
-            if cli and cli.prefix then
-                for _, n in ipairs({ "conan", "conan.exe", "conan.cmd" }) do
-                    local cand = util.join(cli.prefix, "bin", n)
-                    if fs.isfile(cand) then return cand end
-                end
-            end
-            error("E_HOST_TOOL_FORBIDDEN: conan missing from installed sys-ports/conan-cli")
+            return ext.resolve_cli_tool(cli, { "conan", "conan.exe", "conan.cmd" }, "sys-ports/conan-cli")
         end
 
         local function extract_ref(spec)

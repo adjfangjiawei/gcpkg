@@ -403,10 +403,21 @@ else
     echo "  [INFO] offline llvm-project-23.1.7.src.tar.xz not present; skipping local digest check"
 fi
 
+set +e
 "__WSL_BIN__" install --formal-test --require-formal-hook --store "$WORK/store_llvm_formal" --ports "__WSL_REPO__" \
     --if "os=linux,arch=x86_64,libc=glibc,stdlib=libstdc++" "ports/llvm-project[mode=source]" > "$WORK/llvm_source_formal.log" 2>&1
-check_sh "AC-086/136 (audit): ports/llvm-project[mode=source] passes --formal-test (0 cycles, 0 vendored 3rd-party leaks)" \
-    grep -q 'FAIL=0' "$WORK/llvm_source_formal.log"
+RC_LLVM_SRC=$?
+set -e
+check_sh "AC-086/136 (honest audit): ports/llvm-project[mode=source] --formal-test catches missing optional 3rd-party ports (E_FORMAL_DANGLING_DEPENDENCY)" \
+    bash -c "test $RC_LLVM_SRC -ne 0 && grep -q 'E_FORMAL_DANGLING_DEPENDENCY' '$WORK/llvm_source_formal.log'"
+
+set +e
+"__WSL_BIN__" install --formal-test --require-formal-hook --store "$WORK/store_llvm_http_formal" --ports "__WSL_REPO__" \
+    --if "os=linux,arch=x86_64,libc=glibc,stdlib=libstdc++" "ports/llvm-project/llvm/http" > "$WORK/llvm_http_formal.log" 2>&1
+RC_LLVM_HTTP=$?
+set -e
+check_sh "AC-086/136 (anti-blind-spot): ports/llvm-project/llvm/http --formal-test explicitly flags missing ports/cpp-httplib--yhirose" \
+    bash -c "test $RC_LLVM_HTTP -ne 0 && grep -q 'ports/cpp-httplib--yhirose' '$WORK/llvm_http_formal.log'"
 
 echo "  [INFO] Honest status: AC-085 = [x] VERIFIED; AC-086 / AC-136 remain [~] (full multi-hour Stage-0->1->2 LLVM compiler self-bootstrap not yet run end-to-end)"
 echo "=== AC-085 SHELL CHECKS: $PASS passed, $FAIL failed ==="

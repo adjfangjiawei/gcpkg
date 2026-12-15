@@ -921,6 +921,180 @@ return {
             }
         end
 
+        -- Shared OS-channel skeleton helpers (pure generic callback orchestration; zero OS specifics).
+        local function resolve_cli_tool(cli, nameOrCands, cliPortId)
+            local cands = type(nameOrCands) == "table" and nameOrCands or { nameOrCands }
+            local primary = tostring(cands[1] or "")
+            if cli and type(cli.bin_map) == "table" then
+                for _, n in ipairs(cands) do
+                    local stem = tostring(n):gsub("%.exe$", ""):gsub("%.cmd$", "")
+                    if cli.bin_map[n] then return cli.bin_map[n] end
+                    if cli.bin_map[stem] then return cli.bin_map[stem] end
+                end
+            end
+            if cli and cli.prefix then
+                for _, n in ipairs(cands) do
+                    local cand = util.join(cli.prefix, "bin", n)
+                    if fs.isfile(cand) then return cand end
+                end
+            end
+            error("E_HOST_TOOL_FORBIDDEN: '" .. primary .. "' missing from installed " .. tostring(cliPortId or "cli port"))
+        end
+
+        local function make_liveness_check(providerId, label, queryFn, lopts)
+            lopts = lopts or {}
+            return function(m)
+                if not (m and type(m.channel) == "table" and m.channel.provider == providerId) then return nil end
+                local ok, rawVer = queryFn(m.channel.package)
+                if not ok then
+                    return { ok = false, reason = label .. " '" .. tostring(m.channel.package) .. "' was removed from host" }
+                end
+                if m.channel.raw_version
+                   and (not lopts.ignore_ver or m.channel.raw_version ~= lopts.ignore_ver)
+                   and rawVer ~= m.channel.raw_version then
+                    return {
+                        ok = false,
+                        reason = label .. " '" .. tostring(m.channel.package) .. "' version drifted ("
+                                 .. tostring(m.channel.raw_version) .. " -> " .. tostring(rawVer) .. ")",
+                    }
+                end
+                return { ok = true }
+            end
+        end
+
+        local function make_probe_binding(specKey, originPrefix, queryFn, popts)
+            popts = popts or {}
+            return function(_, pkgSpec)
+                local pkg = type(pkgSpec) == "table" and (pkgSpec.package or pkgSpec[specKey]) or tostring(pkgSpec or "")
+                if pkg == "" or pkg:sub(1, 1) == "-" then return { installed = false } end
+                local ok, rawVer, extra = queryFn(pkg)
+                if not ok then return { installed = false } end
+                local normVer = popts.normalize_ver and popts.normalize_ver(rawVer) or rawVer
+                local actual = (normVer and normVer ~= "") and normVer or rawVer
+                local origin = popts.format_origin and popts.format_origin(pkg, rawVer, extra)
+                    or (originPrefix .. ":" .. pkg .. "=" .. tostring(rawVer))
+                return { installed = true, actual_version = actual, origin = origin }
+            end
+        end
+
+        local function run_os_pkg_install(ctx, pkgSpec, opts, spec)
+            opts = opts or {}
+            local pkg = type(pkgSpec) == "table" and (pkgSpec.package or pkgSpec[spec.spec_key]) or tostring(pkgSpec or "")
+            if pkg == "" or pkg:sub(1, 1) == "-" then
+                error("channels/" .. spec.lock_name .. ": invalid package name: " .. tostring(pkg))
+            end
+            local pkgKey = spec.lowercase_key and pkg:lower() or pkg
+            local snapAt = os.time()
+            local installed, rawVer, extra = spec.query(pkg)
+            local beforeSet, afterSet
+            if not installed then
+                if not (ctx and ctx.allow_host_install == true) and not opts.allow_host_install then
+                    error("E_HOST_MUTATION_FORBIDDEN: " .. spec.label .. " '" .. pkg .. "' not installed; pass --allow-host-install")
+                end
+                with_host_lock(ctx, spec.lock_name, function()
+                    installed, rawVer, extra = spec.query(pkg)
+                    if installed then
+                        beforeSet = { [pkgKey] = true }; afterSet = { [pkgKey] = true }; return
+                    end
+                    beforeSet = spec.snapshot and spec.snapshot() or {}
+                    local rc = spec.install_exec(pkg, ctx)
+                    if rc ~= 0 then
+                        local prefix = spec.install_err_prefix or "E_PRIVILEGE_REQUIRED: "
+                        error(prefix .. spec.lock_name .. " install failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'")
+                    end
+                    installed, rawVer, extra = spec.query(pkg)
+                    if not installed then
+                        error("channels/" .. spec.lock_name .. ": package '" .. pkg .. "' missing after install")
+                    end
+                    afterSet = spec.snapshot and spec.snapshot() or { [pkgKey] = true }
+                end)
+            else
+                beforeSet = { [pkgKey] = true }
+                afterSet = { [pkgKey] = true }
+            end
+
+            local normVer = spec.normalize_ver and spec.normalize_ver(rawVer) or rawVer
+            local verRange = opts.version_range or (ctx and ctx.doc and ctx.doc.version_range)
+            if verRange and normVer and normVer ~= ""
+               and (not spec.ignore_ver or normVer ~= spec.ignore_ver)
+               and not version.satisfies(normVer, verRange) then
+                error("E_CHANNEL_VERSION_MISMATCH: " .. spec.label .. " '" .. pkg .. "' version "
+                      .. tostring(normVer) .. " violates " .. tostring(verRange))
+            end
+
+            local projected
+            if spec.project then
+                projected = spec.project(ctx, pkg, rawVer, normVer, extra, opts)
+            else
+                projected = { scope = "system", portable = false, includes = {}, libdirs = {}, binaries = {}, libs = {} }
+            end
+            projected.actual_version = (normVer and normVer ~= "") and normVer or rawVer
+            projected.external_origin = spec.format_origin and spec.format_origin(pkg, rawVer, extra)
+                or (spec.lock_name .. ":" .. pkg .. "=" .. tostring(rawVer))
+            local chanRec = { provider = spec.provider, package = pkg, raw_version = rawVer }
+            if spec.extra_channel_fields then
+                for k, v in pairs(spec.extra_channel_fields(pkg, rawVer, extra) or {}) do chanRec[k] = v end
+            end
+            projected.channel = chanRec
+            projected.system_effects = { spec.lock_name .. ":" .. pkg }
+            projected.host_provenance = build_host_provenance(
+                spec.provider, { pkgKey }, beforeSet, afterSet,
+                ctx and ctx.prev_host_provenance,
+                { snapshot_before_at = snapAt, installed_versions = { [pkgKey] = rawVer } }
+            )
+            record_host_refs(ctx, spec.provider, { pkgKey })
+            return projected
+        end
+
+        local function run_os_pkg_uninstall(ctx, pkgNames, opts, spec)
+            opts = opts or {}
+            local willRemove, removed, kept = {}, {}, {}
+            with_host_lock(ctx, spec.lock_name, function()
+                for _, rawPkg in ipairs(pkgNames or {}) do
+                    local pkg = util.trim(tostring(rawPkg or ""))
+                    if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
+                        local pkgKey = spec.lowercase_key and pkg:lower() or pkg
+                        local okInst, curVer, extra = spec.query(pkg)
+                        if not okInst then
+                            kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
+                        else
+                            local protReason = spec.is_protected and spec.is_protected(pkg, pkgKey, extra) or nil
+                            if protReason then
+                                kept[#kept + 1] = { package = pkg, reason = protReason }
+                            else
+                                local crossBlocked, crossReason = check_cross_store_refs(ctx, spec.provider, pkgKey)
+                                local provEntry = opts.provenance_by_pkg and (opts.provenance_by_pkg[pkg] or opts.provenance_by_pkg[pkgKey])
+                                local contOk, contReason = check_entity_continuity(pkgKey, curVer, provEntry)
+                                if crossBlocked then
+                                    kept[#kept + 1] = { package = pkg, reason = crossReason }
+                                elseif not contOk then
+                                    kept[#kept + 1] = { package = pkg, reason = contReason }
+                                else
+                                    local canRem, whyKeep = spec.pre_remove_check(pkg, pkgKey, curVer, extra, opts)
+                                    if not canRem then
+                                        kept[#kept + 1] = { package = pkg, reason = whyKeep or "refused removal (conservative KEEP)" }
+                                    elseif opts.dry_run then
+                                        willRemove[#willRemove + 1] = pkg
+                                    else
+                                        local rc = spec.remove_exec(pkg)
+                                        if rc == 0 then
+                                            removed[#removed + 1] = pkg
+                                            prune_host_ref(ctx, spec.provider, pkgKey)
+                                        elseif opts.strict_purge_host then
+                                            error("E_PRIVILEGE_REQUIRED: " .. spec.remove_label .. " failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'")
+                                        else
+                                            kept[#kept + 1] = { package = pkg, reason = spec.remove_label .. " failed (exit " .. tostring(rc) .. ")" }
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end)
+            return { will_remove = willRemove, removed = removed, kept = kept }
+        end
+
         local api = {
             name = "external",
             is_bare_system_dir = is_bare_system_dir,
@@ -936,6 +1110,11 @@ return {
             wrap_sudo = wrap_sudo,
             build_host_provenance = build_host_provenance,
             project_package_files = project_package_files,
+            resolve_cli_tool = resolve_cli_tool,
+            make_liveness_check = make_liveness_check,
+            make_probe_binding = make_probe_binding,
+            run_os_pkg_install = run_os_pkg_install,
+            run_os_pkg_uninstall = run_os_pkg_uninstall,
             declare = declare,
         }
         return {

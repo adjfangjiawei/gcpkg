@@ -92,34 +92,7 @@ local function parse_ctrl_line(line, expectedNonce)
 end
 
 local function make_runtime_env_helper(envTbl)
-    local sep = (sys.os() == "windows") and ";" or ":"
-    local owners = {}
-    return function(k, v, policy, owner)
-        k = tostring(k); v = tostring(v); policy = policy or "exclusive"
-        local cur = envTbl[k]
-        if policy == "replace_if_absent" then
-            if cur == nil or cur == "" then envTbl[k] = v; owners[k] = owner end
-        elseif policy == "append" then
-            envTbl[k] = (cur and cur ~= "") and (cur .. sep .. v) or v
-        elseif policy == "prepend" then
-            envTbl[k] = (cur and cur ~= "") and (v .. sep .. cur) or v
-        elseif policy == "merge_unique" then
-            if not cur or cur == "" then
-                envTbl[k] = v
-            else
-                local parts = util.split_path_list(cur)
-                if not util.contains(parts, v) then envTbl[k] = cur .. sep .. v end
-            end
-        elseif policy == "exclusive" then
-            if cur ~= nil and cur ~= "" and cur ~= v then
-                error("E_ENV_CONFLICT: runtime env variable '" .. k .. "' conflict between '"
-                      .. tostring(owners[k] or "existing") .. "' and '" .. tostring(owner or "provider") .. "'")
-            end
-            envTbl[k] = v; owners[k] = owner
-        else
-            error("E_ENV_CONFLICT: unknown env policy '" .. tostring(policy) .. "'")
-        end
-    end
+    return util.make_env_helper(envTbl, { label = "runtime env variable" }).set
 end
 
 local function resolve_host_manifest(st, portSpec)

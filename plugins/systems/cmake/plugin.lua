@@ -408,28 +408,6 @@ endmacro()
             return build
         end
 
-        local function move_tree_contents(srcDir, dstDir)
-            if not fs.isdir(srcDir) then return end
-            fs.mkdirs(dstDir)
-            for _, name in ipairs(fs.listdir(srcDir) or {}) do
-                local s = util.join(srcDir, name)
-                local d = util.join(dstDir, name)
-                if not fs.rename(s, d) then
-                    if fs.is_symlink(s) then
-                        local tgt = fs.readlink(s)
-                        if tgt then fs.symlink(tgt, d) end
-                        fs.rm(s)
-                    elseif fs.isdir(s) then
-                        move_tree_contents(s, d)
-                        fs.rm(s)
-                    else
-                        fs.copy(s, d)
-                        fs.rm(s)
-                    end
-                end
-            end
-        end
-
         local function install_step(o)
             o = o or {}
             local exec = o.exec or function(cmd, opts) return scope:exec(cmd, opts) end
@@ -444,7 +422,7 @@ endmacro()
                 fs.mkdirs(destRoot)
                 local instEnv = util.merge(policy_env(cmakeBin, o.env), { DESTDIR = destRoot })
                 exec({ cmakeBin, "--install", build }, { cwd = o.src or build, log = o.log, env = instEnv })
-                move_tree_contents(destRoot .. o.final_prefix, o.prefix)
+                fs.move_tree_contents(destRoot .. o.final_prefix, o.prefix)
                 pcall(fs.rm, destRoot)
                 return build
             end

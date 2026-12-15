@@ -161,6 +161,34 @@ function M.rename(src, dst, opts)
     return false, err
 end
 
+-- Recursively move/merge directory tree entries from `srcDir` into `dstDir` (preserving symlinks).
+function M.move_tree_contents(srcDir, dstDir)
+    if not M.isdir(srcDir) then return end
+    paths.assert_write(srcDir)
+    paths.assert_write(dstDir)
+    M.mkdirs(dstDir)
+    for _, name in ipairs(M.listdir(srcDir) or {}) do
+        local s = util.join(srcDir, name)
+        local d = util.join(dstDir, name)
+        if not M.rename(s, d) then
+            if M.is_symlink(s) then
+                local tgt = M.readlink(s)
+                if tgt then
+                    if M.exists(d) or M.is_symlink(d) then M.rm(d) end
+                    M.symlink(tgt, d)
+                end
+                M.rm(s)
+            elseif M.isdir(s) then
+                M.move_tree_contents(s, d)
+                M.rm(s)
+            else
+                M.copy(s, d)
+                M.rm(s)
+            end
+        end
+    end
+end
+
 -- Power-loss durable atomic write: write tmp -> fsync file -> atomic rename -> fsync parent dir.
 function M.atomic_write(target, data)
     paths.assert_write(target)

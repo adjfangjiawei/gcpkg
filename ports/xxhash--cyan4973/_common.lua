@@ -56,45 +56,7 @@ local function atom_key_from_ctx(ctx)
 end
 
 local function export_lib_metadata(ctx, atomic, prof, macros, opts)
-    local isShared = opts.shared == true
-    local verInfo = atomic.parse_semver(opts.version or ctx.version or macros.version)
-    local sover = tostring(opts.soversion or (macros.abi_defaults and macros.abi_defaults.soversion))
-    local names = atomic.shared_lib_names(opts.lib_name, verInfo.version, sover, prof.os)
-    ctx.fs.mkdirs(util.join(ctx.prefix, "include"))
-    local loc = isShared and ((prof.os == "windows") and ("bin/" .. names.real) or ("lib/" .. names.real))
-        or ("lib/" .. names.static)
-    atomic.write_cmake_config({
-        prefix = ctx.prefix,
-        package = opts.cmake_package,
-        target = opts.cmake_target,
-        version = verInfo.version,
-        kind = isShared and "SHARED" or "STATIC",
-        location = loc,
-        soname = isShared and names.soname or nil,
-        find_deps = opts.find_deps,
-        link_libraries = opts.link_libraries,
-        artifact_key = ctx.key,
-    })
-    atomic.write_pc({
-        prefix = ctx.prefix,
-        name = opts.pc_name,
-        description = opts.pc_description or opts.pc_name,
-        version = verInfo.version,
-        requires = opts.pc_requires,
-        libs = { "-l" .. opts.lib_name },
-    })
-    local incs = {}
-    if opts.hdr_inc then incs[#incs + 1] = opts.hdr_inc end
-    return {
-        scope = "store",
-        portable = true,
-        includes = incs,
-        libdirs = { util.join(ctx.prefix, "lib") },
-        libs = { opts.lib_name },
-        linkage = isShared and "shared" or "static",
-        cmake_dirs = { util.join(ctx.prefix, "lib", "cmake", opts.cmake_package) },
-        pkgconfig_dirs = { util.join(ctx.prefix, "lib", "pkgconfig") },
-    }
+    return atomic.export_lib_metadata(ctx, prof, macros, opts)
 end
 
 function M.headers()

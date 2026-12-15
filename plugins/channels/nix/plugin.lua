@@ -8,12 +8,7 @@ return {
         local cli = scope:dep("sys-ports/nix-cli")
 
         local function nix_bin()
-            if cli and type(cli.bin_map) == "table" and cli.bin_map.nix then return cli.bin_map.nix end
-            if cli and cli.prefix then
-                local cand = util.join(cli.prefix, "bin", "nix")
-                if fs.isfile(cand) then return cand end
-            end
-            error("E_HOST_TOOL_FORBIDDEN: nix missing from installed sys-ports/nix-cli")
+            return ext.resolve_cli_tool(cli, "nix", "sys-ports/nix-cli")
         end
 
         local function extract_ref(pkgSpec)

@@ -886,8 +886,92 @@ end)
 check("sim_env pkg_db:install fails closed with E_HOST_MUTATION_FORBIDDEN when allow_host_install=false",
     (not okDenyHost) and tostring(errDenyHost):find("E_HOST_MUTATION_FORBIDDEN", 1, true) ~= nil)
 
+-- 8f. Formal Verification Dangling-Dependency Gate (Anti-Blind-Spot Negative Regression):
+-- Mirrors real LLVM bug where transitive subport `llvm/http` declares `default: false` feature
+-- `httplib` depending on missing `ports/cpp-httplib--yhirose`!
+local dangDir = mk_tmp_dir("dangling")
+local rootPDir = dangDir .. "/ports/demo-umbrella"
+local subPDir = dangDir .. "/ports/demo-umbrella/http"
+os.execute("mkdir -p '" .. rootPDir .. "' '" .. subPDir .. "'")
+do
+    local f1 = assert(io.open(rootPDir .. "/build.lua", "wb"))
+    f1:write("return { build = function() end, formal_install = function() return { scope = 'store', portable = true } end }\n")
+    f1:close()
+    local f2 = assert(io.open(rootPDir .. "/use.lua", "wb"))
+    f2:write("return { consume = function() end, activate = function() end }\n")
+    f2:close()
+    local f3 = assert(io.open(subPDir .. "/build.lua", "wb"))
+    f3:write("return { build = function() end, formal_install = function() return { scope = 'store', portable = true } end }\n")
+    f3:close()
+    local f4 = assert(io.open(subPDir .. "/use.lua", "wb"))
+    f4:write("return { consume = function() end, activate = function() end }\n")
+    f4:close()
+end
+local rootDoc = features.parse_doc({
+    schema = 2,
+    lua_api = "1.0",
+    port = "ports/demo-umbrella",
+    version = "1.0.0",
+    default_mode = "source",
+    modes = {
+        source = {
+            scope = "store",
+            portable = true,
+            consume_dependencies = { "ports/demo-umbrella/http" },
+        },
+    },
+}, "demo-umbrella")
+local subDoc = features.parse_doc({
+    schema = 2,
+    lua_api = "1.0",
+    port = "ports/demo-umbrella/http",
+    version = "1.0.0",
+    default_mode = "source",
+    modes = {
+        source = {
+            scope = "store",
+            portable = true,
+            build_dependencies = {},
+        },
+    },
+    features = {
+        httplib = {
+            default = false,
+            consume_requires = { "ports/nonexistent-httplib--test" },
+        },
+    },
+}, "demo-umbrella/http")
+local dangIdx = {
+    by_id = {
+        ["ports/demo-umbrella"] = { id = "ports/demo-umbrella", dir = rootPDir, family_dir = rootPDir, doc = rootDoc },
+        ["ports/demo-umbrella/http"] = { id = "ports/demo-umbrella/http", dir = subPDir, family_dir = rootPDir, doc = subDoc },
+    },
+    by_cap = {},
+    aliases = {},
+    roots = { dangDir },
+}
+local refFindings = graph.check_declared_references(dangIdx, dangIdx.by_id["ports/demo-umbrella/http"])
+check("graph.check_declared_references detects missing default:false optional feature port",
+    #refFindings == 1 and refFindings[1].target == "ports/nonexistent-httplib--test"
+    and refFindings[1].context:find("default=false", 1, true) ~= nil)
+local dangInstallRep = formal.run_command("install", dangIdx, nil, { "ports/demo-umbrella" }, {}, {
+    target_facts = { os = "linux", arch = "x86_64" },
+})
+check("formal.run_command('install') FAILS with E_FORMAL_DANGLING_DEPENDENCY on transitive subport default:false missing port",
+    dangInstallRep.summary.failed == 1
+    and dangInstallRep.results[1].error_code == "E_FORMAL_DANGLING_DEPENDENCY"
+    and tostring(dangInstallRep.results[1].error_message):find("ports/nonexistent-httplib--test", 1, true) ~= nil,
+    tostring(dangInstallRep.results[1] and dangInstallRep.results[1].error_message))
+local dangCheckRep = formal.run_command("check", dangIdx, nil, {}, {}, {
+    target_facts = { os = "linux", arch = "x86_64" },
+})
+check("formal.run_command('check') FAILS with E_FORMAL_DANGLING_DEPENDENCY on dangling port reference",
+    dangCheckRep.summary.failed == 1
+    and dangCheckRep.results[1].error_code == "E_FORMAL_DANGLING_DEPENDENCY",
+    tostring(dangCheckRep.results[1] and dangCheckRep.results[1].error_message))
+
 -- Cleanup temp dirs
-os.execute("rm -rf '" .. tmpDir .. "' '" .. mechDir .. "' '" .. visRoot .. "' '" .. stDir .. "'")
+os.execute("rm -rf '" .. tmpDir .. "' '" .. mechDir .. "' '" .. visRoot .. "' '" .. stDir .. "' '" .. dangDir .. "'")
 
 print(string.format("test_microkernel_contracts: %d passed, %d failed", pass, fail))
 if fail > 0 then os.exit(1) end

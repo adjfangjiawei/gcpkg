@@ -148,28 +148,6 @@ find . -type f \( -name '*.1' -o -name '*.3' -o -name '*.info' -o -name '*.info-
             exec({ shBin, script, src }, { cwd = src, log = o.log, env = o.env })
         end
 
-        local function move_tree_contents(srcDir, dstDir)
-            if not fs.isdir(srcDir) then return end
-            fs.mkdirs(dstDir)
-            for _, name in ipairs(fs.listdir(srcDir) or {}) do
-                local s = util.join(srcDir, name)
-                local d = util.join(dstDir, name)
-                if not fs.rename(s, d) then
-                    if fs.is_symlink(s) then
-                        local tgt = fs.readlink(s)
-                        if tgt then fs.symlink(tgt, d) end
-                        fs.rm(s)
-                    elseif fs.isdir(s) then
-                        move_tree_contents(s, d)
-                        fs.rm(s)
-                    else
-                        fs.copy(s, d)
-                        fs.rm(s)
-                    end
-                end
-            end
-        end
-
         local function all(o)
             o = o or {}
             local useDestdir = (util.path_sep() == ":" and type(o.final_prefix) == "string"
@@ -190,7 +168,7 @@ find . -type f \( -name '*.1' -o -name '*.3' -o -name '*.info' -o -name '*.info-
                         targets = { o.install_target or "install" },
                     }))
                     local stagedRoot = destRoot .. o.final_prefix
-                    move_tree_contents(stagedRoot, o.prefix)
+                    fs.move_tree_contents(stagedRoot, o.prefix)
                     pcall(fs.rm, destRoot)
                 else
                     makeApi.run(util.merge(base, { targets = { o.install_target or "install" } }))

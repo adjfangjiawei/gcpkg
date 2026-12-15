@@ -854,6 +854,19 @@ local PORT_HASH_OPTS = {
 }
 local FAMILY_SHARED_FILES = { "_common.lua", "platform_macros.yaml", "facts.yaml" }
 
+local function resolve_shared_dir(dir, familyDir)
+    if familyDir and familyDir ~= dir then
+        return familyDir
+    end
+    if dir and dir ~= "" then
+        local parent = util.dirname(dir)
+        if parent and parent ~= "" and parent ~= dir and fs.isfile(util.join(parent, "_common.lua")) then
+            return parent
+        end
+    end
+    return ""
+end
+
 function M.hash_port_dirs_batch(items)
     local sys = gcpkg and gcpkg.sys
     if sys and type(sys.hash_dir_trees) == "function" and type(items) == "table" and #items > 0 then
@@ -861,7 +874,7 @@ function M.hash_port_dirs_batch(items)
         for i, it in ipairs(items) do
             req[i] = {
                 dir = it.dir or "",
-                extra_dir = (it.family_dir and it.family_dir ~= it.dir) and it.family_dir or "",
+                extra_dir = resolve_shared_dir(it.dir, it.family_dir),
                 extra_prefix = "__family/",
                 extra_files = FAMILY_SHARED_FILES,
             }
@@ -877,11 +890,12 @@ function M.hash_port_dirs_batch(items)
 end
 
 function M.hash_port_dir(dir, familyDir, sharedCache)
+    local sharedDir = resolve_shared_dir(dir, familyDir)
     local sys = gcpkg and gcpkg.sys
     if sys and type(sys.hash_dir_trees) == "function" then
         local res = sys.hash_dir_trees({ {
             dir = dir or "",
-            extra_dir = (familyDir and familyDir ~= dir) and familyDir or "",
+            extra_dir = sharedDir,
             extra_prefix = "__family/",
             extra_files = FAMILY_SHARED_FILES,
         } }, PORT_HASH_OPTS)
@@ -911,9 +925,9 @@ function M.hash_port_dir(dir, familyDir, sharedCache)
     if dir and fs.isdir(dir) then
         walk_single(dir, "")
     end
-    if familyDir and familyDir ~= dir then
+    if sharedDir ~= "" then
         for _, shared in ipairs({ "_common.lua", "platform_macros.yaml", "facts.yaml" }) do
-            local sp = util.join(familyDir, shared)
+            local sp = util.join(sharedDir, shared)
             local h
             if sharedCache and sharedCache[sp] ~= nil then
                 h = sharedCache[sp]
@@ -2439,6 +2453,88 @@ function M.verify_acyclic(nodesById, edgeGetter)
         end
     end
     return true
+end
+
+-- Verify EVERY concrete port reference declared on `entry` (top-level deps, ALL modes including
+-- `channel.provider`, ALL features both `default: true` AND `default: false`, and concrete
+-- `stage0_fallback` / `provider_overrides` targets). Purely structural; skips `@capabilities`.
+function M.check_declared_references(index, entry, opts)
+    local findings = {}
+    if not index or not entry then return findings end
+    local doc = M.ensure_entry_doc(entry, opts)
+    if not doc then return findings end
+    local ownerId = tostring(entry.id or doc.port or "?")
+
+    local function check_ref(rawItem, ctxLabel)
+        if rawItem == nil then return end
+        local p = features.parse_dep_spec(rawItem)
+        if p.id ~= "" and not p.is_capability and not M.resolve_id(index, p.id) then
+            findings[#findings + 1] = {
+                code = "E_DANGLING_DEPENDENCY",
+                owner = ownerId,
+                context = ctxLabel,
+                target = p.id,
+                message = "E_DANGLING_DEPENDENCY: port '" .. ownerId .. "' (" .. ctxLabel
+                          .. ") references unknown port '" .. p.id .. "'",
+            }
+        end
+    end
+
+    local function check_list(list, ctxLabel)
+        for _, item in ipairs(list or {}) do
+            check_ref(item, ctxLabel)
+        end
+    end
+
+    local function check_override_map(tbl, ctxLabel)
+        if type(tbl) ~= "table" then return end
+        for _, k in ipairs(util.keys(tbl)) do
+            local v = tbl[k]
+            if type(v) == "string" and v ~= "" then
+                check_ref(v, ctxLabel .. "." .. tostring(k))
+            elseif type(v) == "table" then
+                local cand = v.provider or v.port or v.id
+                if type(cand) == "string" and cand ~= "" then
+                    check_ref(cand, ctxLabel .. "." .. tostring(k))
+                end
+            end
+        end
+    end
+
+    check_list(doc.build_dependencies, "build_dependencies")
+    check_list(doc.consume_dependencies, "consume_dependencies")
+    check_list(doc.runtime_dependencies, "runtime_dependencies")
+    check_override_map(doc.provider_overrides, "provider_overrides")
+    if type(doc.raw) == "table" then
+        check_override_map(doc.raw.stage0_fallback, "stage0_fallback")
+        check_override_map(doc.raw.stage0_dep_overrides, "stage0_dep_overrides")
+    end
+
+    for _, mName in ipairs(util.keys(doc.modes or {})) do
+        local mDef = doc.modes[mName]
+        if type(mDef) == "table" then
+            check_list(mDef.build_dependencies, "modes." .. mName .. ".build_dependencies")
+            check_list(mDef.consume_dependencies, "modes." .. mName .. ".consume_dependencies")
+            check_list(mDef.runtime_dependencies, "modes." .. mName .. ".runtime_dependencies")
+            check_override_map(mDef.provider_overrides, "modes." .. mName .. ".provider_overrides")
+            if type(mDef.channel) == "table" and type(mDef.channel.provider) == "string" and mDef.channel.provider ~= "" then
+                check_ref(mDef.channel.provider, "modes." .. mName .. ".channel.provider")
+            end
+        end
+    end
+
+    for _, fName in ipairs(util.keys(doc.features or {})) do
+        local fDef = doc.features[fName]
+        if type(fDef) == "table" then
+            local defTag = (fDef.default == true) and "default=true" or "default=false"
+            local base = "features." .. fName .. "[" .. defTag .. "]"
+            check_list(fDef.build_requires, base .. ".build_requires")
+            check_list(fDef.consume_requires, base .. ".consume_requires")
+            check_list(fDef.runtime_requires, base .. ".runtime_requires")
+        end
+    end
+
+    return findings
 end
 
 return M

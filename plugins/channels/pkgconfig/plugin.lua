@@ -53,17 +53,7 @@ return {
         local cli = scope:dep("sys-ports/pkg-config-cli")
 
         local function pc_bin()
-            if cli and type(cli.bin_map) == "table" then
-                if cli.bin_map["pkg-config"] then return cli.bin_map["pkg-config"] end
-                if cli.bin_map.pkgconf then return cli.bin_map.pkgconf end
-            end
-            if cli and cli.prefix then
-                for _, n in ipairs({ "pkg-config", "pkgconf", "pkg-config.exe", "pkgconf.exe" }) do
-                    local cand = util.join(cli.prefix, "bin", n)
-                    if fs.isfile(cand) then return cand end
-                end
-            end
-            error("E_HOST_TOOL_FORBIDDEN: pkg-config/pkgconf missing from installed sys-ports/pkg-config-cli")
+            return ext.resolve_cli_tool(cli, { "pkg-config", "pkgconf", "pkg-config.exe", "pkgconf.exe" }, "sys-ports/pkg-config-cli")
         end
 
         local function pc_var(bin, name, var)

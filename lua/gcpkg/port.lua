@@ -258,47 +258,7 @@ local function check_staging_path_leak(stageDir, portId, storeRoot, checkAbsolut
 end
 
 -- Structured `env` helper supporting §9.2 conflict policies (`exclusive|append|prepend|merge_unique|replace_if_absent`).
-local function make_env_helper(envTbl)
-    local sep = (gcpkg.sys.os() == "windows") and ";" or ":"
-    local owners = {}
-    local helper = {}
-    function helper.set(k, v, policy, owner)
-        k = tostring(k)
-        v = tostring(v)
-        policy = policy or "exclusive"
-        local cur = envTbl[k]
-        if policy == "replace_if_absent" then
-            if cur == nil or cur == "" then
-                envTbl[k] = v
-                owners[k] = owner
-            end
-        elseif policy == "append" then
-            envTbl[k] = (cur and cur ~= "") and (cur .. sep .. v) or v
-        elseif policy == "prepend" then
-            envTbl[k] = (cur and cur ~= "") and (v .. sep .. cur) or v
-        elseif policy == "merge_unique" then
-            if not cur or cur == "" then
-                envTbl[k] = v
-            else
-                local parts = util.split_path_list(cur)
-                if not util.contains(parts, v) then
-                    envTbl[k] = cur .. sep .. v
-                end
-            end
-        elseif policy == "exclusive" then
-            if cur ~= nil and cur ~= "" and cur ~= v then
-                error("E_ENV_CONFLICT: environment variable '" .. k .. "' conflict between '"
-                      .. tostring(owners[k] or "existing") .. "' (" .. tostring(cur)
-                      .. ") and '" .. tostring(owner or "provider") .. "' (" .. v .. ")")
-            end
-            envTbl[k] = v
-            owners[k] = owner
-        else
-            error("E_ENV_CONFLICT: unknown env merge policy '" .. tostring(policy) .. "' for '" .. k .. "'")
-        end
-    end
-    return helper
-end
+local make_env_helper = util.make_env_helper
 
 -------------------------------------------------------------------------------
 -- 3. Immutable Packaging of Active Port Behavior Lua into `<prefix>/share/gcpkg/`
@@ -1852,29 +1812,9 @@ function M.check(roots, opts)
         if not okLua then
             errors[#errors + 1] = luaErr
         end
-        -- 3. Verify dependency references exist (skip `@capabilities` which depend on host/target `when:`)
-        if entry.doc then
-            local function check_dep_list(list)
-                for _, item in ipairs(list or {}) do
-                    local p = features.parse_dep_spec(item)
-                    if p.id ~= "" and not p.is_capability and not graph.resolve_id(index, p.id) then
-                        errors[#errors + 1] = "E_DANGLING_DEPENDENCY: port '" .. id .. "' references unknown port '" .. p.id .. "'"
-                    end
-                end
-            end
-            check_dep_list(entry.doc.build_dependencies)
-            check_dep_list(entry.doc.consume_dependencies)
-            check_dep_list(entry.doc.runtime_dependencies)
-            for _, mDef in pairs(entry.doc.modes or {}) do
-                check_dep_list(mDef.build_dependencies)
-                check_dep_list(mDef.consume_dependencies)
-                check_dep_list(mDef.runtime_dependencies)
-            end
-            for _, fDef in pairs(entry.doc.features or {}) do
-                check_dep_list(fDef.build_requires)
-                check_dep_list(fDef.consume_requires)
-                check_dep_list(fDef.runtime_requires)
-            end
+        -- 3. Verify EVERY declared concrete port reference exists (all modes, all features incl. default:false)
+        for _, f in ipairs(graph.check_declared_references(index, entry, opts)) do
+            errors[#errors + 1] = f.message
         end
     end
 

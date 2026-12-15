@@ -63,6 +63,8 @@ def family_common_text(port_dir: pathlib.Path) -> str:
         if c.is_file():
             parts.append(read_text(c))
         if cur.parent.name in ("ports", "sys-ports", ""):
+            if cur.parent.name == "sys-ports" and (cur.parent / "_common.lua").is_file():
+                parts.append(read_text(cur.parent / "_common.lua"))
             break
         cur = cur.parent
     return "\n".join(parts)
