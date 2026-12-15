@@ -58,10 +58,23 @@
      - 每个 example **本质上是一个独立的 workspace project**，**完全不影响 port 本身**（零改动 port 依赖、构建与指纹），专注于真实演示本 port 的核心能力；它必须**真实链接并核心使用该原子**（倒逼原子的独立公开头与 §7.0.4 解耦 Patch 做到位）；
      - **标准复用栈与生态组合**：优先复用 `ports/cli11--cliutils`（`CLI::App` 命令行与子命令）、`ports/nlohmann-json--nlohmann`（JSON 编解码）、`ports/fmt--fmtlib`（现代格式化与表格报告）、`ports/libxml2--gnome`（XML 解析）、`ports/xxhash--cyan4973` / `ports/zlib--madler` / `ports/zstd--facebook` / `ports/libb2--blake2` / `boost` / `abseil` / `folly` 及其他独立原子 Port（其他第三方依赖仅声明在 example 自身的 `gcpkg.yaml` 及 `features.yaml` 的 `examples[].uses` 中，与原子 `features.yaml` 构建/消费依赖完全隔离！）；
      - **写完 example 强制“去轮子复审”**：每写完一个 example 必须完整回看一遍源码，排查是否有任何通用子功能可直接引用第三方 Port 替代，有则立刻替换，确保 ≥500 行有效代码全部是真正解决领域问题的实干代码。
-4. **好 Example 的黄金标准与反面教训（What Makes a GOOD Example）**：
-   - **✅ 选对问题——示例本身绝不能是重复造轮子**：一个好 example 必须解决**网上没有单个现成库直接提供的真实复合工程问题**（例如：域名迁移割接前联合审计 XML sitemap + 重定向图 + robots.txt + SSRF；零信任网关联合校验 RFC 8705 mTLS 证书绑定 JWT + PEM 链 + `data:` URI；异构反代机群 Nginx/HAProxy/Envoy TLS 合规漂移与多客户端握手兼容性预测）。**严禁**把 example 写成“再造一个通用 ASN.1 解析器 / 通用 robots.txt 解析器 / 通用 Tarjan SCC / 通用 MIME 魔数识别器”。
-   - **✅ 全方位复用——既可引生态三方 Port，也可自由组合同大 Port 的其他独立原子**：不仅 CLI（`CLI11`）、JSON（`nlohmann::json` + `NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE`）、格式化与表格（`{fmt}` + `tabulate`）必须复用，连 `to_lower`/`trim`/`split`/hex（`abseil/strings`）、密码熵（`zxcvbn-c`）、字节序（`boost/endian`）、图 SCC（`boost/graph`）、分位数/字节美化（`folly`）、公后缀（`libpsl`）、常量时间比对（`libsodium`）、X.509/ASN.1（`openssl/crypto`）、MIME 识别（`file/libmagic`）、`robots.txt`（`robotstxt--google`）及同家族其他原子（如 `urlapi` 复用 `noproxy` CIDR、`parsedate` 复用 `dynhds`、`noproxy` 复用 `urlapi`）都**必须直接引用，绝不手写**！写 example 阶段允许直接声明规范目标 Port，后续由 `gcpkg` 依赖图统一检索未闭环三方依赖。
-   - **✅ 复杂度来自业务本身，绝不来自人为冗余与低级样板**：禁止用冗长命令行解析、手动 JSON 拼装或展开的 `for` 标志位循环凑行数；代码须紧凑现代（优先使用 C++20 `std::ranges::*` 与声明式宏），让 ≥500 行几乎全部承载不可替代的业务领域复杂度。
+4. **好 Example 的十条黄金铁律（What Makes a GOOD Example — 永久封死充数、造轮子与单一形态）**：
+   1. **✅ 选对问题——软件本身绝不能是重复造轮子**：解决**网上没有单个现成库直接包办的真实复合业务场景**；**严禁**把 example 写成“再造一个通用 ASN.1 / robots.txt / Tarjan SCC / MIME 魔数 / 密码熵 / JSON/XML 解析器”。
+   2. **✅ 全方位复用——生态三方 Port 与同大 Port 兄弟原子统统直接引用**：不仅网络/HTTP/GUI/DB/JSON/配置/日志必须复用生态 Port，连 `to_lower`/`trim`/`split`/hex（`abseil/strings`）、时间（`abseil/time`）、字节序（`boost/endian`）、图算法（`boost/graph`）、分位数（`folly::TDigest`）、公后缀（`libpsl`）、常量时间比对（`libsodium`）、X.509（`openssl/crypto`）、密码强度（`zxcvbn-c`）及**同家族其他独立原子**都**必须直接引用，绝不手写**！写示例阶段允许直接声明规范目标 Port，后续由 `gcpkg` 依赖图一次性查出待闭环三方依赖。
+   3. **✅ 100% 纯软件业务代码——严禁 `run_self_test()` / `--self-test` / `selftest` / 内嵌假测试数据与任何充数废话**：`src/` 下每一行代码都必须直接实现软件本身的真实功能！**绝对禁止**编写 `int run_self_test()`、`--self-test`、`selftest` 子命令、内嵌假测试 fixture、超长硬编码样板数据、ASCII 装饰或废话注释来凑行数。若需要自动化测试，测试必须独立放在 `tests/` 目录，且**绝不计入** `min_loc: 500` 软件功能代码行数。
+   4. **✅ 软件形态与业务领域必须全面多样化——严禁全是命令行工具、严禁清一色安全审计单一文化**：同一 Port 家族乃至全仓的 examples 必须广泛覆盖多样化的真实软件形态与业务场景：
+      - **后端服务 / 微服务 / 网关中间件 / 代理守护进程**（如基于 `cpp-httplib` / `Boost.Beast` / `drogon` / `grpc` 的真实 HTTP/gRPC 服务端、Webhook 网关、反向代理中间件、定时调度 Daemon）；
+      - **桌面 GUI / 终端交互式 TUI 客户端**（如基于 `Dear ImGui` / `Qt` / `FTXUI` 的实时可视化面板、交互调试器、桌面工具）；
+      - **移动端跨平台 C++ 核心引擎 / SDK（iOS/Android App Core）**（如离线优先同步引擎、弱网重连队列、本地加密状态机与缓存内核）；
+      - **数据处理 / ETL / 流式计算 / 索引构建管线**（如基于 `sqlite3` / `duckdb` / `arrow` / `zstd` 的日志清洗入库、数据去重分片、特征提取与批流处理）；
+      - **开发者工具 / IDE Language Server (LSP) / 压测引擎 / 嵌入式与物联网采集器** 等；
+      **严禁**把所有 example 都写成同一种“读文件打印报告”的 CLI 工具或全挤在同一领域！
+   5. **✅ 极简入口、选项越少越好——严禁堆砌命令行参数凑篇幅与低价值体力活**：**尽量选项要少，不要有太多功能，不要用一堆命令行参数/子命令凑篇幅**！典型极差反例：`app.add_option("--policy")` + `--diff` + `--inventory` + `--target` + `--compact` + `--json` + `--self-test` 堆满七八个开关把工具变成繁琐低效的杂烩壳子！同样严禁 `for (int i=1; i<argc; ++i)`、手动 JSON 拼装、重复 getter/setter 或展开的标志位循环。优先**无参/单配置文件启动的服务、GUI/TUI 应用、移动核心引擎或数据管线**（如 `./server config.yaml`、`./app`）；即使确需 CLI，参数数量严格控制在 **≤ 2–3 个**；代码紧凑现代（优先 C++20 `std::ranges::*`、`std::span`、`NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE`），让 ≥500 行几乎全部承载核心协议流转、状态机、并发调度、数据持久化或交互界面逻辑。
+   6. **✅ 单一聚焦、真正实用，严禁“功能缝合怪”**：软件本身必须是**聚焦且实用的真实软件**（工程师或终端用户在真实场景会直接拿来用），内部所有模块自然服务于同一个清晰的核心使命；**严禁**为了凑够 500 行而把毫无关系的多个功能强行扭在一起！
+   7. **✅ 真实外部 I/O 与持久化落地——拒绝“空气模拟”与内存假动作**：服务端真正绑定 Socket/处理真实请求；数据管线真正读写磁盘流/SQLite/文件并落盘；GUI/TUI 真正渲染交互组件与响应事件；移动端核心真正维护持久化队列与状态恢复——绝不只在内存里捏造几条假数据打印完就退出！
+   8. **✅ 目标原子必须居于架构核心——严禁“挂羊头卖狗肉”**：该软件必须以目标原子为不可替代的核心引擎之一，深度运用其关键 API；**严禁**写一个 500 行无关软件只在角落里象征性调一次目标原子函数。
+   9. **✅ 合理的工程模块组织与生产级卫生纪律**：500+ 行软件鼓励按职责拆分为清晰多文件（`src/main.cpp` + `src/engine.{hpp,cpp}` / `src/server.{hpp,cpp}` / `src/storage.{hpp,cpp}` / `src/ui.{hpp,cpp}`，全量计入 `src/` 功能行），规范 RAII 释放 C 原子句柄、健全错误传播与并发安全，且严禁触碰 `/tmp`、`/var/tmp`、`/root/.cache` 等禁用路径。
+   10. **✅ 强制四项终审与独立 Workspace 依赖同步**：写完每个 example 必须通读全部源码做四项核查——① 零可引三方库替代的手写轮子；② 零 `run_self_test`/假数据/冗长 CLI/充数注释；③ 软件形态与领域不与其他示例雷同；④ 真实实用、无拼凑缝合；并确保 `gcpkg.yaml`、`build.lua`、`CMakeLists.txt`、`Makefile` 与父原子 `features.yaml` 的依赖列表 100% 同步。
 2. **逆向去碎法则（无独立软用即淘汰/归并）**：
    - 凡发现某原子**实在没有什么独立软用**（根本无法围绕它写出一个有实际意义的独立软件），**绝不硬写假 example**，立即审视：**应当干掉该无用碎片或合并回它唯一服务的语义原子/薄组装胶水**；若经严格技术评估确实不能干掉（例如 L0 `config` 纯头文件层、或薄组装必需的不可剥离内部胶水/纯平台层），必须在 `features.yaml` 中显式声明 `no_example_reason: "<清晰工程说明>"`。
 3. **`features.yaml` 强制声明 Example 功能元数据 + `gcpkg examples` 按功能查询**：
