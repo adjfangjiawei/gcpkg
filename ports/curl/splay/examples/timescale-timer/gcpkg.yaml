@@ -1,0 +1,12 @@
+schema: 1
+name: timescale-timer
+version: 1.0.0
+description: Hierarchical pause and time-dilation (slow-motion/fast-forward) timer core driven in O(log N) by standalone ports/curl/splay (ZERO libcurl)
+dependencies:
+  - ports/curl/splay
+  - ports/curl/timeval
+  - ports/nlohmann-json--nlohmann
+  - ports/fmt--fmtlib/format
+build:
+  script: build.lua
+  output: bin/timescale-timer

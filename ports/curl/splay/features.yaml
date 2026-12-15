@@ -8,6 +8,17 @@ description: curl self-adjusting splay tree priority queue keyed by monotonic cu
 abi_surface: c
 compat_ring: 1
 default_mode: source
+examples:
+- id: timescale-timer
+  path: examples/timescale-timer
+  title: Hierarchical Pause & Time-Dilation Timer Core
+  description: Pure O(log N) timer core built on standalone Curl_splay* supporting hierarchical clock groups with independent pause/resume and dynamic time-scale multipliers (slow-motion/fast-forward), one-shot and drift-free fixed-rate/fixed-delay repeating timers, and zero-overhead detachment of paused timers.
+  tags: [timer, splay-tree, game, simulation, time-dilation, scheduler]
+  uses:
+  - ports/curl/timeval
+  - ports/nlohmann-json--nlohmann
+  - ports/fmt--fmtlib/format
+  min_loc: 500
 modes:
   source:
     source:
