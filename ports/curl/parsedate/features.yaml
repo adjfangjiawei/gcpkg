@@ -8,13 +8,6 @@ description: curl RFC 822/850/1123/2822/asctime HTTP & email date parser (curl_g
 abi_surface: c
 compat_ring: 1
 default_mode: source
-examples:
-- id: http-cache-timeline-analyzer
-  path: examples/http-cache-timeline-analyzer
-  title: HTTP Cache Freshness, RFC Date Parser & CDN Clock-Skew Analyzer
-  description: Parses RFC 1123, RFC 850, RFC 2822 and ANSI C asctime HTTP/email timestamps via curl_getdate; computes RFC 9111 Cache-Control max-age/s-maxage/stale-while-revalidate/Expires freshness lifetimes, validates conditional 304 If-Modified-Since responses, and detects multi-POP CDN origin clock skew.
-  tags: [http, date, rfc1123, cache, rfc9111, cdn, clock-skew]
-  min_loc: 500
 modes:
   source:
     source:

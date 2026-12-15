@@ -8,13 +8,6 @@ description: curl IANA/OpenSSL TLS cipher suite numeric ID <-> RFC/OpenSSL name 
 abi_surface: c
 compat_ring: 1
 default_mode: source
-examples:
-- id: tls-cipher-auditor
-  path: examples/tls-cipher-auditor
-  title: TLS Cipher Suite Policy Grader, OpenSSL<->IANA Translator & Config Hardener
-  description: Extracts TLS cipher directives from Nginx/HAProxy/Apache configs or raw cipher strings; translates OpenSSL and IANA/RFC names via Curl_cipher_suite_walk_str/lookup_id/get_str; classifies suites by TLS 1.3/1.2, KEX, AEAD, and Forward Secrecy; grades against Mozilla Modern/Intermediate and NIST SP 800-52 Rev.2 profiles and emits hardened configs.
-  tags: [tls, cipher-suite, security, compliance, nginx, haproxy, nist]
-  min_loc: 500
 modes:
   source:
     source:

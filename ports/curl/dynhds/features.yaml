@@ -8,13 +8,6 @@ description: curl HTTP header list table with case-insensitive lookup, H1 parsin
 abi_surface: c
 compat_ring: 1
 default_mode: source
-examples:
-- id: http-header-security-linter
-  path: examples/http-header-security-linter
-  title: HTTP/1.1 Header Security Grader, Request-Smuggling Detector & Proxy Sanitizer
-  description: Parses raw HTTP/1.1 wire header blocks into struct dynhds via Curl_dynhds_h1_add_line; detects CL.TE/TE.CL request-smuggling hazards and duplicate Content-Length/Host conflicts; grades OWASP security headers (HSTS, CSP, CORS, Set-Cookie); strips RFC 9110 hop-by-hop headers via Curl_dynhds_cremove/cset and re-serializes canonical H1 blocks via Curl_dynhds_h1_dprint.
-  tags: [http, headers, security, smuggling, owasp, proxy, rfc9110]
-  min_loc: 500
 modes:
   source:
     source:

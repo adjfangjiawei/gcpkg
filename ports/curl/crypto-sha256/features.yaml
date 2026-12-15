@@ -8,17 +8,6 @@ description: curl FIPS 180-4 SHA-256 digest + HMAC-SHA256 descriptor
 abi_surface: c
 compat_ring: 1
 default_mode: source
-examples:
-- id: artifact-merkle-verifier
-  path: examples/artifact-merkle-verifier
-  title: Release Directory SHA-256 Merkle-Tree Signer, Proof Verifier & Tamper Detector
-  description: Walks software release directories, fingerprints files with xxHash64 (ports/xxhash--cyan4973/xxh64) and FIPS 180-4 SHA-256 (Curl_sha256it), builds a binary Merkle tree with HMAC-SHA256 signed root envelopes (ports/curl/crypto-hmac) encoded in Base64 (ports/curl/base64), generates and verifies O(log N) inclusion proofs, and detects file tampering.
-  tags: [crypto, sha256, merkle, hmac, supply-chain, integrity, verification]
-  uses:
-  - ports/curl/crypto-hmac
-  - ports/curl/base64
-  - ports/xxhash--cyan4973/xxh64
-  min_loc: 500
 modes:
   source:
     source:

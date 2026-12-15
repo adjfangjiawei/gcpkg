@@ -8,21 +8,6 @@ description: curl pooled chunked byte-stream FIFO buffer queue with peek/slurp/p
 abi_surface: c
 compat_ring: 1
 default_mode: source
-examples:
-- id: stream-backpressure-sim
-  path: examples/stream-backpressure-sim
-  title: Edge-Proxy Pooled Byte-Stream Backpressure & Chunk-Geometry Capacity Planner
-  description: Simulates multiplexed CRC32-framed byte streams across shared Curl_bufcp chunk pools and per-stage Curl_bufq FIFO queues (write, unwrite rollback, peek_at, skip, pass); sweeps chunk-size and queue-depth geometries against consumer-stall SLAs using boost::endian, folly::TDigest, zlib crc32, CLI11, nlohmann::json, {fmt}, and tabulate.
-  tags: [streaming, bufq, backpressure, capacity-planning, flow-control, crc32, simulation]
-  uses:
-  - ports/zlib--madler/crc32
-  - ports/boost--boostorg/endian
-  - ports/folly--facebook
-  - ports/cli11--cliutils
-  - ports/nlohmann-json--nlohmann
-  - ports/fmt--fmtlib/format
-  - ports/tabulate--p-ranav
-  min_loc: 500
 modes:
   source:
     source:

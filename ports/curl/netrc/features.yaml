@@ -8,21 +8,6 @@ description: curl .netrc credential file parser and host/login lookup engine
 abi_surface: c
 compat_ring: 1
 default_mode: source
-examples:
-- id: netrc-vault-auditor
-  path: examples/netrc-vault-auditor
-  title: .netrc Credential Vault Auditor, Rotation Diff & Secret-Manager Migration Exporter
-  description: Audits .netrc file permissions, structural shadowing, and authoritative Curl_parsenetrc credential resolution; fingerprints secrets via FIPS 180-4 SHA-256 to catch cross-host reuse and rotation drift across snapshots; exports redacted 1Password/Vault/dotenv migration templates using CLI11, nlohmann::json, and {fmt}.
-  tags: [netrc, credentials, security, audit, secrets, vault, diff]
-  uses:
-  - ports/curl/crypto-sha256
-  - ports/abseil/strings
-  - ports/zxcvbn-c--tsyrogitis
-  - ports/re2--google
-  - ports/cli11--cliutils
-  - ports/nlohmann-json--nlohmann
-  - ports/fmt--fmtlib/format
-  min_loc: 500
 modes:
   source:
     source:

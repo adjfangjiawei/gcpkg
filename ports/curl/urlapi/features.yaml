@@ -8,24 +8,6 @@ description: curl RFC 3986 URL parser, normalizer, relative resolver, and query 
 abi_surface: c
 compat_ring: 1
 default_mode: source
-examples:
-- id: url-sitemap-auditor
-  path: examples/url-sitemap-auditor
-  title: Domain-Migration SEO Sitemap, Redirect-Graph & URL Security Cutover Auditor
-  description: Verifies pre-cutover website domain migrations by canonicalizing XML sitemaps (pugixml) and redirect tables via curl_url_*; audits SSRF CIDRs via ports/curl/noproxy, cross-site open redirects via libpsl, robots.txt crawl conflicts via googlebot::RobotsMatcher (robotstxt), redirect-graph cycles/reachability via Boost.Graph (boost::strong_components), and legacy-to-target URL equivalence with CLI11, nlohmann::json, {fmt}, and tabulate.
-  tags: [url, rfc3986, sitemap, migration, security, ssrf, redirect-audit, robots-txt]
-  uses:
-  - ports/curl/noproxy
-  - ports/pugixml--zeux
-  - ports/libpsl--rockdaboot
-  - ports/boost--boostorg/graph
-  - ports/robotstxt--google
-  - ports/abseil/strings
-  - ports/cli11--cliutils
-  - ports/nlohmann-json--nlohmann
-  - ports/fmt--fmtlib/format
-  - ports/tabulate--p-ranav
-  min_loc: 500
 modes:
   source:
     source:

@@ -8,21 +8,6 @@ description: curl wildcard & POSIX character-class glob pattern matcher (Curl_fn
 abi_surface: c
 compat_ring: 1
 default_mode: source
-examples:
-- id: glob-artifact-classifier
-  path: examples/glob-artifact-classifier
-  title: Prioritized .gitignore & Release-Artifact Glob Rule Classifier, Conflict Tracer & Dedup Analyzer
-  description: Evaluates prioritized include/exclude/category glob rules (supporting POSIX character classes and negation) over directory trees using standalone Curl_fnmatch; traces rule precedence and shadowed/dead rules, detects duplicate artifact blobs via xxHash64 (ports/xxhash--cyan4973/xxh64), and generates disk-footprint tables via tabulate, CLI11, nlohmann::json, and {fmt}.
-  tags: [glob, fnmatch, gitignore, artifacts, classifier, dedup, packaging]
-  uses:
-  - ports/xxhash--cyan4973/xxh64
-  - ports/abseil/strings
-  - ports/folly--facebook
-  - ports/cli11--cliutils
-  - ports/nlohmann-json--nlohmann
-  - ports/fmt--fmtlib/format
-  - ports/tabulate--p-ranav
-  min_loc: 500
 modes:
   source:
     source:

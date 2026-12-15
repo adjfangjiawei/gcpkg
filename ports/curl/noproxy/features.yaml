@@ -8,13 +8,6 @@ description: curl NO_PROXY domain suffix and IPv4/IPv6 CIDR rule matching engine
 abi_surface: c
 compat_ring: 1
 default_mode: source
-examples:
-- id: egress-route-debugger
-  path: examples/egress-route-debugger
-  title: Enterprise Egress NO_PROXY Route Simulator, CIDR Policy Debugger & Compliance Tester
-  description: Parses NO_PROXY policies and IPv4/IPv6 CIDR rules; simulates corporate service egress routing with rule-by-rule attribution via Curl_check_noproxy and Curl_cidr4/6_match; detects wildcard hazards and shadowed rules, executes compliance assertions, and diffs candidate policies for routing flips.
-  tags: [proxy, noproxy, cidr, networking, routing, compliance]
-  min_loc: 500
 modes:
   source:
     source:

@@ -8,22 +8,6 @@ description: curl RFC 6125 TLS certificate wildcard & DNS hostname matching veri
 abi_surface: c
 compat_ring: 1
 default_mode: source
-examples:
-- id: cert-san-policy-verifier
-  path: examples/cert-san-policy-verifier
-  title: X.509 SAN Wildcard Policy Verifier, Multi-Tenant Domain Matrix & Spoofing Auditor
-  description: Evaluates X.509 certificate Subject Alternative Name (SAN) inventories against multi-tenant service endpoints using RFC 6125 Curl_cert_hostcheck; audits CA/Browser Forum BR hazards (TLD/public-suffix wildcards, partial-label wildcards, IP-literal CNs, over-broad cross-tenant blast radius, punycode/IDN homoglyph labels) and renders matrices via tabulate, YAML policy loading via yaml-cpp, CLI11, nlohmann::json, and {fmt}.
-  tags: [tls, x509, san, rfc6125, wildcard, certificate, security, policy]
-  uses:
-  - ports/curl/inet-addr
-  - ports/libpsl--rockdaboot
-  - ports/abseil/strings
-  - ports/cli11--cliutils
-  - ports/nlohmann-json--nlohmann
-  - ports/fmt--fmtlib/format
-  - ports/yaml-cpp--jbeder
-  - ports/tabulate--p-ranav
-  min_loc: 500
 modes:
   source:
     source:
