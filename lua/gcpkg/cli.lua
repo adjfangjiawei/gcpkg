@@ -1171,6 +1171,12 @@ function M.main(argv)
                 print(string.format("%s :: %s%s%s", h.port_id, h.id, titleStr, tagStr))
                 print(string.format("    path: %s%s", tostring(h.full_path or h.path), usesStr))
                 print(string.format("    func: %s", tostring(h.description or "")))
+                if type(h.use_cases) == "table" and #h.use_cases > 0 then
+                    print(string.format("    scenarios: %s", table.concat(h.use_cases, " ; ")))
+                end
+                if h.implementation and h.implementation ~= "" then
+                    print(string.format("    impl: %s", tostring(h.implementation)))
+                end
             end
             print(string.format("(%d example(s))", #hits))
         end

@@ -784,6 +784,8 @@ function M.search_examples(index, query, opts)
                             full_path = fullPath,
                             title = ex.title,
                             description = ex.description,
+                            use_cases = ex.use_cases or {},
+                            implementation = ex.implementation or "",
                             tags = ex.tags or {},
                             uses = ex.uses or {},
                             min_loc = ex.min_loc,
@@ -806,6 +808,12 @@ function M.search_examples(index, query, opts)
                             if ex.description ~= "" then
                                 bestTok = math.max(bestTok, math.floor(M.fuzzy_score_token(tok, ex.description, false, false) * 0.90))
                             end
+                            for _, uc in ipairs(ex.use_cases or {}) do
+                                bestTok = math.max(bestTok, math.floor(M.fuzzy_score_token(tok, uc, false, false) * 0.88))
+                            end
+                            if ex.implementation and ex.implementation ~= "" then
+                                bestTok = math.max(bestTok, math.floor(M.fuzzy_score_token(tok, ex.implementation, false, false) * 0.82))
+                            end
                             bestTok = math.max(bestTok, math.floor(M.fuzzy_score_token(tok, id, false, false) * 0.75))
                             for _, u in ipairs(ex.uses or {}) do
                                 bestTok = math.max(bestTok, math.floor(M.fuzzy_score_token(tok, u, false, false) * 0.72))
@@ -826,6 +834,8 @@ function M.search_examples(index, query, opts)
                                 full_path = fullPath,
                                 title = ex.title,
                                 description = ex.description,
+                                use_cases = ex.use_cases or {},
+                                implementation = ex.implementation or "",
                                 tags = ex.tags or {},
                                 uses = ex.uses or {},
                                 min_loc = ex.min_loc,

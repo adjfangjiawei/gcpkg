@@ -11,8 +11,12 @@ default_mode: source
 examples:
 - id: timescale-timer
   path: examples/timescale-timer
-  title: Hierarchical Pause & Time-Dilation Timer Core
-  description: Pure O(log N) timer core built on standalone Curl_splay* supporting hierarchical clock groups with independent pause/resume and dynamic time-scale multipliers (slow-motion/fast-forward), one-shot and drift-free fixed-rate/fixed-delay repeating timers, and zero-overhead detachment of paused timers.
+  title: 可暂停、可变速的分组定时器
+  description: 管理一组可以随时暂停、继续、放慢或加快的定时器，时间一到就触发回调。
+  use_cases:
+  - 游戏里开慢动作或暂停剧情时，战斗定时跟着变慢或停住，但界面和音效的定时不受影响
+  - 回放或仿真工具支持 0.5 倍速慢放、2 倍速快进，也能单独冻住某一个模块的定时
+  implementation: 用 ports/curl/splay 的伸展树按到期时间排好所有定时器，用 ports/curl/timeval 和 std::chrono 算微秒时间差；把定时器放进父子时钟组里，暂停时直接把定时从树里拿出来并记下剩余时间，恢复或改倍速时按新速度算好到期点再放回去。
   tags: [timer, splay-tree, game, simulation, time-dilation, scheduler]
   uses:
   - ports/curl/timeval

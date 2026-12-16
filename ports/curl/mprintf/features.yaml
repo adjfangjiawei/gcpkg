@@ -24,5 +24,6 @@ modes:
     - ports/curl/config
     - ports/curl/runtime-shims
     - ports/curl/dynbuf
+    - ports/curl/strparse
     runtime_dependencies: []
 features: {}

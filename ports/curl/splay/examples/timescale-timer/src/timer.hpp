@@ -21,13 +21,18 @@ enum class RepeatPolicy {
   FixedRate,   // drift-free: next due = previous due + interval (with catchup cap)
   FixedDelay,  // next due = actual fire virtual time + interval
 };
+NLOHMANN_JSON_SERIALIZE_ENUM(RepeatPolicy, {
+    {RepeatPolicy::Once, "once"},
+    {RepeatPolicy::FixedRate, "fixed_rate"},
+    {RepeatPolicy::FixedDelay, "fixed_delay"},
+})
 
 struct TimerSpec {
   std::string group = "root";
   std::string label;
   int64_t delay_us = 0;            // initial delay in the group's virtual microseconds
   int64_t interval_us = 0;         // >0 for repeating timers
-  std::string repeat = "once";     // once | fixed_rate | fixed_delay
+  RepeatPolicy repeat = RepeatPolicy::Once;
   int max_fires = 0;               // 0 = unlimited for repeating timers
   int max_catchup_fires = 4;       // cap burst catch-up fires for fixed_rate after large frame steps
 };
@@ -128,7 +133,6 @@ class TimeScaleTimer {
 
   static struct curltime us_to_curltime(int64_t us);
   static int64_t curltime_to_us(struct curltime t);
-  static RepeatPolicy parse_repeat_policy(const std::string& s);
 
   int64_t current_virtual_us(const ClockGroup& g, int64_t at_wall_us) const;
   std::optional<int64_t> project_to_wall_us(const ClockGroup& g, int64_t target_virtual_us) const;

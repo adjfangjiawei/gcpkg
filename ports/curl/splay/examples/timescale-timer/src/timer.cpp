@@ -1,6 +1,7 @@
 #include "timer.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <ranges>
 #include <stdexcept>
@@ -24,21 +25,14 @@ TimeScaleTimer::~TimeScaleTimer() {
 }
 
 struct curltime TimeScaleTimer::us_to_curltime(int64_t us) {
-  int64_t clamped = std::max<int64_t>(0, us);
-  struct curltime ct{};
-  ct.tv_sec = static_cast<time_t>(clamped / 1000000);
-  ct.tv_usec = static_cast<int>(clamped % 1000000);
-  return ct;
+  using namespace std::chrono;
+  const auto dur = microseconds(std::max<int64_t>(0, us));
+  const auto sec = duration_cast<seconds>(dur);
+  return {static_cast<time_t>(sec.count()), static_cast<int>((dur - sec).count())};
 }
 
 int64_t TimeScaleTimer::curltime_to_us(struct curltime t) {
-  return static_cast<int64_t>(t.tv_sec) * 1000000 + static_cast<int64_t>(t.tv_usec);
-}
-
-RepeatPolicy TimeScaleTimer::parse_repeat_policy(const std::string& s) {
-  if (s == "fixed_rate") return RepeatPolicy::FixedRate;
-  if (s == "fixed_delay") return RepeatPolicy::FixedDelay;
-  return RepeatPolicy::Once;
+  return static_cast<int64_t>(curlx_timediff_us(t, {0, 0}));
 }
 
 int64_t TimeScaleTimer::current_virtual_us(const ClockGroup& g, int64_t at_wall_us) const {
@@ -161,8 +155,7 @@ uint64_t TimeScaleTimer::schedule(const TimerSpec& spec, Callback cb) {
     throw std::invalid_argument(fmt::format("Unknown clock group '{}'", spec.group));
   }
   ClockGroup& g = git->second;
-  const RepeatPolicy pol = parse_repeat_policy(spec.repeat);
-  if (pol != RepeatPolicy::Once && spec.interval_us <= 0) {
+  if (spec.repeat != RepeatPolicy::Once && spec.interval_us <= 0) {
     throw std::invalid_argument("Repeating timer requires interval_us > 0");
   }
 
@@ -170,7 +163,7 @@ uint64_t TimeScaleTimer::schedule(const TimerSpec& spec, Callback cb) {
   entry->id = next_timer_id_++;
   entry->group = spec.group;
   entry->label = spec.label;
-  entry->policy = pol;
+  entry->policy = spec.repeat;
   entry->interval_us = spec.interval_us;
   entry->max_fires = spec.max_fires;
   entry->max_catchup_fires = std::max(1, spec.max_catchup_fires);

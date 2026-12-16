@@ -437,11 +437,23 @@ local function normalize_examples(rawExamples)
                     if s ~= "" then uses[#uses + 1] = s end
                 end
             end
+            local useCases = {}
+            if type(item.use_cases) == "table" then
+                for _, uc in ipairs(item.use_cases) do
+                    local s = util.trim(tostring(uc or ""))
+                    if s ~= "" then useCases[#useCases + 1] = s end
+                end
+            elseif type(item.use_cases) == "string" then
+                local s = util.trim(item.use_cases)
+                if s ~= "" then useCases[#useCases + 1] = s end
+            end
             out[#out + 1] = {
                 id = util.trim(tostring(item.id or "")),
                 path = util.trim(tostring(item.path or "")),
                 title = util.trim(tostring(item.title or "")),
                 description = util.trim(tostring(item.description or "")),
+                use_cases = useCases,
+                implementation = util.trim(tostring(item.implementation or "")),
                 tags = tags,
                 uses = uses,
                 min_loc = tonumber(item.min_loc),
