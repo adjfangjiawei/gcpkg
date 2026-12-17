@@ -1,0 +1,383 @@
+schema: 2
+port: ports/skia--google/libskia
+version: 148.0.0
+version_range: 130.0.0..160.99.99
+license: BSD-3-Clause
+homepage: https://skia.org
+description: Thin-assembled Skia 2D graphics library from strict <=5-file single-concept atoms (zero atom C++ recompilation)
+abi_surface: cpp
+compat_ring: 1
+default_mode: source
+no_example_reason: Thin-assembled libskia umbrella library; examples are paused (P3) per docs/ROADMAP.md.
+modes:
+  source:
+    source:
+      url: https://github.com/google/skia/archive/13ffba253fc7854fd3b34f67c82dfb2418dc2944.tar.gz
+      sha256: 70f9e41774095aaa35f3bf774d90f289a61a8ca0e25f3ecdbe9dac8e34a61665
+      strip: 1
+      extract_paths:
+      - '*/src/core/SkGlobalInitialization_core.cpp'
+      - '*/src/encode/SkPngEncoder_none.cpp'
+      - '*/src/encode/SkJpegEncoder_none.cpp'
+      - '*/src/encode/SkWebpEncoder_none.cpp'
+      - '*/src/pdf/SkDocument_PDF_None.cpp'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
+    consume_dependencies:
+    - ports/skia--google/config
+    - ports/skia--google/skcms
+    - port: ports/skia--google/skcms-hsw
+      when:
+        arch: x86_64
+    - port: ports/skia--google/skcms-skx
+      when:
+        arch: x86_64
+    - ports/skia--google/base-log
+    - ports/skia--google/base-malloc
+    - ports/skia--google/base-arena-alloc
+    - ports/skia--google/base-block-alloc
+    - ports/skia--google/base-base64
+    - ports/skia--google/base-bezier
+    - ports/skia--google/base-buffer
+    - ports/skia--google/base-deque
+    - ports/skia--google/base-tdarray
+    - ports/skia--google/base-tsearch
+    - ports/skia--google/base-half-float
+    - ports/skia--google/base-math
+    - ports/skia--google/base-semaphore
+    - ports/skia--google/base-shared-mutex
+    - ports/skia--google/base-thread-id
+    - ports/skia--google/base-time
+    - ports/skia--google/base-utf
+    - ports/skia--google/cpu
+    - ports/skia--google/opts-pipeline
+    - port: ports/skia--google/opts-ml3
+      when:
+        arch: x86_64
+    - port: ports/skia--google/opts-ml4
+      when:
+        arch: x86_64
+    - port: ports/skia--google/opts-lasx
+      when:
+        arch: loongarch64
+    - ports/skia--google/opts-memset
+    - ports/skia--google/opts-swizzle
+    - ports/skia--google/opts-blit-mask
+    - ports/skia--google/opts-blit-row
+    - ports/skia--google/checksum
+    - ports/skia--google/md5
+    - ports/skia--google/string
+    - ports/skia--google/os-file
+    - ports/skia--google/data-stream
+    - ports/skia--google/executor
+    - ports/skia--google/discardable-pool
+    - ports/skia--google/graphics-init
+    - ports/skia--google/trace-id
+    - ports/skia--google/resource-cache
+    - ports/skia--google/flattenable
+    - ports/skia--google/binary-buffer
+    - ports/skia--google/point-rect
+    - ports/skia--google/rrect
+    - ports/skia--google/lattice-iter
+    - ports/skia--google/matrix
+    - ports/skia--google/curve-geometry
+    - ports/skia--google/cubic-map
+    - ports/skia--google/region
+    - ports/skia--google/rtree
+    - ports/skia--google/path-core
+    - ports/skia--google/path-helpers
+    - ports/skia--google/path-io
+    - ports/skia--google/path-measure
+    - ports/skia--google/stroke
+    - ports/skia--google/color
+    - ports/skia--google/blend-mode
+    - ports/skia--google/compressed-data
+    - ports/skia--google/color-space
+    - ports/skia--google/yuv
+    - ports/skia--google/image-info
+    - ports/skia--google/pixel-ref
+    - ports/skia--google/pixmap
+    - ports/skia--google/mipmap
+    - ports/skia--google/image-base
+    - ports/skia--google/image-raster
+    - ports/skia--google/image-lazy
+    - ports/skia--google/surface
+    - ports/skia--google/clip
+    - ports/skia--google/edge-builder
+    - ports/skia--google/scan-path
+    - ports/skia--google/scan-hairline
+    - ports/skia--google/blitter
+    - ports/skia--google/bitmap-sampler
+    - ports/skia--google/raster-pipeline
+    - ports/skia--google/mask
+    - ports/skia--google/gauss-filter
+    - ports/skia--google/blur-engine
+    - ports/skia--google/distance-field
+    - ports/skia--google/image-filter-core
+    - ports/skia--google/paint
+    - ports/skia--google/vertices-mesh
+    - ports/skia--google/runtime-effect
+    - ports/skia--google/canvas
+    - ports/skia--google/device
+    - ports/skia--google/raster-draw
+    - ports/skia--google/picture
+    - ports/skia--google/picture-playback
+    - ports/skia--google/record-displaylist
+    - ports/skia--google/capture
+    - ports/skia--google/font
+    - ports/skia--google/typeface
+    - ports/skia--google/text-blob
+    - ports/skia--google/glyph-scaler
+    - ports/skia--google/strike-cache
+    - ports/skia--google/sfnt
+    - ports/skia--google/document
+    - ports/skia--google/shader-base
+    - ports/skia--google/shader-blend
+    - ports/skia--google/shader-colorfilter
+    - ports/skia--google/shader-coord
+    - ports/skia--google/shader-tricolor
+    - ports/skia--google/shader-working-cs
+    - ports/skia--google/shader-image
+    - ports/skia--google/shader-picture
+    - ports/skia--google/shader-gainmap
+    - ports/skia--google/shader-perlin-noise
+    - ports/skia--google/shader-runtime
+    - ports/skia--google/gradient-base
+    - ports/skia--google/gradient-linear
+    - ports/skia--google/gradient-radial
+    - ports/skia--google/gradient-conical
+    - ports/skia--google/gradient-sweep
+    - ports/skia--google/patheffect-1d
+    - ports/skia--google/patheffect-2d
+    - ports/skia--google/patheffect-corner
+    - ports/skia--google/patheffect-dash
+    - ports/skia--google/patheffect-discrete
+    - ports/skia--google/patheffect-trim
+    - ports/skia--google/blender-arithmetic
+    - ports/skia--google/color-matrix
+    - ports/skia--google/high-contrast-filter
+    - ports/skia--google/maskfilter-emboss
+    - ports/skia--google/maskfilter-shader
+    - ports/skia--google/maskfilter-table
+    - ports/skia--google/colorfilter-base
+    - ports/skia--google/colorfilter-blend
+    - ports/skia--google/colorfilter-colorspace
+    - ports/skia--google/colorfilter-compose
+    - ports/skia--google/colorfilter-gaussian
+    - ports/skia--google/colorfilter-matrix
+    - ports/skia--google/colorfilter-runtime
+    - ports/skia--google/colorfilter-table
+    - ports/skia--google/colorfilter-working-format
+    - ports/skia--google/imagefilter-blend
+    - ports/skia--google/imagefilter-blur
+    - ports/skia--google/imagefilter-colorfilter
+    - ports/skia--google/imagefilter-compose
+    - ports/skia--google/imagefilter-crop
+    - ports/skia--google/imagefilter-displacement
+    - ports/skia--google/imagefilter-dropshadow
+    - ports/skia--google/imagefilter-image
+    - ports/skia--google/imagefilter-lighting
+    - ports/skia--google/imagefilter-magnifier
+    - ports/skia--google/imagefilter-convolution
+    - ports/skia--google/imagefilter-matrix-transform
+    - ports/skia--google/imagefilter-merge
+    - ports/skia--google/imagefilter-morphology
+    - ports/skia--google/imagefilter-picture
+    - ports/skia--google/imagefilter-runtime
+    - ports/skia--google/imagefilter-shader
+    - ports/skia--google/pathops-types
+    - ports/skia--google/pathops-curves
+    - ports/skia--google/pathops-line-intersect
+    - ports/skia--google/pathops-tsect
+    - ports/skia--google/pathops-topology
+    - ports/skia--google/pathops-coincidence
+    - ports/skia--google/pathops-ops
+    - ports/skia--google/sksl-lexer
+    - ports/skia--google/sksl-parser
+    - ports/skia--google/sksl-memory
+    - ports/skia--google/sksl-context
+    - ports/skia--google/sksl-modules
+    - ports/skia--google/sksl-driver
+    - ports/skia--google/sksl-ir-types
+    - ports/skia--google/sksl-ir-vars
+    - ports/skia--google/sksl-ir-ctor-scalar
+    - ports/skia--google/sksl-ir-ctor-compound
+    - ports/skia--google/sksl-ir-expr
+    - ports/skia--google/sksl-ir-swizzle-lit
+    - ports/skia--google/sksl-ir-calls
+    - ports/skia--google/sksl-ir-decl
+    - ports/skia--google/sksl-ir-branch
+    - ports/skia--google/sksl-ir-loops
+    - ports/skia--google/sksl-analysis-cfg
+    - ports/skia--google/sksl-analysis-expr
+    - ports/skia--google/sksl-analysis-usage
+    - ports/skia--google/sksl-analysis-verify
+    - ports/skia--google/sksl-transform-dce
+    - ports/skia--google/sksl-transform-builtins
+    - ports/skia--google/sksl-transform-const
+    - ports/skia--google/sksl-transform-rewrite
+    - ports/skia--google/sksl-rp-codegen
+    - ports/skia--google/sksl-tracing
+    - ports/skia--google/codec-registry
+    - ports/skia--google/codec-swizzler
+    - ports/skia--google/codec-exif
+    - ports/skia--google/codec-hdr-agtm
+    - ports/skia--google/codec-gainmap
+    - ports/skia--google/codec-android
+    - ports/skia--google/codec-bmp
+    - ports/skia--google/codec-ico
+    - ports/skia--google/codec-wbmp
+    - ports/skia--google/encode-base
+    - ports/skia--google/icc-encoder
+    - ports/skia--google/float-to-decimal
+    - ports/skia--google/jsonwriter
+    - ports/skia--google/parse-number
+    - ports/skia--google/parse-color
+    - ports/skia--google/parse-svg-path
+    - ports/skia--google/poly-utils
+    - ports/skia--google/patch-utils
+    - ports/skia--google/matrix22
+    - ports/skia--google/dash-path
+    - ports/skia--google/shadow-tessellator
+    - ports/skia--google/camera-3d
+    - ports/skia--google/canvas-stack
+    - ports/skia--google/canvas-nway
+    - ports/skia--google/canvas-paint-filter
+    - ports/skia--google/canvas-null
+    - ports/skia--google/canvas-state-utils
+    - ports/skia--google/multi-picture-doc
+    - ports/skia--google/event-tracer
+    - ports/skia--google/os-path
+    - ports/skia--google/shader-utils
+    - ports/skia--google/clipstack-utils
+    - ports/skia--google/custom-typeface
+    - ports/skia--google/ordered-fontmgr
+    - ports/skia--google/char-to-glyph
+    - ports/skia--google/text-utils
+    - ports/skia--google/typeface-proxy
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts:
+    - shared
+    description: Assemble static libskia.a
+  shared:
+    default: false
+    conflicts:
+    - static
+    description: Assemble shared libskia.so / .dylib / .dll
+  no-pdf:
+    default: true
+    conflicts:
+    - pdf
+    description: Omit PDF document generator (uses SkDocument_PDF_None stub; zero zlib dep)
+  pdf:
+    default: false
+    conflicts:
+    - no-pdf
+    description: Enable PDF document generator via ports/skia--google/pdf-* + ports/zlib--madler/libz
+    consume_requires:
+    - ports/skia--google/pdf-deflate
+    - ports/skia--google/pdf-subset[no-harfbuzz]
+    - ports/skia--google/pdf-types
+    - ports/skia--google/pdf-fonts
+    - ports/skia--google/pdf-graphics
+    - ports/skia--google/pdf-document
+    runtime_requires:
+    - ports/zlib--madler/libz
+  png:
+    default: false
+    description: Enable PNG decoder and encoder via ports/libpng--pnggroup/libpng
+    consume_requires:
+    - ports/skia--google/codec-png
+    - ports/skia--google/encode-png
+    runtime_requires:
+    - ports/libpng--pnggroup/libpng
+  jpeg:
+    default: false
+    description: Enable JPEG decoder and encoder via ports/libjpeg-turbo--libjpeg-turbo/libjpeg
+    consume_requires:
+    - ports/skia--google/codec-jpeg-metadata
+    - ports/skia--google/codec-jpeg
+    - ports/skia--google/encode-jpeg
+    runtime_requires:
+    - ports/libjpeg-turbo--libjpeg-turbo/libjpeg
+  webp:
+    default: false
+    description: Enable WebP decoder and encoder via ports/libwebp--webmproject/libwebp
+    consume_requires:
+    - ports/skia--google/codec-webp
+    - ports/skia--google/encode-webp
+    runtime_requires:
+    - ports/libwebp--webmproject/libwebp
+  gif:
+    default: false
+    description: Enable memory-safe GIF decoder via ports/wuffs--google
+    consume_requires:
+    - ports/skia--google/codec-gif-wuffs
+    runtime_requires:
+    - ports/wuffs--google
+  avif:
+    default: false
+    description: Enable AVIF image decoder via ports/libavif--aomedia/libavif
+    consume_requires:
+    - ports/skia--google/codec-avif
+    runtime_requires:
+    - ports/libavif--aomedia/libavif
+  jxl:
+    default: false
+    description: Enable JPEG XL image decoder via ports/libjxl--libjxl/libjxl
+    consume_requires:
+    - ports/skia--google/codec-jxl
+    runtime_requires:
+    - ports/libjxl--libjxl/libjxl
+  raw:
+    default: false
+    description: Enable camera RAW/DNG decoder via ports/dng-sdk--adobe + ports/piex--google
+    consume_requires:
+    - ports/skia--google/codec-raw
+    runtime_requires:
+    - ports/dng-sdk--adobe
+    - ports/piex--google
+  freetype:
+    default: false
+    description: Enable FreeType font rasterizer and custom font manager
+    consume_requires:
+    - ports/skia--google/typeface-freetype
+    - ports/skia--google/fontmgr-custom
+    runtime_requires:
+    - ports/freetype--freetype/libfreetype
+  fontconfig:
+    default: false
+    when:
+      os: linux
+    description: Enable Linux Fontconfig system font discovery
+    consume_requires:
+    - ports/skia--google/typeface-freetype
+    - ports/skia--google/fontmgr-fontconfig
+    - ports/skia--google/fontmgr-fci
+    runtime_requires:
+    - ports/freetype--freetype/libfreetype
+    - ports/fontconfig--freedesktop/libfontconfig
+  xml:
+    default: false
+    description: Enable Expat XML DOM/parser/writer and SkSVGCanvas exporter
+    consume_requires:
+    - ports/skia--google/xml
+    - ports/skia--google/svg-writer
+    runtime_requires:
+    - ports/expat--libexpat/libexpat
+  harfbuzz:
+    default: false
+    description: Enable SkShaper complex text shaping via HarfBuzz + ICU SkUnicode
+    consume_requires:
+    - ports/skia--google/skunicode-core
+    - ports/skia--google/skunicode-icu
+    - ports/skia--google/skshaper-core
+    - ports/skia--google/skshaper-harfbuzz
+    runtime_requires:
+    - ports/harfbuzz--harfbuzz/libharfbuzz
+    - ports/icu--unicode-org/icuuc

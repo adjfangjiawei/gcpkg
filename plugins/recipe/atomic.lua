@@ -311,7 +311,11 @@ return function(scope, tc)
         lines[#lines + 1] = "  if(NOT TARGET " .. target .. ")"
         -- `IMPORTED GLOBAL` is required so downstream `add_library(<alias> ALIAS <target>)` succeeds in CMake!
         lines[#lines + 1] = "    add_library(" .. target .. " " .. kind .. " IMPORTED GLOBAL)"
-        local props = { 'INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"' }
+        local incPropDirs = {}
+        for _, rel in ipairs(opts.include_dirs or { "include" }) do
+            incPropDirs[#incPropDirs + 1] = "${_IMPORT_PREFIX}/" .. tostring(rel):gsub("^/+", "")
+        end
+        local props = { 'INTERFACE_INCLUDE_DIRECTORIES "' .. table.concat(incPropDirs, ";") .. '"' }
         if opts.artifact_key and opts.artifact_key ~= "" then
             props[#props + 1] = 'GCPKG_ARTIFACT_KEY "' .. tostring(opts.artifact_key) .. '"'
         end

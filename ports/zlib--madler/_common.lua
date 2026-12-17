@@ -5,6 +5,10 @@ local yaml = require("gcpkg.yaml")
 
 local M = {}
 
+local function leaf_of(ctx)
+    return tostring(ctx.port_id or ctx.name or ""):match("([^/]+)$")
+end
+
 local function load_macros(ctx)
     local pdir = ctx.port_dir or "."
     local fdir = (ctx.fs and ctx.fs.isfile(util.join(pdir, "platform_macros.yaml"))) and pdir
@@ -22,7 +26,7 @@ end
 
 local function resolve_atom_spec(ctx)
     local macros = load_macros(ctx)
-    local leaf = tostring(ctx.port_id or ctx.name or ""):match("([^/]+)$")
+    local leaf = leaf_of(ctx)
     local spec = leaf and macros.atoms and macros.atoms[leaf] or nil
     if type(spec) ~= "table" then
         error("E_PORT_MISSING_DATA_YAML: atom '" .. tostring(leaf) .. "' missing from platform_macros.yaml")
@@ -77,44 +81,19 @@ function M.assembled(cfgKey)
         build = function(ctx)
             local m = load_macros(ctx)
             local a = atomic_of(ctx, m)
+            local k = cfgKey or leaf_of(ctx)
+            a.check_version_range(ctx.name, tostring(ctx.version or m.version), m.version_min, m.version_max)
             if ctx.mode and ctx.mode ~= "source" then return a.dispatch_channel_build(ctx, m) end
-            return a.build_assembled_lib(ctx, m, cfgKey)
+            return a.build_assembled_lib(ctx, m, k)
         end,
         formal_install = function(ctx)
             local m = load_macros(ctx)
             local a = atomic_of(ctx, m)
+            local k = cfgKey or leaf_of(ctx)
             if ctx.mode and ctx.mode ~= "source" then
-                return a.dispatch_channel_formal(ctx, m, (m[cfgKey] or {}).lib_name, nil)
+                return a.dispatch_channel_formal(ctx, m, (m[k] or {}).lib_name, nil)
             end
-            return a.formal_assembled_lib(ctx, m, cfgKey)
-        end,
-    }
-end
-
-function M.cli(cfgKey)
-    local k = cfgKey or "cli"
-    return {
-        resolve_inputs = function(ctx)
-            local m = load_macros(ctx)
-            local src = m.source or {}
-            return { mode = ctx.mode or "source", version = ctx.version or m.version, url = src.url, sha256 = src.sha256 }
-        end,
-        build = function(ctx)
-            local m = load_macros(ctx)
-            local a = atomic_of(ctx, m)
-            if ctx.mode and ctx.mode ~= "source" then return a.dispatch_channel_build(ctx, m) end
-            return a.build_cli(ctx, m, k)
-        end,
-        formal_install = function(ctx)
-            local m = load_macros(ctx)
-            local a = atomic_of(ctx, m)
-            if ctx.mode and ctx.mode ~= "source" then
-                local c = m[k] or {}
-                local bl = { c.exe_name }
-                for _, al in ipairs(c.aliases or {}) do bl[#bl + 1] = al end
-                return a.dispatch_channel_formal(ctx, m, nil, bl)
-            end
-            return a.formal_cli(ctx, m, k)
+            return a.formal_assembled_lib(ctx, m, k)
         end,
     }
 end
@@ -127,7 +106,9 @@ function M.meta()
         end,
         build = function(ctx)
             local m = load_macros(ctx)
-            return atomic_of(ctx, m).build_meta(ctx, m)
+            local a = atomic_of(ctx, m)
+            a.check_version_range(ctx.name, tostring(ctx.version or m.version), m.version_min, m.version_max)
+            return a.build_meta(ctx, m)
         end,
         formal_install = function(ctx)
             local m = load_macros(ctx)

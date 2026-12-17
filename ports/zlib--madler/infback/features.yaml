@@ -1,0 +1,39 @@
+schema: 2
+port: ports/zlib--madler/infback
+version: "1.3.1"
+version_range: "1.2.11..2.99.99"
+license: "Zlib"
+homepage: "https://zlib.net"
+description: "zlib callback-driven raw DEFLATE block decompression engine"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz"
+      sha256: "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
+      strip: 1
+      extract_paths: ["infback.c", "inflate.h", "inftrees.h", "inffast.h", "inffixed.h", "zutil.h"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/zlib--madler/headers"
+      - "ports/zlib--madler/zutil"
+      - "ports/zlib--madler/inftrees"
+      - "ports/zlib--madler/inffast"
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

@@ -1,0 +1,18 @@
+# Layered pure-platform facts for `ports/skia--google/config` (L0 — ZERO optional codec/font/GPU feature flags).
+# Keeps all core 2D atoms 100% cache-invariant when toggling optional third-party features (Boundary #67 / §7.0.2).
+# Note: `include/private/base/SkFeatures.h` already sets `SK_BUILD_FOR_*` and `SK_CPU_{L,B}ENDIAN` before loading
+# `SkUserConfig.h`, so we only emit pure-platform SkUserConfig overrides here (zero macro redefinition warnings).
+macros:
+  base:
+    SK_GAMMA_APPLY_TO_A8: 1
+    SK_ENABLE_AVX512_OPTS: 1
+    SK_DISABLE_LEGACY_INIT_DECODERS: 1
+  os:
+    linux:
+      SK_R32_SHIFT: 16
+    freebsd:
+      SK_R32_SHIFT: 16
+    windows:
+      WIN32_LEAN_AND_MEAN: 1
+      NOMINMAX: 1
+      _CRT_SECURE_NO_WARNINGS: 1

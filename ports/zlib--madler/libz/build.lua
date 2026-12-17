@@ -1,1 +1,1 @@
-return load_local("../_common.lua").assembled("libz")
+return load_local("../_common.lua").assembled()

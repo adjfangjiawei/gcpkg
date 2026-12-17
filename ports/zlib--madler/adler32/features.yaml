@@ -4,7 +4,7 @@ version: "1.3.1"
 version_range: "1.2.11..2.99.99"
 license: "Zlib"
 homepage: "https://zlib.net"
-description: "Atomic zlib Adler-32 checksum algorithm"
+description: "zlib RFC 1950 Adler-32 rolling checksum calculator"
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -16,7 +16,7 @@ modes:
       url: "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz"
       sha256: "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
       strip: 1
-      extract_paths: ["adler32.c", "zlib.h", "zconf.h", "zutil.h", "crc32.h", "deflate.h", "trees.h", "inflate.h", "inftrees.h", "inffast.h", "inffixed.h", "gzguts.h"]
+      extract_paths: ["adler32.c", "zutil.h"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cc"

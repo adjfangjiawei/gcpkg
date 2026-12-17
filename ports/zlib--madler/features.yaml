@@ -4,7 +4,7 @@ version: "1.3.1"
 version_range: "1.2.11..2.99.99"
 license: "Zlib"
 homepage: "https://zlib.net"
-description: "zlib compression library family umbrella (zero-recompile meta over adler32, crc32, zutil, deflate, inflate, gzio, libz)"
+description: "Zero-recompile umbrella for atomic zlib compression components"
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -48,6 +48,14 @@ modes:
     build_dependencies: ["plugins/recipe[meta]"]
     consume_dependencies: ["ports/zlib--madler/libz[mode=pacman]"]
     runtime_dependencies: ["ports/zlib--madler/libz[mode=pacman]"]
+  apk:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zlib--madler/libz[mode=apk]"]
+    runtime_dependencies: ["ports/zlib--madler/libz[mode=apk]"]
   source:
     scope: store
     portable: true
@@ -57,7 +65,7 @@ features:
   headers:
     default: true
     consume_dependencies: ["ports/zlib--madler/headers"]
-    description: "L0 public headers for ports/zlib--madler"
+    description: "L0 canonical public headers for ports/zlib--madler"
   libz:
     default: true
     consume_dependencies: ["ports/zlib--madler/libz"]

@@ -1,0 +1,3618 @@
+# Strict `ports/curl`-grade Declarative Atomic Catalog for `ports/skia--google/*` (Schema 1).
+# ZERO atoms > 5 files, ZERO coarse buckets, ZERO vendored 3rd-party code, real inter-atom consume_dependencies.
+schema: 1
+meta:
+  version: 148.0.0
+  version_min: 130.0.0
+  version_max: 160.99.99
+  soversion: '148'
+  license: BSD-3-Clause
+  homepage: https://skia.org
+  port_prefix: ports/skia--google
+  config_port: ports/skia--google/config
+  lib_name: skia
+  cmake_package: Skia
+  cmake_target: Skia::skia
+  pc_name: skia
+  config_cmake_package: SkiaConfig
+  config_cmake_target: Skia::config
+  config_pc_name: skia-config
+  config_guard: GCPKG_SKIA_USER_CONFIG_H
+  public_inc_subdir: include/skia
+  internal_inc_subdir: share/skia-internal
+  doc_subdir: share/doc/skia
+  license_file: LICENSE
+  glue_sources:
+  - src/core/SkGlobalInitialization_core.cpp
+  deferred_subsystems:
+    src/gpu: 'Phase B: Ganesh & Graphite GPU backends (requires dedicated code-line atomization + Vulkan/Dawn/GL ports; zero
+      coarse buckets permitted)'
+    src/text/gpu: 'Phase B: GPU glyph atlas & SubRun text pipeline (part of Ganesh/Graphite GPU phase)'
+    modules/svg: 'Phase B: Full SVG DOM renderer (44 files; deferred until code-line atomized per SVG element/filter family)'
+    modules/sksg: 'Phase B: SkSG retained scene graph (23 files; deferred until code-line atomized)'
+    modules/skparagraph: 'Phase B: SkParagraph multi-line rich text engine (15 files; deferred until code-line atomized alongside
+      HarfBuzz/ICU)'
+    modules/skresources: 'Phase B: External resource provider for SVG-DOM & Skottie'
+    modules/skottie: 'Phase B: Lottie animation player module'
+    modules/canvaskit: 'Out of scope: Emscripten WebAssembly JS bindings'
+    modules/audioplayer: 'Out of scope: Skia viewer demo audio player'
+    modules/skplaintexteditor: 'Out of scope: Skia demo plain-text editor app'
+  plugin_deps:
+    recipe: plugins/recipe
+    toolchain: plugins/toolchain/c-toolchain
+  common_defines:
+  - SKIA_IMPLEMENTATION=1
+  - SK_DISABLE_TRACING
+  - NDEBUG
+  cxx_flags:
+    posix:
+    - -std=c++20
+    - -ffp-contract=off
+    - -Wno-attributes
+    - -Wno-deprecated-declarations
+    - -Wno-unused-parameter
+    windows:
+    - /std:c++20
+    - /EHsc
+  public_include_subdirs:
+  - android
+  - codec
+  - config
+  - core
+  - docs
+  - effects
+  - encode
+  - gpu
+  - pathops
+  - ports
+  - private
+  - sksl
+  - svg
+  - utils
+  module_public_headers:
+  - src: modules/skcms
+    dst: modules/skcms
+    patterns:
+    - '%.h$'
+  - src: modules/skcms/src
+    dst: modules/skcms/src
+    patterns:
+    - ^skcms_public%.h$
+  - src: modules/jsonreader
+    dst: modules/jsonreader
+    patterns:
+    - '%.h$'
+  - src: modules/bentleyottmann/include
+    dst: modules/bentleyottmann/include
+    patterns:
+    - '%.h$'
+  - src: modules/skunicode/include
+    dst: modules/skunicode/include
+    patterns:
+    - '%.h$'
+  - src: modules/skshaper/include
+    dst: modules/skshaper/include
+    patterns:
+    - '%.h$'
+  internal_header_trees:
+  - src: src
+    dst: src
+    patterns:
+    - '%.h$'
+    - '%.inc$'
+    - '%.sksl$'
+  - src: modules/skcms/src
+    dst: modules/skcms/src
+    patterns:
+    - '%.h$'
+    - '%.inl$'
+  - src: modules/bentleyottmann/src
+    dst: modules/bentleyottmann/src
+    patterns:
+    - '%.h$'
+  - src: modules/skunicode/src
+    dst: modules/skunicode/src
+    patterns:
+    - '%.h$'
+  - src: modules/skshaper/src
+    dst: modules/skshaper/src
+    patterns:
+    - '%.h$'
+  sys_libs:
+    posix_non_macos:
+    - pthread
+    - dl
+    - m
+    macos:
+    - pthread
+    - dl
+    - m
+    android:
+    - log
+    - m
+    windows:
+    - gdi32
+    - ole32
+    - user32
+    - usp10
+    - fontsub
+external_deps:
+- id: zlib
+  ports:
+  - ports/zlib--madler/libz
+  - ports/zlib--madler
+  libs:
+  - z
+  - zlib
+  - zlibstatic
+  cmake_package: ZLIB
+  cmake_target: ZLIB::ZLIB
+  pc: zlib
+- id: freetype
+  ports:
+  - ports/freetype--freetype/libfreetype
+  - ports/freetype--freetype
+  libs:
+  - freetype
+  cmake_package: Freetype
+  cmake_target: Freetype::Freetype
+  pc: freetype2
+- id: harfbuzz
+  ports:
+  - ports/harfbuzz--harfbuzz/libharfbuzz
+  - ports/harfbuzz--harfbuzz
+  libs:
+  - harfbuzz
+  cmake_package: harfbuzz
+  cmake_target: harfbuzz::harfbuzz
+  pc: harfbuzz
+- id: harfbuzz-subset
+  ports:
+  - ports/harfbuzz--harfbuzz/libharfbuzz-subset
+  - ports/harfbuzz--harfbuzz
+  libs:
+  - harfbuzz-subset
+  - harfbuzz
+  cmake_package: harfbuzz
+  cmake_target: harfbuzz::harfbuzz-subset
+  pc: harfbuzz-subset
+- id: expat
+  ports:
+  - ports/expat--libexpat/libexpat
+  - ports/expat--libexpat
+  libs:
+  - expat
+  cmake_package: expat
+  cmake_target: expat::expat
+  pc: expat
+- id: libpng
+  ports:
+  - ports/libpng--pnggroup/libpng
+  - ports/libpng--pnggroup
+  libs:
+  - png16
+  - png
+  cmake_package: PNG
+  cmake_target: PNG::PNG
+  pc: libpng
+- id: libjpeg-turbo
+  ports:
+  - ports/libjpeg-turbo--libjpeg-turbo/libjpeg
+  - ports/libjpeg-turbo--libjpeg-turbo
+  libs:
+  - jpeg
+  - turbojpeg
+  cmake_package: JPEG
+  cmake_target: JPEG::JPEG
+  pc: libjpeg
+- id: libwebp
+  ports:
+  - ports/libwebp--webmproject/libwebp
+  - ports/libwebp--webmproject
+  libs:
+  - webp
+  cmake_package: WebP
+  cmake_target: WebP::webp
+  pc: libwebp
+- id: icu
+  ports:
+  - ports/icu--unicode-org/icuuc
+  - ports/icu--unicode-org
+  libs:
+  - icuuc
+  cmake_package: ICU
+  cmake_target: ICU::uc
+  pc: icu-uc
+- id: fontconfig
+  ports:
+  - ports/fontconfig--freedesktop/libfontconfig
+  - ports/fontconfig--freedesktop
+  libs:
+  - fontconfig
+  cmake_package: Fontconfig
+  cmake_target: Fontconfig::Fontconfig
+  pc: fontconfig
+- id: wuffs
+  ports:
+  - ports/wuffs--google
+  libs:
+  - wuffs
+  cmake_package: wuffs
+  cmake_target: wuffs::wuffs
+  pc: wuffs
+- id: libavif
+  ports:
+  - ports/libavif--aomedia/libavif
+  - ports/libavif--aomedia
+  libs:
+  - avif
+  cmake_package: libavif
+  cmake_target: avif
+  pc: libavif
+- id: libjxl
+  ports:
+  - ports/libjxl--libjxl/libjxl
+  - ports/libjxl--libjxl
+  libs:
+  - jxl
+  cmake_package: libjxl
+  cmake_target: libjxl::jxl
+  pc: libjxl
+- id: dng-sdk
+  ports:
+  - ports/dng-sdk--adobe
+  libs:
+  - dng_sdk
+  cmake_package: dng_sdk
+  cmake_target: dng_sdk::dng_sdk
+  pc: dng_sdk
+- id: piex
+  ports:
+  - ports/piex--google
+  libs:
+  - piex
+  cmake_package: piex
+  cmake_target: piex::piex
+  pc: piex
+- id: spirv-cross
+  ports:
+  - ports/spirv-cross--khronosgroup
+  libs:
+  - spirv-cross-hlsl
+  - spirv-cross-core
+  cmake_package: spirv_cross_hlsl
+  cmake_target: spirv-cross-hlsl
+  pc: spirv-cross-hlsl
+flattenable_registry:
+- atom: shader-base
+  headers:
+  - src/shaders/SkShaderBase.h
+  effect_calls:
+  - SkRegisterColorShaderFlattenable();
+  - SkRegisterEmptyShaderFlattenable();
+  - SkShaderBase::RegisterFlattenables();
+- atom: shader-blend
+  headers:
+  - src/shaders/SkShaderBase.h
+  effect_calls:
+  - SkRegisterBlendShaderFlattenable();
+- atom: shader-colorfilter
+  headers:
+  - src/shaders/SkColorFilterShader.h
+  effect_calls:
+  - SK_REGISTER_FLATTENABLE(SkColorFilterShader);
+- atom: shader-coord
+  headers:
+  - src/shaders/SkLocalMatrixShader.h
+  - src/shaders/SkShaderBase.h
+  effect_calls:
+  - SkRegisterCoordClampShaderFlattenable();
+  - SK_REGISTER_FLATTENABLE(SkLocalMatrixShader);
+- atom: shader-working-cs
+  headers:
+  - src/shaders/SkShaderBase.h
+  effect_calls:
+  - SkRegisterWorkingColorSpaceShaderFlattenable();
+- atom: shader-picture
+  headers:
+  - src/shaders/SkPictureShader.h
+  effect_calls:
+  - SK_REGISTER_FLATTENABLE(SkPictureShader);
+- atom: shader-perlin-noise
+  headers:
+  - include/effects/SkPerlinNoiseShader.h
+  effect_calls:
+  - SkRegisterPerlinNoiseShaderFlattenable();
+- atom: gradient-conical
+  headers:
+  - src/shaders/gradients/SkGradientBaseShader.h
+  effect_calls:
+  - SkRegisterConicalGradientShaderFlattenable();
+- atom: gradient-linear
+  headers:
+  - src/shaders/gradients/SkGradientBaseShader.h
+  effect_calls:
+  - SkRegisterLinearGradientShaderFlattenable();
+- atom: gradient-radial
+  headers:
+  - src/shaders/gradients/SkGradientBaseShader.h
+  effect_calls:
+  - SkRegisterRadialGradientShaderFlattenable();
+- atom: gradient-sweep
+  headers:
+  - src/shaders/gradients/SkGradientBaseShader.h
+  effect_calls:
+  - SkRegisterSweepGradientShaderFlattenable();
+- atom: colorfilter-matrix
+  headers:
+  - include/core/SkColorFilter.h
+  - src/effects/colorfilters/SkColorFilterBase.h
+  effect_calls:
+  - SkRegisterMatrixColorFilterFlattenable();
+- atom: colorfilter-compose
+  headers:
+  - src/effects/colorfilters/SkColorFilterBase.h
+  effect_calls:
+  - SkRegisterComposeColorFilterFlattenable();
+- atom: colorfilter-blend
+  headers:
+  - src/effects/colorfilters/SkColorFilterBase.h
+  effect_calls:
+  - SkRegisterModeColorFilterFlattenable();
+- atom: colorfilter-colorspace
+  headers:
+  - src/effects/colorfilters/SkColorFilterBase.h
+  effect_calls:
+  - SkRegisterSkColorSpaceXformColorFilterFlattenable();
+- atom: colorfilter-working-format
+  headers:
+  - src/effects/colorfilters/SkColorFilterBase.h
+  effect_calls:
+  - SkRegisterWorkingFormatColorFilterFlattenable();
+- atom: colorfilter-table
+  headers:
+  - src/effects/colorfilters/SkColorFilterBase.h
+  effect_calls:
+  - SkRegisterTableColorFilterFlattenable();
+- atom: blend-mode
+  headers:
+  - src/core/SkBlendModeBlender.h
+  effect_calls:
+  - SK_REGISTER_FLATTENABLE(SkBlendModeBlender);
+- atom: runtime-effect
+  headers:
+  - include/effects/SkRuntimeEffect.h
+  effect_calls:
+  - SkRuntimeEffect::RegisterFlattenables();
+- atom: mask
+  headers:
+  - include/core/SkMaskFilter.h
+  effect_calls:
+  - SkMaskFilter::RegisterFlattenables();
+- atom: maskfilter-emboss
+  headers:
+  - src/effects/SkEmbossMaskFilter.h
+  effect_calls:
+  - SK_REGISTER_FLATTENABLE(SkEmbossMaskFilter);
+- atom: maskfilter-shader
+  headers:
+  - include/effects/SkShaderMaskFilter.h
+  effect_calls:
+  - SkShaderMaskFilter::RegisterFlattenables();
+- atom: maskfilter-table
+  headers:
+  - include/effects/SkTableMaskFilter.h
+  effect_calls:
+  - SkTableMaskFilter::RegisterFlattenables();
+- atom: path-helpers
+  headers:
+  - include/core/SkPathEffect.h
+  - src/core/SkPathEffectBase.h
+  effect_calls:
+  - SkPathEffectBase::RegisterFlattenables();
+- atom: patheffect-corner
+  headers:
+  - include/effects/SkCornerPathEffect.h
+  effect_calls:
+  - SkCornerPathEffect::RegisterFlattenables();
+- atom: patheffect-dash
+  headers:
+  - src/effects/SkDashImpl.h
+  effect_calls:
+  - SK_REGISTER_FLATTENABLE(SkDashImpl);
+- atom: patheffect-discrete
+  headers:
+  - include/effects/SkDiscretePathEffect.h
+  effect_calls:
+  - SkDiscretePathEffect::RegisterFlattenables();
+- atom: patheffect-2d
+  headers:
+  - include/effects/Sk2DPathEffect.h
+  effect_calls:
+  - SkLine2DPathEffect::RegisterFlattenables();
+  - SkPath2DPathEffect::RegisterFlattenables();
+- atom: patheffect-1d
+  headers:
+  - include/effects/Sk1DPathEffect.h
+  effect_calls:
+  - SkPath1DPathEffect::RegisterFlattenables();
+- atom: patheffect-trim
+  headers:
+  - src/effects/SkTrimPE.h
+  effect_calls:
+  - SK_REGISTER_FLATTENABLE(SkTrimPE);
+- atom: picture
+  headers:
+  - src/core/SkRecordedDrawable.h
+  effect_calls:
+  - SK_REGISTER_FLATTENABLE(SkRecordedDrawable);
+- atom: image-filter-core
+  headers:
+  - src/core/SkLocalMatrixImageFilter.h
+  imagefilter_calls:
+  - SK_REGISTER_FLATTENABLE(SkLocalMatrixImageFilter);
+- atom: imagefilter-blend
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterBlendImageFilterFlattenable();
+- atom: imagefilter-blur
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterBlurImageFilterFlattenable();
+- atom: imagefilter-colorfilter
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterColorFilterImageFilterFlattenable();
+- atom: imagefilter-compose
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterComposeImageFilterFlattenable();
+- atom: imagefilter-crop
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterCropImageFilterFlattenable();
+- atom: imagefilter-displacement
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterDisplacementMapImageFilterFlattenable();
+- atom: imagefilter-dropshadow
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterLegacyDropShadowImageFilterFlattenable();
+- atom: imagefilter-image
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterImageImageFilterFlattenable();
+- atom: imagefilter-lighting
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterLightingImageFilterFlattenables();
+- atom: imagefilter-magnifier
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterMagnifierImageFilterFlattenable();
+- atom: imagefilter-convolution
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterMatrixConvolutionImageFilterFlattenable();
+- atom: imagefilter-matrix-transform
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterMatrixTransformImageFilterFlattenable();
+- atom: imagefilter-merge
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterMergeImageFilterFlattenable();
+- atom: imagefilter-morphology
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterMorphologyImageFilterFlattenables();
+- atom: imagefilter-picture
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterPictureImageFilterFlattenable();
+- atom: imagefilter-runtime
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterRuntimeImageFilterFlattenable();
+- atom: imagefilter-shader
+  headers:
+  - src/core/SkImageFilter_Base.h
+  imagefilter_calls:
+  - SkRegisterShaderImageFilterFlattenable();
+disabled_stubs:
+- when_missing_atom: encode-png
+  source: src/encode/SkPngEncoder_none.cpp
+- when_missing_atom: encode-jpeg
+  source: src/encode/SkJpegEncoder_none.cpp
+- when_missing_atom: encode-webp
+  source: src/encode/SkWebpEncoder_none.cpp
+- when_missing_atom: pdf-document
+  source: src/pdf/SkDocument_PDF_None.cpp
+libskia_atoms_order:
+- skcms
+- skcms-hsw
+- skcms-skx
+- base-log
+- base-malloc
+- base-arena-alloc
+- base-block-alloc
+- base-base64
+- base-bezier
+- base-buffer
+- base-deque
+- base-tdarray
+- base-tsearch
+- base-half-float
+- base-math
+- base-semaphore
+- base-shared-mutex
+- base-thread-id
+- base-time
+- base-utf
+- cpu
+- opts-pipeline
+- opts-ml3
+- opts-ml4
+- opts-lasx
+- opts-memset
+- opts-swizzle
+- opts-blit-mask
+- opts-blit-row
+- checksum
+- md5
+- string
+- os-file
+- data-stream
+- executor
+- discardable-pool
+- graphics-init
+- trace-id
+- resource-cache
+- flattenable
+- binary-buffer
+- point-rect
+- rrect
+- lattice-iter
+- matrix
+- curve-geometry
+- cubic-map
+- region
+- rtree
+- path-core
+- path-helpers
+- path-io
+- path-measure
+- stroke
+- color
+- blend-mode
+- compressed-data
+- color-space
+- yuv
+- image-info
+- pixel-ref
+- pixmap
+- mipmap
+- image-base
+- image-raster
+- image-lazy
+- surface
+- clip
+- edge-builder
+- scan-path
+- scan-hairline
+- blitter
+- bitmap-sampler
+- raster-pipeline
+- mask
+- gauss-filter
+- blur-engine
+- distance-field
+- image-filter-core
+- paint
+- vertices-mesh
+- runtime-effect
+- canvas
+- device
+- raster-draw
+- picture
+- picture-playback
+- record-displaylist
+- capture
+- font
+- typeface
+- text-blob
+- glyph-scaler
+- strike-cache
+- sfnt
+- document
+- shader-base
+- shader-blend
+- shader-colorfilter
+- shader-coord
+- shader-tricolor
+- shader-working-cs
+- shader-image
+- shader-picture
+- shader-gainmap
+- shader-perlin-noise
+- shader-runtime
+- gradient-base
+- gradient-linear
+- gradient-radial
+- gradient-conical
+- gradient-sweep
+- patheffect-1d
+- patheffect-2d
+- patheffect-corner
+- patheffect-dash
+- patheffect-discrete
+- patheffect-trim
+- blender-arithmetic
+- color-matrix
+- high-contrast-filter
+- maskfilter-emboss
+- maskfilter-shader
+- maskfilter-table
+- colorfilter-base
+- colorfilter-blend
+- colorfilter-colorspace
+- colorfilter-compose
+- colorfilter-gaussian
+- colorfilter-matrix
+- colorfilter-runtime
+- colorfilter-table
+- colorfilter-working-format
+- imagefilter-blend
+- imagefilter-blur
+- imagefilter-colorfilter
+- imagefilter-compose
+- imagefilter-crop
+- imagefilter-displacement
+- imagefilter-dropshadow
+- imagefilter-image
+- imagefilter-lighting
+- imagefilter-magnifier
+- imagefilter-convolution
+- imagefilter-matrix-transform
+- imagefilter-merge
+- imagefilter-morphology
+- imagefilter-picture
+- imagefilter-runtime
+- imagefilter-shader
+- pathops-types
+- pathops-curves
+- pathops-line-intersect
+- pathops-tsect
+- pathops-topology
+- pathops-coincidence
+- pathops-ops
+- sksl-lexer
+- sksl-parser
+- sksl-memory
+- sksl-context
+- sksl-modules
+- sksl-driver
+- sksl-ir-types
+- sksl-ir-vars
+- sksl-ir-ctor-scalar
+- sksl-ir-ctor-compound
+- sksl-ir-expr
+- sksl-ir-swizzle-lit
+- sksl-ir-calls
+- sksl-ir-decl
+- sksl-ir-branch
+- sksl-ir-loops
+- sksl-analysis-cfg
+- sksl-analysis-expr
+- sksl-analysis-usage
+- sksl-analysis-verify
+- sksl-transform-dce
+- sksl-transform-builtins
+- sksl-transform-const
+- sksl-transform-rewrite
+- sksl-rp-codegen
+- sksl-tracing
+- sksl-glsl-codegen
+- sksl-spirv-codegen
+- sksl-metal-codegen
+- sksl-wgsl-codegen
+- sksl-pipeline-codegen
+- sksl-hlsl-codegen
+- codec-registry
+- codec-swizzler
+- codec-exif
+- codec-hdr-agtm
+- codec-gainmap
+- codec-android
+- codec-bmp
+- codec-ico
+- codec-wbmp
+- encode-base
+- icc-encoder
+- codec-xmp
+- codec-png
+- encode-png
+- codec-jpeg-metadata
+- codec-jpeg
+- encode-jpeg
+- codec-webp
+- encode-webp
+- codec-gif-wuffs
+- codec-avif
+- codec-jxl
+- codec-raw
+- float-to-decimal
+- jsonwriter
+- parse-number
+- parse-color
+- parse-svg-path
+- poly-utils
+- patch-utils
+- matrix22
+- dash-path
+- shadow-tessellator
+- camera-3d
+- canvas-stack
+- canvas-nway
+- canvas-paint-filter
+- canvas-null
+- canvas-state-utils
+- multi-picture-doc
+- event-tracer
+- os-path
+- shader-utils
+- clipstack-utils
+- custom-typeface
+- ordered-fontmgr
+- char-to-glyph
+- text-utils
+- utils-win-com
+- utils-win-dwrite
+- utils-mac
+- typeface-proxy
+- typeface-freetype
+- fontmgr-custom
+- fontmgr-fontconfig
+- fontmgr-fci
+- fontmgr-win
+- fontmgr-coretext
+- android-core
+- xml
+- svg-writer
+- pdf-deflate
+- pdf-subset
+- pdf-types
+- pdf-fonts
+- pdf-graphics
+- pdf-document
+- xps
+- jsonreader
+- bentleyottmann-geom
+- bentleyottmann-solver
+- skunicode-core
+- skunicode-icu
+- skshaper-core
+- skshaper-harfbuzz
+- skshaper-coretext
+atoms:
+  skcms:
+    lib_name: skia_skcms
+    cmake_package: SkiaSkcms
+    cmake_target: Skia::Skcms
+    pc_name: skia-skcms
+    description: Skia skcms standalone ICC profile parser and color-space transform engine (portable baseline)
+    sources:
+    - modules/skcms/skcms.cc
+    - modules/skcms/src/skcms_TransformBaseline.cc
+    non_x86_64_defines:
+    - SKCMS_DISABLE_HSW
+    - SKCMS_DISABLE_SKX
+    extra_public_inc_rel: modules/skcms
+    extra_internal_inc_rels:
+    - modules/skcms
+    - modules/skcms/src
+  skcms-hsw:
+    lib_name: skia_skcms_hsw
+    cmake_package: SkiaSkcmsHsw
+    cmake_target: Skia::SkcmsHsw
+    pc_name: skia-skcms-hsw
+    description: Skia skcms Haswell AVX2/F16C SIMD color-transform kernel (x86_64)
+    sources:
+    - modules/skcms/src/skcms_TransformHsw.cc
+    extra_cflags:
+      posix:
+      - -mavx2
+      - -mf16c
+      windows:
+      - /arch:AVX2
+    extra_internal_inc_rels:
+    - modules/skcms
+    - modules/skcms/src
+  skcms-skx:
+    lib_name: skia_skcms_skx
+    cmake_package: SkiaSkcmsSkx
+    cmake_target: Skia::SkcmsSkx
+    pc_name: skia-skcms-skx
+    description: Skia skcms Skylake-X AVX-512 SIMD color-transform kernel (x86_64)
+    sources:
+    - modules/skcms/src/skcms_TransformSkx.cc
+    extra_cflags:
+      posix:
+      - -mavx512f
+      - -mavx512dq
+      - -mavx512cd
+      - -mavx512bw
+      - -mavx512vl
+      windows:
+      - /arch:AVX512
+    extra_internal_inc_rels:
+    - modules/skcms
+    - modules/skcms/src
+  base-log:
+    lib_name: skia_base_log
+    cmake_package: SkiaBaseLog
+    cmake_target: Skia::BaseLog
+    pc_name: skia-base-log
+    description: Skia diagnostic log sink and debug assertion handler (stdio/Android/Win32 OS backends)
+    sources:
+    - src/base/SkDebug.cpp
+    - src/base/SkLog.cpp
+    os_sources:
+      linux:
+      - src/ports/SkLog_stdio.cpp
+      macos:
+      - src/ports/SkLog_stdio.cpp
+      android:
+      - src/ports/SkLog_android.cpp
+      windows:
+      - src/ports/SkLog_win.cpp
+  base-malloc:
+    lib_name: skia_base_malloc
+    cmake_package: SkiaBaseMalloc
+    cmake_target: Skia::BaseMalloc
+    pc_name: skia-base-malloc
+    description: Skia checked heap allocator and container capacity growth policy
+    sources:
+    - src/base/SkMalloc.cpp
+    - src/base/SkContainers.cpp
+    - src/ports/SkMemory_malloc.cpp
+    atom_deps:
+    - base-log
+  base-arena-alloc:
+    lib_name: skia_base_arena_alloc
+    cmake_package: SkiaBaseArenaAlloc
+    cmake_target: Skia::BaseArenaAlloc
+    pc_name: skia-base-arena-alloc
+    description: Skia bump-pointer arena allocator for fast bulk object lifetimes
+    sources:
+    - src/base/SkArenaAlloc.cpp
+    atom_deps:
+    - base-malloc
+    - base-log
+    standalone_headers:
+    - src/base/SkArenaAlloc.h
+  base-block-alloc:
+    lib_name: skia_base_block_alloc
+    cmake_package: SkiaBaseBlockAlloc
+    cmake_target: Skia::BaseBlockAlloc
+    pc_name: skia-base-block-alloc
+    description: Skia fixed-growth slab block allocator with release-back support
+    sources:
+    - src/base/SkBlockAllocator.cpp
+    standalone_headers:
+    - src/base/SkBlockAllocator.h
+  base-base64:
+    lib_name: skia_base_base64
+    cmake_package: SkiaBaseBase64
+    cmake_target: Skia::BaseBase64
+    pc_name: skia-base-base64
+    description: Skia RFC 4648 Base64 encoder and decoder
+    sources:
+    - src/base/SkBase64.cpp
+    standalone_headers:
+    - src/base/SkBase64.h
+  base-bezier:
+    lib_name: skia_base_bezier
+    cmake_package: SkiaBaseBezier
+    cmake_target: Skia::BaseBezier
+    pc_name: skia-base-bezier
+    description: Skia quadratic, cubic, and general Bezier curve root-finding and evaluation
+    sources:
+    - src/base/SkBezierCurves.cpp
+    - src/base/SkCubics.cpp
+    - src/base/SkQuads.cpp
+    standalone_headers:
+    - src/base/SkBezierCurves.h
+    - src/base/SkCubics.h
+    - src/base/SkQuads.h
+  base-buffer:
+    lib_name: skia_base_buffer
+    cmake_package: SkiaBaseBuffer
+    cmake_target: Skia::BaseBuffer
+    pc_name: skia-base-buffer
+    description: Skia typed binary read/write memory buffer serializer
+    sources:
+    - src/base/SkBuffer.cpp
+    standalone_headers:
+    - src/base/SkBuffer.h
+  base-deque:
+    lib_name: skia_base_deque
+    cmake_package: SkiaBaseDeque
+    cmake_target: Skia::BaseDeque
+    pc_name: skia-base-deque
+    description: Skia chunked double-ended queue container
+    sources:
+    - src/base/SkDeque.cpp
+    atom_deps:
+    - base-malloc
+  base-tdarray:
+    lib_name: skia_base_tdarray
+    cmake_package: SkiaBaseTdarray
+    cmake_target: Skia::BaseTdarray
+    pc_name: skia-base-tdarray
+    description: Skia trivially-relocatable dynamic array storage engine
+    sources:
+    - src/base/SkTDArray.cpp
+    atom_deps:
+    - base-malloc
+  base-tsearch:
+    lib_name: skia_base_tsearch
+    cmake_package: SkiaBaseTsearch
+    cmake_target: Skia::BaseTsearch
+    pc_name: skia-base-tsearch
+    description: Skia generic binary search algorithms over sorted spans
+    sources:
+    - src/base/SkTSearch.cpp
+    standalone_headers:
+    - src/base/SkTSearch.h
+  base-half-float:
+    lib_name: skia_base_half_float
+    cmake_package: SkiaBaseHalfFloat
+    cmake_target: Skia::BaseHalfFloat
+    pc_name: skia-base-half-float
+    description: Skia IEEE-754 binary16 half-precision floating-point codec
+    sources:
+    - src/base/SkHalf.cpp
+    standalone_headers:
+    - src/base/SkHalf.h
+  base-math:
+    lib_name: skia_base_math
+    cmake_package: SkiaBaseMath
+    cmake_target: Skia::BaseMath
+    pc_name: skia-base-math
+    description: Skia overflow-checked integer arithmetic and floating-point classification utilities
+    sources:
+    - src/base/SkFloatingPoint.cpp
+    - src/base/SkMathPriv.cpp
+    - src/base/SkSafeMath.cpp
+    standalone_headers:
+    - src/base/SkMathPriv.h
+    - src/base/SkSafeMath.h
+  base-semaphore:
+    lib_name: skia_base_semaphore
+    cmake_package: SkiaBaseSemaphore
+    cmake_target: Skia::BaseSemaphore
+    pc_name: skia-base-semaphore
+    description: Skia lightweight OS-backed counting semaphore
+    sources:
+    - src/base/SkSemaphore.cpp
+  base-shared-mutex:
+    lib_name: skia_base_shared_mutex
+    cmake_package: SkiaBaseSharedMutex
+    cmake_target: Skia::BaseSharedMutex
+    pc_name: skia-base-shared-mutex
+    description: Skia reader-writer shared mutex and spinlock primitives
+    sources:
+    - src/base/SkSharedMutex.cpp
+    - src/base/SkSpinlock.cpp
+    atom_deps:
+    - base-semaphore
+    standalone_headers:
+    - src/base/SkSharedMutex.h
+    - src/base/SkSpinlock.h
+  base-thread-id:
+    lib_name: skia_base_thread_id
+    cmake_package: SkiaBaseThreadId
+    cmake_target: Skia::BaseThreadId
+    pc_name: skia-base-thread-id
+    description: Skia portable current-thread identifier query
+    sources:
+    - src/base/SkThreadID.cpp
+  base-time:
+    lib_name: skia_base_time
+    cmake_package: SkiaBaseTime
+    cmake_target: Skia::BaseTime
+    pc_name: skia-base-time
+    description: Skia monotonic nanosecond clock and UTC wall-clock date/time query
+    sources:
+    - src/base/SkTime.cpp
+    standalone_headers:
+    - src/base/SkTime.h
+  base-utf:
+    lib_name: skia_base_utf
+    cmake_package: SkiaBaseUtf
+    cmake_target: Skia::BaseUtf
+    pc_name: skia-base-utf
+    description: Skia UTF-8 / UTF-16 / UTF-32 codepoint decoding, encoding, and validation
+    sources:
+    - src/base/SkUTF.cpp
+    standalone_headers:
+    - src/base/SkUTF.h
+  cpu:
+    lib_name: skia_cpu
+    cmake_package: SkiaCpu
+    cmake_target: Skia::Cpu
+    pc_name: skia-cpu
+    description: Skia runtime CPU ISA feature detector (SSE/AVX2/AVX-512/NEON/LASX) without -march=native
+    sources:
+    - src/core/SkCpu.cpp
+    standalone_headers:
+    - src/core/SkCpu.h
+  opts-pipeline:
+    lib_name: skia_opts_pipeline
+    cmake_package: SkiaOptsPipeline
+    cmake_target: Skia::OptsPipeline
+    pc_name: skia-opts-pipeline
+    description: Skia RasterPipeline runtime ISA stage dispatcher
+    sources:
+    - src/core/SkOpts.cpp
+    atom_deps:
+    - cpu
+  opts-ml3:
+    lib_name: skia_opts_ml3
+    cmake_package: SkiaOptsMl3
+    cmake_target: Skia::OptsMl3
+    pc_name: skia-opts-ml3
+    description: Skia Haswell AVX2/FMA/F16C RasterPipeline stage kernels (x86_64)
+    sources:
+    - src/opts/SkOpts_ml3.cpp
+    extra_cflags:
+      posix:
+      - -march=haswell
+      windows:
+      - /arch:AVX2
+  opts-ml4:
+    lib_name: skia_opts_ml4
+    cmake_package: SkiaOptsMl4
+    cmake_target: Skia::OptsMl4
+    pc_name: skia-opts-ml4
+    description: Skia Skylake-X AVX-512 RasterPipeline stage kernels (x86_64)
+    sources:
+    - src/opts/SkOpts_ml4.cpp
+    extra_cflags:
+      posix:
+      - -march=skylake-avx512
+      windows:
+      - /arch:AVX512
+  opts-lasx:
+    lib_name: skia_opts_lasx
+    cmake_package: SkiaOptsLasx
+    cmake_target: Skia::OptsLasx
+    pc_name: skia-opts-lasx
+    description: Skia LoongArch64 LASX RasterPipeline stage kernels (loongarch64)
+    sources:
+    - src/opts/SkOpts_lasx.cpp
+    extra_cflags:
+      posix:
+      - -mlasx
+  opts-memset:
+    lib_name: skia_opts_memset
+    cmake_package: SkiaOptsMemset
+    cmake_target: Skia::OptsMemset
+    pc_name: skia-opts-memset
+    description: Skia SIMD-accelerated 16/32/64-bit typed memory fill kernels (portable/AVX/ERMS)
+    sources:
+    - src/core/SkMemset_opts.cpp
+    - src/core/SkMemset_opts_avx.cpp
+    - src/core/SkMemset_opts_erms.cpp
+    atom_deps:
+    - cpu
+  opts-swizzle:
+    lib_name: skia_opts_swizzle
+    cmake_package: SkiaOptsSwizzle
+    cmake_target: Skia::OptsSwizzle
+    pc_name: skia-opts-swizzle
+    description: Skia SIMD pixel channel swizzle and premultiply kernels (portable/SSSE3/AVX2/LASX)
+    sources:
+    - src/core/SkSwizzle.cpp
+    - src/core/SkSwizzler_opts.cpp
+    - src/core/SkSwizzler_opts_lasx.cpp
+    - src/core/SkSwizzler_opts_ml3.cpp
+    - src/core/SkSwizzler_opts_ssse3.cpp
+    atom_deps:
+    - cpu
+  opts-blit-mask:
+    lib_name: skia_opts_blit_mask
+    cmake_package: SkiaOptsBlitMask
+    cmake_target: Skia::OptsBlitMask
+    pc_name: skia-opts-blit-mask
+    description: Skia SIMD alpha-mask blit kernels (portable/SSSE3)
+    sources:
+    - src/core/SkBlitMask_opts.cpp
+    - src/core/SkBlitMask_opts_ssse3.cpp
+    atom_deps:
+    - cpu
+  opts-blit-row:
+    lib_name: skia_opts_blit_row
+    cmake_package: SkiaOptsBlitRow
+    cmake_target: Skia::OptsBlitRow
+    pc_name: skia-opts-blit-row
+    description: Skia SIMD 32-bit scanline row-blit kernels (portable/AVX2/LASX)
+    sources:
+    - src/core/SkBlitRow_D32.cpp
+    - src/core/SkBlitRow_opts.cpp
+    - src/core/SkBlitRow_opts_lasx.cpp
+    - src/core/SkBlitRow_opts_ml3.cpp
+    atom_deps:
+    - cpu
+  checksum:
+    lib_name: skia_checksum
+    cmake_package: SkiaChecksum
+    cmake_target: Skia::Checksum
+    pc_name: skia-checksum
+    description: Skia fast non-cryptographic 32-bit and 64-bit Murmur/City hash functions
+    sources:
+    - src/core/SkChecksum.cpp
+    standalone_headers:
+    - src/core/SkChecksum.h
+  md5:
+    lib_name: skia_md5
+    cmake_package: SkiaMd5
+    cmake_target: Skia::Md5
+    pc_name: skia-md5
+    description: Skia RFC 1321 MD5 streaming cryptographic digest hasher
+    sources:
+    - src/core/SkMD5.cpp
+    atom_deps:
+    - base-malloc
+    - base-log
+    standalone_headers:
+    - src/core/SkMD5.h
+  string:
+    lib_name: skia_string
+    cmake_package: SkiaString
+    cmake_target: Skia::String
+    pc_name: skia-string
+    description: Skia copy-on-write SkString container, hex digit tables, and formatting helpers
+    sources:
+    - src/core/SkString.cpp
+    - src/core/SkStringUtils.cpp
+    - src/base/SkUtils.cpp
+    atom_deps:
+    - base-malloc
+    - base-log
+    - base-utf
+    standalone_headers:
+    - src/base/SkUtils.h
+  os-file:
+    lib_name: skia_os_file
+    cmake_package: SkiaOsFile
+    cmake_target: Skia::OsFile
+    pc_name: skia-os-file
+    description: Skia portable stdio/POSIX/Win32 file descriptor and directory I/O layer
+    sources:
+    - src/ports/SkOSFile_stdio.cpp
+    os_sources:
+      posix:
+      - src/ports/SkOSFile_posix.cpp
+      windows:
+      - src/ports/SkOSFile_win.cpp
+    atom_deps:
+    - base-malloc
+    - base-log
+    - string
+  data-stream:
+    lib_name: skia_data_stream
+    cmake_package: SkiaDataStream
+    cmake_target: Skia::DataStream
+    pc_name: skia-data-stream
+    description: Skia immutable reference-counted SkData buffers, tables, and seekable SkStream I/O
+    sources:
+    - src/core/SkData.cpp
+    - src/core/SkDataTable.cpp
+    - src/core/SkCachedData.cpp
+    - src/core/SkStream.cpp
+    atom_deps:
+    - base-malloc
+    - base-log
+    - os-file
+  executor:
+    lib_name: skia_executor
+    cmake_package: SkiaExecutor
+    cmake_target: Skia::Executor
+    pc_name: skia-executor
+    description: Skia multi-threaded FIFO work-queue executor and parallel task-group barrier
+    sources:
+    - src/core/SkExecutor.cpp
+    - src/core/SkTaskGroup.cpp
+    atom_deps:
+    - base-semaphore
+    - base-deque
+    - base-malloc
+  discardable-pool:
+    lib_name: skia_discardable_pool
+    cmake_package: SkiaDiscardablePool
+    cmake_target: Skia::DiscardablePool
+    pc_name: skia-discardable-pool
+    description: Skia global LRU discardable memory pool and default hook
+    sources:
+    - src/lazy/SkDiscardableMemoryPool.cpp
+    - src/ports/SkDiscardableMemory_none.cpp
+    atom_deps:
+    - base-malloc
+  graphics-init:
+    lib_name: skia_graphics_init
+    cmake_package: SkiaGraphicsInit
+    cmake_target: Skia::GraphicsInit
+    pc_name: skia-graphics-init
+    description: Skia global runtime initialization, capabilities query, and CPU context/recorder
+    sources:
+    - src/core/SkGraphics.cpp
+    - src/core/SkCapabilities.cpp
+    - src/core/SkCPUContext.cpp
+    - src/core/SkCPURecorder.cpp
+  trace-id:
+    lib_name: skia_trace_id
+    cmake_package: SkiaTraceId
+    cmake_target: Skia::TraceId
+    pc_name: skia-trace-id
+    description: Skia Android ATrace hook and unique resource-ID change listener registry
+    sources:
+    - src/core/SkATrace.cpp
+    - src/core/SkIDChangeListener.cpp
+    atom_deps:
+    - base-shared-mutex
+  resource-cache:
+    lib_name: skia_resource_cache
+    cmake_package: SkiaResourceCache
+    cmake_target: Skia::ResourceCache
+    pc_name: skia-resource-cache
+    description: Skia LRU resource cache for decoded bitmaps and rasterized masks
+    sources:
+    - src/core/SkResourceCache.cpp
+    - src/core/SkSynchronizedResourceCache.cpp
+    - src/core/SkBitmapCache.cpp
+    - src/core/SkMaskCache.cpp
+  flattenable:
+    lib_name: skia_flattenable
+    cmake_package: SkiaFlattenable
+    cmake_target: Skia::Flattenable
+    pc_name: skia-flattenable
+    description: Skia SkFlattenable runtime deserialization factory registry, pointer recorder, and annotations
+    sources:
+    - src/core/SkFlattenable.cpp
+    - src/core/SkPtrRecorder.cpp
+    - src/core/SkAnnotation.cpp
+  binary-buffer:
+    lib_name: skia_binary_buffer
+    cmake_package: SkiaBinaryBuffer
+    cmake_target: Skia::BinaryBuffer
+    pc_name: skia-binary-buffer
+    description: Skia SkReadBuffer, SkWriteBuffer, and SkWriter32 binary serialization streams
+    sources:
+    - src/core/SkReadBuffer.cpp
+    - src/core/SkWriteBuffer.cpp
+    - src/core/SkWriter32.cpp
+  point-rect:
+    lib_name: skia_point_rect
+    cmake_package: SkiaPointRect
+    cmake_target: Skia::PointRect
+    pc_name: skia-point-rect
+    description: Skia 2D/3D points, axis-aligned rectangles, RSXform, and scalar math primitives
+    sources:
+    - src/core/SkPoint.cpp
+    - src/core/SkPoint3.cpp
+    - src/core/SkRect.cpp
+    - src/core/SkRSXform.cpp
+    - src/core/SkScalar.cpp
+    atom_deps:
+    - base-math
+  rrect:
+    lib_name: skia_rrect
+    cmake_package: SkiaRrect
+    cmake_target: Skia::Rrect
+    pc_name: skia-rrect
+    description: Skia rounded rectangle (SkRRect) geometry validation, inset/outset, and transforms
+    sources:
+    - src/core/SkRRect.cpp
+  lattice-iter:
+    lib_name: skia_lattice_iter
+    cmake_package: SkiaLatticeIter
+    cmake_target: Skia::LatticeIter
+    pc_name: skia-lattice-iter
+    description: Skia 9-patch / N-slice SkLatticeIter stretchable UI image grid iterator
+    sources:
+    - src/core/SkLatticeIter.cpp
+    atom_deps:
+    - point-rect
+    - base-malloc
+  matrix:
+    lib_name: skia_matrix
+    cmake_package: SkiaMatrix
+    cmake_target: Skia::Matrix
+    pc_name: skia-matrix
+    description: Skia 3x3 affine/perspective SkMatrix, 4x4 SkM44, and exact matrix inversion
+    sources:
+    - src/core/SkMatrix.cpp
+    - src/core/SkM44.cpp
+    - src/core/SkMatrixInvert.cpp
+  curve-geometry:
+    lib_name: skia_curve_geometry
+    cmake_package: SkiaCurveGeometry
+    cmake_target: Skia::CurveGeometry
+    pc_name: skia-curve-geometry
+    description: Skia quadratic/conic/cubic geometry evaluation, chopping, and line/curve clipping
+    sources:
+    - src/core/SkGeometry.cpp
+    - src/core/SkCubicClipper.cpp
+    - src/core/SkLineClipper.cpp
+    - src/core/SkQuadClipper.cpp
+  cubic-map:
+    lib_name: skia_cubic_map
+    cmake_package: SkiaCubicMap
+    cmake_target: Skia::CubicMap
+    pc_name: skia-cubic-map
+    description: Skia cubic Bezier easing curve mapper (Y-from-X monotonic solver)
+    sources:
+    - src/core/SkCubicMap.cpp
+    standalone_headers:
+    - include/core/SkCubicMap.h
+  region:
+    lib_name: skia_region
+    cmake_package: SkiaRegion
+    cmake_target: Skia::Region
+    pc_name: skia-region
+    description: Skia integer scanline-run SkRegion boolean geometry and path conversion
+    sources:
+    - src/core/SkRegion.cpp
+    - src/core/SkRegion_path.cpp
+  rtree:
+    lib_name: skia_rtree
+    cmake_package: SkiaRtree
+    cmake_target: Skia::Rtree
+    pc_name: skia-rtree
+    description: Skia 2D R-Tree spatial bounding-box hierarchy for fast visibility queries
+    sources:
+    - src/core/SkRTree.cpp
+    - src/core/SkBBHFactory.cpp
+    standalone_headers:
+    - src/core/SkRTree.h
+  path-core:
+    lib_name: skia_path_core
+    cmake_package: SkiaPathCore
+    cmake_target: Skia::PathCore
+    pc_name: skia-path-core
+    description: Skia SkPath / SkPathBuilder immutable vector path storage and raw geometry core
+    sources:
+    - src/core/SkPath.cpp
+    - src/core/SkPathBuilder.cpp
+    - src/core/SkPathData.cpp
+    - src/core/SkPathPriv.cpp
+    - src/core/SkPathRaw.cpp
+  path-helpers:
+    lib_name: skia_path_helpers
+    cmake_package: SkiaPathHelpers
+    cmake_target: Skia::PathHelpers
+    pc_name: skia-path-helpers
+    description: Skia path primitive shapes, verb iterators, interpolation, utilities, and SkPathEffect base
+    sources:
+    - src/core/SkPathRawShapes.cpp
+    - src/core/SkPathIter.cpp
+    - src/core/SkPathUtils.cpp
+    - src/core/SkPath_interpolate.cpp
+    - src/core/SkPathEffect.cpp
+  path-io:
+    lib_name: skia_path_io
+    cmake_package: SkiaPathIo
+    cmake_target: Skia::PathIo
+    pc_name: skia-path-io
+    description: Skia binary path serialization and human-readable path dump utilities
+    sources:
+    - src/core/SkPath_serial.cpp
+    - src/core/SkPathDump.cpp
+  path-measure:
+    lib_name: skia_path_measure
+    cmake_package: SkiaPathMeasure
+    cmake_target: Skia::PathMeasure
+    pc_name: skia-path-measure
+    description: Skia arc-length path contour measurement and tangent/sub-segment extraction
+    sources:
+    - src/core/SkContourMeasure.cpp
+    - src/core/SkPathMeasure.cpp
+  stroke:
+    lib_name: skia_stroke
+    cmake_package: SkiaStroke
+    cmake_target: Skia::Stroke
+    pc_name: skia-stroke
+    description: Skia vector path stroking (joins, caps, miter limits) to filled outlines
+    sources:
+    - src/core/SkStroke.cpp
+    - src/core/SkStrokeRec.cpp
+    - src/core/SkStrokerPriv.cpp
+  color:
+    lib_name: skia_color
+    cmake_package: SkiaColor
+    cmake_target: Skia::Color
+    pc_name: skia-color
+    description: Skia RGBA/HSV color models, lookup tables, unpremultiply tables, and bit-mask unpackers
+    sources:
+    - src/core/SkColor.cpp
+    - src/core/SkColorTable.cpp
+    - src/core/SkUnPreMultiply.cpp
+    - src/core/SkMasks.cpp
+  blend-mode:
+    lib_name: skia_blend_mode
+    cmake_package: SkiaBlendMode
+    cmake_target: Skia::BlendMode
+    pc_name: skia-blend-mode
+    description: Skia Porter-Duff and separable blend mode definitions and SkBlendModeBlender
+    sources:
+    - src/core/SkBlendMode.cpp
+    - src/core/SkBlendModeBlender.cpp
+  compressed-data:
+    lib_name: skia_compressed_data
+    cmake_package: SkiaCompressedData
+    cmake_target: Skia::CompressedData
+    pc_name: skia-compressed-data
+    description: Skia ETC2/BC1 compressed texture dimension calculation and decompression helpers
+    sources:
+    - src/core/SkCompressedDataUtils.cpp
+  color-space:
+    lib_name: skia_color_space
+    cmake_package: SkiaColorSpace
+    cmake_target: Skia::ColorSpace
+    pc_name: skia-color-space
+    description: Skia ICC/gamut SkColorSpace representation, transform steps, and SkColorFilter facade
+    sources:
+    - src/core/SkColorSpace.cpp
+    - src/core/SkColorSpaceXformSteps.cpp
+    - src/core/SkColorFilter.cpp
+    atom_deps:
+    - skcms
+  yuv:
+    lib_name: skia_yuv
+    cmake_package: SkiaYuv
+    cmake_target: Skia::Yuv
+    pc_name: skia-yuv
+    description: Skia planar/semi-planar YUVA info, color matrix math, pixmaps, and plane cache
+    sources:
+    - src/core/SkYUVAInfo.cpp
+    - src/core/SkYUVAPixmaps.cpp
+    - src/core/SkYUVMath.cpp
+    - src/core/SkYUVPlanesCache.cpp
+  image-info:
+    lib_name: skia_image_info
+    cmake_package: SkiaImageInfo
+    cmake_target: Skia::ImageInfo
+    pc_name: skia-image-info
+    description: Skia SkImageInfo pixel layout descriptors, read/write pixel recs, and auto pixmap storage
+    sources:
+    - src/core/SkImageInfo.cpp
+    - src/core/SkReadPixelsRec.cpp
+    - src/core/SkWritePixelsRec.cpp
+    - src/core/SkAutoPixmapStorage.cpp
+  pixel-ref:
+    lib_name: skia_pixel_ref
+    cmake_package: SkiaPixelRef
+    cmake_target: Skia::PixelRef
+    pc_name: skia-pixel-ref
+    description: Skia reference-counted SkPixelRef backing pixel storage and heap pixel allocator
+    sources:
+    - src/core/SkPixelRef.cpp
+    - src/core/SkPixelStorage.cpp
+    - src/core/SkMallocPixelRef.cpp
+  pixmap:
+    lib_name: skia_pixmap
+    cmake_package: SkiaPixmap
+    cmake_target: Skia::Pixmap
+    pc_name: skia-pixmap
+    description: Skia CPU SkPixmap / SkBitmap views, pixel format conversion, and pixmap draw helpers
+    sources:
+    - src/core/SkPixmap.cpp
+    - src/core/SkPixmapDraw.cpp
+    - src/core/SkBitmap.cpp
+    - src/core/SkConvertPixels.cpp
+  mipmap:
+    lib_name: skia_mipmap
+    cmake_package: SkiaMipmap
+    cmake_target: Skia::Mipmap
+    pc_name: skia-mipmap
+    description: Skia multi-level mipmap pyramid builder and high-quality downsamplers
+    sources:
+    - src/core/SkMipmap.cpp
+    - src/core/SkMipmapAccessor.cpp
+    - src/core/SkMipmapBuilder.cpp
+    - src/core/SkMipmapDrawDownSampler.cpp
+    - src/core/SkMipmapHQDownSampler.cpp
+  image-base:
+    lib_name: skia_image_base
+    cmake_package: SkiaImageBase
+    cmake_target: Skia::ImageBase
+    pc_name: skia-image-base
+    description: Skia immutable SkImage base interface, SkSpecialImage, SkImageGenerator, and tiling utils
+    sources:
+    - src/core/SkImageGenerator.cpp
+    - src/core/SkSpecialImage.cpp
+    - src/image/SkImage.cpp
+    - src/image/SkImage_Base.cpp
+    - src/image/SkTiledImageUtils.cpp
+  image-raster:
+    lib_name: skia_image_raster
+    cmake_package: SkiaImageRaster
+    cmake_target: Skia::ImageRaster
+    pc_name: skia-image-raster
+    description: Skia CPU raster SkImage implementation and high-quality rescale/readback
+    sources:
+    - src/image/SkImage_Raster.cpp
+    - src/image/SkImage_RasterFactories.cpp
+    - src/image/SkRescaleAndReadPixels.cpp
+  image-lazy:
+    lib_name: skia_image_lazy
+    cmake_package: SkiaImageLazy
+    cmake_target: Skia::ImageLazy
+    pc_name: skia-image-lazy
+    description: Skia deferred lazy-decoded and SkPicture-backed SkImage implementations
+    sources:
+    - src/image/SkImage_Lazy.cpp
+    - src/image/SkImage_LazyFactories.cpp
+    - src/image/SkImage_Picture.cpp
+    - src/image/SkPictureImageGenerator.cpp
+  surface:
+    lib_name: skia_surface
+    cmake_package: SkiaSurface
+    cmake_target: Skia::Surface
+    pc_name: skia-surface
+    description: Skia SkSurface raster and null drawing surfaces
+    sources:
+    - src/image/SkSurface.cpp
+    - src/image/SkSurface_Base.cpp
+    - src/image/SkSurface_Null.cpp
+    - src/image/SkSurface_Raster.cpp
+  clip:
+    lib_name: skia_clip
+    cmake_package: SkiaClip
+    cmake_target: Skia::Clip
+    pc_name: skia-clip
+    description: Skia anti-aliased SkAAClip masks, clip stacks, and conservative raster clip state
+    sources:
+    - src/core/SkAAClip.cpp
+    - src/core/SkAlphaRuns.cpp
+    - src/core/SkClipStack.cpp
+    - src/core/SkClipStackDevice.cpp
+    - src/core/SkRasterClip.cpp
+  edge-builder:
+    lib_name: skia_edge_builder
+    cmake_package: SkiaEdgeBuilder
+    cmake_target: Skia::EdgeBuilder
+    pc_name: skia-edge-builder
+    description: Skia polygon/path edge builders and analytic edge clippers
+    sources:
+    - src/core/SkEdge.cpp
+    - src/core/SkAnalyticEdge.cpp
+    - src/core/SkEdgeBuilder.cpp
+    - src/core/SkEdgeClipper.cpp
+  scan-path:
+    lib_name: skia_scan_path
+    cmake_package: SkiaScanPath
+    cmake_target: Skia::ScanPath
+    pc_name: skia-scan-path
+    description: Skia aliased, supersampled, and analytic anti-aliased (AAA) filled path scan converters
+    sources:
+    - src/core/SkScan.cpp
+    - src/core/SkScan_Path.cpp
+    - src/core/SkScan_AntiPath.cpp
+    - src/core/SkScan_AAAPath.cpp
+  scan-hairline:
+    lib_name: skia_scan_hairline
+    cmake_package: SkiaScanHairline
+    cmake_target: Skia::ScanHairline
+    pc_name: skia-scan-hairline
+    description: Skia aliased and anti-aliased 1-pixel hairline stroke scan converters
+    sources:
+    - src/core/SkScan_Hairline.cpp
+    - src/core/SkScan_Antihair.cpp
+  blitter:
+    lib_name: skia_blitter
+    cmake_package: SkiaBlitter
+    cmake_target: Skia::Blitter
+    pc_name: skia-blitter
+    description: Skia CPU span blitters for A8, ARGB32, and sprite pixel destinations
+    sources:
+    - src/core/SkBlitter.cpp
+    - src/core/SkBlitter_A8.cpp
+    - src/core/SkBlitter_ARGB32.cpp
+    - src/core/SkBlitter_Sprite.cpp
+    - src/core/SkSpriteBlitter_ARGB32.cpp
+  bitmap-sampler:
+    lib_name: skia_bitmap_sampler
+    cmake_package: SkiaBitmapSampler
+    cmake_target: Skia::BitmapSampler
+    pc_name: skia-bitmap-sampler
+    description: Skia bitmap shader matrix-proc coordinate sampler with SSSE3/LASX SIMD fast paths
+    sources:
+    - src/core/SkBitmapProcState.cpp
+    - src/core/SkBitmapProcState_matrixProcs.cpp
+    - src/core/SkBitmapProcState_opts.cpp
+    - src/core/SkBitmapProcState_opts_lasx.cpp
+    - src/core/SkBitmapProcState_opts_ssse3.cpp
+  raster-pipeline:
+    lib_name: skia_raster_pipeline
+    cmake_package: SkiaRasterPipeline
+    cmake_target: Skia::RasterPipeline
+    pc_name: skia-raster-pipeline
+    description: Skia programmable SIMD SkRasterPipeline shader/blend stage compiler and blitter
+    sources:
+    - src/core/SkRasterPipeline.cpp
+    - src/core/SkRasterPipelineBlitter.cpp
+    atom_deps:
+    - skcms
+  mask:
+    lib_name: skia_mask
+    cmake_package: SkiaMask
+    cmake_target: Skia::Mask
+    pc_name: skia-mask
+    description: Skia alpha SkMask representation, SkMaskFilter base, and text gamma lookup tables
+    sources:
+    - src/core/SkMask.cpp
+    - src/core/SkMaskFilter.cpp
+    - src/core/SkMaskFilterBase.cpp
+    - src/core/SkMaskGamma.cpp
+  gauss-filter:
+    lib_name: skia_gauss_filter
+    cmake_package: SkiaGaussFilter
+    cmake_target: Skia::GaussFilter
+    pc_name: skia-gauss-filter
+    description: Skia 1D Gaussian convolution kernel weight generator
+    sources:
+    - src/core/SkGaussFilter.cpp
+    standalone_headers:
+    - src/core/SkGaussFilter.h
+  blur-engine:
+    lib_name: skia_blur_engine
+    cmake_package: SkiaBlurEngine
+    cmake_target: Skia::BlurEngine
+    pc_name: skia-blur-engine
+    description: Skia separable Gaussian blur engine and alpha-mask blur filters
+    sources:
+    - src/core/SkBlurMask.cpp
+    - src/core/SkBlurMaskFilterImpl.cpp
+    - src/core/SkMaskBlurFilter.cpp
+    - src/core/SkBlurEngine.cpp
+  distance-field:
+    lib_name: skia_distance_field
+    cmake_package: SkiaDistanceField
+    cmake_target: Skia::DistanceField
+    pc_name: skia-distance-field
+    description: Skia 2D signed distance field (SDF) generator from 8-bit alpha coverage masks
+    sources:
+    - src/core/SkDistanceFieldGen.cpp
+    standalone_headers:
+    - src/core/SkDistanceFieldGen.h
+  image-filter-core:
+    lib_name: skia_image_filter_core
+    cmake_package: SkiaImageFilterCore
+    cmake_target: Skia::ImageFilterCore
+    pc_name: skia-image-filter-core
+    description: Skia SkImageFilter DAG evaluation engine, coordinate mapping, and filter result cache
+    sources:
+    - src/core/SkImageFilter.cpp
+    - src/core/SkImageFilterCache.cpp
+    - src/core/SkImageFilterTypes.cpp
+    - src/core/SkLocalMatrixImageFilter.cpp
+  paint:
+    lib_name: skia_paint
+    cmake_package: SkiaPaint
+    cmake_target: Skia::Paint
+    pc_name: skia-paint
+    description: Skia SkPaint styling state and draw-attribute inspection helpers
+    sources:
+    - src/core/SkPaint.cpp
+    - src/core/SkPaintPriv.cpp
+  vertices-mesh:
+    lib_name: skia_vertices_mesh
+    cmake_package: SkiaVerticesMesh
+    cmake_target: Skia::VerticesMesh
+    pc_name: skia-vertices-mesh
+    description: Skia custom vertex SkMesh and indexed triangle SkVertices geometry
+    sources:
+    - src/core/SkMesh.cpp
+    - src/core/SkVertices.cpp
+    - src/core/SkVertState.cpp
+  runtime-effect:
+    lib_name: skia_runtime_effect
+    cmake_package: SkiaRuntimeEffect
+    cmake_target: Skia::RuntimeEffect
+    pc_name: skia-runtime-effect
+    description: Skia SkSL-backed SkRuntimeEffect shaders, blenders, and known built-in effects
+    sources:
+    - src/core/SkRuntimeEffect.cpp
+    - src/core/SkRuntimeBlender.cpp
+    - src/core/SkKnownRuntimeEffects.cpp
+    - src/core/SkSLTypeShared.cpp
+  canvas:
+    lib_name: skia_canvas
+    cmake_package: SkiaCanvas
+    cmake_target: Skia::Canvas
+    pc_name: skia-canvas
+    description: Skia SkCanvas 2D drawing state machine, SkDrawable, and overdraw visualizer
+    sources:
+    - src/core/SkCanvas.cpp
+    - src/core/SkCanvas_Raster.cpp
+    - src/core/SkCanvasPriv.cpp
+    - src/core/SkDrawable.cpp
+    - src/core/SkOverdrawCanvas.cpp
+  device:
+    lib_name: skia_device
+    cmake_package: SkiaDevice
+    cmake_target: Skia::Device
+    pc_name: skia-device
+    description: Skia abstract SkDevice and CPU SkBitmapDevice rendering targets
+    sources:
+    - src/core/SkDevice.cpp
+    - src/core/SkBitmapDevice.cpp
+  raster-draw:
+    lib_name: skia_raster_draw
+    cmake_package: SkiaRasterDraw
+    cmake_target: Skia::RasterDraw
+    pc_name: skia-raster-draw
+    description: Skia CPU SkDraw geometry, atlas, text, and vertices rasterizer dispatch
+    sources:
+    - src/core/SkDraw.cpp
+    - src/core/SkDraw_atlas.cpp
+    - src/core/SkDraw_text.cpp
+    - src/core/SkDraw_vertices.cpp
+  picture:
+    lib_name: skia_picture
+    cmake_package: SkiaPicture
+    cmake_target: Skia::Picture
+    pc_name: skia-picture
+    description: Skia SkPicture immutable display-list container, binary data codec, and SkRecordedDrawable
+    sources:
+    - src/core/SkPicture.cpp
+    - src/core/SkBigPicture.cpp
+    - src/core/SkPictureData.cpp
+    - src/core/SkPictureFlat.cpp
+    - src/core/SkRecordedDrawable.cpp
+  picture-playback:
+    lib_name: skia_picture_playback
+    cmake_package: SkiaPicturePlayback
+    cmake_target: Skia::PicturePlayback
+    pc_name: skia-picture-playback
+    description: Skia SkPictureRecorder command capture and legacy SkPicturePlayback replay
+    sources:
+    - src/core/SkPicturePlayback.cpp
+    - src/core/SkPictureRecord.cpp
+    - src/core/SkPictureRecorder.cpp
+  record-displaylist:
+    lib_name: skia_record_displaylist
+    cmake_package: SkiaRecordDisplaylist
+    cmake_target: Skia::RecordDisplaylist
+    pc_name: skia-record-displaylist
+    description: Skia SkRecord linear display-list IR, recording canvas, optimization passes, and draw replay
+    sources:
+    - src/core/SkRecord.cpp
+    - src/core/SkRecordCanvas.cpp
+    - src/core/SkRecordDraw.cpp
+    - src/core/SkRecordOpts.cpp
+    - src/core/SkRecords.cpp
+  capture:
+    lib_name: skia_capture
+    cmake_package: SkiaCapture
+    cmake_target: Skia::Capture
+    pc_name: skia-capture
+    description: Skia SkCapture multi-frame canvas command recording and replay container
+    sources:
+    - src/capture/SkCapture.cpp
+    - src/capture/SkCaptureCanvas.cpp
+    - src/capture/SkCaptureManager.cpp
+  font:
+    lib_name: skia_font
+    cmake_package: SkiaFont
+    cmake_target: Skia::Font
+    pc_name: skia-font
+    description: Skia SkFont configuration, metrics, serialization, and strike key descriptors
+    sources:
+    - src/core/SkFont.cpp
+    - src/core/SkFont_serial.cpp
+    - src/core/SkFontDescriptor.cpp
+    - src/core/SkFontMetricsPriv.cpp
+    - src/core/SkDescriptor.cpp
+  typeface:
+    lib_name: skia_typeface
+    cmake_package: SkiaTypeface
+    cmake_target: Skia::Typeface
+    pc_name: skia-typeface
+    description: Skia SkTypeface, SkFontMgr registry, font stream loader, and typeface cache
+    sources:
+    - src/core/SkFontMgr.cpp
+    - src/core/SkFontStream.cpp
+    - src/core/SkTypeface.cpp
+    - src/core/SkTypeface_remote.cpp
+    - src/core/SkTypefaceCache.cpp
+  text-blob:
+    lib_name: skia_text_blob
+    cmake_package: SkiaTextBlob
+    cmake_target: Skia::TextBlob
+    pc_name: skia-text-blob
+    description: Skia SkTextBlob immutable glyph runs and text slug buffers
+    sources:
+    - src/core/SkTextBlob.cpp
+    - src/text/GlyphRun.cpp
+    - src/text/SlugFromBuffer.cpp
+    - src/text/StrikeForGPU.cpp
+  glyph-scaler:
+    lib_name: skia_glyph_scaler
+    cmake_package: SkiaGlyphScaler
+    cmake_target: Skia::GlyphScaler
+    pc_name: skia-glyph-scaler
+    description: Skia SkGlyph representation, SkScalerContext outline/mask rasterizer, and glyph-run painter
+    sources:
+    - src/core/SkGlyph.cpp
+    - src/core/SkGlyphRunPainter.cpp
+    - src/core/SkScalerContext.cpp
+  strike-cache:
+    lib_name: skia_strike_cache
+    cmake_package: SkiaStrikeCache
+    cmake_target: Skia::StrikeCache
+    pc_name: skia-strike-cache
+    description: Skia glyph SkStrike raster cache, LRU SkStrikeCache, and SkStrikeSpec keys
+    sources:
+    - src/core/SkStrike.cpp
+    - src/core/SkStrikeCache.cpp
+    - src/core/SkStrikeSpec.cpp
+  sfnt:
+    lib_name: skia_sfnt
+    cmake_package: SkiaSfnt
+    cmake_target: Skia::Sfnt
+    pc_name: skia-sfnt
+    description: Skia OpenType/TrueType SFNT table parser (name/head/OS2 utilities)
+    sources:
+    - src/sfnt/SkOTTable_name.cpp
+    - src/sfnt/SkOTUtils.cpp
+  document:
+    lib_name: skia_document
+    cmake_package: SkiaDocument
+    cmake_target: Skia::Document
+    pc_name: skia-document
+    description: Skia multi-page SkDocument pagination interface
+    sources:
+    - src/core/SkDocument.cpp
+  shader-base:
+    lib_name: skia_shader_base
+    cmake_package: SkiaShaderBase
+    cmake_target: Skia::ShaderBase
+    pc_name: skia-shader-base
+    description: Skia SkShader base interface, empty shader, and solid color shader
+    sources:
+    - src/shaders/SkShader.cpp
+    - src/shaders/SkShaderBase.cpp
+    - src/shaders/SkEmptyShader.cpp
+    - src/shaders/SkColorShader.cpp
+  shader-blend:
+    lib_name: skia_shader_blend
+    cmake_package: SkiaShaderBlend
+    cmake_target: Skia::ShaderBlend
+    pc_name: skia-shader-blend
+    description: Skia Porter-Duff/custom-blender two-shader compositor
+    sources:
+    - src/shaders/SkBlendShader.cpp
+  shader-colorfilter:
+    lib_name: skia_shader_colorfilter
+    cmake_package: SkiaShaderColorfilter
+    cmake_target: Skia::ShaderColorfilter
+    pc_name: skia-shader-colorfilter
+    description: Skia shader wrapper applying an SkColorFilter to shader output
+    sources:
+    - src/shaders/SkColorFilterShader.cpp
+  shader-coord:
+    lib_name: skia_shader_coord
+    cmake_package: SkiaShaderCoord
+    cmake_target: Skia::ShaderCoord
+    pc_name: skia-shader-coord
+    description: Skia coordinate clamp, local-matrix, and transform shader wrappers
+    sources:
+    - src/shaders/SkCoordClampShader.cpp
+    - src/shaders/SkLocalMatrixShader.cpp
+    - src/shaders/SkTransformShader.cpp
+  shader-tricolor:
+    lib_name: skia_shader_tricolor
+    cmake_package: SkiaShaderTricolor
+    cmake_target: Skia::ShaderTricolor
+    pc_name: skia-shader-tricolor
+    description: Skia barycentric 3-vertex color interpolation triangle shader
+    sources:
+    - src/shaders/SkTriColorShader.cpp
+  shader-working-cs:
+    lib_name: skia_shader_working_cs
+    cmake_package: SkiaShaderWorkingCs
+    cmake_target: Skia::ShaderWorkingCs
+    pc_name: skia-shader-working-cs
+    description: Skia working color-space conversion shader wrapper
+    sources:
+    - src/shaders/SkWorkingColorSpaceShader.cpp
+  shader-image:
+    lib_name: skia_shader_image
+    cmake_package: SkiaShaderImage
+    cmake_target: Skia::ShaderImage
+    pc_name: skia-shader-image
+    description: Skia SkImage and bitmap-proc tiled texture sampling shader
+    sources:
+    - src/shaders/SkImageShader.cpp
+    - src/shaders/SkBitmapProcShader.cpp
+    atom_deps:
+    - skcms
+  shader-picture:
+    lib_name: skia_shader_picture
+    cmake_package: SkiaShaderPicture
+    cmake_target: Skia::ShaderPicture
+    pc_name: skia-shader-picture
+    description: Skia SkPicture tiled vector pattern shader
+    sources:
+    - src/shaders/SkPictureShader.cpp
+  shader-gainmap:
+    lib_name: skia_shader_gainmap
+    cmake_package: SkiaShaderGainmap
+    cmake_target: Skia::ShaderGainmap
+    pc_name: skia-shader-gainmap
+    description: Skia UltraHDR base-plus-gainmap dynamic range tone-mapping shader
+    sources:
+    - src/shaders/SkGainmapShader.cpp
+  shader-perlin-noise:
+    lib_name: skia_shader_perlin_noise
+    cmake_package: SkiaShaderPerlinNoise
+    cmake_target: Skia::ShaderPerlinNoise
+    pc_name: skia-shader-perlin-noise
+    description: Skia Perlin fractal and turbulence procedural noise shader
+    sources:
+    - src/shaders/SkPerlinNoiseShaderImpl.cpp
+  shader-runtime:
+    lib_name: skia_shader_runtime
+    cmake_package: SkiaShaderRuntime
+    cmake_target: Skia::ShaderRuntime
+    pc_name: skia-shader-runtime
+    description: Skia SkSL programmable SkRuntimeShader
+    sources:
+    - src/shaders/SkRuntimeShader.cpp
+  gradient-base:
+    lib_name: skia_gradient_base
+    cmake_package: SkiaGradientBase
+    cmake_target: Skia::GradientBase
+    pc_name: skia-gradient-base
+    description: Skia color-stop interpolation and tiling base engine for gradient shaders
+    sources:
+    - src/shaders/gradients/SkGradientBaseShader.cpp
+    atom_deps:
+    - skcms
+  gradient-linear:
+    lib_name: skia_gradient_linear
+    cmake_package: SkiaGradientLinear
+    cmake_target: Skia::GradientLinear
+    pc_name: skia-gradient-linear
+    description: Skia two-point linear gradient shader
+    sources:
+    - src/shaders/gradients/SkLinearGradient.cpp
+  gradient-radial:
+    lib_name: skia_gradient_radial
+    cmake_package: SkiaGradientRadial
+    cmake_target: Skia::GradientRadial
+    pc_name: skia-gradient-radial
+    description: Skia circular radial gradient shader
+    sources:
+    - src/shaders/gradients/SkRadialGradient.cpp
+  gradient-conical:
+    lib_name: skia_gradient_conical
+    cmake_package: SkiaGradientConical
+    cmake_target: Skia::GradientConical
+    pc_name: skia-gradient-conical
+    description: Skia two-point conical gradient shader
+    sources:
+    - src/shaders/gradients/SkConicalGradient.cpp
+  gradient-sweep:
+    lib_name: skia_gradient_sweep
+    cmake_package: SkiaGradientSweep
+    cmake_target: Skia::GradientSweep
+    pc_name: skia-gradient-sweep
+    description: Skia angular sweep gradient shader
+    sources:
+    - src/shaders/gradients/SkSweepGradient.cpp
+  patheffect-1d:
+    lib_name: skia_patheffect_1d
+    cmake_package: SkiaPatheffect1d
+    cmake_target: Skia::Patheffect1d
+    pc_name: skia-patheffect-1d
+    description: Skia 1D path-stamping path effect
+    sources:
+    - src/effects/Sk1DPathEffect.cpp
+  patheffect-2d:
+    lib_name: skia_patheffect_2d
+    cmake_package: SkiaPatheffect2d
+    cmake_target: Skia::Patheffect2d
+    pc_name: skia-patheffect-2d
+    description: Skia 2D matrix line/path hatching path effects
+    sources:
+    - src/effects/Sk2DPathEffect.cpp
+  patheffect-corner:
+    lib_name: skia_patheffect_corner
+    cmake_package: SkiaPatheffectCorner
+    cmake_target: Skia::PatheffectCorner
+    pc_name: skia-patheffect-corner
+    description: Skia polygon vertex rounding corner path effect
+    sources:
+    - src/effects/SkCornerPathEffect.cpp
+  patheffect-dash:
+    lib_name: skia_patheffect_dash
+    cmake_package: SkiaPatheffectDash
+    cmake_target: Skia::PatheffectDash
+    pc_name: skia-patheffect-dash
+    description: Skia repeating dash-pattern stroke path effect
+    sources:
+    - src/effects/SkDashPathEffect.cpp
+  patheffect-discrete:
+    lib_name: skia_patheffect_discrete
+    cmake_package: SkiaPatheffectDiscrete
+    cmake_target: Skia::PatheffectDiscrete
+    pc_name: skia-patheffect-discrete
+    description: Skia random-deviation jittered contour path effect
+    sources:
+    - src/effects/SkDiscretePathEffect.cpp
+  patheffect-trim:
+    lib_name: skia_patheffect_trim
+    cmake_package: SkiaPatheffectTrim
+    cmake_target: Skia::PatheffectTrim
+    pc_name: skia-patheffect-trim
+    description: Skia parametric start/stop arc-length path trim effect
+    sources:
+    - src/effects/SkTrimPathEffect.cpp
+  blender-arithmetic:
+    lib_name: skia_blender_arithmetic
+    cmake_package: SkiaBlenderArithmetic
+    cmake_target: Skia::BlenderArithmetic
+    pc_name: skia-blender-arithmetic
+    description: Skia arithmetic k1*src*dst + k2*src + k3*dst + k4 blender
+    sources:
+    - src/effects/SkBlenders.cpp
+  color-matrix:
+    lib_name: skia_color_matrix
+    cmake_package: SkiaColorMatrix
+    cmake_target: Skia::ColorMatrix
+    pc_name: skia-color-matrix
+    description: Skia 4x5 RGBA color-matrix transform and filter constructor
+    sources:
+    - src/effects/SkColorMatrix.cpp
+    - src/effects/SkColorMatrixFilter.cpp
+  high-contrast-filter:
+    lib_name: skia_high_contrast_filter
+    cmake_package: SkiaHighContrastFilter
+    cmake_target: Skia::HighContrastFilter
+    pc_name: skia-high-contrast-filter
+    description: Skia accessibility high-contrast grayscale/invert color filter
+    sources:
+    - src/effects/SkHighContrastFilter.cpp
+  maskfilter-emboss:
+    lib_name: skia_maskfilter_emboss
+    cmake_package: SkiaMaskfilterEmboss
+    cmake_target: Skia::MaskfilterEmboss
+    pc_name: skia-maskfilter-emboss
+    description: Skia directional 3D bevel emboss alpha-mask filter
+    sources:
+    - src/effects/SkEmbossMask.cpp
+    - src/effects/SkEmbossMaskFilter.cpp
+  maskfilter-shader:
+    lib_name: skia_maskfilter_shader
+    cmake_package: SkiaMaskfilterShader
+    cmake_target: Skia::MaskfilterShader
+    pc_name: skia-maskfilter-shader
+    description: Skia shader-modulated alpha mask filter
+    sources:
+    - src/effects/SkShaderMaskFilterImpl.cpp
+  maskfilter-table:
+    lib_name: skia_maskfilter_table
+    cmake_package: SkiaMaskfilterTable
+    cmake_target: Skia::MaskfilterTable
+    pc_name: skia-maskfilter-table
+    description: Skia 256-entry LUT alpha-channel mask filter
+    sources:
+    - src/effects/SkTableMaskFilter.cpp
+  colorfilter-base:
+    lib_name: skia_colorfilter_base
+    cmake_package: SkiaColorfilterBase
+    cmake_target: Skia::ColorfilterBase
+    pc_name: skia-colorfilter-base
+    description: Skia SkColorFilterBase internal pipeline interface
+    sources:
+    - src/effects/colorfilters/SkColorFilterBase.cpp
+  colorfilter-blend:
+    lib_name: skia_colorfilter_blend
+    cmake_package: SkiaColorfilterBlend
+    cmake_target: Skia::ColorfilterBlend
+    pc_name: skia-colorfilter-blend
+    description: Skia constant-color blend-mode color filter
+    sources:
+    - src/effects/colorfilters/SkBlendModeColorFilter.cpp
+  colorfilter-colorspace:
+    lib_name: skia_colorfilter_colorspace
+    cmake_package: SkiaColorfilterColorspace
+    cmake_target: Skia::ColorfilterColorspace
+    pc_name: skia-colorfilter-colorspace
+    description: Skia color-space transfer/gamut conversion color filter
+    sources:
+    - src/effects/colorfilters/SkColorSpaceXformColorFilter.cpp
+  colorfilter-compose:
+    lib_name: skia_colorfilter_compose
+    cmake_package: SkiaColorfilterCompose
+    cmake_target: Skia::ColorfilterCompose
+    pc_name: skia-colorfilter-compose
+    description: Skia outer-over-inner color-filter chain compositor
+    sources:
+    - src/effects/colorfilters/SkComposeColorFilter.cpp
+  colorfilter-gaussian:
+    lib_name: skia_colorfilter_gaussian
+    cmake_package: SkiaColorfilterGaussian
+    cmake_target: Skia::ColorfilterGaussian
+    pc_name: skia-colorfilter-gaussian
+    description: Skia smooth Gaussian alpha ramp color filter
+    sources:
+    - src/effects/colorfilters/SkGaussianColorFilter.cpp
+  colorfilter-matrix:
+    lib_name: skia_colorfilter_matrix
+    cmake_package: SkiaColorfilterMatrix
+    cmake_target: Skia::ColorfilterMatrix
+    pc_name: skia-colorfilter-matrix
+    description: Skia 4x5 RGBA/HSLA affine matrix color filter
+    sources:
+    - src/effects/colorfilters/SkMatrixColorFilter.cpp
+  colorfilter-runtime:
+    lib_name: skia_colorfilter_runtime
+    cmake_package: SkiaColorfilterRuntime
+    cmake_target: Skia::ColorfilterRuntime
+    pc_name: skia-colorfilter-runtime
+    description: Skia SkSL programmable runtime color filter
+    sources:
+    - src/effects/colorfilters/SkRuntimeColorFilter.cpp
+  colorfilter-table:
+    lib_name: skia_colorfilter_table
+    cmake_package: SkiaColorfilterTable
+    cmake_target: Skia::ColorfilterTable
+    pc_name: skia-colorfilter-table
+    description: Skia per-channel 256-entry ARGB LUT color filter
+    sources:
+    - src/effects/colorfilters/SkTableColorFilter.cpp
+  colorfilter-working-format:
+    lib_name: skia_colorfilter_working_format
+    cmake_package: SkiaColorfilterWorkingFormat
+    cmake_target: Skia::ColorfilterWorkingFormat
+    pc_name: skia-colorfilter-working-format
+    description: Skia working-colorspace-evaluated color filter wrapper
+    sources:
+    - src/effects/colorfilters/SkWorkingFormatColorFilter.cpp
+    atom_deps:
+    - skcms
+  imagefilter-blend:
+    lib_name: skia_imagefilter_blend
+    cmake_package: SkiaImagefilterBlend
+    cmake_target: Skia::ImagefilterBlend
+    pc_name: skia-imagefilter-blend
+    description: Skia two-input Porter-Duff/blender image filter
+    sources:
+    - src/effects/imagefilters/SkBlendImageFilter.cpp
+  imagefilter-blur:
+    lib_name: skia_imagefilter_blur
+    cmake_package: SkiaImagefilterBlur
+    cmake_target: Skia::ImagefilterBlur
+    pc_name: skia-imagefilter-blur
+    description: Skia separable Gaussian blur image filter
+    sources:
+    - src/effects/imagefilters/SkBlurImageFilter.cpp
+  imagefilter-colorfilter:
+    lib_name: skia_imagefilter_colorfilter
+    cmake_package: SkiaImagefilterColorfilter
+    cmake_target: Skia::ImagefilterColorfilter
+    pc_name: skia-imagefilter-colorfilter
+    description: Skia SkColorFilter-applying image filter
+    sources:
+    - src/effects/imagefilters/SkColorFilterImageFilter.cpp
+  imagefilter-compose:
+    lib_name: skia_imagefilter_compose
+    cmake_package: SkiaImagefilterCompose
+    cmake_target: Skia::ImagefilterCompose
+    pc_name: skia-imagefilter-compose
+    description: Skia outer-over-inner image filter compositor
+    sources:
+    - src/effects/imagefilters/SkComposeImageFilter.cpp
+  imagefilter-crop:
+    lib_name: skia_imagefilter_crop
+    cmake_package: SkiaImagefilterCrop
+    cmake_target: Skia::ImagefilterCrop
+    pc_name: skia-imagefilter-crop
+    description: Skia rectangular crop and tile-mode image filter
+    sources:
+    - src/effects/imagefilters/SkCropImageFilter.cpp
+  imagefilter-displacement:
+    lib_name: skia_imagefilter_displacement
+    cmake_package: SkiaImagefilterDisplacement
+    cmake_target: Skia::ImagefilterDisplacement
+    pc_name: skia-imagefilter-displacement
+    description: Skia channel-driven pixel displacement-map image filter
+    sources:
+    - src/effects/imagefilters/SkDisplacementMapImageFilter.cpp
+  imagefilter-dropshadow:
+    lib_name: skia_imagefilter_dropshadow
+    cmake_package: SkiaImagefilterDropshadow
+    cmake_target: Skia::ImagefilterDropshadow
+    pc_name: skia-imagefilter-dropshadow
+    description: Skia legacy offset drop-shadow image filter
+    sources:
+    - src/effects/imagefilters/SkDropShadowImageFilter.cpp
+  imagefilter-image:
+    lib_name: skia_imagefilter_image
+    cmake_package: SkiaImagefilterImage
+    cmake_target: Skia::ImagefilterImage
+    pc_name: skia-imagefilter-image
+    description: Skia SkImage source resampling image filter
+    sources:
+    - src/effects/imagefilters/SkImageImageFilter.cpp
+  imagefilter-lighting:
+    lib_name: skia_imagefilter_lighting
+    cmake_package: SkiaImagefilterLighting
+    cmake_target: Skia::ImagefilterLighting
+    pc_name: skia-imagefilter-lighting
+    description: Skia Phong diffuse/specular distant/point/spot lighting image filter
+    sources:
+    - src/effects/imagefilters/SkLightingImageFilter.cpp
+  imagefilter-magnifier:
+    lib_name: skia_imagefilter_magnifier
+    cmake_package: SkiaImagefilterMagnifier
+    cmake_target: Skia::ImagefilterMagnifier
+    pc_name: skia-imagefilter-magnifier
+    description: Skia lens-distortion magnifier image filter
+    sources:
+    - src/effects/imagefilters/SkMagnifierImageFilter.cpp
+  imagefilter-convolution:
+    lib_name: skia_imagefilter_convolution
+    cmake_package: SkiaImagefilterConvolution
+    cmake_target: Skia::ImagefilterConvolution
+    pc_name: skia-imagefilter-convolution
+    description: Skia arbitrary MxN matrix convolution image filter
+    sources:
+    - src/effects/imagefilters/SkMatrixConvolutionImageFilter.cpp
+  imagefilter-matrix-transform:
+    lib_name: skia_imagefilter_matrix_transform
+    cmake_package: SkiaImagefilterMatrixTransform
+    cmake_target: Skia::ImagefilterMatrixTransform
+    pc_name: skia-imagefilter-matrix-transform
+    description: Skia affine/perspective matrix transform image filter
+    sources:
+    - src/effects/imagefilters/SkMatrixTransformImageFilter.cpp
+  imagefilter-merge:
+    lib_name: skia_imagefilter_merge
+    cmake_package: SkiaImagefilterMerge
+    cmake_target: Skia::ImagefilterMerge
+    pc_name: skia-imagefilter-merge
+    description: Skia multi-input source-over merge image filter
+    sources:
+    - src/effects/imagefilters/SkMergeImageFilter.cpp
+  imagefilter-morphology:
+    lib_name: skia_imagefilter_morphology
+    cmake_package: SkiaImagefilterMorphology
+    cmake_target: Skia::ImagefilterMorphology
+    pc_name: skia-imagefilter-morphology
+    description: Skia erode and dilate morphological image filter
+    sources:
+    - src/effects/imagefilters/SkMorphologyImageFilter.cpp
+  imagefilter-picture:
+    lib_name: skia_imagefilter_picture
+    cmake_package: SkiaImagefilterPicture
+    cmake_target: Skia::ImagefilterPicture
+    pc_name: skia-imagefilter-picture
+    description: Skia SkPicture rasterizing image filter
+    sources:
+    - src/effects/imagefilters/SkPictureImageFilter.cpp
+  imagefilter-runtime:
+    lib_name: skia_imagefilter_runtime
+    cmake_package: SkiaImagefilterRuntime
+    cmake_target: Skia::ImagefilterRuntime
+    pc_name: skia-imagefilter-runtime
+    description: Skia SkSL programmable runtime shader image filter
+    sources:
+    - src/effects/imagefilters/SkRuntimeImageFilter.cpp
+  imagefilter-shader:
+    lib_name: skia_imagefilter_shader
+    cmake_package: SkiaImagefilterShader
+    cmake_target: Skia::ImagefilterShader
+    pc_name: skia-imagefilter-shader
+    description: Skia SkShader-filling image filter
+    sources:
+    - src/effects/imagefilters/SkShaderImageFilter.cpp
+  pathops-types:
+    lib_name: skia_pathops_types
+    cmake_package: SkiaPathopsTypes
+    cmake_target: Skia::PathopsTypes
+    pc_name: skia-pathops-types
+    description: Skia PathOps double-precision bounds, hull, cubic-to-quad, and order reduction
+    sources:
+    - src/pathops/SkPathOpsTypes.cpp
+    - src/pathops/SkPathOpsRect.cpp
+    - src/pathops/SkOpCubicHull.cpp
+    - src/pathops/SkDCubicToQuads.cpp
+    - src/pathops/SkReduceOrder.cpp
+  pathops-curves:
+    lib_name: skia_pathops_curves
+    cmake_package: SkiaPathopsCurves
+    cmake_target: Skia::PathopsCurves
+    pc_name: skia-pathops-curves
+    description: Skia PathOps double-precision line/quad/conic/cubic curve primitives
+    sources:
+    - src/pathops/SkPathOpsCurve.cpp
+    - src/pathops/SkPathOpsLine.cpp
+    - src/pathops/SkPathOpsQuad.cpp
+    - src/pathops/SkPathOpsConic.cpp
+    - src/pathops/SkPathOpsCubic.cpp
+  pathops-line-intersect:
+    lib_name: skia_pathops_line_intersect
+    cmake_package: SkiaPathopsLineIntersect
+    cmake_target: Skia::PathopsLineIntersect
+    pc_name: skia-pathops-line-intersect
+    description: Skia PathOps exact curve-to-line root intersection solvers
+    sources:
+    - src/pathops/SkDLineIntersection.cpp
+    - src/pathops/SkDQuadLineIntersection.cpp
+    - src/pathops/SkDConicLineIntersection.cpp
+    - src/pathops/SkDCubicLineIntersection.cpp
+    - src/pathops/SkIntersections.cpp
+  pathops-tsect:
+    lib_name: skia_pathops_tsect
+    cmake_package: SkiaPathopsTsect
+    cmake_target: Skia::PathopsTsect
+    pc_name: skia-pathops-tsect
+    description: Skia PathOps Bezier T-section curve-curve intersection engine
+    sources:
+    - src/pathops/SkPathOpsTSect.cpp
+    - src/pathops/SkAddIntersections.cpp
+  pathops-topology:
+    lib_name: skia_pathops_topology
+    cmake_package: SkiaPathopsTopology
+    cmake_target: Skia::PathopsTopology
+    pc_name: skia-pathops-topology
+    description: Skia PathOps planar arrangement contours, segments, spans, and angle sorting
+    sources:
+    - src/pathops/SkOpContour.cpp
+    - src/pathops/SkOpSegment.cpp
+    - src/pathops/SkOpSpan.cpp
+    - src/pathops/SkOpAngle.cpp
+    - src/pathops/SkOpEdgeBuilder.cpp
+  pathops-coincidence:
+    lib_name: skia_pathops_coincidence
+    cmake_package: SkiaPathopsCoincidence
+    cmake_target: Skia::PathopsCoincidence
+    pc_name: skia-pathops-coincidence
+    description: Skia PathOps coincident-span merging, winding solver, and path writer
+    sources:
+    - src/pathops/SkOpCoincidence.cpp
+    - src/pathops/SkPathOpsWinding.cpp
+    - src/pathops/SkPathOpsCommon.cpp
+    - src/pathops/SkPathOpsDebug.cpp
+    - src/pathops/SkPathWriter.cpp
+  pathops-ops:
+    lib_name: skia_pathops_ops
+    cmake_package: SkiaPathopsOps
+    cmake_target: Skia::PathopsOps
+    pc_name: skia-pathops-ops
+    description: Skia PathOps public boolean Op, OpBuilder, Simplify, AsWinding, and TightBounds APIs
+    sources:
+    - src/pathops/SkPathOpsOp.cpp
+    - src/pathops/SkOpBuilder.cpp
+    - src/pathops/SkPathOpsSimplify.cpp
+    - src/pathops/SkPathOpsAsWinding.cpp
+    - src/pathops/SkPathOpsTightBounds.cpp
+  sksl-lexer:
+    lib_name: skia_sksl_lexer
+    cmake_package: SkiaSkslLexer
+    cmake_target: Skia::SkslLexer
+    pc_name: skia-sksl-lexer
+    description: Skia SkSL DFA lexer, source positions, operators, and string helpers
+    sources:
+    - src/sksl/SkSLLexer.cpp
+    - src/sksl/SkSLPosition.cpp
+    - src/sksl/SkSLOperator.cpp
+    - src/sksl/SkSLString.cpp
+  sksl-parser:
+    lib_name: skia_sksl_parser
+    cmake_package: SkiaSkslParser
+    cmake_target: Skia::SkslParser
+    pc_name: skia-sksl-parser
+    description: Skia SkSL recursive-descent parser, error reporter, and output stream
+    sources:
+    - src/sksl/SkSLParser.cpp
+    - src/sksl/SkSLErrorReporter.cpp
+    - src/sksl/SkSLOutputStream.cpp
+  sksl-memory:
+    lib_name: skia_sksl_memory
+    cmake_package: SkiaSkslMemory
+    cmake_target: Skia::SkslMemory
+    pc_name: skia-sksl-memory
+    description: Skia SkSL IR memory pool, identifier mangler, and utility helpers
+    sources:
+    - src/sksl/SkSLPool.cpp
+    - src/sksl/SkSLMangler.cpp
+    - src/sksl/SkSLUtil.cpp
+  sksl-context:
+    lib_name: skia_sksl_context
+    cmake_package: SkiaSkslContext
+    cmake_target: Skia::SkslContext
+    pc_name: skia-sksl-context
+    description: Skia SkSL compilation context, builtin type registry, intrinsics, and sample usage
+    sources:
+    - src/sksl/SkSLContext.cpp
+    - src/sksl/SkSLBuiltinTypes.cpp
+    - src/sksl/SkSLIntrinsicList.cpp
+    - src/sksl/SkSLSampleUsage.cpp
+  sksl-modules:
+    lib_name: skia_sksl_modules
+    cmake_package: SkiaSkslModules
+    cmake_target: Skia::SkslModules
+    pc_name: skia-sksl-modules
+    description: Skia SkSL pre-minified standard library module loader
+    sources:
+    - src/sksl/SkSLModule.cpp
+    - src/sksl/SkSLModuleDataDefault.cpp
+    - src/sksl/SkSLModuleLoader.cpp
+  sksl-driver:
+    lib_name: skia_sksl_driver
+    cmake_package: SkiaSkslDriver
+    cmake_target: Skia::SkslDriver
+    pc_name: skia-sksl-driver
+    description: Skia SkSL top-level compiler driver, constant folder, and function inliner
+    sources:
+    - src/sksl/SkSLCompiler.cpp
+    - src/sksl/SkSLConstantFolder.cpp
+    - src/sksl/SkSLInliner.cpp
+  sksl-ir-types:
+    lib_name: skia_sksl_ir_types
+    cmake_package: SkiaSkslIrTypes
+    cmake_target: Skia::SkslIrTypes
+    pc_name: skia-sksl-ir-types
+    description: Skia SkSL IR symbols, symbol tables, types, and modifier flags
+    sources:
+    - src/sksl/ir/SkSLSymbol.cpp
+    - src/sksl/ir/SkSLSymbolTable.cpp
+    - src/sksl/ir/SkSLType.cpp
+    - src/sksl/ir/SkSLTypeReference.cpp
+    - src/sksl/ir/SkSLModifierFlags.cpp
+  sksl-ir-vars:
+    lib_name: skia_sksl_ir_vars
+    cmake_package: SkiaSkslIrVars
+    cmake_target: Skia::SkslIrVars
+    pc_name: skia-sksl-ir-vars
+    description: Skia SkSL IR variables, declarations, references, field access, and indexing
+    sources:
+    - src/sksl/ir/SkSLVariable.cpp
+    - src/sksl/ir/SkSLVarDeclarations.cpp
+    - src/sksl/ir/SkSLVariableReference.cpp
+    - src/sksl/ir/SkSLFieldAccess.cpp
+    - src/sksl/ir/SkSLIndexExpression.cpp
+  sksl-ir-ctor-scalar:
+    lib_name: skia_sksl_ir_ctor_scalar
+    cmake_package: SkiaSkslIrCtorScalar
+    cmake_target: Skia::SkslIrCtorScalar
+    pc_name: skia-sksl-ir-ctor-scalar
+    description: Skia SkSL IR base, scalar-cast, splat, and array constructors
+    sources:
+    - src/sksl/ir/SkSLConstructor.cpp
+    - src/sksl/ir/SkSLConstructorArray.cpp
+    - src/sksl/ir/SkSLConstructorArrayCast.cpp
+    - src/sksl/ir/SkSLConstructorScalarCast.cpp
+    - src/sksl/ir/SkSLConstructorSplat.cpp
+  sksl-ir-ctor-compound:
+    lib_name: skia_sksl_ir_ctor_compound
+    cmake_package: SkiaSkslIrCtorCompound
+    cmake_target: Skia::SkslIrCtorCompound
+    pc_name: skia-sksl-ir-ctor-compound
+    description: Skia SkSL IR compound, matrix, diagonal-matrix, and struct constructors
+    sources:
+    - src/sksl/ir/SkSLConstructorCompound.cpp
+    - src/sksl/ir/SkSLConstructorCompoundCast.cpp
+    - src/sksl/ir/SkSLConstructorDiagonalMatrix.cpp
+    - src/sksl/ir/SkSLConstructorMatrixResize.cpp
+    - src/sksl/ir/SkSLConstructorStruct.cpp
+  sksl-ir-expr:
+    lib_name: skia_sksl_ir_expr
+    cmake_package: SkiaSkslIrExpr
+    cmake_target: Skia::SkslIrExpr
+    pc_name: skia-sksl-ir-expr
+    description: Skia SkSL IR unary, binary, ternary, and vector swizzle expressions
+    sources:
+    - src/sksl/ir/SkSLExpression.cpp
+    - src/sksl/ir/SkSLBinaryExpression.cpp
+    - src/sksl/ir/SkSLPrefixExpression.cpp
+    - src/sksl/ir/SkSLPostfixExpression.cpp
+    - src/sksl/ir/SkSLTernaryExpression.cpp
+  sksl-ir-swizzle-lit:
+    lib_name: skia_sksl_ir_swizzle_lit
+    cmake_package: SkiaSkslIrSwizzleLit
+    cmake_target: Skia::SkslIrSwizzleLit
+    pc_name: skia-sksl-ir-swizzle-lit
+    description: Skia SkSL IR vector swizzles, literals, settings, and layouts
+    sources:
+    - src/sksl/ir/SkSLSwizzle.cpp
+    - src/sksl/ir/SkSLLiteral.cpp
+    - src/sksl/ir/SkSLSetting.cpp
+    - src/sksl/ir/SkSLLayout.cpp
+  sksl-ir-calls:
+    lib_name: skia_sksl_ir_calls
+    cmake_package: SkiaSkslIrCalls
+    cmake_target: Skia::SkslIrCalls
+    pc_name: skia-sksl-ir-calls
+    description: Skia SkSL IR function declarations, definitions, calls, and runtime child calls
+    sources:
+    - src/sksl/ir/SkSLFunctionDeclaration.cpp
+    - src/sksl/ir/SkSLFunctionDefinition.cpp
+    - src/sksl/ir/SkSLFunctionCall.cpp
+    - src/sksl/ir/SkSLChildCall.cpp
+  sksl-ir-decl:
+    lib_name: skia_sksl_ir_decl
+    cmake_package: SkiaSkslIrDecl
+    cmake_target: Skia::SkslIrDecl
+    pc_name: skia-sksl-ir-decl
+    description: Skia SkSL IR program roots, structs, interface blocks, extensions, and modifiers
+    sources:
+    - src/sksl/ir/SkSLProgram.cpp
+    - src/sksl/ir/SkSLStructDefinition.cpp
+    - src/sksl/ir/SkSLInterfaceBlock.cpp
+    - src/sksl/ir/SkSLExtension.cpp
+    - src/sksl/ir/SkSLModifiersDeclaration.cpp
+  sksl-ir-branch:
+    lib_name: skia_sksl_ir_branch
+    cmake_package: SkiaSkslIrBranch
+    cmake_target: Skia::SkslIrBranch
+    pc_name: skia-sksl-ir-branch
+    description: Skia SkSL IR blocks, expression statements, conditionals, and switch statements
+    sources:
+    - src/sksl/ir/SkSLBlock.cpp
+    - src/sksl/ir/SkSLExpressionStatement.cpp
+    - src/sksl/ir/SkSLIfStatement.cpp
+    - src/sksl/ir/SkSLSwitchCase.cpp
+    - src/sksl/ir/SkSLSwitchStatement.cpp
+  sksl-ir-loops:
+    lib_name: skia_sksl_ir_loops
+    cmake_package: SkiaSkslIrLoops
+    cmake_target: Skia::SkslIrLoops
+    pc_name: skia-sksl-ir-loops
+    description: Skia SkSL IR for/do loops and discard statement nodes
+    sources:
+    - src/sksl/ir/SkSLForStatement.cpp
+    - src/sksl/ir/SkSLDoStatement.cpp
+    - src/sksl/ir/SkSLDiscardStatement.cpp
+  sksl-analysis-cfg:
+    lib_name: skia_sksl_analysis_cfg
+    cmake_package: SkiaSkslAnalysisCfg
+    cmake_target: Skia::SkslAnalysisCfg
+    pc_name: skia-sksl-analysis-cfg
+    description: Skia SkSL control-flow, return-complexity, loop-unroll, and switch-exit analysis
+    sources:
+    - src/sksl/analysis/SkSLCanExitWithoutReturningValue.cpp
+    - src/sksl/analysis/SkSLGetLoopControlFlowInfo.cpp
+    - src/sksl/analysis/SkSLGetLoopUnrollInfo.cpp
+    - src/sksl/analysis/SkSLGetReturnComplexity.cpp
+    - src/sksl/analysis/SkSLSwitchCaseContainsExit.cpp
+  sksl-analysis-expr:
+    lib_name: skia_sksl_analysis_expr
+    cmake_package: SkiaSkslAnalysisExpr
+    cmake_target: Skia::SkslAnalysisExpr
+    pc_name: skia-sksl-analysis-expr
+    description: Skia SkSL expression purity, side-effects, uniformity, and equivalence analysis
+    sources:
+    - src/sksl/analysis/SkSLHasSideEffects.cpp
+    - src/sksl/analysis/SkSLIsConstantExpression.cpp
+    - src/sksl/analysis/SkSLIsDynamicallyUniformExpression.cpp
+    - src/sksl/analysis/SkSLIsSameExpressionTree.cpp
+    - src/sksl/analysis/SkSLIsTrivialExpression.cpp
+  sksl-analysis-usage:
+    lib_name: skia_sksl_analysis_usage
+    cmake_package: SkiaSkslAnalysisUsage
+    cmake_target: Skia::SkslAnalysisUsage
+    pc_name: skia-sksl-analysis-usage
+    description: Skia SkSL program usage counting, specialization, alpha-return, and top-level analysis
+    sources:
+    - src/sksl/SkSLAnalysis.cpp
+    - src/sksl/analysis/SkSLProgramUsage.cpp
+    - src/sksl/analysis/SkSLReturnsInputAlpha.cpp
+    - src/sksl/analysis/SkSLSpecialization.cpp
+  sksl-analysis-verify:
+    lib_name: skia_sksl_analysis_verify
+    cmake_package: SkiaSkslAnalysisVerify
+    cmake_target: Skia::SkslAnalysisVerify
+    pc_name: skia-sksl-analysis-verify
+    description: Skia SkSL program structure, symbol-table invariant, and finalization verifiers
+    sources:
+    - src/sksl/analysis/SkSLCheckProgramStructure.cpp
+    - src/sksl/analysis/SkSLCheckSymbolTableCorrectness.cpp
+    - src/sksl/analysis/SkSLFinalizationChecks.cpp
+    - src/sksl/analysis/SkSLSymbolTableStackBuilder.cpp
+  sksl-transform-dce:
+    lib_name: skia_sksl_transform_dce
+    cmake_package: SkiaSkslTransformDce
+    cmake_target: Skia::SkslTransformDce
+    pc_name: skia-sksl-transform-dce
+    description: Skia SkSL dead function, variable, statement, and unreachable code elimination
+    sources:
+    - src/sksl/transform/SkSLEliminateDeadFunctions.cpp
+    - src/sksl/transform/SkSLEliminateDeadGlobalVariables.cpp
+    - src/sksl/transform/SkSLEliminateDeadLocalVariables.cpp
+    - src/sksl/transform/SkSLEliminateEmptyStatements.cpp
+    - src/sksl/transform/SkSLEliminateUnreachableCode.cpp
+  sksl-transform-builtins:
+    lib_name: skia_sksl_transform_builtins
+    cmake_package: SkiaSkslTransformBuiltins
+    cmake_target: Skia::SkslTransformBuiltins
+    pc_name: skia-sksl-transform-builtins
+    description: Skia SkSL builtin function, struct, and variable discovery passes
+    sources:
+    - src/sksl/transform/SkSLFindAndDeclareBuiltinFunctions.cpp
+    - src/sksl/transform/SkSLFindAndDeclareBuiltinStructs.cpp
+    - src/sksl/transform/SkSLFindAndDeclareBuiltinVariables.cpp
+    - src/sksl/transform/SkSLTransform.cpp
+  sksl-transform-const:
+    lib_name: skia_sksl_transform_const
+    cmake_package: SkiaSkslTransformConst
+    cmake_target: Skia::SkslTransformConst
+    pc_name: skia-sksl-transform-const
+    description: Skia SkSL const-propagation, brace cleanup, and private-symbol renaming
+    sources:
+    - src/sksl/transform/SkSLAddConstToVarModifiers.cpp
+    - src/sksl/transform/SkSLEliminateUnnecessaryBraces.cpp
+    - src/sksl/transform/SkSLRenamePrivateSymbols.cpp
+    - src/sksl/transform/SkSLReplaceConstVarsWithLiterals.cpp
+  sksl-transform-rewrite:
+    lib_name: skia_sksl_transform_rewrite
+    cmake_package: SkiaSkslTransformRewrite
+    cmake_target: Skia::SkslTransformRewrite
+    pc_name: skia-sksl-transform-rewrite
+    description: Skia SkSL ES2 swizzle, splat-cast, and switch-var hoisting rewrites
+    sources:
+    - src/sksl/transform/SkSLHoistSwitchVarDeclarationsAtTopLevel.cpp
+    - src/sksl/transform/SkSLReplaceSplatCastsWithSwizzles.cpp
+    - src/sksl/transform/SkSLRewriteIndexedSwizzle.cpp
+  sksl-rp-codegen:
+    lib_name: skia_sksl_rp_codegen
+    cmake_package: SkiaSkslRpCodegen
+    cmake_target: Skia::SkslRpCodegen
+    pc_name: skia-sksl-rp-codegen
+    description: Skia SkSL to CPU RasterPipeline SIMD bytecode compiler and builder
+    sources:
+    - src/sksl/codegen/SkSLRasterPipelineBuilder.cpp
+    - src/sksl/codegen/SkSLRasterPipelineCodeGenerator.cpp
+  sksl-tracing:
+    lib_name: skia_sksl_tracing
+    cmake_package: SkiaSkslTracing
+    cmake_target: Skia::SkslTracing
+    pc_name: skia-sksl-tracing
+    description: Skia SkSL step-by-step shader execution debug tracer
+    sources:
+    - src/sksl/tracing/SkSLDebugTracePlayer.cpp
+    - src/sksl/tracing/SkSLDebugTracePriv.cpp
+    - src/sksl/tracing/SkSLTraceHook.cpp
+  sksl-glsl-codegen:
+    lib_name: skia_sksl_glsl_codegen
+    cmake_package: SkiaSkslGlslCodegen
+    cmake_target: Skia::SkslGlslCodegen
+    pc_name: skia-sksl-glsl-codegen
+    description: Skia SkSL to OpenGL/GLES GLSL code generator
+    sources:
+    - src/sksl/codegen/SkSLGLSLCodeGenerator.cpp
+  sksl-spirv-codegen:
+    lib_name: skia_sksl_spirv_codegen
+    cmake_package: SkiaSkslSpirvCodegen
+    cmake_target: Skia::SkslSpirvCodegen
+    pc_name: skia-sksl-spirv-codegen
+    description: Skia SkSL to Vulkan SPIR-V binary code generator
+    sources:
+    - src/sksl/codegen/SkSLSPIRVCodeGenerator.cpp
+  sksl-metal-codegen:
+    lib_name: skia_sksl_metal_codegen
+    cmake_package: SkiaSkslMetalCodegen
+    cmake_target: Skia::SkslMetalCodegen
+    pc_name: skia-sksl-metal-codegen
+    description: Skia SkSL to Apple Metal Shading Language (MSL) code generator
+    sources:
+    - src/sksl/codegen/SkSLMetalCodeGenerator.cpp
+  sksl-wgsl-codegen:
+    lib_name: skia_sksl_wgsl_codegen
+    cmake_package: SkiaSkslWgslCodegen
+    cmake_target: Skia::SkslWgslCodegen
+    pc_name: skia-sksl-wgsl-codegen
+    description: Skia SkSL to WebGPU Shading Language (WGSL) code generator
+    sources:
+    - src/sksl/codegen/SkSLWGSLCodeGenerator.cpp
+  sksl-pipeline-codegen:
+    lib_name: skia_sksl_pipeline_codegen
+    cmake_package: SkiaSkslPipelineCodegen
+    cmake_target: Skia::SkslPipelineCodegen
+    pc_name: skia-sksl-pipeline-codegen
+    description: Skia SkSL to Ganesh pipeline-stage code generator
+    sources:
+    - src/sksl/codegen/SkSLPipelineStageCodeGenerator.cpp
+  sksl-hlsl-codegen:
+    lib_name: skia_sksl_hlsl_codegen
+    cmake_package: SkiaSkslHlslCodegen
+    cmake_target: Skia::SkslHlslCodegen
+    pc_name: skia-sksl-hlsl-codegen
+    description: Skia SkSL to Direct3D HLSL code generator via SPIRV-Cross (sole spirv-cross dep)
+    sources:
+    - src/sksl/codegen/SkSLHLSLCodeGenerator.cpp
+    - src/sksl/codegen/SkSLSPIRVtoHLSL.cpp
+    dep_binds:
+    - ext: spirv-cross
+  codec-registry:
+    lib_name: skia_codec_registry
+    cmake_package: SkiaCodecRegistry
+    cmake_target: Skia::CodecRegistry
+    pc_name: skia-codec-registry
+    description: Skia SkCodec decoder registry, ICC color profile reader, and encoded image generator
+    sources:
+    - src/codec/SkCodec.cpp
+    - src/codec/SkCodecColorProfile.cpp
+    - src/codec/SkCodecImageGenerator.cpp
+    - src/codec/SkImageGenerator_FromEncoded.cpp
+    - src/codec/SkEncodedInfo.cpp
+    atom_deps:
+    - skcms
+  codec-swizzler:
+    lib_name: skia_codec_swizzler
+    cmake_package: SkiaCodecSwizzler
+    cmake_target: Skia::CodecSwizzler
+    pc_name: skia-codec-swizzler
+    description: Skia image scanline pixel swizzler, mask swizzler, subsampler, and color palette
+    sources:
+    - src/codec/SkSwizzler.cpp
+    - src/codec/SkMaskSwizzler.cpp
+    - src/codec/SkSampler.cpp
+    - src/codec/SkColorPalette.cpp
+    - src/codec/SkPixmapUtils.cpp
+  codec-exif:
+    lib_name: skia_codec_exif
+    cmake_package: SkiaCodecExif
+    cmake_target: Skia::CodecExif
+    pc_name: skia-codec-exif
+    description: Skia EXIF/TIFF IFD metadata parser and encoded orientation decoder
+    sources:
+    - src/codec/SkExif.cpp
+    - src/codec/SkTiffUtility.cpp
+    - src/codec/SkParseEncodedOrigin.cpp
+  codec-hdr-agtm:
+    lib_name: skia_codec_hdr_agtm
+    cmake_package: SkiaCodecHdrAgtm
+    cmake_target: Skia::CodecHdrAgtm
+    pc_name: skia-codec-hdr-agtm
+    description: Skia HDR Adaptive Gain Tone Mapping (AGTM) and HDR metadata parser
+    sources:
+    - src/codec/SkHdrAgtm.cpp
+    - src/codec/SkHdrAgtmParse.cpp
+    - src/codec/SkHdrMetadata.cpp
+  codec-gainmap:
+    lib_name: skia_codec_gainmap
+    cmake_package: SkiaCodecGainmap
+    cmake_target: Skia::CodecGainmap
+    pc_name: skia-codec-gainmap
+    description: Skia ISO 21496-1 / UltraHDR gainmap metadata codec
+    sources:
+    - src/codec/SkGainmapInfo.cpp
+  codec-android:
+    lib_name: skia_codec_android
+    cmake_package: SkiaCodecAndroid
+    cmake_target: Skia::CodecAndroid
+    pc_name: skia-codec-android
+    description: Skia Android sub-sampled scaled SkAndroidCodec adapter
+    sources:
+    - src/codec/SkAndroidCodec.cpp
+    - src/codec/SkAndroidCodecAdapter.cpp
+    - src/codec/SkSampledCodec.cpp
+    atom_deps:
+    - skcms
+  codec-bmp:
+    lib_name: skia_codec_bmp
+    cmake_package: SkiaCodecBmp
+    cmake_target: Skia::CodecBmp
+    pc_name: skia-codec-bmp
+    description: Skia built-in BMP (standard/RLE/bitmask) image decoder (zero 3rd-party deps)
+    sources:
+    - src/codec/SkBmpBaseCodec.cpp
+    - src/codec/SkBmpCodec.cpp
+    - src/codec/SkBmpMaskCodec.cpp
+    - src/codec/SkBmpRLECodec.cpp
+    - src/codec/SkBmpStandardCodec.cpp
+  codec-ico:
+    lib_name: skia_codec_ico
+    cmake_package: SkiaCodecIco
+    cmake_target: Skia::CodecIco
+    pc_name: skia-codec-ico
+    description: Skia built-in Windows ICO multi-icon image decoder (zero 3rd-party deps)
+    sources:
+    - src/codec/SkIcoCodec.cpp
+    atom_deps:
+    - skcms
+  codec-wbmp:
+    lib_name: skia_codec_wbmp
+    cmake_package: SkiaCodecWbmp
+    cmake_target: Skia::CodecWbmp
+    pc_name: skia-codec-wbmp
+    description: Skia built-in Wireless Bitmap (WBMP) 1-bit decoder (zero 3rd-party deps)
+    sources:
+    - src/codec/SkWbmpCodec.cpp
+    atom_deps:
+    - skcms
+  encode-base:
+    lib_name: skia_encode_base
+    cmake_package: SkiaEncodeBase
+    cmake_target: Skia::EncodeBase
+    pc_name: skia-encode-base
+    description: Skia incremental scanline SkEncoder base interface
+    sources:
+    - src/encode/SkEncoder.cpp
+  icc-encoder:
+    lib_name: skia_icc_encoder
+    cmake_package: SkiaIccEncoder
+    cmake_target: Skia::IccEncoder
+    pc_name: skia-icc-encoder
+    description: Skia ICC v4 binary color-profile serializer from gamut/transfer parameters
+    sources:
+    - src/encode/SkICC.cpp
+    atom_deps:
+    - skcms
+  codec-xmp:
+    lib_name: skia_codec_xmp
+    cmake_package: SkiaCodecXmp
+    cmake_target: Skia::CodecXmp
+    pc_name: skia-codec-xmp
+    description: Skia XMP and JPEG-XMP XML metadata parser via Expat
+    sources:
+    - src/codec/SkXmp.cpp
+    - src/codec/SkJpegXmp.cpp
+    atom_deps:
+    - xml
+  codec-png:
+    lib_name: skia_codec_png
+    cmake_package: SkiaCodecPng
+    cmake_target: Skia::CodecPng
+    pc_name: skia-codec-png
+    description: Skia PNG image decoder via libpng (sole PNG decoder libpng dep)
+    sources:
+    - src/codec/SkPngCodecBase.cpp
+    - src/codec/SkPngCodec.cpp
+    - src/codec/SkPngCompositeChunkReader.cpp
+    atom_deps:
+    - skcms
+    dep_binds:
+    - ext: libpng
+      defines:
+      - SK_CODEC_DECODES_PNG_WITH_LIBPNG
+  encode-png:
+    lib_name: skia_encode_png
+    cmake_package: SkiaEncodePng
+    cmake_target: Skia::EncodePng
+    pc_name: skia-encode-png
+    description: Skia PNG image encoder via libpng (sole PNG encoder libpng dep)
+    sources:
+    - src/encode/SkPngEncoderBase.cpp
+    - src/encode/SkPngEncoderImpl.cpp
+    atom_deps:
+    - skcms
+    dep_binds:
+    - ext: libpng
+  codec-jpeg-metadata:
+    lib_name: skia_codec_jpeg_metadata
+    cmake_package: SkiaCodecJpegMetadata
+    cmake_target: Skia::CodecJpegMetadata
+    pc_name: skia-codec-jpeg-metadata
+    description: Skia JPEG APP/MPF multi-picture segment scanner and metadata extractor
+    sources:
+    - src/codec/SkJpegMetadataDecoderImpl.cpp
+    - src/codec/SkJpegMultiPicture.cpp
+    - src/codec/SkJpegSegmentScan.cpp
+  codec-jpeg:
+    lib_name: skia_codec_jpeg
+    cmake_package: SkiaCodecJpeg
+    cmake_target: Skia::CodecJpeg
+    pc_name: skia-codec-jpeg
+    description: Skia JPEG image decoder via libjpeg-turbo (sole JPEG decoder dep)
+    sources:
+    - src/codec/SkJpegCodec.cpp
+    - src/codec/SkJpegDecoderMgr.cpp
+    - src/codec/SkJpegSourceMgr.cpp
+    - src/codec/SkJpegUtility.cpp
+    atom_deps:
+    - skcms
+    - codec-jpeg-metadata
+    dep_binds:
+    - ext: libjpeg-turbo
+      defines:
+      - SK_CODEC_DECODES_JPEG
+  encode-jpeg:
+    lib_name: skia_encode_jpeg
+    cmake_package: SkiaEncodeJpeg
+    cmake_target: Skia::EncodeJpeg
+    pc_name: skia-encode-jpeg
+    description: Skia JPEG and UltraHDR gainmap encoder via libjpeg-turbo (sole JPEG encoder dep)
+    sources:
+    - src/encode/SkJpegEncoderImpl.cpp
+    - src/encode/SkJPEGWriteUtility.cpp
+    - src/encode/SkJpegGainmapEncoder.cpp
+    dep_binds:
+    - ext: libjpeg-turbo
+  codec-webp:
+    lib_name: skia_codec_webp
+    cmake_package: SkiaCodecWebp
+    cmake_target: Skia::CodecWebp
+    pc_name: skia-codec-webp
+    description: Skia WebP image decoder via libwebp
+    sources:
+    - src/codec/SkWebpCodec.cpp
+    atom_deps:
+    - skcms
+    dep_binds:
+    - ext: libwebp
+      defines:
+      - SK_CODEC_DECODES_WEBP
+  encode-webp:
+    lib_name: skia_encode_webp
+    cmake_package: SkiaEncodeWebp
+    cmake_target: Skia::EncodeWebp
+    pc_name: skia-encode-webp
+    description: Skia WebP image encoder via libwebp
+    sources:
+    - src/encode/SkWebpEncoderImpl.cpp
+    dep_binds:
+    - ext: libwebp
+  codec-gif-wuffs:
+    lib_name: skia_codec_gif_wuffs
+    cmake_package: SkiaCodecGifWuffs
+    cmake_target: Skia::CodecGifWuffs
+    pc_name: skia-codec-gif-wuffs
+    description: Skia memory-safe GIF decoder via Wuffs
+    sources:
+    - src/codec/SkWuffsCodec.cpp
+    atom_deps:
+    - skcms
+    dep_binds:
+    - ext: wuffs
+      defines:
+      - SK_HAS_WUFFS_LIBRARY
+  codec-avif:
+    lib_name: skia_codec_avif
+    cmake_package: SkiaCodecAvif
+    cmake_target: Skia::CodecAvif
+    pc_name: skia-codec-avif
+    description: Skia AVIF image decoder via libavif
+    sources:
+    - src/codec/SkAvifCodec.cpp
+    atom_deps:
+    - skcms
+    dep_binds:
+    - ext: libavif
+      defines:
+      - SK_CODEC_DECODES_AVIF
+  codec-jxl:
+    lib_name: skia_codec_jxl
+    cmake_package: SkiaCodecJxl
+    cmake_target: Skia::CodecJxl
+    pc_name: skia-codec-jxl
+    description: Skia JPEG XL image decoder via libjxl
+    sources:
+    - src/codec/SkJpegxlCodec.cpp
+    atom_deps:
+    - skcms
+    dep_binds:
+    - ext: libjxl
+      defines:
+      - SK_CODEC_DECODES_JPEGXL
+  codec-raw:
+    lib_name: skia_codec_raw
+    cmake_package: SkiaCodecRaw
+    cmake_target: Skia::CodecRaw
+    pc_name: skia-codec-raw
+    description: Skia camera RAW/DNG image decoder via Adobe DNG SDK and Google PIEX
+    sources:
+    - src/codec/SkRawCodec.cpp
+    atom_deps:
+    - skcms
+    dep_binds:
+    - ext: dng-sdk
+      defines:
+      - SK_CODEC_DECODES_RAW
+    - ext: piex
+  float-to-decimal:
+    lib_name: skia_float_to_decimal
+    cmake_package: SkiaFloatToDecimal
+    cmake_target: Skia::FloatToDecimal
+    pc_name: skia-float-to-decimal
+    description: Skia shortest-roundtrip decimal float formatter
+    sources:
+    - src/utils/SkFloatToDecimal.cpp
+    standalone_headers:
+    - src/utils/SkFloatToDecimal.h
+  jsonwriter:
+    lib_name: skia_jsonwriter
+    cmake_package: SkiaJsonwriter
+    cmake_target: Skia::Jsonwriter
+    pc_name: skia-jsonwriter
+    description: Skia streaming compact/pretty JSON text writer
+    sources:
+    - src/utils/SkJSONWriter.cpp
+    atom_deps:
+    - base-malloc
+    - base-log
+    standalone_headers:
+    - src/utils/SkJSONWriter.h
+  parse-number:
+    lib_name: skia_parse_number
+    cmake_package: SkiaParseNumber
+    cmake_target: Skia::ParseNumber
+    pc_name: skia-parse-number
+    description: Skia scalar/integer/bool text token parser
+    sources:
+    - src/utils/SkParse.cpp
+  parse-color:
+    lib_name: skia_parse_color
+    cmake_package: SkiaParseColor
+    cmake_target: Skia::ParseColor
+    pc_name: skia-parse-color
+    description: Skia CSS named and hex color string parser
+    sources:
+    - src/utils/SkParseColor.cpp
+    atom_deps:
+    - parse-number
+  parse-svg-path:
+    lib_name: skia_parse_svg_path
+    cmake_package: SkiaParseSvgPath
+    cmake_target: Skia::ParseSvgPath
+    pc_name: skia-parse-svg-path
+    description: Skia SVG path-data d-attribute parser and serializer
+    sources:
+    - src/utils/SkParsePath.cpp
+  poly-utils:
+    lib_name: skia_poly_utils
+    cmake_package: SkiaPolyUtils
+    cmake_target: Skia::PolyUtils
+    pc_name: skia-poly-utils
+    description: Skia 2D polygon offset, inset, convex hull, and ear-clipping triangulation engine
+    sources:
+    - src/utils/SkPolyUtils.cpp
+    standalone_headers:
+    - src/utils/SkPolyUtils.h
+  patch-utils:
+    lib_name: skia_patch_utils
+    cmake_package: SkiaPatchUtils
+    cmake_target: Skia::PatchUtils
+    pc_name: skia-patch-utils
+    description: Skia Coons bicubic color/texture patch mesh tessellator
+    sources:
+    - src/utils/SkPatchUtils.cpp
+  matrix22:
+    lib_name: skia_matrix22
+    cmake_package: SkiaMatrix22
+    cmake_target: Skia::Matrix22
+    pc_name: skia-matrix22
+    description: Skia 2x2 matrix singular-value / symmetric eigen decomposition
+    sources:
+    - src/utils/SkMatrix22.cpp
+    standalone_headers:
+    - src/utils/SkMatrix22.h
+  dash-path:
+    lib_name: skia_dash_path
+    cmake_package: SkiaDashPath
+    cmake_target: Skia::DashPath
+    pc_name: skia-dash-path
+    description: Skia dash-interval path splitter and phase calculator
+    sources:
+    - src/utils/SkDashPath.cpp
+  shadow-tessellator:
+    lib_name: skia_shadow_tessellator
+    cmake_package: SkiaShadowTessellator
+    cmake_target: Skia::ShadowTessellator
+    pc_name: skia-shadow-tessellator
+    description: Skia Material elevation ambient and spot shadow geometry tessellator
+    sources:
+    - src/utils/SkShadowTessellator.cpp
+    - src/utils/SkShadowUtils.cpp
+    - src/core/SkDrawShadowInfo.cpp
+  camera-3d:
+    lib_name: skia_camera_3d
+    cmake_package: SkiaCamera3d
+    cmake_target: Skia::Camera3d
+    pc_name: skia-camera-3d
+    description: Skia 3D perspective camera view and rotation matrix builder
+    sources:
+    - src/utils/SkCamera.cpp
+  canvas-stack:
+    lib_name: skia_canvas_stack
+    cmake_package: SkiaCanvasStack
+    cmake_target: Skia::CanvasStack
+    pc_name: skia-canvas-stack
+    description: Skia tiled multi-layer SkCanvasStack compositor
+    sources:
+    - src/utils/SkCanvasStack.cpp
+  canvas-nway:
+    lib_name: skia_canvas_nway
+    cmake_package: SkiaCanvasNway
+    cmake_target: Skia::CanvasNway
+    pc_name: skia-canvas-nway
+    description: Skia fan-out multi-target SkNWayCanvas tee
+    sources:
+    - src/utils/SkNWayCanvas.cpp
+  canvas-paint-filter:
+    lib_name: skia_canvas_paint_filter
+    cmake_package: SkiaCanvasPaintFilter
+    cmake_target: Skia::CanvasPaintFilter
+    pc_name: skia-canvas-paint-filter
+    description: Skia per-draw paint-intercepting SkPaintFilterCanvas
+    sources:
+    - src/utils/SkPaintFilterCanvas.cpp
+  canvas-null:
+    lib_name: skia_canvas_null
+    cmake_package: SkiaCanvasNull
+    cmake_target: Skia::CanvasNull
+    pc_name: skia-canvas-null
+    description: Skia no-op sink SkNullCanvas
+    sources:
+    - src/utils/SkNullCanvas.cpp
+  canvas-state-utils:
+    lib_name: skia_canvas_state_utils
+    cmake_package: SkiaCanvasStateUtils
+    cmake_target: Skia::CanvasStateUtils
+    pc_name: skia-canvas-state-utils
+    description: Skia cross-ABI C canvas state capture and restore utilities
+    sources:
+    - src/utils/SkCanvasStateUtils.cpp
+  multi-picture-doc:
+    lib_name: skia_multi_picture_doc
+    cmake_package: SkiaMultiPictureDoc
+    cmake_target: Skia::MultiPictureDoc
+    pc_name: skia-multi-picture-doc
+    description: Skia multi-page serializable SkMultiPictureDocument container
+    sources:
+    - src/utils/SkMultiPictureDocument.cpp
+  event-tracer:
+    lib_name: skia_event_tracer
+    cmake_package: SkiaEventTracer
+    cmake_target: Skia::EventTracer
+    pc_name: skia-event-tracer
+    description: Skia pluggable performance event tracer hook
+    sources:
+    - src/utils/SkEventTracer.cpp
+  os-path:
+    lib_name: skia_os_path
+    cmake_package: SkiaOsPath
+    cmake_target: Skia::OsPath
+    pc_name: skia-os-path
+    description: Skia filesystem path join/basename and current executable path helper
+    sources:
+    - src/utils/SkOSPath.cpp
+    os_sources:
+      linux:
+      - src/utils/SkGetExecutablePath_linux.cpp
+      macos:
+      - src/utils/SkGetExecutablePath_mac.cpp
+      windows:
+      - src/utils/SkGetExecutablePath_win.cpp
+    atom_deps:
+    - string
+  shader-utils:
+    lib_name: skia_shader_utils
+    cmake_package: SkiaShaderUtils
+    cmake_target: Skia::ShaderUtils
+    pc_name: skia-shader-utils
+    description: Skia SkSL shader source pretty-printer and line-numbered diagnostics
+    sources:
+    - src/utils/SkShaderUtils.cpp
+  clipstack-utils:
+    lib_name: skia_clipstack_utils
+    cmake_package: SkiaClipstackUtils
+    cmake_target: Skia::ClipstackUtils
+    pc_name: skia-clipstack-utils
+    description: Skia clip-stack to PathOps union path helper
+    sources:
+    - src/utils/SkClipStackUtils.cpp
+  custom-typeface:
+    lib_name: skia_custom_typeface
+    cmake_package: SkiaCustomTypeface
+    cmake_target: Skia::CustomTypeface
+    pc_name: skia-custom-typeface
+    description: Skia programmatic user-constructed vector SkCustomTypeface builder
+    sources:
+    - src/utils/SkCustomTypeface.cpp
+  ordered-fontmgr:
+    lib_name: skia_ordered_fontmgr
+    cmake_package: SkiaOrderedFontmgr
+    cmake_target: Skia::OrderedFontmgr
+    pc_name: skia-ordered-fontmgr
+    description: Skia ordered fallback chain SkOrderedFontMgr
+    sources:
+    - src/utils/SkOrderedFontMgr.cpp
+  char-to-glyph:
+    lib_name: skia_char_to_glyph
+    cmake_package: SkiaCharToGlyph
+    cmake_target: Skia::CharToGlyph
+    pc_name: skia-char-to-glyph
+    description: Skia UTF-32 codepoint to glyph-ID lookup cache
+    sources:
+    - src/utils/SkCharToGlyphCache.cpp
+  text-utils:
+    lib_name: skia_text_utils
+    cmake_package: SkiaTextUtils
+    cmake_target: Skia::TextUtils
+    pc_name: skia-text-utils
+    description: Skia aligned single-line SkTextUtils draw helper
+    sources:
+    - src/utils/SkTextUtils.cpp
+  utils-win-com:
+    lib_name: skia_utils_win_com
+    cmake_package: SkiaUtilsWinCom
+    cmake_target: Skia::UtilsWinCom
+    pc_name: skia-utils-win-com
+    description: Skia Windows COM RAII, HRESULT, and IStream adapters
+    sources:
+    - src/utils/win/SkAutoCoInitialize.cpp
+    - src/utils/win/SkHRESULT.cpp
+    - src/utils/win/SkIStream.cpp
+  utils-win-dwrite:
+    lib_name: skia_utils_win_dwrite
+    cmake_package: SkiaUtilsWinDwrite
+    cmake_target: Skia::UtilsWinDwrite
+    pc_name: skia-utils-win-dwrite
+    description: Skia Windows DirectWrite factory, stream, and geometry sink adapters
+    sources:
+    - src/utils/win/SkDWrite.cpp
+    - src/utils/win/SkDWriteFontFileStream.cpp
+    - src/utils/win/SkDWriteGeometrySink.cpp
+  utils-mac:
+    lib_name: skia_utils_mac
+    cmake_package: SkiaUtilsMac
+    cmake_target: Skia::UtilsMac
+    pc_name: skia-utils-mac
+    description: Skia macOS CoreGraphics/CoreText image and font adapters
+    sources:
+    - src/utils/mac/SkCreateCGImageRef.cpp
+    - src/utils/mac/SkCTFont.cpp
+    - src/utils/mac/SkCTFontCreateExactCopy.cpp
+  typeface-proxy:
+    lib_name: skia_typeface_proxy
+    cmake_package: SkiaTypefaceProxy
+    cmake_target: Skia::TypefaceProxy
+    pc_name: skia-typeface-proxy
+    description: Skia proxy typeface delegating to a wrapped SkTypeface
+    sources:
+    - src/ports/SkTypeface_proxy.cpp
+  typeface-freetype:
+    lib_name: skia_typeface_freetype
+    cmake_package: SkiaTypefaceFreetype
+    cmake_target: Skia::TypefaceFreetype
+    pc_name: skia-typeface-freetype
+    description: Skia FreeType typeface and glyph outline/bitmap rasterizer (sole FreeType dep)
+    sources:
+    - src/ports/SkFontHost_FreeType.cpp
+    - src/ports/SkFontHost_FreeType_common.cpp
+    dep_binds:
+    - ext: freetype
+  fontmgr-custom:
+    lib_name: skia_fontmgr_custom
+    cmake_package: SkiaFontmgrCustom
+    cmake_target: Skia::FontmgrCustom
+    pc_name: skia-fontmgr-custom
+    description: Skia custom directory/embedded/empty SkFontMgr backends over FreeType
+    sources:
+    - src/ports/SkFontMgr_custom.cpp
+    - src/ports/SkFontMgr_custom_directory.cpp
+    - src/ports/SkFontMgr_custom_embedded.cpp
+    - src/ports/SkFontMgr_custom_empty.cpp
+    atom_deps:
+    - typeface-freetype
+  fontmgr-fontconfig:
+    lib_name: skia_fontmgr_fontconfig
+    cmake_package: SkiaFontmgrFontconfig
+    cmake_target: Skia::FontmgrFontconfig
+    pc_name: skia-fontmgr-fontconfig
+    description: Skia Linux Fontconfig direct SkFontMgr backend (sole Fontconfig dep)
+    sources:
+    - src/ports/SkFontMgr_fontconfig.cpp
+    - src/ports/SkFontMgr_FontConfigInterface.cpp
+    atom_deps:
+    - typeface-freetype
+    dep_binds:
+    - ext: fontconfig
+  fontmgr-fci:
+    lib_name: skia_fontmgr_fci
+    cmake_package: SkiaFontmgrFci
+    cmake_target: Skia::FontmgrFci
+    pc_name: skia-fontmgr-fci
+    description: Skia Linux FontConfigInterface IPC/direct bridge (sole Fontconfig dep)
+    sources:
+    - src/ports/SkFontConfigInterface.cpp
+    - src/ports/SkFontConfigInterface_direct.cpp
+    - src/ports/SkFontConfigInterface_direct_factory.cpp
+    dep_binds:
+    - ext: fontconfig
+  fontmgr-win:
+    lib_name: skia_fontmgr_win
+    cmake_package: SkiaFontmgrWin
+    cmake_target: Skia::FontmgrWin
+    pc_name: skia-fontmgr-win
+    description: Skia Windows DirectWrite and GDI native font manager and scaler context
+    sources:
+    - src/ports/SkFontHost_win.cpp
+    - src/ports/SkFontMgr_win_dw.cpp
+    - src/ports/SkScalerContext_win_dw.cpp
+    - src/ports/SkTypeface_win_dw.cpp
+  fontmgr-coretext:
+    lib_name: skia_fontmgr_coretext
+    cmake_package: SkiaFontmgrCoretext
+    cmake_target: Skia::FontmgrCoretext
+    pc_name: skia-fontmgr-coretext
+    description: Skia macOS/iOS CoreText native font manager and scaler context
+    sources:
+    - src/ports/SkFontMgr_mac_ct.cpp
+    - src/ports/SkScalerContext_mac_ct.cpp
+    - src/ports/SkTypeface_mac_ct.cpp
+  android-core:
+    lib_name: skia_android_core
+    cmake_package: SkiaAndroidCore
+    cmake_target: Skia::AndroidCore
+    pc_name: skia-android-core
+    description: Skia Android framework animated image and platform utilities
+    sources:
+    - src/android/SkAndroidFrameworkPerfettoStaticStorage.cpp
+    - src/android/SkAndroidFrameworkUtils.cpp
+    - src/android/SkAnimatedImage.cpp
+    - src/image/SkImage_AndroidFactories.cpp
+  xml:
+    lib_name: skia_xml
+    cmake_package: SkiaXml
+    cmake_target: Skia::Xml
+    pc_name: skia-xml
+    description: Skia XML DOM, SAX parser, and writer via Expat (sole Expat XML dep)
+    sources:
+    - src/xml/SkDOM.cpp
+    - src/xml/SkXMLParser.cpp
+    - src/xml/SkXMLWriter.cpp
+    dep_binds:
+    - ext: expat
+  svg-writer:
+    lib_name: skia_svg_writer
+    cmake_package: SkiaSvgWriter
+    cmake_target: Skia::SvgWriter
+    pc_name: skia-svg-writer
+    description: Skia SkSVGCanvas vector SVG document exporter
+    sources:
+    - src/svg/SkSVGCanvas.cpp
+    - src/svg/SkSVGDevice.cpp
+    atom_deps:
+    - xml
+  pdf-deflate:
+    lib_name: skia_pdf_deflate
+    cmake_package: SkiaPdfDeflate
+    cmake_target: Skia::PdfDeflate
+    pc_name: skia-pdf-deflate
+    description: Skia PDF FlateDecode stream compressor via zlib (sole zlib dep in Skia)
+    sources:
+    - src/pdf/SkDeflate.cpp
+    dep_binds:
+    - ext: zlib
+      defines:
+      - SK_SUPPORT_PDF
+  pdf-subset:
+    lib_name: skia_pdf_subset
+    cmake_package: SkiaPdfSubset
+    cmake_target: Skia::PdfSubset
+    pc_name: skia-pdf-subset
+    description: Skia PDF OpenType font subsetter (optional HarfBuzz subsetter; zero-dep fallback by default)
+    sources:
+    - src/pdf/SkPDFSubsetFont.cpp
+    extra_defines:
+    - SK_SUPPORT_PDF
+    dep_binds:
+    - ext: harfbuzz-subset
+      defines:
+      - SK_PDF_USE_HARFBUZZ_SUBSET
+  pdf-types:
+    lib_name: skia_pdf_types
+    cmake_package: SkiaPdfTypes
+    cmake_target: Skia::PdfTypes
+    pc_name: skia-pdf-types
+    description: Skia PDF object dictionary, stream serialization, metadata, resource dicts, and tagged PDF
+    sources:
+    - src/pdf/SkPDFTypes.cpp
+    - src/pdf/SkPDFUtils.cpp
+    - src/pdf/SkPDFMetadata.cpp
+    - src/pdf/SkPDFResourceDict.cpp
+    - src/pdf/SkPDFTag.cpp
+    atom_deps:
+    - pdf-deflate
+    extra_defines:
+    - SK_SUPPORT_PDF
+  pdf-fonts:
+    lib_name: skia_pdf_fonts
+    cmake_package: SkiaPdfFonts
+    cmake_target: Skia::PdfFonts
+    pc_name: skia-pdf-fonts
+    description: Skia PDF CID/Type1 font embedding, glyph widths, ToUnicode CMap, and clusterator
+    sources:
+    - src/pdf/SkPDFFont.cpp
+    - src/pdf/SkPDFType1Font.cpp
+    - src/pdf/SkPDFMakeCIDGlyphWidthsArray.cpp
+    - src/pdf/SkPDFMakeToUnicodeCmap.cpp
+    - src/pdf/SkClusterator.cpp
+    atom_deps:
+    - sfnt
+    - pdf-subset
+    - pdf-types
+    extra_defines:
+    - SK_SUPPORT_PDF
+  pdf-graphics:
+    lib_name: skia_pdf_graphics
+    cmake_package: SkiaPdfGraphics
+    cmake_target: Skia::PdfGraphics
+    pc_name: skia-pdf-graphics
+    description: Skia PDF bitmap XObject, shader, gradient, and ExtGState graphics-state emitters
+    sources:
+    - src/pdf/SkPDFBitmap.cpp
+    - src/pdf/SkPDFShader.cpp
+    - src/pdf/SkPDFGradientShader.cpp
+    - src/pdf/SkPDFGraphicState.cpp
+    - src/pdf/SkPDFGraphicStackState.cpp
+    atom_deps:
+    - skcms
+    - pdf-types
+    extra_defines:
+    - SK_SUPPORT_PDF
+  pdf-document:
+    lib_name: skia_pdf_document
+    cmake_package: SkiaPdfDocument
+    cmake_target: Skia::PdfDocument
+    pc_name: skia-pdf-document
+    description: Skia SkPDFDocument and SkPDFDevice multi-page PDF canvas backend
+    sources:
+    - src/pdf/SkPDFDocument.cpp
+    - src/pdf/SkPDFDevice.cpp
+    - src/pdf/SkPDFFormXObject.cpp
+    - src/pdf/SkKeyedImage.cpp
+    atom_deps:
+    - pdf-deflate
+    - pdf-subset
+    - pdf-types
+    - pdf-fonts
+    - pdf-graphics
+    extra_defines:
+    - SK_SUPPORT_PDF
+  xps:
+    lib_name: skia_xps
+    cmake_package: SkiaXps
+    cmake_target: Skia::Xps
+    pc_name: skia-xps
+    description: Skia Windows XPS vector document backend
+    sources:
+    - src/xps/SkXPSDevice.cpp
+    - src/xps/SkXPSDocument.cpp
+  jsonreader:
+    lib_name: skia_jsonreader
+    cmake_package: SkiaJsonreader
+    cmake_target: Skia::Jsonreader
+    pc_name: skia-jsonreader
+    description: Skia standalone arena-allocated zero-copy JSON DOM parser
+    sources:
+    - modules/jsonreader/SkJSONReader.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-utf
+    - base-malloc
+    - base-log
+    extra_public_inc_rel: modules/jsonreader
+  bentleyottmann-geom:
+    lib_name: skia_bentleyottmann_geom
+    cmake_package: SkiaBentleyottmannGeom
+    cmake_target: Skia::BentleyottmannGeom
+    pc_name: skia-bentleyottmann-geom
+    description: Skia exact 96-bit integer geometry primitives, segments, contours, and event queue
+    sources:
+    - modules/bentleyottmann/src/Int96.cpp
+    - modules/bentleyottmann/src/Point.cpp
+    - modules/bentleyottmann/src/Segment.cpp
+    - modules/bentleyottmann/src/Contour.cpp
+    - modules/bentleyottmann/src/EventQueue.cpp
+    atom_deps:
+    - base-log
+    extra_public_inc_rel: modules/bentleyottmann/include
+  bentleyottmann-solver:
+    lib_name: skia_bentleyottmann_solver
+    cmake_package: SkiaBentleyottmannSolver
+    cmake_target: Skia::BentleyottmannSolver
+    pc_name: skia-bentleyottmann-solver
+    description: Skia exact-arithmetic Bentley-Ottmann and Myers line-segment intersection solvers
+    sources:
+    - modules/bentleyottmann/src/SweepLine.cpp
+    - modules/bentleyottmann/src/BentleyOttmann1.cpp
+    - modules/bentleyottmann/src/BruteForceCrossings.cpp
+    - modules/bentleyottmann/src/Myers.cpp
+    atom_deps:
+    - bentleyottmann-geom
+    - base-log
+    extra_public_inc_rel: modules/bentleyottmann/include
+  skunicode-core:
+    lib_name: skia_skunicode_core
+    cmake_package: SkiaSkunicodeCore
+    cmake_target: Skia::SkunicodeCore
+    pc_name: skia-skunicode-core
+    description: Skia SkUnicode text segmentation abstraction and hardcoded fallback
+    sources:
+    - modules/skunicode/src/SkUnicode.cpp
+    - modules/skunicode/src/SkUnicode_hardcoded.cpp
+  skunicode-icu:
+    lib_name: skia_skunicode_icu
+    cmake_package: SkiaSkunicodeIcu
+    cmake_target: Skia::SkunicodeIcu
+    pc_name: skia-skunicode-icu
+    description: Skia SkUnicode BiDi, line-break, and script segmentation backend via ICU (sole ICU dep)
+    sources:
+    - modules/skunicode/src/SkUnicode_icu.cpp
+    - modules/skunicode/src/SkUnicode_icu_builtin.cpp
+    - modules/skunicode/src/SkUnicode_icu_bidi.cpp
+    - modules/skunicode/src/SkUnicode_bidi.cpp
+    - modules/skunicode/src/SkBidiFactory_icu_full.cpp
+    atom_deps:
+    - skunicode-core
+    dep_binds:
+    - ext: icu
+      defines:
+      - SK_UNICODE_ICU_IMPLEMENTATION
+  skshaper-core:
+    lib_name: skia_skshaper_core
+    cmake_package: SkiaSkshaperCore
+    cmake_target: Skia::SkshaperCore
+    pc_name: skia-skshaper-core
+    description: Skia SkShaper text shaping interface and primitive/SkUnicode shapers
+    sources:
+    - modules/skshaper/src/SkShaper.cpp
+    - modules/skshaper/src/SkShaper_factory.cpp
+    - modules/skshaper/src/SkShaper_primitive.cpp
+    - modules/skshaper/src/SkShaper_skunicode.cpp
+  skshaper-harfbuzz:
+    lib_name: skia_skshaper_harfbuzz
+    cmake_package: SkiaSkshaperHarfbuzz
+    cmake_target: Skia::SkshaperHarfbuzz
+    pc_name: skia-skshaper-harfbuzz
+    description: Skia SkShaper OpenType complex-script text shaper via HarfBuzz (sole HarfBuzz shaper dep)
+    sources:
+    - modules/skshaper/src/SkShaper_harfbuzz.cpp
+    atom_deps:
+    - skshaper-core
+    - skunicode-core
+    dep_binds:
+    - ext: harfbuzz
+      defines:
+      - SK_SHAPER_HARFBUZZ_AVAILABLE
+  skshaper-coretext:
+    lib_name: skia_skshaper_coretext
+    cmake_package: SkiaSkshaperCoretext
+    cmake_target: Skia::SkshaperCoretext
+    pc_name: skia-skshaper-coretext
+    description: Skia SkShaper macOS CoreText native text shaper
+    sources:
+    - modules/skshaper/src/SkShaper_coretext.cpp
+    atom_deps:
+    - skshaper-core
+    extra_defines:
+    - SK_SHAPER_CORETEXT_AVAILABLE

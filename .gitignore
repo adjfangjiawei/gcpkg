@@ -24,3 +24,4 @@ __pycache__/
 
 # Quarantined legacy ports/sys-ports (reference only; strictly excluded from git & tests)
 /_trash/
+.gemini

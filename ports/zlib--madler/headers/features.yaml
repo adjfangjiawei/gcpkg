@@ -4,11 +4,12 @@ version: "1.3.1"
 version_range: "1.2.11..2.99.99"
 license: "Zlib"
 homepage: "https://zlib.net"
-description: "L0 public headers for ports/zlib--madler"
+description: "L0 canonical public headers for ports/zlib--madler (zlib.h + configured zconf.h)"
 abi_surface: c
 compat_ring: 1
 exports_link_artifacts: false
 default_mode: source
+no_example_reason: "L0 pure-platform header layer with zero compiled symbols; consumed by all ports/zlib--madler/* atoms."
 modes:
   source:
     scope: store
@@ -17,7 +18,7 @@ modes:
       url: "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz"
       sha256: "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
       strip: 1
-      extract_paths: ["zlib.h", "zconf.h", "LICENSE"]
+      extract_paths: ["zlib.h", "zconf.h.cmakein", "LICENSE"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/recipe"

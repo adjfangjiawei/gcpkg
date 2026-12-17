@@ -19,16 +19,32 @@ deps:
   headers: "ports/zlib--madler/headers"
   primary_lib: "ports/zlib--madler/libz"
 include_subdirs: ["."]
+defines:
+  linux: ["Z_HAVE_UNISTD_H=1", "Z_HAVE_STDARG_H=1", "_LARGEFILE64_SOURCE=1"]
+  macos: ["Z_HAVE_UNISTD_H=1", "Z_HAVE_STDARG_H=1"]
+  freebsd: ["Z_HAVE_UNISTD_H=1", "Z_HAVE_STDARG_H=1"]
+  android: ["Z_HAVE_UNISTD_H=1", "Z_HAVE_STDARG_H=1", "_LARGEFILE64_SOURCE=1"]
+  windows: ["Z_HAVE_STDARG_H=1", "_CRT_SECURE_NO_DEPRECATE", "_CRT_NONSTDC_NO_DEPRECATE"]
 headers:
   files:
     - "zlib.h"
-    - "zconf.h"
+  config_h:
+    filename: "zconf.h"
+    template: "zconf.h.cmakein"
+    macros:
+      base:
+        Z_PREFIX: false
+      posix:
+        Z_HAVE_UNISTD_H: true
+      os:
+        windows:
+          Z_HAVE_UNISTD_H: false
   license_src: "LICENSE"
   license_dst: "share/licenses/zlib/LICENSE"
   cmake_package: "ZLIBHeaders"
   cmake_target: "ZLIB::headers"
   pc_name: "zlib-headers"
-  pc_description: "Canonical public headers for zlib (zlib.h, zconf.h)"
+  pc_description: "Canonical public headers for zlib (zlib.h + configured zconf.h)"
   formal_stub: "/* formal ports/zlib--madler 1.3.1 header */\n"
 abi_defaults:
   default_os: "linux"
@@ -66,7 +82,7 @@ atoms:
     cmake_package: "zlibAdler32"
     cmake_target: "ZLIB::adler32"
     pc_name: "zlib-adler32"
-    pc_description: "Atomic zlib Adler-32 checksum algorithm"
+    pc_description: "zlib RFC 1950 Adler-32 rolling checksum calculator"
     sources: ["adler32.c"]
     atom_deps: []
   crc32:
@@ -74,7 +90,7 @@ atoms:
     cmake_package: "zlibCrc32"
     cmake_target: "ZLIB::crc32"
     pc_name: "zlib-crc32"
-    pc_description: "Atomic zlib CRC-32 checksum algorithm"
+    pc_description: "zlib IEEE 802.3 braided CRC-32 polynomial checksum calculator"
     sources: ["crc32.c"]
     atom_deps: []
   zutil:
@@ -82,41 +98,125 @@ atoms:
     cmake_package: "zlibZutil"
     cmake_target: "ZLIB::zutil"
     pc_name: "zlib-zutil"
-    pc_description: "Atomic zlib memory and error utilities"
+    pc_description: "zlib internal runtime allocator hooks with version diagnostic metadata"
     sources: ["zutil.c"]
+    atom_deps: []
+  trees:
+    lib_name: "z_trees"
+    cmake_package: "zlibTrees"
+    cmake_target: "ZLIB::trees"
+    pc_name: "zlib-trees"
+    pc_description: "zlib RFC 1951 DEFLATE Huffman tree builder with bit-stream block emitter"
+    sources: ["trees.c"]
     atom_deps: []
   deflate:
     lib_name: "z_deflate"
     cmake_package: "zlibDeflate"
     cmake_target: "ZLIB::deflate"
     pc_name: "zlib-deflate"
-    pc_description: "Atomic zlib DEFLATE compressor (deflate, trees, compress)"
-    sources: ["deflate.c", "trees.c", "compress.c"]
+    pc_description: "zlib RFC 1951 LZ77 sliding-window DEFLATE streaming compression engine"
+    sources: ["deflate.c"]
     atom_deps:
       - { id: "ports/zlib--madler/adler32", lib: "z_adler32", cmake_package: "zlibAdler32", cmake_target: "ZLIB::adler32", pc_name: "zlib-adler32" }
       - { id: "ports/zlib--madler/crc32", lib: "z_crc32", cmake_package: "zlibCrc32", cmake_target: "ZLIB::crc32", pc_name: "zlib-crc32" }
       - { id: "ports/zlib--madler/zutil", lib: "z_zutil", cmake_package: "zlibZutil", cmake_target: "ZLIB::zutil", pc_name: "zlib-zutil" }
+      - { id: "ports/zlib--madler/trees", lib: "z_trees", cmake_package: "zlibTrees", cmake_target: "ZLIB::trees", pc_name: "zlib-trees" }
+  compress:
+    lib_name: "z_compress"
+    cmake_package: "zlibCompress"
+    cmake_target: "ZLIB::compress"
+    pc_name: "zlib-compress"
+    pc_description: "zlib single-call in-memory buffer compression wrapper"
+    sources: ["compress.c"]
+    atom_deps:
+      - { id: "ports/zlib--madler/deflate", lib: "z_deflate", cmake_package: "zlibDeflate", cmake_target: "ZLIB::deflate", pc_name: "zlib-deflate" }
+  inftrees:
+    lib_name: "z_inftrees"
+    cmake_package: "zlibInftrees"
+    cmake_target: "ZLIB::inftrees"
+    pc_name: "zlib-inftrees"
+    pc_description: "zlib RFC 1951 canonical Huffman decoding table builder"
+    sources: ["inftrees.c"]
+    atom_deps: []
+  inffast:
+    lib_name: "z_inffast"
+    cmake_package: "zlibInffast"
+    cmake_target: "ZLIB::inffast"
+    pc_name: "zlib-inffast"
+    pc_description: "zlib fast inner-loop literal-distance INFLATE codeword decoder"
+    sources: ["inffast.c"]
+    atom_deps: []
   inflate:
     lib_name: "z_inflate"
     cmake_package: "zlibInflate"
     cmake_target: "ZLIB::inflate"
     pc_name: "zlib-inflate"
-    pc_description: "Atomic zlib INFLATE decompressor (inflate, inftrees, inffast, infback, uncompr)"
-    sources: ["inflate.c", "inftrees.c", "inffast.c", "infback.c", "uncompr.c"]
+    pc_description: "zlib RFC 1951 streaming DEFLATE decompression state machine"
+    sources: ["inflate.c"]
     atom_deps:
       - { id: "ports/zlib--madler/adler32", lib: "z_adler32", cmake_package: "zlibAdler32", cmake_target: "ZLIB::adler32", pc_name: "zlib-adler32" }
       - { id: "ports/zlib--madler/crc32", lib: "z_crc32", cmake_package: "zlibCrc32", cmake_target: "ZLIB::crc32", pc_name: "zlib-crc32" }
       - { id: "ports/zlib--madler/zutil", lib: "z_zutil", cmake_package: "zlibZutil", cmake_target: "ZLIB::zutil", pc_name: "zlib-zutil" }
-  gzio:
-    lib_name: "z_gzio"
-    cmake_package: "zlibGzio"
-    cmake_target: "ZLIB::gzio"
-    pc_name: "zlib-gzio"
-    pc_description: "Atomic zlib gzip file I/O streams (gzlib, gzread, gzwrite, gzclose)"
-    sources: ["gzlib.c", "gzread.c", "gzwrite.c", "gzclose.c"]
+      - { id: "ports/zlib--madler/inftrees", lib: "z_inftrees", cmake_package: "zlibInftrees", cmake_target: "ZLIB::inftrees", pc_name: "zlib-inftrees" }
+      - { id: "ports/zlib--madler/inffast", lib: "z_inffast", cmake_package: "zlibInffast", cmake_target: "ZLIB::inffast", pc_name: "zlib-inffast" }
+  infback:
+    lib_name: "z_infback"
+    cmake_package: "zlibInfback"
+    cmake_target: "ZLIB::infback"
+    pc_name: "zlib-infback"
+    pc_description: "zlib callback-driven raw DEFLATE block decompression engine"
+    sources: ["infback.c"]
     atom_deps:
-      - { id: "ports/zlib--madler/deflate", lib: "z_deflate", cmake_package: "zlibDeflate", cmake_target: "ZLIB::deflate", pc_name: "zlib-deflate" }
+      - { id: "ports/zlib--madler/zutil", lib: "z_zutil", cmake_package: "zlibZutil", cmake_target: "ZLIB::zutil", pc_name: "zlib-zutil" }
+      - { id: "ports/zlib--madler/inftrees", lib: "z_inftrees", cmake_package: "zlibInftrees", cmake_target: "ZLIB::inftrees", pc_name: "zlib-inftrees" }
+      - { id: "ports/zlib--madler/inffast", lib: "z_inffast", cmake_package: "zlibInffast", cmake_target: "ZLIB::inffast", pc_name: "zlib-inffast" }
+  uncompr:
+    lib_name: "z_uncompr"
+    cmake_package: "zlibUncompr"
+    cmake_target: "ZLIB::uncompr"
+    pc_name: "zlib-uncompr"
+    pc_description: "zlib single-call in-memory buffer decompression wrapper"
+    sources: ["uncompr.c"]
+    atom_deps:
       - { id: "ports/zlib--madler/inflate", lib: "z_inflate", cmake_package: "zlibInflate", cmake_target: "ZLIB::inflate", pc_name: "zlib-inflate" }
+  gzlib:
+    lib_name: "z_gzlib"
+    cmake_package: "zlibGzlib"
+    cmake_target: "ZLIB::gzlib"
+    pc_name: "zlib-gzlib"
+    pc_description: "zlib gzFile descriptor lifecycle manager with 64-bit seek state"
+    sources: ["gzlib.c"]
+    atom_deps: []
+  gzread:
+    lib_name: "z_gzread"
+    cmake_package: "zlibGzread"
+    cmake_target: "ZLIB::gzread"
+    pc_name: "zlib-gzread"
+    pc_description: "zlib streaming gzip file reader"
+    sources: ["gzread.c"]
+    atom_deps:
+      - { id: "ports/zlib--madler/gzlib", lib: "z_gzlib", cmake_package: "zlibGzlib", cmake_target: "ZLIB::gzlib", pc_name: "zlib-gzlib" }
+      - { id: "ports/zlib--madler/inflate", lib: "z_inflate", cmake_package: "zlibInflate", cmake_target: "ZLIB::inflate", pc_name: "zlib-inflate" }
+  gzwrite:
+    lib_name: "z_gzwrite"
+    cmake_package: "zlibGzwrite"
+    cmake_target: "ZLIB::gzwrite"
+    pc_name: "zlib-gzwrite"
+    pc_description: "zlib streaming gzip file writer"
+    sources: ["gzwrite.c"]
+    atom_deps:
+      - { id: "ports/zlib--madler/gzlib", lib: "z_gzlib", cmake_package: "zlibGzlib", cmake_target: "ZLIB::gzlib", pc_name: "zlib-gzlib" }
+      - { id: "ports/zlib--madler/deflate", lib: "z_deflate", cmake_package: "zlibDeflate", cmake_target: "ZLIB::deflate", pc_name: "zlib-deflate" }
+  gzclose:
+    lib_name: "z_gzclose"
+    cmake_package: "zlibGzclose"
+    cmake_target: "ZLIB::gzclose"
+    pc_name: "zlib-gzclose"
+    pc_description: "zlib unified gzFile stream close dispatcher"
+    sources: ["gzclose.c"]
+    atom_deps:
+      - { id: "ports/zlib--madler/gzread", lib: "z_gzread", cmake_package: "zlibGzread", cmake_target: "ZLIB::gzread", pc_name: "zlib-gzread" }
+      - { id: "ports/zlib--madler/gzwrite", lib: "z_gzwrite", cmake_package: "zlibGzwrite", cmake_target: "ZLIB::gzwrite", pc_name: "zlib-gzwrite" }
 libz:
   lib_name: "z"
   cmake_package: "ZLIB"
@@ -127,9 +227,18 @@ libz:
     - { id: "ports/zlib--madler/adler32", lib: "z_adler32" }
     - { id: "ports/zlib--madler/crc32", lib: "z_crc32" }
     - { id: "ports/zlib--madler/zutil", lib: "z_zutil" }
+    - { id: "ports/zlib--madler/trees", lib: "z_trees" }
     - { id: "ports/zlib--madler/deflate", lib: "z_deflate" }
+    - { id: "ports/zlib--madler/compress", lib: "z_compress" }
+    - { id: "ports/zlib--madler/inftrees", lib: "z_inftrees" }
+    - { id: "ports/zlib--madler/inffast", lib: "z_inffast" }
     - { id: "ports/zlib--madler/inflate", lib: "z_inflate" }
-    - { id: "ports/zlib--madler/gzio", lib: "z_gzio" }
+    - { id: "ports/zlib--madler/infback", lib: "z_infback" }
+    - { id: "ports/zlib--madler/uncompr", lib: "z_uncompr" }
+    - { id: "ports/zlib--madler/gzlib", lib: "z_gzlib" }
+    - { id: "ports/zlib--madler/gzread", lib: "z_gzread" }
+    - { id: "ports/zlib--madler/gzwrite", lib: "z_gzwrite" }
+    - { id: "ports/zlib--madler/gzclose", lib: "z_gzclose" }
 umbrella:
   cmake_package: "ZLIB"
   cmake_config_file: "ZLIBConfig.cmake"
@@ -139,7 +248,16 @@ umbrella:
     - { id: "ports/zlib--madler/adler32", pkg: "zlibAdler32" }
     - { id: "ports/zlib--madler/crc32", pkg: "zlibCrc32" }
     - { id: "ports/zlib--madler/zutil", pkg: "zlibZutil" }
+    - { id: "ports/zlib--madler/trees", pkg: "zlibTrees" }
     - { id: "ports/zlib--madler/deflate", pkg: "zlibDeflate" }
+    - { id: "ports/zlib--madler/compress", pkg: "zlibCompress" }
+    - { id: "ports/zlib--madler/inftrees", pkg: "zlibInftrees" }
+    - { id: "ports/zlib--madler/inffast", pkg: "zlibInffast" }
     - { id: "ports/zlib--madler/inflate", pkg: "zlibInflate" }
-    - { id: "ports/zlib--madler/gzio", pkg: "zlibGzio" }
+    - { id: "ports/zlib--madler/infback", pkg: "zlibInfback" }
+    - { id: "ports/zlib--madler/uncompr", pkg: "zlibUncompr" }
+    - { id: "ports/zlib--madler/gzlib", pkg: "zlibGzlib" }
+    - { id: "ports/zlib--madler/gzread", pkg: "zlibGzread" }
+    - { id: "ports/zlib--madler/gzwrite", pkg: "zlibGzwrite" }
+    - { id: "ports/zlib--madler/gzclose", pkg: "zlibGzclose" }
     - { id: "ports/zlib--madler/libz", pkg: "ZLIB" }

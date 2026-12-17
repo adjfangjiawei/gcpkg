@@ -1,0 +1,32 @@
+schema: 2
+port: ports/skia--google/pdf-types
+version: 148.0.0
+version_range: 130.0.0..160.99.99
+license: BSD-3-Clause
+homepage: https://skia.org
+description: Skia PDF object dictionary, stream serialization, metadata, resource dicts, and tagged PDF
+abi_surface: cpp
+compat_ring: 1
+default_mode: source
+no_example_reason: Skia single-concept atomic unit (pdf-types); examples are paused (P3) per docs/ROADMAP.md.
+modes:
+  source:
+    source:
+      url: https://github.com/google/skia/archive/13ffba253fc7854fd3b34f67c82dfb2418dc2944.tar.gz
+      sha256: 70f9e41774095aaa35f3bf774d90f289a61a8ca0e25f3ecdbe9dac8e34a61665
+      strip: 1
+      extract_paths:
+      - '*/src/pdf/SkPDFTypes.cpp'
+      - '*/src/pdf/SkPDFUtils.cpp'
+      - '*/src/pdf/SkPDFMetadata.cpp'
+      - '*/src/pdf/SkPDFResourceDict.cpp'
+      - '*/src/pdf/SkPDFTag.cpp'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/toolchain/c-toolchain
+    - plugins/recipe
+    consume_dependencies:
+    - ports/skia--google/config
+    - ports/skia--google/pdf-deflate
+    runtime_dependencies: []
+features: {}

@@ -4,7 +4,7 @@ version: "1.3.1"
 version_range: "1.2.11..2.99.99"
 license: "Zlib"
 homepage: "https://zlib.net"
-description: "Standard zlib compression library (thin-assembled, ZERO C recompilation)"
+description: "Thin-assembled standard libz compression library from pre-built zlib atoms (zero C recompilation)"
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -87,11 +87,29 @@ modes:
         profile: target
       - port: "ports/zlib--madler/zutil[static]"
         profile: target
+      - port: "ports/zlib--madler/trees[static]"
+        profile: target
       - port: "ports/zlib--madler/deflate[static]"
+        profile: target
+      - port: "ports/zlib--madler/compress[static]"
+        profile: target
+      - port: "ports/zlib--madler/inftrees[static]"
+        profile: target
+      - port: "ports/zlib--madler/inffast[static]"
         profile: target
       - port: "ports/zlib--madler/inflate[static]"
         profile: target
-      - port: "ports/zlib--madler/gzio[static]"
+      - port: "ports/zlib--madler/infback[static]"
+        profile: target
+      - port: "ports/zlib--madler/uncompr[static]"
+        profile: target
+      - port: "ports/zlib--madler/gzlib[static]"
+        profile: target
+      - port: "ports/zlib--madler/gzread[static]"
+        profile: target
+      - port: "ports/zlib--madler/gzwrite[static]"
+        profile: target
+      - port: "ports/zlib--madler/gzclose[static]"
         profile: target
     consume_dependencies: ["ports/zlib--madler/headers"]
     runtime_dependencies: []
