@@ -23,7 +23,7 @@ modes:
     probe:
       env: ["GCC_HOME"]
       binaries: ["gcc", "g++"]
-      optional_binaries: ["ld.bfd", "ld", "ar", "ranlib", "nm", "strip", "objcopy", "objdump", "readelf"]
+      optional_binaries: ["as", "ld.bfd", "ld", "ar", "ranlib", "nm", "strip", "objcopy", "objdump", "readelf"]
       version_cmd: ["gcc", "--version"]
       version_pattern: "gcc[^%d]*(%d+%.%d+%.%d+)"
   source:

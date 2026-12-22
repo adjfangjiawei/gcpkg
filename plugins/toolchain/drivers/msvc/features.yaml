@@ -22,5 +22,5 @@ plugin:
 build_dependencies: []
 runtime_dependencies:
   - "@profile"
-  - "ports/msvc--microsoft"
-  - "ports/winsdk--microsoft"
+  - { id: "ports/msvc--microsoft", visibility: public }
+  - { id: "ports/winsdk--microsoft", visibility: public }

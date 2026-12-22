@@ -16,7 +16,7 @@ plugin:
 build_dependencies: []
 runtime_dependencies:
   - { id: "@profile", visibility: public }
-  - "@c-driver"
+  - { id: "@c-driver", visibility: public }
   - "plugins/toolchain/compdb"
 features:
   pkgconfig:

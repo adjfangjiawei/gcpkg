@@ -19,4 +19,4 @@ plugin:
 build_dependencies: []
 runtime_dependencies:
   - "@profile"
-  - "ports/gcc--gnu"
+  - { id: "ports/gcc--gnu", visibility: public }

@@ -86,7 +86,7 @@ artifacts:
       - "ports/gcc--gnu/libtsan"
       - "ports/gcc--gnu/liblsan"
       - "ports/gcc--gnu/libhwasan"
-  external_binaries: ["gcc", "g++", "cpp", "ld.bfd", "ld", "ar", "ranlib", "nm", "strip", "objcopy", "objdump", "readelf"]
+  external_binaries: ["gcc", "g++", "cpp", "as", "ld.bfd", "ld", "ar", "ranlib", "nm", "strip", "objcopy", "objdump", "readelf"]
   external_runtime_files: ["lib/libstdc++.so.6", "lib/libgcc_s.so.1"]
 components:
   "config": { kind: "lib", subdir: "include", extract_paths: ["include"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: [], virtual_files: ["include/auto-host.h", "include/bconfig.h"] }
