@@ -1,0 +1,14 @@
+# §7.0.4 split of CPP/7zip/Crypto/7zAes.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Crypto/7zAes.cpp"
+rules:
+  - desc: "crypto-7z-kdf begins"
+    find: "bool CKeyInfo::IsEqualTo(const CKeyInfo &a) const"
+    replace: "#if defined(Z7_ATOM_CRYPTO_7Z_KDF)\nbool CKeyInfo::IsEqualTo(const CKeyInfo &a) const"
+  - desc: "crypto-7z-kdf ends; crypto-7z-aes-coder begins"
+    find: "static CKeyInfoCache g_GlobalKeyCache(32);"
+    replace: "#endif  // Z7_ATOM_CRYPTO_7Z_KDF\n#if defined(Z7_ATOM_CRYPTO_7Z_AES_CODER)\nstatic CKeyInfoCache g_GlobalKeyCache(32);"
+  - desc: "crypto-7z-aes-coder ends; shared code"
+    find: "}}"
+    replace: "#endif  // Z7_ATOM_CRYPTO_7Z_AES_CODER\n}}"

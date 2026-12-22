@@ -1,0 +1,7 @@
+# Change to CPP/Windows/DLL.cpp (7-Zip 26.06)
+schema: 1
+source_file: "CPP/Windows/DLL.cpp"
+rules:
+  - desc: "win-dll defines g_hInstance, which upstream leaves to the program"
+    find: "extern HINSTANCE g_hInstance;\n"
+    replace: "extern HINSTANCE g_hInstance;\nHINSTANCE g_hInstance = NULL;\n"

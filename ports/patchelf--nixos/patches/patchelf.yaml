@@ -1,0 +1,216 @@
+# §7.0.4 split of src/patchelf.cc (patchelf 0.18.0) by function.
+# Every atom compiles the same patched copy; its PATCHELF_ATOM_<NAME> define selects the member functions it owns.
+schema: 1
+source_file: "src/patchelf.cc"
+rules:
+  - desc: "option variables are shared by several atoms: patchelf.h declares them"
+    find: "static bool debugMode = false;\n\nstatic bool forceRPath = false;\n"
+    replace: "using patchelf::debugMode;\nusing patchelf::forceRPath;\nusing patchelf::forcedPageSize;\nusing patchelf::noSort;\nusing patchelf::readFile;\nusing patchelf::writeFile;\n"
+  - desc: "elf-file defines the shared option variables"
+    find: "static int forcedPageSize = DEFAULT_PAGESIZE;\n#else\nstatic int forcedPageSize = -1;\n#endif\n"
+    replace: "int patchelf::forcedPageSize = DEFAULT_PAGESIZE;\n#else\nint patchelf::forcedPageSize = -1;\n#endif\nbool patchelf::debugMode = false;\nbool patchelf::forceRPath = false;\nbool patchelf::noSort = false;\n"
+  - desc: "readFile() is called by sibling atoms"
+    find: "static FileContents readFile(const std::string & fileName,\n    size_t cutOff = std::numeric_limits<size_t>::max())\n"
+    replace: "FileContents patchelf::readFile(const std::string & fileName,\n    size_t cutOff)\n"
+  - desc: "writeFile() is called by the command-line tool"
+    find: "static void writeFile("
+    replace: "void patchelf::writeFile("
+  - desc: "the --no-sort option moves to the shared ones"
+    find: "static bool noSort = false;\n"
+    replace: ""
+  - desc: "cli begins"
+    find: "static std::vector<std::string> fileNames;"
+    replace: |-
+      #if defined(PATCHELF_ATOM_CLI)
+      static std::vector<std::string> fileNames;
+  - desc: "cli ends; elf-file begins"
+    find: "#ifdef DEFAULT_PAGESIZE"
+    replace: |-
+      #endif  // PATCHELF_ATOM_CLI
+      #if defined(PATCHELF_ATOM_ELF_FILE)
+      #ifdef DEFAULT_PAGESIZE
+  - desc: "elf-file ends; shared code"
+    find: "#ifndef EM_LOONGARCH"
+    replace: |-
+      #endif  // PATCHELF_ATOM_ELF_FILE
+      #ifndef EM_LOONGARCH
+  - desc: "elf-file begins"
+    find: "FileContents patchelf::readFile(const std::string & fileName,"
+    replace: |-
+      #if defined(PATCHELF_ATOM_ELF_FILE)
+      FileContents patchelf::readFile(const std::string & fileName,
+  - desc: "elf-file ends; shared code"
+    find: "struct ElfType"
+    replace: |-
+      #endif  // PATCHELF_ATOM_ELF_FILE
+      struct ElfType
+  - desc: "elf-file begins"
+    find: |-
+      template<ElfFileParams>
+      ElfFile<ElfFileParamNames>::ElfFile(FileContents fContents)
+    replace: |-
+      #if defined(PATCHELF_ATOM_ELF_FILE)
+      template<ElfFileParams>
+      ElfFile<ElfFileParamNames>::ElfFile(FileContents fContents)
+  - desc: "elf-file ends; shared code"
+    find: "static uint64_t roundUp(uint64_t n, uint64_t m)"
+    replace: |-
+      #endif  // PATCHELF_ATOM_ELF_FILE
+      static uint64_t roundUp(uint64_t n, uint64_t m)
+  - desc: "elf-layout begins"
+    find: |-
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::shiftFile(unsigned int extraPages, size_t startOffset, size_t extraBytes)
+    replace: |-
+      #if defined(PATCHELF_ATOM_ELF_LAYOUT)
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::shiftFile(unsigned int extraPages, size_t startOffset, size_t extraBytes)
+  - desc: "elf-layout ends; elf-file begins"
+    find: |-
+      template<ElfFileParams>
+      std::string ElfFile<ElfFileParamNames>::getSectionName(const Elf_Shdr & shdr) const
+    replace: |-
+      #endif  // PATCHELF_ATOM_ELF_LAYOUT
+      #if defined(PATCHELF_ATOM_ELF_FILE)
+      template<ElfFileParams>
+      std::string ElfFile<ElfFileParamNames>::getSectionName(const Elf_Shdr & shdr) const
+  - desc: "elf-file ends; shared code"
+    find: |-
+      template<ElfFileParams>
+      template<class T>
+      span<T> ElfFile<ElfFileParamNames>::getSectionSpan(const Elf_Shdr & shdr) const
+    replace: |-
+      #endif  // PATCHELF_ATOM_ELF_FILE
+      template<ElfFileParams>
+      template<class T>
+      span<T> ElfFile<ElfFileParamNames>::getSectionSpan(const Elf_Shdr & shdr) const
+  - desc: "elf-file begins"
+    find: |-
+      template<ElfFileParams>
+      unsigned int ElfFile<ElfFileParamNames>::getSectionIndex(const SectionName & sectionName) const
+    replace: |-
+      #if defined(PATCHELF_ATOM_ELF_FILE)
+      template<ElfFileParams>
+      unsigned int ElfFile<ElfFileParamNames>::getSectionIndex(const SectionName & sectionName) const
+  - desc: "elf-file ends; elf-layout begins"
+    find: |-
+      template<ElfFileParams>
+      bool ElfFile<ElfFileParamNames>::haveReplacedSection(const SectionName & sectionName) const
+    replace: |-
+      #endif  // PATCHELF_ATOM_ELF_FILE
+      #if defined(PATCHELF_ATOM_ELF_LAYOUT)
+      template<ElfFileParams>
+      bool ElfFile<ElfFileParamNames>::haveReplacedSection(const SectionName & sectionName) const
+  - desc: "elf-layout ends; shared code"
+    find: "static void setSubstr(std::string & s, unsigned int pos, const std::string & t)"
+    replace: |-
+      #endif  // PATCHELF_ATOM_ELF_LAYOUT
+      static void setSubstr(std::string & s, unsigned int pos, const std::string & t)
+  - desc: "interpreter begins"
+    find: |-
+      template<ElfFileParams>
+      std::string ElfFile<ElfFileParamNames>::getInterpreter() const
+    replace: |-
+      #if defined(PATCHELF_ATOM_INTERPRETER)
+      template<ElfFileParams>
+      std::string ElfFile<ElfFileParamNames>::getInterpreter() const
+  - desc: "interpreter ends; os-abi begins"
+    find: |-
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::modifyOsAbi(osAbiMode op, const std::string & newOsAbi)
+    replace: |-
+      #endif  // PATCHELF_ATOM_INTERPRETER
+      #if defined(PATCHELF_ATOM_OS_ABI)
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::modifyOsAbi(osAbiMode op, const std::string & newOsAbi)
+  - desc: "os-abi ends; soname begins"
+    find: |-
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::modifySoname(sonameMode op, const std::string & newSoname)
+    replace: |-
+      #endif  // PATCHELF_ATOM_OS_ABI
+      #if defined(PATCHELF_ATOM_SONAME)
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::modifySoname(sonameMode op, const std::string & newSoname)
+  - desc: "soname ends; interpreter begins"
+    find: |-
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::setInterpreter(const std::string & newInterpreter)
+    replace: |-
+      #endif  // PATCHELF_ATOM_SONAME
+      #if defined(PATCHELF_ATOM_INTERPRETER)
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::setInterpreter(const std::string & newInterpreter)
+  - desc: "interpreter ends; rpath begins"
+    find: "static void appendRPath(std::string & rpath, const std::string & path)"
+    replace: |-
+      #endif  // PATCHELF_ATOM_INTERPRETER
+      #if defined(PATCHELF_ATOM_RPATH)
+      static void appendRPath(std::string & rpath, const std::string & path)
+  - desc: "rpath ends; needed begins"
+    find: |-
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::removeNeeded(const std::set<std::string> & libs)
+    replace: |-
+      #endif  // PATCHELF_ATOM_RPATH
+      #if defined(PATCHELF_ATOM_NEEDED)
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::removeNeeded(const std::set<std::string> & libs)
+  - desc: "needed ends; no-default-lib begins"
+    find: |-
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::noDefaultLib()
+    replace: |-
+      #endif  // PATCHELF_ATOM_NEEDED
+      #if defined(PATCHELF_ATOM_NO_DEFAULT_LIB)
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::noDefaultLib()
+  - desc: "no-default-lib ends; debug-tag begins"
+    find: |-
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::addDebugTag()
+    replace: |-
+      #endif  // PATCHELF_ATOM_NO_DEFAULT_LIB
+      #if defined(PATCHELF_ATOM_DEBUG_TAG)
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::addDebugTag()
+  - desc: "debug-tag ends; symbol-rename begins"
+    find: "static uint32_t gnuHash(std::string_view name) {"
+    replace: |-
+      #endif  // PATCHELF_ATOM_DEBUG_TAG
+      #if defined(PATCHELF_ATOM_SYMBOL_RENAME)
+      static uint32_t gnuHash(std::string_view name) {
+  - desc: "symbol-rename ends; symbol-versions begins"
+    find: |-
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::clearSymbolVersions(const std::set<std::string> & syms)
+    replace: |-
+      #endif  // PATCHELF_ATOM_SYMBOL_RENAME
+      #if defined(PATCHELF_ATOM_SYMBOL_VERSIONS)
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::clearSymbolVersions(const std::set<std::string> & syms)
+  - desc: "symbol-versions ends; execstack begins"
+    find: |-
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::modifyExecstack(ExecstackMode op)
+    replace: |-
+      #endif  // PATCHELF_ATOM_SYMBOL_VERSIONS
+      #if defined(PATCHELF_ATOM_EXECSTACK)
+      template<ElfFileParams>
+      void ElfFile<ElfFileParamNames>::modifyExecstack(ExecstackMode op)
+  - desc: "execstack ends; shared code"
+    find: |-
+      template<ElfFileParams>
+      template<class StrIdxCallback>
+    replace: |-
+      #endif  // PATCHELF_ATOM_EXECSTACK
+      template<ElfFileParams>
+      template<class StrIdxCallback>
+  - desc: "cli begins"
+    find: "static bool printInterpreter = false;"
+    replace: |-
+      #if defined(PATCHELF_ATOM_CLI)
+      static bool printInterpreter = false;
+  - desc: "cli ends; explicit instantiation in the library atoms"
+    find: "        return 1;\n    }\n}"
+    replace: "        return 1;\n    }\n}\n#else\n// Only the members this atom defines are instantiated.\ntemplate class ElfFile<Elf32_Ehdr, Elf32_Phdr, Elf32_Shdr, Elf32_Addr, Elf32_Off, Elf32_Dyn, Elf32_Sym, Elf32_Versym, Elf32_Verdef, Elf32_Verdaux, Elf32_Verneed, Elf32_Vernaux, Elf32_Rel, Elf32_Rela, 32>;\ntemplate class ElfFile<Elf64_Ehdr, Elf64_Phdr, Elf64_Shdr, Elf64_Addr, Elf64_Off, Elf64_Dyn, Elf64_Sym, Elf64_Versym, Elf64_Verdef, Elf64_Verdaux, Elf64_Verneed, Elf64_Vernaux, Elf64_Rel, Elf64_Rela, 64>;\n#endif  // PATCHELF_ATOM_CLI"

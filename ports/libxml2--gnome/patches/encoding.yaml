@@ -1,0 +1,145 @@
+# §7.0.4 split of encoding.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "encoding.c"
+rules:
+  - desc: "encoding begins at XML_HANDLER_STATIC"
+    find: "#define XML_HANDLER_STATIC (1 << 0)"
+    replace: |-
+      #if defined(XML_ATOM_ENCODING)
+      #define XML_HANDLER_STATIC (1 << 0)
+  - desc: "encoding ends; globals begins at xmlLittleEndian"
+    find: "static int xmlLittleEndian = 1;"
+    replace: |-
+      #endif /* XML_ATOM_ENCODING */
+      #if defined(XML_ATOM_GLOBALS)
+      static int xmlLittleEndian = 1;
+  - desc: "globals ends; encoding begins at xmlEncTableEntry"
+    find: |-
+      typedef struct {
+          const char *name;
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_ENCODING)
+      typedef struct {
+          const char *name;
+  - desc: "encoding ends"
+    find: |-
+      #if !defined(LIBXML_ICONV_ENABLED) && !defined(LIBXML_ICU_ENABLED) && \
+          defined(LIBXML_ISO8859X_ENABLED)
+
+      #include "iso8859x.inc"
+    replace: |-
+      #endif /* XML_ATOM_ENCODING */
+      #if !defined(LIBXML_ICONV_ENABLED) && !defined(LIBXML_ICU_ENABLED) && \
+          defined(LIBXML_ISO8859X_ENABLED)
+
+      #include "iso8859x.inc"
+  - desc: "encoding begins at ISO8859xToUTF8"
+    find: |-
+      static xmlCharEncError
+      ISO8859xToUTF8(void *vctxt, unsigned char* out, int *outlen,
+    replace: |-
+      #if defined(XML_ATOM_ENCODING)
+      static xmlCharEncError
+      ISO8859xToUTF8(void *vctxt, unsigned char* out, int *outlen,
+  - desc: "encoding ends"
+    find: "#else /* LIBXML_ISO8859X_ENABLED */"
+    replace: |-
+      #endif /* XML_ATOM_ENCODING */
+      #else /* LIBXML_ISO8859X_ENABLED */
+  - desc: "encoding begins at MAKE_ISO_HANDLER"
+    find: |-
+      #define MAKE_ISO_HANDLER(name, n) \
+          { (char *) name, { NULL }, { NULL }, NULL, NULL, NULL, \
+    replace: |-
+      #if defined(XML_ATOM_ENCODING)
+      #define MAKE_ISO_HANDLER(name, n) \
+          { (char *) name, { NULL }, { NULL }, NULL, NULL, NULL, \
+  - desc: "encoding ends"
+    find: "#endif /* LIBXML_ISO8859X_ENABLED */"
+    replace: |-
+      #endif /* XML_ATOM_ENCODING */
+      #endif /* LIBXML_ISO8859X_ENABLED */
+  - desc: "encoding begins at xmlDetectCharEncoding .. xmlInitCharEncodingHandlers"
+    find: "#define MAKE_HANDLER(name, in, out) \\"
+    replace: |-
+      #if defined(XML_ATOM_ENCODING)
+      #define MAKE_HANDLER(name, in, out) \
+  - desc: "encoding ends; globals begins at xmlInitEncodingInternal"
+    find: |-
+      /**
+       * xmlInitEncodingInternal:
+    replace: |-
+      #endif /* XML_ATOM_ENCODING */
+      #if defined(XML_ATOM_GLOBALS)
+      /**
+       * xmlInitEncodingInternal:
+  - desc: "globals ends; encoding begins at xmlCleanupCharEncodingHandlers .. xmlFindCharEncodingHandler"
+    find: |-
+      /**
+       * xmlCleanupCharEncodingHandlers:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_ENCODING)
+      /**
+       * xmlCleanupCharEncodingHandlers:
+  - desc: "encoding ends"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tICONV based generic conversion functions\t\t*"
+    replace: "#endif /* XML_ATOM_ENCODING */\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tICONV based generic conversion functions\t\t*"
+  - desc: "encoding begins at xmlIconvConvert .. xmlIconvFree"
+    find: |-
+      typedef struct {
+          iconv_t cd;
+    replace: |-
+      #if defined(XML_ATOM_ENCODING)
+      typedef struct {
+          iconv_t cd;
+  - desc: "encoding ends"
+    find: |-
+      #if defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION) && \
+          defined(__GLIBC__)
+      #include <libxml/parserInternals.h>
+    replace: |-
+      #endif /* XML_ATOM_ENCODING */
+      #if defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION) && \
+          defined(__GLIBC__)
+      #include <libxml/parserInternals.h>
+  - desc: "encoding begins at xmlEncodingMatch"
+    find: |-
+      static int
+      xmlEncodingMatch(const char *name1, const char *name2) {
+    replace: |-
+      #if defined(XML_ATOM_ENCODING)
+      static int
+      xmlEncodingMatch(const char *name1, const char *name2) {
+  - desc: "encoding ends"
+    find: "#endif /* FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION */"
+    replace: |-
+      #endif /* XML_ATOM_ENCODING */
+      #endif /* FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION */
+  - desc: "encoding begins at xmlCharEncIconv"
+    find: |-
+      static xmlParserErrors
+      xmlCharEncIconv(const char *name, xmlCharEncFlags flags,
+                      xmlCharEncodingHandler **out) {
+    replace: |-
+      #if defined(XML_ATOM_ENCODING)
+      static xmlParserErrors
+      xmlCharEncIconv(const char *name, xmlCharEncFlags flags,
+                      xmlCharEncodingHandler **out) {
+  - desc: "encoding ends"
+    find: "    return(ret);\n}\n#endif /* LIBXML_ICONV_ENABLED */"
+    replace: "    return(ret);\n}\n#endif /* XML_ATOM_ENCODING */\n#endif /* LIBXML_ICONV_ENABLED */"
+  - desc: "encoding begins at xmlUconvConvert .. ISO8859xToUTF8"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tICU based generic conversion functions\t\t*"
+    replace: "#if defined(XML_ATOM_ENCODING)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tICU based generic conversion functions\t\t*"
+  - desc: "encoding ends"
+    find: "}\n\n#endif\n\n"
+    replace: |-
+      }
+
+      #endif
+
+
+      #endif /* XML_ATOM_ENCODING */

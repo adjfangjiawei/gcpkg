@@ -1,0 +1,87 @@
+schema: 2
+port: ports/7zip--ip7zip/con-list
+version: "26.06"
+version_range: "21.00..29.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://github.com/ip7z/7zip"
+description: "Listing of archives on a terminal"
+no_example_reason: "Console part of the program; exercised through ports/7zip--ip7zip/cli."
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++, msvc-stl]
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
+      sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
+      strip: 1
+      extract_paths: ["*/CPP/7zip/UI/Console/List.cpp", "*/CPP/7zip/UI/Console/MainAr.cpp"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/7zip--ip7zip/config"
+      - port: "ports/7zip--ip7zip/win-bstr"
+        visibility: public
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/win-last-error"
+        visibility: public
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/win-filetime"
+        visibility: public
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/win-time-text"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-propvariant"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-error-text"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-file-find"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string-convert"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-int-to-string"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-path-split"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-censor"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-stdout"
+        visibility: public
+      - port: "ports/7zip--ip7zip/ui-item-props"
+        visibility: public
+      - port: "ports/7zip--ip7zip/ui-open-archive"
+        visibility: public
+      - port: "ports/7zip--ip7zip/ui-extract"
+        visibility: public
+      - port: "ports/7zip--ip7zip/ui-censor-item"
+        visibility: public
+      - port: "ports/7zip--ip7zip/ui-prop-text"
+        visibility: public
+      - port: "ports/7zip--ip7zip/con-break"
+        visibility: public
+      - port: "ports/7zip--ip7zip/con-percent"
+        visibility: public
+      - port: "ports/7zip--ip7zip/con-stat-text"
+        visibility: public
+      - port: "ports/7zip--ip7zip/con-archive-props"
+        visibility: public
+      - port: "ports/7zip--ip7zip/con-open-callback"
+        visibility: public
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

@@ -4,7 +4,8 @@ version: "2.5.2"
 version_range: "2.4.0..3.99.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://savannah.nongnu.org/projects/attr"
-description: "Atomic libattr xattr syscall wrappers"
+description: "Extended attribute system calls under their pre-glibc symbol versions"
+no_example_reason: "Binary compatibility for programs linked before glibc had these calls; new code calls glibc."
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -16,7 +17,7 @@ modes:
       url: "https://download.savannah.nongnu.org/releases/attr/attr-2.5.2.tar.gz"
       sha256: "39bf67452fa41d0948c2197601053f48b3d78a029389734332a6309a680c6c87"
       strip: 1
-      extract_paths: ["libattr/syscalls.c", "libattr/libattr.c", "include/libattr.h", "include/attributes.h", "include/error_context.h", "include/misc.h", "include/nls.h", "libattr/libattr.h"]
+      extract_paths: ["libattr/syscalls.c"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cc"
@@ -25,11 +26,7 @@ modes:
     consume_dependencies: ["ports/attr--savannah/headers"]
     runtime_dependencies: []
 features:
+  # no `shared`: the names carry the symbol version ATTR_1.0, which only the assembled libattr.so defines
   static:
     default: true
-    conflicts: ["shared"]
     description: "Build static atomic archive"
-  shared:
-    default: false
-    conflicts: ["static"]
-    description: "Build shared atomic library"

@@ -1,1 +1,1 @@
-return load_local("../_common.lua").config()
+return load_local("../_common.lua").headers()

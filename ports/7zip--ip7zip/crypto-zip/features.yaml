@@ -4,7 +4,7 @@ version: "26.06"
 version_range: "21.00..29.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://github.com/ip7z/7zip"
-description: "7-Zip C++ ZipCrypto, ZipStrong, and WinZip AES encryption"
+description: "Traditional PKWARE cipher"
 abi_surface: cxx
 stdlib_support: [libstdc++, libc++, msvc-stl]
 compat_ring: 1
@@ -17,10 +17,7 @@ modes:
       url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
       sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
       strip: 1
-      extract_paths:
-        - "*/CPP/7zip/Crypto/ZipCrypto.cpp"
-        - "*/CPP/7zip/Crypto/ZipStrong.cpp"
-        - "*/CPP/7zip/Crypto/WzAes.cpp"
+      extract_paths: ["*/CPP/7zip/Crypto/ZipCrypto.cpp"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cc"
@@ -28,8 +25,21 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/7zip--ip7zip/config"
-      - "ports/7zip--ip7zip/crypto-aes"
-      - "ports/7zip--ip7zip/crypto-hmac-kdf"
-      - "ports/7zip--ip7zip/c-crc"
+      - port: "ports/7zip--ip7zip/c-crc32"
+        visibility: public
+      - port: "ports/7zip--ip7zip/com-ids"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-utils"
+        visibility: public
+      - port: "ports/7zip--ip7zip/crypto-random"
+        visibility: public
     runtime_dependencies: []
-features: {}
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

@@ -1,0 +1,10 @@
+# Change to CPP/7zip/Archive/ArchiveExports.cpp (7-Zip 26.06)
+schema: 1
+source_file: "CPP/7zip/Archive/ArchiveExports.cpp"
+rules:
+  - desc: "arc-registry holds the table of formats"
+    find: "static unsigned g_NumArcs = 0;\nstatic unsigned g_DefaultArcIndex = 0;\nstatic const CArcInfo *g_Arcs[kNumArcsMax];\n\nvoid RegisterArc(const CArcInfo *arcInfo) throw()\n{\n  if (g_NumArcs < kNumArcsMax)\n  {\n    const char *p = arcInfo->Name;\n    if (p[0] == '7' && p[1] == 'z' && p[2] == 0)\n      g_DefaultArcIndex = g_NumArcs;\n    g_Arcs[g_NumArcs++] = arcInfo;\n  }\n  // else throw 1;\n}\n"
+    replace: "extern unsigned g_NumArcs;\nextern const CArcInfo *g_Arcs[kNumArcsMax];\n\n// the last format named 7z, or the first format\nstatic unsigned GetDefaultArcIndex()\n{\n  for (unsigned i = g_NumArcs; i != 0;)\n  {\n    const char *p = g_Arcs[--i]->Name;\n    if (p[0] == '7' && p[1] == 'z' && p[2] == 0)\n      return i;\n  }\n  return 0;\n}\n"
+  - desc: "the default format is looked up, not remembered"
+    find: "GetHandlerProperty2(g_DefaultArcIndex,"
+    replace: "GetHandlerProperty2(GetDefaultArcIndex(),"

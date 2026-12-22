@@ -61,7 +61,7 @@ return {
             return installFn(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
         end
         if mode == "source" then
-            return ctx.use((macros.deps or {}).recipe).atomic.build_cli(ctx, macros, "cli")
+            return ctx.use((macros.deps or {}).recipe).atomic.build_meta(ctx, macros)
         end
         error("E_MODE_UNSUPPORTED: " .. tostring(ctx.port_id) .. " does not support mode '" .. tostring(mode) .. "'")
     end,
@@ -94,7 +94,7 @@ return {
             return { scope = "system", portable = false, actual_version = ver, external_origin = origin, binaries = bins, bin_map = binMap, exports_link_artifacts = false }
         end
         if mode == "source" then
-            return ctx.use((macros.deps or {}).recipe).atomic.formal_cli(ctx, macros, "cli")
+            return ctx.use((macros.deps or {}).recipe).atomic.formal_meta(ctx, macros)
         end
         error("E_MODE_UNSUPPORTED: " .. tostring(ctx.port_id) .. " does not support mode '" .. tostring(mode) .. "'")
     end,

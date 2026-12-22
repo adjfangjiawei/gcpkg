@@ -1,4 +1,4 @@
-# Atomic platform facts for ports/zstd--facebook 1.5.7 (ZERO static values in Lua!)
+# Platform facts and atom specs for ports/zstd--facebook 1.5.7 (static data lives here, not in Lua)
 schema: 1
 family: ports/zstd--facebook
 version: "1.5.7"
@@ -19,20 +19,145 @@ deps:
   headers: "ports/zstd--facebook/headers"
   primary_lib: "ports/zstd--facebook/libzstd"
   cli: "ports/zstd--facebook/cli"
-include_subdirs: ["lib", "lib/common", "lib/compress", "lib/decompress", "lib/dictBuilder", "lib/legacy", "programs"]
 defines:
-  base: ["ZSTD_DISABLE_ASM=1", "XXH_NAMESPACE=ZSTD_", "ZSTD_MULTITHREAD=1"]
+  base: ["ZSTD_MULTITHREAD=1"]
+  windows: ["ZSTD_DISABLE_ASM=1"]   # huf_decompress_amd64.S is not assembled there
+cflags:
+  posix_static: ["-fvisibility=hidden"]   # as upstream: libzstd.so exports what ZSTDLIB_API marks
 headers:
   files:
     - { src: "lib/zstd.h", dst: "zstd.h" }
     - { src: "lib/zstd_errors.h", dst: "zstd_errors.h" }
     - { src: "lib/zdict.h", dst: "zdict.h" }
+  internal:
+    root: "share/zstd-internal"
+    files:
+      - "lib/zdict.h"
+      - "lib/zstd.h"
+      - "lib/zstd_errors.h"
+      - "lib/common/allocations.h"
+      - "lib/common/bits.h"
+      - "lib/common/bitstream.h"
+      - "lib/common/compiler.h"
+      - "lib/common/cpu.h"
+      - "lib/common/debug.h"
+      - "lib/common/error_private.h"
+      - "lib/common/fse.h"
+      - "lib/common/huf.h"
+      - "lib/common/mem.h"
+      - "lib/common/pool.h"
+      - "lib/common/portability_macros.h"
+      - "lib/common/threading.h"
+      - "lib/common/zstd_deps.h"
+      - "lib/common/zstd_internal.h"
+      - "lib/common/zstd_trace.h"
+      - "lib/compress/clevels.h"
+      - "lib/compress/hist.h"
+      - { src: "lib/compress/zstd_compress_internal.h", patch: "patches/zstd_compress_internal.yaml" }
+      - "lib/compress/zstd_compress_literals.h"
+      - "lib/compress/zstd_compress_sequences.h"
+      - "lib/compress/zstd_compress_superblock.h"
+      - "lib/compress/zstd_cwksp.h"
+      - "lib/compress/zstd_double_fast.h"
+      - "lib/compress/zstd_fast.h"
+      - "lib/compress/zstd_lazy.h"
+      - "lib/compress/zstd_ldm.h"
+      - "lib/compress/zstd_ldm_geartab.h"
+      - "lib/compress/zstd_opt.h"
+      - "lib/compress/zstd_preSplit.h"
+      - "lib/compress/zstdmt_compress.h"
+      - "lib/decompress/zstd_ddict.h"
+      - "lib/decompress/zstd_decompress_block.h"
+      - { src: "lib/decompress/zstd_decompress_internal.h", patch: "patches/zstd_decompress_internal.yaml" }
+      - "lib/dictBuilder/cover.h"
+      - "lib/legacy/zstd_legacy.h"
+      - "lib/legacy/zstd_v01.h"
+      - "lib/legacy/zstd_v02.h"
+      - "lib/legacy/zstd_v03.h"
+      - "lib/legacy/zstd_v04.h"
+      - "lib/legacy/zstd_v05.h"
+      - "lib/legacy/zstd_v06.h"
+      - "lib/legacy/zstd_v07.h"
+      - "lib/deprecated/zbuff.h"
+      - "programs/benchfn.h"
+      - "programs/benchzstd.h"
+      - "programs/datagen.h"
+      - "programs/dibio.h"
+      - "programs/fileio.h"
+      - "programs/fileio_asyncio.h"
+      - "programs/fileio_common.h"
+      - "programs/fileio_types.h"
+      - "programs/lorem.h"
+      - "programs/platform.h"
+      - "programs/timefn.h"
+      - "programs/util.h"
+      - "programs/zstdcli_trace.h"
+    generated:
+      - path: "lib/common/xxhash.h"
+        content: |
+          #ifndef ZSTD_XXHASH_BRIDGE_H
+          #define ZSTD_XXHASH_BRIDGE_H
+          /* zstd's vendored lib/common/xxhash.h is not shipped: XXH64 comes from ports/xxhash--cyan4973/xxh64. */
+          #if defined(ZSTD_ATOM_USES_XXH64)
+          #  undef XXH_INLINE_ALL   /* benchzstd.c: link the one XXH64 instead of inlining a second one */
+          #  ifndef XXH_STATIC_LINKING_ONLY
+          #    define XXH_STATIC_LINKING_ONLY   /* XXH64_state_t is embedded by value */
+          #  endif
+          #  include <xxhash.h>
+          typedef char ZSTD_xxh64_state_is_88_bytes[(sizeof(XXH64_state_t) == 88) ? 1 : -1];
+          #elif !defined(XXH_VERSION_NUMBER)   /* the real header, when already included, declares the type */
+          /* This atom never hashes: it only needs the room XXH64_state_t takes inside ZSTD_CCtx and ZSTD_DCtx. */
+          typedef struct { unsigned long long reserved[11]; } XXH64_state_t;
+          #endif
+          #endif /* ZSTD_XXHASH_BRIDGE_H */
+    atom_header_dir: "zstd"
+    atom_headers:
+      debug: "lib/common/debug.h"
+      error: "lib/common/error_private.h"
+      threading: { path: "lib/common/threading.h", defines: ["ZSTD_MULTITHREAD"] }
+      pool: { path: "lib/common/pool.h", defines: ["ZSTD_MULTITHREAD"] }
+      hist: "lib/compress/hist.h"
+      fse-ncount: { path: "lib/common/fse.h", defines: ["FSE_STATIC_LINKING_ONLY"] }
+      fse-decompress: { path: "lib/common/fse.h", defines: ["FSE_STATIC_LINKING_ONLY"] }
+      fse-compress: { path: "lib/common/fse.h", defines: ["FSE_STATIC_LINKING_ONLY"] }
+      huf-stats: "lib/common/huf.h"
+      huf-compress: "lib/common/huf.h"
+      huf-decompress: "lib/common/huf.h"
+      compress-presplit: "lib/compress/zstd_preSplit.h"
+      legacy-v01: "lib/legacy/zstd_v01.h"
+      legacy-v02: "lib/legacy/zstd_v02.h"
+      legacy-v03: "lib/legacy/zstd_v03.h"
+      legacy-v04: "lib/legacy/zstd_v04.h"
+      legacy-v05: "lib/legacy/zstd_v05.h"
+      legacy-v06: "lib/legacy/zstd_v06.h"
+      legacy-v07: "lib/legacy/zstd_v07.h"
+      zbuff-common: "lib/deprecated/zbuff.h"
+      zbuff-compress: "lib/deprecated/zbuff.h"
+      zbuff-decompress: "lib/deprecated/zbuff.h"
+      cli-timefn: "programs/timefn.h"
+      cli-console: "programs/util.h"
+      cli-human-size: "programs/util.h"
+      cli-file-stat: "programs/util.h"
+      cli-file-table: "programs/util.h"
+      cli-mirror-dirs: "programs/util.h"
+      cli-core-count: "programs/util.h"
+      cli-fileio-prefs: "programs/fileio.h"
+      cli-fileio-async: { path: "programs/fileio_asyncio.h", defines: ["ZSTD_MULTITHREAD"] }
+      cli-fileio-compress: "programs/fileio.h"
+      cli-fileio-decompress: "programs/fileio.h"
+      cli-fileio-list: "programs/fileio.h"
+      cli-lorem: "programs/lorem.h"
+      cli-datagen: "programs/datagen.h"
+      cli-benchfn: "programs/benchfn.h"
+      cli-benchzstd: "programs/benchzstd.h"
+      cli-dibio: "programs/dibio.h"
+      cli-trace: "programs/zstdcli_trace.h"
   license_src: "LICENSE"
   license_dst: "share/licenses/zstd/LICENSE"
   cmake_package: "zstdHeaders"
   cmake_target: "zstd::headers"
   pc_name: "zstd-headers"
-  pc_description: "Canonical public headers for Zstandard (zstd.h, zstd_errors.h, zdict.h)"
+  pc_description: "Zstandard headers"
   formal_stub: "/* formal ports/zstd--facebook 1.5.7 header */\n"
 abi_defaults:
   default_os: "linux"
@@ -64,171 +189,1067 @@ artifacts:
   formal_exe_marker: "FORMAL_EXE_ZSTD__FACEBOOK"
 external:
   virtual_host_bin_dir: "/__gcpkg_sim__/host/zstd--facebook/bin"
+external_deps:
+  # the define makes lib/common/xxhash.h take XXH64 from this port
+  xxh64: { id: "ports/xxhash--cyan4973/xxh64", lib: "xxh64", cmake_package: "xxh64", cmake_target: "xxHash::xxh64", pc_name: "libxxh64", defines: ["ZSTD_ATOM_USES_XXH64"] }
+  divsufsort: { id: "ports/libdivsufsort--y-256/divsufsort", lib: "divsufsort_divsufsort", cmake_package: "divsufsortDivsufsort", cmake_target: "divsufsort::divsufsort", pc_name: "divsufsort-divsufsort" }
+  zlib-deflate: { id: "ports/zlib--madler/deflate", lib: "z_deflate", cmake_package: "zlibDeflate", cmake_target: "ZLIB::deflate", pc_name: "zlib-deflate" }
+  zlib-inflate: { id: "ports/zlib--madler/inflate", lib: "z_inflate", cmake_package: "zlibInflate", cmake_target: "ZLIB::inflate", pc_name: "zlib-inflate" }
+  zlib-zutil: { id: "ports/zlib--madler/zutil", lib: "z_zutil", cmake_package: "zlibZutil", cmake_target: "ZLIB::zutil", pc_name: "zlib-zutil" }
 atoms:
-  common:
+  debug:
+    lib_name: "zstd_debug"
+    cmake_package: "zstdDebug"
+    cmake_target: "zstd::debug"
+    pc_name: "zstd-debug"
+    pc_description: "Verbosity level of zstd's debug traces"
+    sources: ["lib/common/debug.c"]
+  error:
+    lib_name: "zstd_error"
+    cmake_package: "zstdError"
+    cmake_target: "zstd::error"
+    pc_name: "zstd-error"
+    pc_description: "Text for every zstd error code"
+    sources: ["lib/common/error_private.c"]
+  zstd-common:
     lib_name: "zstd_common"
     cmake_package: "zstdCommon"
     cmake_target: "zstd::common"
     pc_name: "zstd-common"
-    pc_description: "Atomic zstd common runtime, thread pool & error helpers (links external xxhash xxh64)"
-    sources: ["lib/common/debug.c", "lib/common/error_private.c", "lib/common/pool.c", "lib/common/threading.c", "lib/common/zstd_common.c"]
-    atom_deps:
-      - { id: "ports/xxhash--cyan4973/xxh64", lib: "xxh64", cmake_package: "xxh64", cmake_target: "xxHash::xxh64", pc_name: "libxxh64" }
-  entropy:
-    lib_name: "zstd_entropy"
-    cmake_package: "zstdEntropy"
-    cmake_target: "zstd::entropy"
-    pc_name: "zstd-entropy"
-    pc_description: "Atomic zstd FSE & Huffman entropy coders"
-    sources: ["lib/common/entropy_common.c", "lib/common/fse_decompress.c", "lib/compress/fse_compress.c", "lib/compress/hist.c", "lib/compress/huf_compress.c"]
-    atom_deps:
-      - { id: "ports/zstd--facebook/common", lib: "zstd_common", cmake_package: "zstdCommon", cmake_target: "zstd::common", pc_name: "zstd-common" }
-  compress-core:
-    lib_name: "zstd_compress_core"
-    cmake_package: "zstdCompressCore"
-    cmake_target: "zstd::compress_core"
-    pc_name: "zstd-compress-core"
-    pc_description: "Atomic zstd core block & superblock compression engine"
-    sources: ["lib/compress/zstd_compress.c", "lib/compress/zstd_compress_literals.c", "lib/compress/zstd_compress_sequences.c", "lib/compress/zstd_compress_superblock.c", "lib/compress/zstd_preSplit.c"]
-    atom_deps:
-      - { id: "ports/zstd--facebook/entropy", lib: "zstd_entropy", cmake_package: "zstdEntropy", cmake_target: "zstd::entropy", pc_name: "zstd-entropy" }
+    pc_description: "Status queries of the zstd API"
+    sources: ["lib/common/zstd_common.c"]
+    atom_deps: ["error"]
+  threading:
+    lib_name: "zstd_threading"
+    cmake_package: "zstdThreading"
+    cmake_target: "zstd::threading"
+    pc_name: "zstd-threading"
+    pc_description: "Thread primitives in pthread form where the platform has none"
+    sources: ["lib/common/threading.c"]
+  pool:
+    lib_name: "zstd_pool"
+    cmake_package: "zstdPool"
+    cmake_target: "zstd::pool"
+    pc_name: "zstd-pool"
+    pc_description: "Thread pool with a bounded job queue"
+    sources: ["lib/common/pool.c"]
+    atom_deps: [{ atom: "threading", when: { os: "windows" } }]
+  hist:
+    lib_name: "zstd_hist"
+    cmake_package: "zstdHist"
+    cmake_target: "zstd::hist"
+    pc_name: "zstd-hist"
+    pc_description: "Byte-frequency histogram"
+    sources: ["lib/compress/hist.c"]
+  fse-ncount:
+    lib_name: "zstd_fse_ncount"
+    cmake_package: "zstdFseNcount"
+    cmake_target: "zstd::fse_ncount"
+    pc_name: "zstd-fse-ncount"
+    pc_description: "Reader for the normalized symbol counts that head an FSE table"
+    sources:
+      - { src: "lib/common/entropy_common.c", patch: "patches/entropy_common.yaml" }
+    defines: ["ZSTD_ATOM_FSE_NCOUNT"]
+    atom_deps: ["error"]
+  fse-decompress:
+    lib_name: "zstd_fse_decompress"
+    cmake_package: "zstdFseDecompress"
+    cmake_target: "zstd::fse_decompress"
+    pc_name: "zstd-fse-decompress"
+    pc_description: "FSE (tANS) decoder"
+    sources: ["lib/common/fse_decompress.c"]
+    atom_deps: ["fse-ncount"]
+  fse-compress:
+    lib_name: "zstd_fse_compress"
+    cmake_package: "zstdFseCompress"
+    cmake_target: "zstd::fse_compress"
+    pc_name: "zstd-fse-compress"
+    pc_description: "FSE (tANS) encoder"
+    sources: ["lib/compress/fse_compress.c"]
+  huf-stats:
+    lib_name: "zstd_huf_stats"
+    cmake_package: "zstdHufStats"
+    cmake_target: "zstd::huf_stats"
+    pc_name: "zstd-huf-stats"
+    pc_description: "Reader for the symbol weights that head a Huffman table"
+    sources:
+      - { src: "lib/common/entropy_common.c", patch: "patches/entropy_common.yaml" }
+    defines: ["ZSTD_ATOM_HUF_STATS"]
+    atom_deps: ["error", "fse-ncount", "fse-decompress"]
+  huf-compress:
+    lib_name: "zstd_huf_compress"
+    cmake_package: "zstdHufCompress"
+    cmake_target: "zstd::huf_compress"
+    pc_name: "zstd-huf-compress"
+    pc_description: "Huffman encoder"
+    sources: ["lib/compress/huf_compress.c"]
+    atom_deps: ["hist", "fse-compress", "huf-stats"]
+  huf-decompress:
+    lib_name: "zstd_huf_decompress"
+    cmake_package: "zstdHufDecompress"
+    cmake_target: "zstd::huf_decompress"
+    pc_name: "zstd-huf-decompress"
+    pc_description: "Huffman decoder"
+    sources:
+      - "lib/decompress/huf_decompress.c"
+      - { src: "lib/decompress/huf_decompress_amd64.S", when: { arch: "x86_64", os: { not: "windows" } } }
+    atom_deps: ["huf-stats"]
+  cparams:
+    lib_name: "zstd_cparams"
+    cmake_package: "zstdCparams"
+    cmake_target: "zstd::cparams"
+    pc_name: "zstd-cparams"
+    pc_description: "Compression parameters suited to a level"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_CPARAMS"]
+  cctx-params:
+    lib_name: "zstd_cctx_params"
+    cmake_package: "zstdCctxParams"
+    cmake_target: "zstd::cctx_params"
+    pc_name: "zstd-cctx-params"
+    pc_description: "Reusable set of advanced compression parameters"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+      - { src: "lib/compress/zstd_ldm.c", patch: "patches/zstd_ldm.yaml" }
+    defines: ["ZSTD_ATOM_CCTX_PARAMS"]
+    atom_deps: ["cparams"]
+  compress-bound:
+    lib_name: "zstd_compress_bound"
+    cmake_package: "zstdCompressBound"
+    cmake_target: "zstd::compress_bound"
+    pc_name: "zstd-compress-bound"
+    pc_description: "Worst-case output size of a compression"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_COMPRESS_BOUND"]
+  compress-estimate:
+    lib_name: "zstd_compress_estimate"
+    cmake_package: "zstdCompressEstimate"
+    cmake_target: "zstd::compress_estimate"
+    pc_name: "zstd-compress-estimate"
+    pc_description: "Memory a compression context will need"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+      - { src: "lib/compress/zstd_ldm.c", patch: "patches/zstd_ldm.yaml" }
+    defines: ["ZSTD_ATOM_COMPRESS_ESTIMATE"]
+    atom_deps: ["cparams", "cctx-params", "compress-bound"]
+  seqstore:
+    lib_name: "zstd_seqstore"
+    cmake_package: "zstdSeqstore"
+    cmake_target: "zstd::seqstore"
+    pc_name: "zstd-seqstore"
+    pc_description: "Buffer that collects the sequences of one block"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_SEQSTORE"]
+  match-state:
+    lib_name: "zstd_match_state"
+    cmake_package: "zstdMatchState"
+    cmake_target: "zstd::match_state"
+    pc_name: "zstd-match-state"
+    pc_description: "Upkeep of the match-finder tables between blocks"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_MATCH_STATE"]
+    atom_deps: ["cparams"]
   compress-fast:
     lib_name: "zstd_compress_fast"
     cmake_package: "zstdCompressFast"
     cmake_target: "zstd::compress_fast"
     pc_name: "zstd-compress-fast"
-    pc_description: "Atomic zstd fast & double-fast match finders"
-    sources: ["lib/compress/zstd_fast.c", "lib/compress/zstd_double_fast.c"]
-    atom_deps:
-      - { id: "ports/zstd--facebook/compress-core", lib: "zstd_compress_core", cmake_package: "zstdCompressCore", cmake_target: "zstd::compress_core", pc_name: "zstd-compress-core" }
+    pc_description: "Match finder with a single hash table"
+    sources: ["lib/compress/zstd_fast.c"]
+  compress-double-fast:
+    lib_name: "zstd_compress_double_fast"
+    cmake_package: "zstdCompressDoubleFast"
+    cmake_target: "zstd::compress_double_fast"
+    pc_name: "zstd-compress-double-fast"
+    pc_description: "Match finder with a long plus a short hash table"
+    sources: ["lib/compress/zstd_double_fast.c"]
   compress-lazy:
     lib_name: "zstd_compress_lazy"
     cmake_package: "zstdCompressLazy"
     cmake_target: "zstd::compress_lazy"
     pc_name: "zstd-compress-lazy"
-    pc_description: "Atomic zstd lazy & long-distance match finders"
-    sources: ["lib/compress/zstd_lazy.c", "lib/compress/zstd_ldm.c"]
-    atom_deps:
-      - { id: "ports/zstd--facebook/compress-core", lib: "zstd_compress_core", cmake_package: "zstdCompressCore", cmake_target: "zstd::compress_core", pc_name: "zstd-compress-core" }
+    pc_description: "Match finder with lazy evaluation"
+    sources: ["lib/compress/zstd_lazy.c"]
   compress-opt:
     lib_name: "zstd_compress_opt"
     cmake_package: "zstdCompressOpt"
     cmake_target: "zstd::compress_opt"
     pc_name: "zstd-compress-opt"
-    pc_description: "Atomic zstd optimal parser compressor"
+    pc_description: "Match finder with optimal parsing"
     sources: ["lib/compress/zstd_opt.c"]
+    atom_deps: ["hist", "huf-compress", "seqstore"]
+  compress-dispatch:
+    lib_name: "zstd_compress_dispatch"
+    cmake_package: "zstdCompressDispatch"
+    cmake_target: "zstd::compress_dispatch"
+    pc_name: "zstd-compress-dispatch"
+    pc_description: "Choice of the match finder for a strategy"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_COMPRESS_DISPATCH"]
+    atom_deps: ["compress-fast", "compress-double-fast", "compress-lazy", "compress-opt"]
+  compress-ldm:
+    lib_name: "zstd_compress_ldm"
+    cmake_package: "zstdCompressLdm"
+    cmake_target: "zstd::compress_ldm"
+    pc_name: "zstd-compress-ldm"
+    pc_description: "Match finder for long distances"
+    sources:
+      - { src: "lib/compress/zstd_ldm.c", patch: "patches/zstd_ldm.yaml" }
+    defines: ["ZSTD_ATOM_COMPRESS_LDM"]
+    atom_deps: ["compress-fast", "compress-double-fast", "compress-dispatch", { ext: "xxh64" }]
+  compress-literals:
+    lib_name: "zstd_compress_literals"
+    cmake_package: "zstdCompressLiterals"
+    cmake_target: "zstd::compress_literals"
+    pc_name: "zstd-compress-literals"
+    pc_description: "Encoder for the literals section of a block"
+    sources: ["lib/compress/zstd_compress_literals.c"]
+    atom_deps: ["huf-compress"]
+  compress-sequences:
+    lib_name: "zstd_compress_sequences"
+    cmake_package: "zstdCompressSequences"
+    cmake_target: "zstd::compress_sequences"
+    pc_name: "zstd-compress-sequences"
+    pc_description: "Encoder for the sequences section of a block"
+    sources: ["lib/compress/zstd_compress_sequences.c"]
+    atom_deps: ["fse-compress"]
+  compress-presplit:
+    lib_name: "zstd_compress_presplit"
+    cmake_package: "zstdCompressPresplit"
+    cmake_target: "zstd::compress_presplit"
+    pc_name: "zstd-compress-presplit"
+    pc_description: "Block split point chosen before match finding"
+    sources: ["lib/compress/zstd_preSplit.c"]
+    atom_deps: ["hist"]
+  block-entropy:
+    lib_name: "zstd_block_entropy"
+    cmake_package: "zstdBlockEntropy"
+    cmake_target: "zstd::block_entropy"
+    pc_name: "zstd-block-entropy"
+    pc_description: "Entropy encoding of collected sequences into a block"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_BLOCK_ENTROPY"]
+    atom_deps: ["hist", "seqstore", "compress-literals", "compress-sequences"]
+  block-entropy-stats:
+    lib_name: "zstd_block_entropy_stats"
+    cmake_package: "zstdBlockEntropyStats"
+    cmake_target: "zstd::block_entropy_stats"
+    pc_name: "zstd-block-entropy-stats"
+    pc_description: "Size estimate of a block from its entropy tables"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_BLOCK_ENTROPY_STATS"]
+    atom_deps: ["hist", "huf-compress", "compress-sequences", "block-entropy"]
+  compress-superblock:
+    lib_name: "zstd_compress_superblock"
+    cmake_package: "zstdCompressSuperblock"
+    cmake_target: "zstd::compress_superblock"
+    pc_name: "zstd-compress-superblock"
+    pc_description: "Block cut into sub-blocks near a target compressed size"
+    sources: ["lib/compress/zstd_compress_superblock.c"]
+    atom_deps: ["hist", "huf-compress", "compress-literals", "compress-sequences", "block-entropy-stats"]
+  block-splitter:
+    lib_name: "zstd_block_splitter"
+    cmake_package: "zstdBlockSplitter"
+    cmake_target: "zstd::block_splitter"
+    pc_name: "zstd-block-splitter"
+    pc_description: "Block split where the entropy statistics change"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_BLOCK_SPLITTER"]
+    atom_deps: ["seqstore", "block-entropy", "block-entropy-stats"]
+  compress-block:
+    lib_name: "zstd_compress_block"
+    cmake_package: "zstdCompressBlock"
+    cmake_target: "zstd::compress_block"
+    pc_name: "zstd-compress-block"
+    pc_description: "Compression of one block"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_COMPRESS_BLOCK"]
     atom_deps:
-      - { id: "ports/zstd--facebook/compress-core", lib: "zstd_compress_core", cmake_package: "zstdCompressCore", cmake_target: "zstd::compress_core", pc_name: "zstd-compress-core" }
+      - "seqstore"
+      - "compress-dispatch"
+      - "compress-ldm"
+      - "block-entropy"
+      - "compress-superblock"
+      - "block-splitter"
+  skippable-frame:
+    lib_name: "zstd_skippable_frame"
+    cmake_package: "zstdSkippableFrame"
+    cmake_target: "zstd::skippable_frame"
+    pc_name: "zstd-skippable-frame"
+    pc_description: "Frames of user data that decoders skip"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+      - { src: "lib/decompress/zstd_decompress.c", patch: "patches/zstd_decompress.yaml" }
+    defines: ["ZSTD_ATOM_SKIPPABLE_FRAME"]
+  frame-header-write:
+    lib_name: "zstd_frame_header_write"
+    cmake_package: "zstdFrameHeaderWrite"
+    cmake_target: "zstd::frame_header_write"
+    pc_name: "zstd-frame-header-write"
+    pc_description: "Encoder for frame headers"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_FRAME_HEADER_WRITE"]
+  cdict:
+    lib_name: "zstd_cdict"
+    cmake_package: "zstdCdict"
+    cmake_target: "zstd::cdict"
+    pc_name: "zstd-cdict"
+    pc_description: "Digested dictionary for compression"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_CDICT"]
+    atom_deps:
+      - "fse-ncount"
+      - "fse-compress"
+      - "huf-compress"
+      - "cparams"
+      - "cctx-params"
+      - "compress-estimate"
+      - "match-state"
+      - "compress-fast"
+      - "compress-double-fast"
+      - "compress-lazy"
+      - "compress-opt"
+      - "compress-ldm"
+  cctx:
+    lib_name: "zstd_cctx"
+    cmake_package: "zstdCctx"
+    cmake_target: "zstd::cctx"
+    pc_name: "zstd-cctx"
+    pc_description: "Compression context"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_CCTX"]
+    atom_deps: ["cparams", "cctx-params", "cdict"]
+  compress-bufferless:
+    lib_name: "zstd_compress_bufferless"
+    cmake_package: "zstdCompressBufferless"
+    cmake_target: "zstd::compress_bufferless"
+    pc_name: "zstd-compress-bufferless"
+    pc_description: "Block-by-block frame compression without internal buffers"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_COMPRESS_BUFFERLESS"]
+    atom_deps:
+      - "cparams"
+      - "cctx-params"
+      - "compress-bound"
+      - "compress-estimate"
+      - "match-state"
+      - "compress-presplit"
+      - "compress-block"
+      - "frame-header-write"
+      - "cdict"
+      - { ext: "xxh64" }
+  compress-frame:
+    lib_name: "zstd_compress_frame"
+    cmake_package: "zstdCompressFrame"
+    cmake_target: "zstd::compress_frame"
+    pc_name: "zstd-compress-frame"
+    pc_description: "One-call compression of a whole buffer"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_COMPRESS_FRAME"]
+    atom_deps: ["cparams", "cctx-params", "cctx", "compress-bufferless"]
   compress-mt:
     lib_name: "zstd_compress_mt"
     cmake_package: "zstdCompressMt"
     cmake_target: "zstd::compress_mt"
     pc_name: "zstd-compress-mt"
-    pc_description: "Atomic zstd multi-threaded frame compressor"
-    sources: ["lib/compress/zstdmt_compress.c"]
+    pc_description: "Frame compression spread over worker threads"
+    sources:
+      - "lib/compress/zstdmt_compress.c"
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_COMPRESS_MT"]
     atom_deps:
-      - { id: "ports/zstd--facebook/compress-core", lib: "zstd_compress_core", cmake_package: "zstdCompressCore", cmake_target: "zstd::compress_core", pc_name: "zstd-compress-core" }
-  decompress:
-    lib_name: "zstd_decompress"
-    cmake_package: "zstdDecompress"
-    cmake_target: "zstd::decompress"
-    pc_name: "zstd-decompress"
-    pc_description: "Atomic zstd frame, block & dictionary decompressor"
-    sources: ["lib/decompress/huf_decompress.c", "lib/decompress/zstd_ddict.c", "lib/decompress/zstd_decompress.c", "lib/decompress/zstd_decompress_block.c"]
+      - "pool"
+      - "cparams"
+      - "cctx-params"
+      - "compress-bound"
+      - "compress-estimate"
+      - "compress-ldm"
+      - "cdict"
+      - "cctx"
+      - "compress-bufferless"
+      - { atom: "threading", when: { os: "windows" } }
+      - { ext: "xxh64" }
+  compress-stream:
+    lib_name: "zstd_compress_stream"
+    cmake_package: "zstdCompressStream"
+    cmake_target: "zstd::compress_stream"
+    pc_name: "zstd-compress-stream"
+    pc_description: "Streaming compression"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_COMPRESS_STREAM"]
+    atom_deps: ["cparams", "cctx-params", "compress-bound", "cctx", "compress-bufferless", "compress-mt"]
+  generate-sequences:
+    lib_name: "zstd_generate_sequences"
+    cmake_package: "zstdGenerateSequences"
+    cmake_target: "zstd::generate_sequences"
+    pc_name: "zstd-generate-sequences"
+    pc_description: "Sequences that zstd finds in an input"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_GENERATE_SEQUENCES"]
+    atom_deps: ["compress-bound", "cctx", "compress-stream"]
+  external-sequences:
+    lib_name: "zstd_external_sequences"
+    cmake_package: "zstdExternalSequences"
+    cmake_target: "zstd::external_sequences"
+    pc_name: "zstd-external-sequences"
+    pc_description: "Compression of sequences found by the caller"
+    sources:
+      - { src: "lib/compress/zstd_compress.c", patch: "patches/zstd_compress.yaml" }
+    defines: ["ZSTD_ATOM_EXTERNAL_SEQUENCES"]
+    atom_deps: ["seqstore", "block-entropy", "frame-header-write", "compress-stream", { ext: "xxh64" }]
+  frame-header:
+    lib_name: "zstd_frame_header"
+    cmake_package: "zstdFrameHeader"
+    cmake_target: "zstd::frame_header"
+    pc_name: "zstd-frame-header"
+    pc_description: "Parser for frame headers"
+    sources:
+      - { src: "lib/decompress/zstd_decompress.c", patch: "patches/zstd_decompress.yaml" }
+    defines: ["ZSTD_ATOM_FRAME_HEADER"]
+    feature_defines: { legacy: ["ZSTD_LEGACY_SUPPORT=1"] }
+    feature_deps:
+      - { atom: "legacy-v05", feature: "legacy" }
+      - { atom: "legacy-v06", feature: "legacy" }
+      - { atom: "legacy-v07", feature: "legacy" }
+  frame-size:
+    lib_name: "zstd_frame_size"
+    cmake_package: "zstdFrameSize"
+    cmake_target: "zstd::frame_size"
+    pc_name: "zstd-frame-size"
+    pc_description: "Extent of a frame, measured without decoding it"
+    sources:
+      - { src: "lib/decompress/zstd_decompress.c", patch: "patches/zstd_decompress.yaml" }
+      - { src: "lib/decompress/zstd_decompress_block.c", patch: "patches/zstd_decompress_block.yaml" }
+    defines: ["ZSTD_ATOM_FRAME_SIZE"]
+    feature_defines: { legacy: ["ZSTD_LEGACY_SUPPORT=1"] }
+    atom_deps: ["skippable-frame", "frame-header"]
+    feature_deps:
+      - { atom: "legacy-v01", feature: "legacy" }
+      - { atom: "legacy-v02", feature: "legacy" }
+      - { atom: "legacy-v03", feature: "legacy" }
+      - { atom: "legacy-v04", feature: "legacy" }
+      - { atom: "legacy-v05", feature: "legacy" }
+      - { atom: "legacy-v06", feature: "legacy" }
+      - { atom: "legacy-v07", feature: "legacy" }
+  decompress-block:
+    lib_name: "zstd_decompress_block"
+    cmake_package: "zstdDecompressBlock"
+    cmake_target: "zstd::decompress_block"
+    pc_name: "zstd-decompress-block"
+    pc_description: "Decoder for a single block"
+    sources:
+      - { src: "lib/decompress/zstd_decompress_block.c", patch: "patches/zstd_decompress_block.yaml" }
+      - { src: "lib/decompress/zstd_decompress.c", patch: "patches/zstd_decompress.yaml" }
+    defines: ["ZSTD_ATOM_DECOMPRESS_BLOCK"]
+    atom_deps: ["fse-ncount", "huf-decompress"]
+  ddict:
+    lib_name: "zstd_ddict"
+    cmake_package: "zstdDdict"
+    cmake_target: "zstd::ddict"
+    pc_name: "zstd-ddict"
+    pc_description: "Digested dictionary for decompression"
+    sources:
+      - "lib/decompress/zstd_ddict.c"
+      - { src: "lib/decompress/zstd_decompress.c", patch: "patches/zstd_decompress.yaml" }
+    defines: ["ZSTD_ATOM_DDICT"]
+    atom_deps: ["fse-ncount", "huf-decompress", "decompress-block"]
+  dctx:
+    lib_name: "zstd_dctx"
+    cmake_package: "zstdDctx"
+    cmake_target: "zstd::dctx"
+    pc_name: "zstd-dctx"
+    pc_description: "Decompression context"
+    sources:
+      - { src: "lib/decompress/zstd_decompress.c", patch: "patches/zstd_decompress.yaml" }
+    defines: ["ZSTD_ATOM_DCTX"]
+    feature_defines: { legacy: ["ZSTD_LEGACY_SUPPORT=1"] }
+    atom_deps: ["ddict", { ext: "xxh64" }]
+    feature_deps:
+      - { atom: "legacy-v04", feature: "legacy" }
+      - { atom: "legacy-v05", feature: "legacy" }
+      - { atom: "legacy-v06", feature: "legacy" }
+      - { atom: "legacy-v07", feature: "legacy" }
+  decompress-bufferless:
+    lib_name: "zstd_decompress_bufferless"
+    cmake_package: "zstdDecompressBufferless"
+    cmake_target: "zstd::decompress_bufferless"
+    pc_name: "zstd-decompress-bufferless"
+    pc_description: "Block-by-block frame decoding without internal buffers"
+    sources:
+      - { src: "lib/decompress/zstd_decompress.c", patch: "patches/zstd_decompress.yaml" }
+    defines: ["ZSTD_ATOM_DECOMPRESS_BUFFERLESS"]
+    atom_deps: ["frame-header", "frame-size", "decompress-block", "ddict", "dctx", { ext: "xxh64" }]
+  decompress-frame:
+    lib_name: "zstd_decompress_frame"
+    cmake_package: "zstdDecompressFrame"
+    cmake_target: "zstd::decompress_frame"
+    pc_name: "zstd-decompress-frame"
+    pc_description: "One-call decompression of a whole buffer"
+    sources:
+      - { src: "lib/decompress/zstd_decompress.c", patch: "patches/zstd_decompress.yaml" }
+    defines: ["ZSTD_ATOM_DECOMPRESS_FRAME"]
+    feature_defines: { legacy: ["ZSTD_LEGACY_SUPPORT=1"] }
     atom_deps:
-      - { id: "ports/zstd--facebook/entropy", lib: "zstd_entropy", cmake_package: "zstdEntropy", cmake_target: "zstd::entropy", pc_name: "zstd-entropy" }
-  dictbuilder:
-    lib_name: "zstd_dictbuilder"
-    cmake_package: "zstdDictbuilder"
-    cmake_target: "zstd::dictbuilder"
-    pc_name: "zstd-dictbuilder"
-    pc_description: "Atomic zstd COVER/FastCOVER dictionary builder"
-    sources: ["lib/dictBuilder/cover.c", "lib/dictBuilder/divsufsort.c", "lib/dictBuilder/fastcover.c", "lib/dictBuilder/zdict.c"]
+      - "zstd-common"
+      - "skippable-frame"
+      - "frame-header"
+      - "frame-size"
+      - "decompress-block"
+      - "ddict"
+      - "dctx"
+      - "decompress-bufferless"
+      - { ext: "xxh64" }
+    feature_deps:
+      - { atom: "legacy-v01", feature: "legacy" }
+      - { atom: "legacy-v02", feature: "legacy" }
+      - { atom: "legacy-v03", feature: "legacy" }
+      - { atom: "legacy-v04", feature: "legacy" }
+      - { atom: "legacy-v05", feature: "legacy" }
+      - { atom: "legacy-v06", feature: "legacy" }
+      - { atom: "legacy-v07", feature: "legacy" }
+  decompress-stream:
+    lib_name: "zstd_decompress_stream"
+    cmake_package: "zstdDecompressStream"
+    cmake_target: "zstd::decompress_stream"
+    pc_name: "zstd-decompress-stream"
+    pc_description: "Streaming decompression"
+    sources:
+      - { src: "lib/decompress/zstd_decompress.c", patch: "patches/zstd_decompress.yaml" }
+    defines: ["ZSTD_ATOM_DECOMPRESS_STREAM"]
+    feature_defines: { legacy: ["ZSTD_LEGACY_SUPPORT=1"] }
+    atom_deps: ["frame-header", "frame-size", "dctx", "decompress-bufferless", "decompress-frame"]
+    feature_deps:
+      - { atom: "legacy-v04", feature: "legacy" }
+      - { atom: "legacy-v05", feature: "legacy" }
+      - { atom: "legacy-v06", feature: "legacy" }
+      - { atom: "legacy-v07", feature: "legacy" }
+  zdict-finalize:
+    lib_name: "zstd_zdict_finalize"
+    cmake_package: "zstdZdictFinalize"
+    cmake_target: "zstd::zdict_finalize"
+    pc_name: "zstd-zdict-finalize"
+    pc_description: "Conversion of raw content into a zstd dictionary"
+    sources:
+      - { src: "lib/dictBuilder/zdict.c", patch: "patches/zdict.yaml" }
+    defines: ["ZSTD_ATOM_ZDICT_FINALIZE"]
     atom_deps:
-      - { id: "ports/zstd--facebook/compress-core", lib: "zstd_compress_core", cmake_package: "zstdCompressCore", cmake_target: "zstd::compress_core", pc_name: "zstd-compress-core" }
-  legacy-v01-v04:
-    lib_name: "zstd_legacy_a"
-    cmake_package: "zstdLegacyA"
-    cmake_target: "zstd::legacy_a"
-    pc_name: "zstd-legacy-a"
-    pc_description: "Atomic zstd legacy v0.1..v0.4 decoders"
-    sources: ["lib/legacy/zstd_v01.c", "lib/legacy/zstd_v02.c", "lib/legacy/zstd_v03.c", "lib/legacy/zstd_v04.c"]
+      - "error"
+      - "fse-compress"
+      - "huf-compress"
+      - "cparams"
+      - "seqstore"
+      - "cdict"
+      - "cctx"
+      - "compress-bufferless"
+      - { ext: "xxh64" }
+  zdict-header:
+    lib_name: "zstd_zdict_header"
+    cmake_package: "zstdZdictHeader"
+    cmake_target: "zstd::zdict_header"
+    pc_name: "zstd-zdict-header"
+    pc_description: "Reader for the header of a dictionary"
+    sources:
+      - { src: "lib/dictBuilder/zdict.c", patch: "patches/zdict.yaml" }
+    defines: ["ZSTD_ATOM_ZDICT_HEADER"]
+    atom_deps: ["match-state", "cdict"]
+  dict-selection:
+    lib_name: "zstd_dict_selection"
+    cmake_package: "zstdDictSelection"
+    cmake_target: "zstd::dict_selection"
+    pc_name: "zstd-dict-selection"
+    pc_description: "Best dictionary among candidates trained in parallel"
+    sources:
+      - { src: "lib/dictBuilder/cover.c", patch: "patches/cover.yaml" }
+    defines: ["ZSTD_ATOM_DICT_SELECTION"]
     atom_deps:
-      - { id: "ports/zstd--facebook/common", lib: "zstd_common", cmake_package: "zstdCommon", cmake_target: "zstd::common", pc_name: "zstd-common" }
-  legacy-v05-v07:
-    lib_name: "zstd_legacy_b"
-    cmake_package: "zstdLegacyB"
-    cmake_target: "zstd::legacy_b"
-    pc_name: "zstd-legacy-b"
-    pc_description: "Atomic zstd legacy v0.5..v0.7 decoders"
-    sources: ["lib/legacy/zstd_v05.c", "lib/legacy/zstd_v06.c", "lib/legacy/zstd_v07.c"]
+      - "compress-bound"
+      - "cdict"
+      - "cctx"
+      - "compress-frame"
+      - "zdict-finalize"
+      - { atom: "threading", when: { os: "windows" } }
+  cover:
+    lib_name: "zstd_cover"
+    cmake_package: "zstdCover"
+    cmake_target: "zstd::cover"
+    pc_name: "zstd-cover"
+    pc_description: "COVER dictionary trainer"
+    sources:
+      - { src: "lib/dictBuilder/cover.c", patch: "patches/cover.yaml" }
+    defines: ["ZSTD_ATOM_COVER"]
+    atom_deps: ["pool", "zdict-finalize", "dict-selection"]
+  fastcover:
+    lib_name: "zstd_fastcover"
+    cmake_package: "zstdFastcover"
+    cmake_target: "zstd::fastcover"
+    pc_name: "zstd-fastcover"
+    pc_description: "FastCOVER dictionary trainer"
+    sources:
+      - "lib/dictBuilder/fastcover.c"
+      - { src: "lib/dictBuilder/zdict.c", patch: "patches/zdict.yaml" }
+    defines: ["ZSTD_ATOM_FASTCOVER"]
+    atom_deps: ["pool", "zdict-finalize", "dict-selection"]
+  zdict-legacy:
+    lib_name: "zstd_zdict_legacy"
+    cmake_package: "zstdZdictLegacy"
+    cmake_target: "zstd::zdict_legacy"
+    pc_name: "zstd-zdict-legacy"
+    pc_description: "Suffix-array dictionary trainer of early zstd releases"
+    sources:
+      - { src: "lib/dictBuilder/zdict.c", patch: "patches/zdict.yaml" }
+    defines: ["ZSTD_ATOM_ZDICT_LEGACY"]
+    atom_deps: ["zdict-finalize", { ext: "divsufsort" }]
+  legacy-v01:
+    lib_name: "zstd_legacy_v01"
+    cmake_package: "zstdLegacyV01"
+    cmake_target: "zstd::legacy_v01"
+    pc_name: "zstd-legacy-v01"
+    pc_description: "Decoder for frames written by zstd v0.1"
+    sources: ["lib/legacy/zstd_v01.c"]
+  legacy-v02:
+    lib_name: "zstd_legacy_v02"
+    cmake_package: "zstdLegacyV02"
+    cmake_target: "zstd::legacy_v02"
+    pc_name: "zstd-legacy-v02"
+    pc_description: "Decoder for frames written by zstd v0.2"
+    sources: ["lib/legacy/zstd_v02.c"]
+  legacy-v03:
+    lib_name: "zstd_legacy_v03"
+    cmake_package: "zstdLegacyV03"
+    cmake_target: "zstd::legacy_v03"
+    pc_name: "zstd-legacy-v03"
+    pc_description: "Decoder for frames written by zstd v0.3"
+    sources: ["lib/legacy/zstd_v03.c"]
+  legacy-v04:
+    lib_name: "zstd_legacy_v04"
+    cmake_package: "zstdLegacyV04"
+    cmake_target: "zstd::legacy_v04"
+    pc_name: "zstd-legacy-v04"
+    pc_description: "Decoder for frames written by zstd v0.4"
+    sources: ["lib/legacy/zstd_v04.c"]
+    atom_deps: ["error"]
+  legacy-v05:
+    lib_name: "zstd_legacy_v05"
+    cmake_package: "zstdLegacyV05"
+    cmake_target: "zstd::legacy_v05"
+    pc_name: "zstd-legacy-v05"
+    pc_description: "Decoder for frames written by zstd v0.5"
+    sources: ["lib/legacy/zstd_v05.c"]
+    atom_deps: ["error"]
+  legacy-v06:
+    lib_name: "zstd_legacy_v06"
+    cmake_package: "zstdLegacyV06"
+    cmake_target: "zstd::legacy_v06"
+    pc_name: "zstd-legacy-v06"
+    pc_description: "Decoder for frames written by zstd v0.6"
+    sources: ["lib/legacy/zstd_v06.c"]
+    atom_deps: ["error"]
+  legacy-v07:
+    lib_name: "zstd_legacy_v07"
+    cmake_package: "zstdLegacyV07"
+    cmake_target: "zstd::legacy_v07"
+    pc_name: "zstd-legacy-v07"
+    pc_description: "Decoder for frames written by zstd v0.7"
+    sources: ["lib/legacy/zstd_v07.c"]
+    atom_deps: ["error", { ext: "xxh64" }]
+  zbuff-common:
+    lib_name: "zstd_zbuff_common"
+    cmake_package: "zstdZbuffCommon"
+    cmake_target: "zstd::zbuff_common"
+    pc_name: "zstd-zbuff-common"
+    pc_description: "Result-code queries of the deprecated ZBUFF API"
+    sources: ["lib/deprecated/zbuff_common.c"]
+    atom_deps: ["error"]
+  zbuff-compress:
+    lib_name: "zstd_zbuff_compress"
+    cmake_package: "zstdZbuffCompress"
+    cmake_target: "zstd::zbuff_compress"
+    pc_name: "zstd-zbuff-compress"
+    pc_description: "Streaming compression under the deprecated ZBUFF names"
+    sources: ["lib/deprecated/zbuff_compress.c"]
+    atom_deps: ["cparams", "cctx", "compress-stream"]
+  zbuff-decompress:
+    lib_name: "zstd_zbuff_decompress"
+    cmake_package: "zstdZbuffDecompress"
+    cmake_target: "zstd::zbuff_decompress"
+    pc_name: "zstd-zbuff-decompress"
+    pc_description: "Streaming decompression under the deprecated ZBUFF names"
+    sources: ["lib/deprecated/zbuff_decompress.c"]
+    atom_deps: ["decompress-stream"]
+  cli-timefn:
+    lib_name: "zstd_cli_timefn"
+    cmake_package: "zstdCliTimefn"
+    cmake_target: "zstd::cli_timefn"
+    pc_name: "zstd-cli-timefn"
+    pc_description: "Monotonic clock with nanosecond intervals"
+    sources: ["programs/timefn.c"]
+  cli-console:
+    lib_name: "zstd_cli_console"
+    cmake_package: "zstdCliConsole"
+    cmake_target: "zstd::cli_console"
+    pc_name: "zstd-cli-console"
+    pc_description: "Confirmation prompt of the zstd tool"
+    sources:
+      - { src: "programs/util.c", patch: "patches/util.yaml" }
+      - { src: "programs/fileio.c", patch: "patches/fileio.yaml" }
+    defines: ["ZSTD_ATOM_CLI_CONSOLE"]
+  cli-human-size:
+    lib_name: "zstd_cli_human_size"
+    cmake_package: "zstdCliHumanSize"
+    cmake_target: "zstd::cli_human_size"
+    pc_name: "zstd-cli-human-size"
+    pc_description: "Byte count in human-readable units"
+    sources:
+      - { src: "programs/util.c", patch: "patches/util.yaml" }
+    defines: ["ZSTD_ATOM_CLI_HUMAN_SIZE"]
+    atom_deps: ["cli-console"]
+  cli-file-stat:
+    lib_name: "zstd_cli_file_stat"
+    cmake_package: "zstdCliFileStat"
+    cmake_target: "zstd::cli_file_stat"
+    pc_name: "zstd-cli-file-stat"
+    pc_description: "Portable file attributes"
+    sources:
+      - { src: "programs/util.c", patch: "patches/util.yaml" }
+    defines: ["ZSTD_ATOM_CLI_FILE_STAT"]
+  cli-file-table:
+    lib_name: "zstd_cli_file_table"
+    cmake_package: "zstdCliFileTable"
+    cmake_target: "zstd::cli_file_table"
+    pc_name: "zstd-cli-file-table"
+    pc_description: "List of file names with directory expansion"
+    sources:
+      - { src: "programs/util.c", patch: "patches/util.yaml" }
+    defines: ["ZSTD_ATOM_CLI_FILE_TABLE"]
+    atom_deps: ["cli-console", "cli-file-stat"]
+  cli-mirror-dirs:
+    lib_name: "zstd_cli_mirror_dirs"
+    cmake_package: "zstdCliMirrorDirs"
+    cmake_target: "zstd::cli_mirror_dirs"
+    pc_name: "zstd-cli-mirror-dirs"
+    pc_description: "Output directories that mirror the source tree"
+    sources:
+      - { src: "programs/util.c", patch: "patches/util.yaml" }
+    defines: ["ZSTD_ATOM_CLI_MIRROR_DIRS"]
+    atom_deps: ["cli-console", "cli-file-stat"]
+  cli-core-count:
+    lib_name: "zstd_cli_core_count"
+    cmake_package: "zstdCliCoreCount"
+    cmake_target: "zstd::cli_core_count"
+    pc_name: "zstd-cli-core-count"
+    pc_description: "Number of CPU cores"
+    sources:
+      - { src: "programs/util.c", patch: "patches/util.yaml" }
+    defines: ["ZSTD_ATOM_CLI_CORE_COUNT"]
+  cli-fileio-prefs:
+    lib_name: "zstd_cli_fileio_prefs"
+    cmake_package: "zstdCliFileioPrefs"
+    cmake_target: "zstd::cli_fileio_prefs"
+    pc_name: "zstd-cli-fileio-prefs"
+    pc_description: "Settings of a zstd file operation"
+    sources:
+      - { src: "programs/fileio.c", patch: "patches/fileio.yaml" }
+    defines: ["ZSTD_ATOM_CLI_FILEIO_PREFS"]
+    atom_deps: ["cparams", "cli-console", "cli-fileio-async"]
+  cli-fileio-open:
+    lib_name: "zstd_cli_fileio_open"
+    cmake_package: "zstdCliFileioOpen"
+    cmake_target: "zstd::cli_fileio_open"
+    pc_name: "zstd-cli-fileio-open"
+    pc_description: "Opening of the files of a zstd operation"
+    sources:
+      - { src: "programs/fileio.c", patch: "patches/fileio.yaml" }
+    defines: ["ZSTD_ATOM_CLI_FILEIO_OPEN"]
+    atom_deps: ["cli-console", "cli-file-stat"]
+  cli-dict-file:
+    lib_name: "zstd_cli_dict_file"
+    cmake_package: "zstdCliDictFile"
+    cmake_target: "zstd::cli_dict_file"
+    pc_name: "zstd-cli-dict-file"
+    pc_description: "Dictionary file loaded for a zstd operation"
+    sources:
+      - { src: "programs/fileio.c", patch: "patches/fileio.yaml" }
+    defines: ["ZSTD_ATOM_CLI_DICT_FILE"]
+    atom_deps: ["cli-console", "cli-file-stat"]
+  cli-output-name:
+    lib_name: "zstd_cli_output_name"
+    cmake_package: "zstdCliOutputName"
+    cmake_target: "zstd::cli_output_name"
+    pc_name: "zstd-cli-output-name"
+    pc_description: "Name of an output file below an output directory"
+    sources:
+      - { src: "programs/fileio.c", patch: "patches/fileio.yaml" }
+    defines: ["ZSTD_ATOM_CLI_OUTPUT_NAME"]
+    atom_deps: ["cli-console", "cli-file-table"]
+  cli-fileio-async:
+    lib_name: "zstd_cli_fileio_async"
+    cmake_package: "zstdCliFileioAsync"
+    cmake_target: "zstd::cli_fileio_async"
+    pc_name: "zstd-cli-fileio-async"
+    pc_description: "File I/O on a background thread"
+    sources: ["programs/fileio_asyncio.c"]
+    atom_deps: ["pool", "cli-console", { atom: "threading", when: { os: "windows" } }]
+  cli-gzip:
+    lib_name: "zstd_cli_gzip"
+    cmake_package: "zstdCliGzip"
+    cmake_target: "zstd::cli_gzip"
+    pc_name: "zstd-cli-gzip"
+    pc_description: "gzip format of the zstd tool"
+    sources:
+      - { src: "programs/fileio.c", patch: "patches/fileio.yaml" }
+    defines: ["ZSTD_ATOM_CLI_GZIP", "ZSTD_GZCOMPRESS", "ZSTD_GZDECOMPRESS"]
     atom_deps:
-      - { id: "ports/zstd--facebook/common", lib: "zstd_common", cmake_package: "zstdCommon", cmake_target: "zstd::common", pc_name: "zstd-common" }
-  cli-io:
-    lib_name: "zstd_cli_io"
-    cmake_package: "zstdCliIo"
-    cmake_target: "zstd::cli_io"
-    pc_name: "zstd-cli-io"
-    pc_description: "Atomic zstd CLI async file I/O & timing helpers"
-    sources: ["programs/fileio.c", "programs/fileio_asyncio.c", "programs/util.c", "programs/timefn.c"]
+      - "compress-stream"
+      - "cli-timefn"
+      - "cli-console"
+      - "cli-fileio-async"
+      - { ext: "zlib-deflate" }
+      - { ext: "zlib-inflate" }
+      - { ext: "zlib-zutil" }
+  cli-fileio-compress:
+    lib_name: "zstd_cli_fileio_compress"
+    cmake_package: "zstdCliFileioCompress"
+    cmake_target: "zstd::cli_fileio_compress"
+    pc_name: "zstd-cli-fileio-compress"
+    pc_description: "File compression"
+    sources:
+      - { src: "programs/fileio.c", patch: "patches/fileio.yaml" }
+      - { src: "programs/util.c", patch: "patches/util.yaml" }
+    defines: ["ZSTD_ATOM_CLI_FILEIO_COMPRESS"]
+    feature_defines: { gzip: ["ZSTD_GZCOMPRESS"] }
     atom_deps:
-      - { id: "ports/zstd--facebook/common", lib: "zstd_common", cmake_package: "zstdCommon", cmake_target: "zstd::common", pc_name: "zstd-common" }
-  cli-bench:
-    lib_name: "zstd_cli_bench"
-    cmake_package: "zstdCliBench"
-    cmake_target: "zstd::cli_bench"
-    pc_name: "zstd-cli-bench"
-    pc_description: "Atomic zstd CLI benchmark, datagen & dictionary I/O helpers"
-    sources: ["programs/benchfn.c", "programs/benchzstd.c", "programs/datagen.c", "programs/dibio.c", "programs/lorem.c"]
+      - "zstd-common"
+      - "cparams"
+      - "cctx"
+      - "compress-stream"
+      - "cli-timefn"
+      - "cli-console"
+      - "cli-human-size"
+      - "cli-file-stat"
+      - "cli-mirror-dirs"
+      - "cli-fileio-prefs"
+      - "cli-fileio-open"
+      - "cli-dict-file"
+      - "cli-output-name"
+      - "cli-fileio-async"
+    feature_deps:
+      - { atom: "cli-gzip", feature: "gzip" }
+  cli-fileio-decompress:
+    lib_name: "zstd_cli_fileio_decompress"
+    cmake_package: "zstdCliFileioDecompress"
+    cmake_target: "zstd::cli_fileio_decompress"
+    pc_name: "zstd-cli-fileio-decompress"
+    pc_description: "File decompression"
+    sources:
+      - { src: "programs/fileio.c", patch: "patches/fileio.yaml" }
+    defines: ["ZSTD_ATOM_CLI_FILEIO_DECOMPRESS"]
+    feature_defines: { gzip: ["ZSTD_GZDECOMPRESS"] }
     atom_deps:
-      - { id: "ports/zstd--facebook/cli-io", lib: "zstd_cli_io", cmake_package: "zstdCliIo", cmake_target: "zstd::cli_io", pc_name: "zstd-cli-io" }
+      - "zstd-common"
+      - "frame-header"
+      - "dctx"
+      - "decompress-stream"
+      - "cli-timefn"
+      - "cli-console"
+      - "cli-human-size"
+      - "cli-file-stat"
+      - "cli-mirror-dirs"
+      - "cli-fileio-prefs"
+      - "cli-fileio-open"
+      - "cli-dict-file"
+      - "cli-output-name"
+      - "cli-fileio-async"
+    feature_deps:
+      - { atom: "cli-gzip", feature: "gzip" }
+  cli-fileio-list:
+    lib_name: "zstd_cli_fileio_list"
+    cmake_package: "zstdCliFileioList"
+    cmake_target: "zstd::cli_fileio_list"
+    pc_name: "zstd-cli-fileio-list"
+    pc_description: "Frame statistics of compressed files"
+    sources:
+      - { src: "programs/fileio.c", patch: "patches/fileio.yaml" }
+    defines: ["ZSTD_ATOM_CLI_FILEIO_LIST"]
+    atom_deps: ["zstd-common", "frame-header", "cli-console", "cli-human-size", "cli-file-stat", "cli-fileio-open"]
+  cli-lorem:
+    lib_name: "zstd_cli_lorem"
+    cmake_package: "zstdCliLorem"
+    cmake_target: "zstd::cli_lorem"
+    pc_name: "zstd-cli-lorem"
+    pc_description: "Lorem ipsum text generator"
+    sources: ["programs/lorem.c"]
+  cli-datagen:
+    lib_name: "zstd_cli_datagen"
+    cmake_package: "zstdCliDatagen"
+    cmake_target: "zstd::cli_datagen"
+    pc_name: "zstd-cli-datagen"
+    pc_description: "Synthetic data of a chosen compressibility"
+    sources: ["programs/datagen.c"]
+  cli-benchfn:
+    lib_name: "zstd_cli_benchfn"
+    cmake_package: "zstdCliBenchfn"
+    cmake_target: "zstd::cli_benchfn"
+    pc_name: "zstd-cli-benchfn"
+    pc_description: "Timing of a function over many runs"
+    sources: ["programs/benchfn.c"]
+    atom_deps: ["cli-timefn"]
+  cli-benchzstd:
+    lib_name: "zstd_cli_benchzstd"
+    cmake_package: "zstdCliBenchzstd"
+    cmake_target: "zstd::cli_benchzstd"
+    pc_name: "zstd-cli-benchzstd"
+    pc_description: "Compression benchmark"
+    sources: ["programs/benchzstd.c"]
+    atom_deps:
+      - "zstd-common"
+      - "cparams"
+      - "compress-bound"
+      - "cctx"
+      - "compress-stream"
+      - "frame-size"
+      - "dctx"
+      - "decompress-stream"
+      - "cli-timefn"
+      - "cli-file-stat"
+      - "cli-lorem"
+      - "cli-datagen"
+      - "cli-benchfn"
+      - { ext: "xxh64" }
+  cli-dibio:
+    lib_name: "zstd_cli_dibio"
+    cmake_package: "zstdCliDibio"
+    cmake_target: "zstd::cli_dibio"
+    pc_name: "zstd-cli-dibio"
+    pc_description: "Dictionary training from sample files"
+    sources: ["programs/dibio.c"]
+    atom_deps: ["zdict-finalize", "cover", "fastcover", "zdict-legacy", "cli-timefn", "cli-file-stat"]
+  cli-trace:
+    lib_name: "zstd_cli_trace"
+    cmake_package: "zstdCliTrace"
+    cmake_target: "zstd::cli_trace"
+    pc_name: "zstd-cli-trace"
+    pc_description: "CSV trace of every compression"
+    sources: ["programs/zstdcli_trace.c"]
+    atom_deps: ["cctx-params", "cli-timefn", "cli-file-stat", { atom: "threading", when: { os: "windows" } }]
 libzstd:
   lib_name: "zstd"
   cmake_package: "zstd"
   cmake_target: "zstd::libzstd"
   pc_name: "libzstd"
-  pc_description: "Standard Zstandard compression library"
+  pc_description: "Zstandard compression library"
   base_atoms:
-    - { id: "ports/zstd--facebook/common", lib: "zstd_common" }
-    - { id: "ports/zstd--facebook/entropy", lib: "zstd_entropy" }
-    - { id: "ports/zstd--facebook/compress-core", lib: "zstd_compress_core" }
-    - { id: "ports/zstd--facebook/compress-fast", lib: "zstd_compress_fast" }
-    - { id: "ports/zstd--facebook/compress-lazy", lib: "zstd_compress_lazy" }
-    - { id: "ports/zstd--facebook/compress-opt", lib: "zstd_compress_opt" }
-    - { id: "ports/zstd--facebook/compress-mt", lib: "zstd_compress_mt" }
-    - { id: "ports/zstd--facebook/decompress", lib: "zstd_decompress" }
+    - "debug"
+    - "error"
+    - "zstd-common"
+    - "threading"
+    - "pool"
+    - "hist"
+    - "fse-ncount"
+    - "fse-decompress"
+    - "fse-compress"
+    - "huf-stats"
+    - "huf-compress"
+    - "huf-decompress"
+    - "cparams"
+    - "cctx-params"
+    - "compress-bound"
+    - "compress-estimate"
+    - "seqstore"
+    - "match-state"
+    - "compress-fast"
+    - "compress-double-fast"
+    - "compress-lazy"
+    - "compress-opt"
+    - "compress-dispatch"
+    - "compress-ldm"
+    - "compress-literals"
+    - "compress-sequences"
+    - "compress-presplit"
+    - "block-entropy"
+    - "block-entropy-stats"
+    - "compress-superblock"
+    - "block-splitter"
+    - "compress-block"
+    - "skippable-frame"
+    - "frame-header-write"
+    - "cdict"
+    - "cctx"
+    - "compress-bufferless"
+    - "compress-frame"
+    - "compress-mt"
+    - "compress-stream"
+    - "generate-sequences"
+    - "external-sequences"
+    - "frame-header"
+    - "frame-size"
+    - "decompress-block"
+    - "ddict"
+    - "dctx"
+    - "decompress-bufferless"
+    - "decompress-frame"
+    - "decompress-stream"
   feature_atoms:
-    - { feature: "dictbuilder", id: "ports/zstd--facebook/dictbuilder", lib: "zstd_dictbuilder" }
-    - { feature: "legacy", id: "ports/zstd--facebook/legacy-v01-v04", lib: "zstd_legacy_a" }
-    - { feature: "legacy", id: "ports/zstd--facebook/legacy-v05-v07", lib: "zstd_legacy_b" }
+    - { atom: "zdict-finalize", feature: "dictbuilder" }
+    - { atom: "zdict-header", feature: "dictbuilder" }
+    - { atom: "dict-selection", feature: "dictbuilder" }
+    - { atom: "cover", feature: "dictbuilder" }
+    - { atom: "fastcover", feature: "dictbuilder" }
+    - { atom: "zdict-legacy", feature: "dictbuilder" }
+    - { atom: "legacy-v01", feature: "legacy" }
+    - { atom: "legacy-v02", feature: "legacy" }
+    - { atom: "legacy-v03", feature: "legacy" }
+    - { atom: "legacy-v04", feature: "legacy" }
+    - { atom: "legacy-v05", feature: "legacy" }
+    - { atom: "legacy-v06", feature: "legacy" }
+    - { atom: "legacy-v07", feature: "legacy" }
+    - { atom: "zbuff-common", feature: "deprecated" }
+    - { atom: "zbuff-compress", feature: "deprecated" }
+    - { atom: "zbuff-decompress", feature: "deprecated" }
   external_deps:
-    - { id: "ports/xxhash--cyan4973/xxh64", lib: "xxh64" }
+    - { ext: "xxh64" }
+    - { ext: "divsufsort", feature: "dictbuilder" }
 cli:
   exe_name: "zstd"
-  sources: ["programs/zstdcli.c", "programs/zstdcli_trace.c"]
+  # zstdcli.c keeps the abort handler and the version text of formats that are switched off
+  sources: ["programs/zstdcli.c", { src: "programs/fileio.c", patch: "patches/fileio.yaml" }]
+  defines: ["ZSTD_MULTITHREAD=1", "ZSTD_ATOM_CLI"]
+  feature_defines: { gzip: ["ZSTD_GZCOMPRESS", "ZSTD_GZDECOMPRESS"], legacy: ["ZSTD_LEGACY_SUPPORT=1"] }
   aliases: ["unzstd", "zstdcat"]
-  include_subdirs: ["programs", "lib"]
   link_deps:
     - { id: "ports/zstd--facebook/libzstd", lib: "zstd" }
-    - { id: "ports/zstd--facebook/cli-io", lib: "zstd_cli_io" }
-    - { id: "ports/zstd--facebook/cli-bench", lib: "zstd_cli_bench" }
+    - { atom: "cli-console" }
+    - { atom: "cli-file-stat" }
+    - { atom: "cli-file-table" }
+    - { atom: "cli-core-count" }
+    - { atom: "cli-fileio-prefs" }
+    - { atom: "cli-fileio-async" }
+    - { atom: "cli-fileio-compress" }
+    - { atom: "cli-fileio-decompress" }
+    - { atom: "cli-fileio-list" }
+    - { atom: "cli-benchzstd" }
+    - { atom: "cli-dibio" }
+    - { atom: "cli-trace" }
+    - { atom: "cli-gzip", feature: "gzip" }
 umbrella:
   cmake_package: "zstd"
   cmake_config_file: "zstdConfig.cmake"
   guard_prop: "_GCPKG_ZSTD__FACEBOOK_META_KEY"
   members:
     - { id: "ports/zstd--facebook/headers", pkg: "zstdHeaders" }
-    - { id: "ports/zstd--facebook/common", pkg: "zstdCommon" }
-    - { id: "ports/zstd--facebook/entropy", pkg: "zstdEntropy" }
-    - { id: "ports/zstd--facebook/compress-core", pkg: "zstdCompressCore" }
-    - { id: "ports/zstd--facebook/compress-fast", pkg: "zstdCompressFast" }
-    - { id: "ports/zstd--facebook/compress-lazy", pkg: "zstdCompressLazy" }
-    - { id: "ports/zstd--facebook/compress-opt", pkg: "zstdCompressOpt" }
-    - { id: "ports/zstd--facebook/compress-mt", pkg: "zstdCompressMt" }
-    - { id: "ports/zstd--facebook/decompress", pkg: "zstdDecompress" }
-    - { id: "ports/zstd--facebook/dictbuilder", pkg: "zstdDictbuilder" }
-    - { id: "ports/zstd--facebook/legacy-v01-v04", pkg: "zstdLegacyA" }
-    - { id: "ports/zstd--facebook/legacy-v05-v07", pkg: "zstdLegacyB" }
-    - { id: "ports/zstd--facebook/cli-io", pkg: "zstdCliIo" }
-    - { id: "ports/zstd--facebook/cli-bench", pkg: "zstdCliBench" }
     - { id: "ports/zstd--facebook/libzstd", pkg: "zstd" }

@@ -1,0 +1,182 @@
+# §7.0.4 split of programs/util.c (zstd 1.5.7) by function.
+# Every atom compiles the same patched copy; its ZSTD_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "programs/util.c"
+rules:
+  - desc: "cli-file-stat begins at g_traceDepth"
+    find: "static int g_traceDepth = 0;"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_FILE_STAT)
+      static int g_traceDepth = 0;
+  - desc: "cli-file-stat ends; cli-file-table begins at UTIL_realloc"
+    find: "/* A modified version of realloc()."
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILE_STAT */
+      #if defined(ZSTD_ATOM_CLI_FILE_TABLE)
+      /* A modified version of realloc().
+  - desc: "cli-file-table ends; cli-file-stat begins at ?"
+    find: |-
+      #if defined(_MSC_VER)
+          #define chmod _chmod
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILE_TABLE */
+      #if defined(ZSTD_ATOM_CLI_FILE_STAT)
+      #if defined(_MSC_VER)
+          #define chmod _chmod
+  - desc: "cli-file-stat ends"
+    find: "#ifndef ZSTD_HAVE_FCHMOD"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILE_STAT */
+      #ifndef ZSTD_HAVE_FCHMOD
+  - desc: "cli-console begins at UTIL_requireUserConfirmation"
+    find: |-
+      /*-****************************************
+      *  Console log
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_CONSOLE)
+      /*-****************************************
+      *  Console log
+  - desc: "cli-console ends; cli-file-table begins at LIST_SIZE_INCREASE"
+    find: |-
+      /*-*************************************
+      *  Constants
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_CONSOLE */
+      #if defined(ZSTD_ATOM_CLI_FILE_TABLE)
+      /*-*************************************
+      *  Constants
+  - desc: "cli-file-table ends; cli-file-stat begins at UTIL_traceFileStat .. UTIL_isDirectoryStat"
+    find: |-
+      /*-*************************************
+      *  Functions
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILE_TABLE */
+      #if defined(ZSTD_ATOM_CLI_FILE_STAT)
+      /*-*************************************
+      *  Functions
+  - desc: "cli-file-stat ends; cli-file-table begins at UTIL_compareStr"
+    find: "int UTIL_compareStr(const void *p1, const void *p2) {"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILE_STAT */
+      #if defined(ZSTD_ATOM_CLI_FILE_TABLE)
+      int UTIL_compareStr(const void *p1, const void *p2) {
+  - desc: "cli-file-table ends; cli-file-stat begins at UTIL_isSameFile .. UTIL_getFileSizeStat"
+    find: "int UTIL_isSameFile(const char* fName1, const char* fName2)"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILE_TABLE */
+      #if defined(ZSTD_ATOM_CLI_FILE_STAT)
+      int UTIL_isSameFile(const char* fName1, const char* fName2)
+  - desc: "cli-file-stat ends; cli-human-size begins at UTIL_makeHumanReadableSize"
+    find: "UTIL_HumanReadableSize_t UTIL_makeHumanReadableSize(U64 size)"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILE_STAT */
+      #if defined(ZSTD_ATOM_CLI_HUMAN_SIZE)
+      UTIL_HumanReadableSize_t UTIL_makeHumanReadableSize(U64 size)
+  - desc: "cli-human-size ends; cli-file-stat begins at UTIL_getTotalFileSize"
+    find: "U64 UTIL_getTotalFileSize(const char* const * fileNamesTable, unsigned nbFiles)"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_HUMAN_SIZE */
+      #if defined(ZSTD_ATOM_CLI_FILE_STAT)
+      U64 UTIL_getTotalFileSize(const char* const * fileNamesTable, unsigned nbFiles)
+  - desc: "cli-file-stat ends; cli-file-table begins at readLineFromFile .. UTIL_prepareFileList"
+    find: "/* condition : @file must be valid, and not have reached its end."
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILE_STAT */
+      #if defined(ZSTD_ATOM_CLI_FILE_TABLE)
+      /* condition : @file must be valid, and not have reached its end.
+  - desc: "cli-file-table ends; cli-fileio-compress begins at UTIL_isCompressedFile .. UTIL_getFileExtension"
+    find: "int UTIL_isCompressedFile(const char *inputName, const char *extensionList[])"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILE_TABLE */
+      #if defined(ZSTD_ATOM_CLI_FILEIO_COMPRESS)
+      int UTIL_isCompressedFile(const char *inputName, const char *extensionList[])
+  - desc: "cli-fileio-compress ends; cli-mirror-dirs begins at pathnameHas2Dots .. UTIL_mirrorSourceFilesDirectories"
+    find: "static int pathnameHas2Dots(const char *pathname)"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILEIO_COMPRESS */
+      #if defined(ZSTD_ATOM_CLI_MIRROR_DIRS)
+      static int pathnameHas2Dots(const char *pathname)
+  - desc: "cli-mirror-dirs ends; cli-file-table begins at UTIL_createExpandedFNT .. UTIL_createFNT_fromROTable"
+    find: |-
+      FileNamesTable*
+      UTIL_createExpandedFNT(const char* const* inputNames, size_t nbIfns, int followLinks)
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_MIRROR_DIRS */
+      #if defined(ZSTD_ATOM_CLI_FILE_TABLE)
+      FileNamesTable*
+      UTIL_createExpandedFNT(const char* const* inputNames, size_t nbIfns, int followLinks)
+  - desc: "cli-file-table ends"
+    find: |-
+      /*-****************************************
+      *  count the number of cores
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILE_TABLE */
+      /*-****************************************
+      *  count the number of cores
+  - desc: "cli-core-count begins at CountSetBits .. UTIL_countCores"
+    find: "DWORD CountSetBits(ULONG_PTR bitMask)"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_CORE_COUNT)
+      DWORD CountSetBits(ULONG_PTR bitMask)
+  - desc: "cli-core-count ends"
+    find: "#elif defined(__APPLE__)"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_CORE_COUNT */
+      #elif defined(__APPLE__)
+  - desc: "cli-core-count begins at UTIL_countCores"
+    find: "/* Use apple-provided syscall"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_CORE_COUNT)
+      /* Use apple-provided syscall
+  - desc: "cli-core-count ends"
+    find: "#elif defined(__linux__)\n"
+    replace: "#endif /* ZSTD_ATOM_CLI_CORE_COUNT */\n#elif defined(__linux__)\n"
+  - desc: "cli-core-count begins at UTIL_countCores"
+    find: "/* parse /proc/cpuinfo"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_CORE_COUNT)
+      /* parse /proc/cpuinfo
+  - desc: "cli-core-count ends"
+    find: "#elif defined(__FreeBSD__)"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_CORE_COUNT */
+      #elif defined(__FreeBSD__)
+  - desc: "cli-core-count begins at UTIL_countCores"
+    find: "/* Use physical core sysctl when available"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_CORE_COUNT)
+      /* Use physical core sysctl when available
+  - desc: "cli-core-count ends"
+    find: "#elif defined(__NetBSD__) || defined(__OpenBSD__) || defined(__DragonFly__) || defined(__CYGWIN__)"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_CORE_COUNT */
+      #elif defined(__NetBSD__) || defined(__OpenBSD__) || defined(__DragonFly__) || defined(__CYGWIN__)
+  - desc: "cli-core-count begins at UTIL_countCores"
+    find: "/* Use POSIX sysconf"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_CORE_COUNT)
+      /* Use POSIX sysconf
+  - desc: "cli-core-count ends"
+    find: "    return numCores;\n}\n\n#else"
+    replace: "    return numCores;\n}\n\n#endif /* ZSTD_ATOM_CLI_CORE_COUNT */\n#else"
+  - desc: "cli-core-count begins at UTIL_countCores"
+    find: |-
+      int UTIL_countCores(int logical)
+      {
+          /* suppress unused parameter warning */
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_CORE_COUNT)
+      int UTIL_countCores(int logical)
+      {
+          /* suppress unused parameter warning */
+  - desc: "cli-core-count ends"
+    find: "}\n\n#endif\n"
+    replace: "}\n\n#endif /* ZSTD_ATOM_CLI_CORE_COUNT */\n#endif\n"
+  - desc: "cli-core-count begins at UTIL_countPhysicalCores .. UTIL_countLogicalCores"
+    find: "int UTIL_countPhysicalCores(void)"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_CORE_COUNT)
+      int UTIL_countPhysicalCores(void)
+  - desc: "cli-core-count ends"
+    find: "    return UTIL_countCores(1);\n}\n"
+    replace: "    return UTIL_countCores(1);\n}\n\n#endif /* ZSTD_ATOM_CLI_CORE_COUNT */"

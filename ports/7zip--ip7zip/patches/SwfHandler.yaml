@@ -1,0 +1,26 @@
+# §7.0.4 split of CPP/7zip/Archive/SwfHandler.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Archive/SwfHandler.cpp"
+rules:
+  - desc: "archive-swf begins"
+    find: "API_FUNC_static_IsArc IsArc_Swf(const Byte *p, size_t size)"
+    replace: "#if defined(Z7_ATOM_ARCHIVE_SWF)\nAPI_FUNC_static_IsArc IsArc_Swf(const Byte *p, size_t size)"
+  - desc: "archive-swf ends; archive-swfc begins"
+    find: "API_FUNC_static_IsArc IsArc_Swfc(const Byte *p, size_t size)"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_SWF\n#if defined(Z7_ATOM_ARCHIVE_SWFC)\nAPI_FUNC_static_IsArc IsArc_Swfc(const Byte *p, size_t size)"
+  - desc: "archive-swfc ends; shared code"
+    find: "struct CItem"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_SWFC\nstruct CItem"
+  - desc: "archive-swfc begins"
+    find: "Z7_class_CHandler_final:"
+    replace: "#if defined(Z7_ATOM_ARCHIVE_SWFC)\nZ7_class_CHandler_final:"
+  - desc: "archive-swfc ends; shared code"
+    find: "}\n\nnamespace NSwf {"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_SWFC\n}\n\nnamespace NSwf {"
+  - desc: "archive-swf begins"
+    find: "static const unsigned kNumTagsMax = 1 << 23;"
+    replace: "#if defined(Z7_ATOM_ARCHIVE_SWF)\nstatic const unsigned kNumTagsMax = 1 << 23;"
+  - desc: "archive-swf ends; shared code"
+    find: "}}"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_SWF\n}}"

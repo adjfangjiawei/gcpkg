@@ -1,0 +1,16 @@
+# Which atom each function of gnu/exclude.c belongs to; statics that several atoms use become external.
+schema: 1
+source_file: "gnu/exclude.c"
+rules:
+  - desc: "gnulib-exclude begins"
+    find: "/* Register BUF in the pattern buffer list of EX.  ADD_FUNC (see\n"
+    replace: "#if defined(TAR_ATOM_GNULIB_EXCLUDE)\n/* Register BUF in the pattern buffer list of EX.  ADD_FUNC (see\n"
+  - desc: "gnulib-exclude ends"
+    find: "\n/* Use ADD_FUNC to append to EX the patterns in FILE_NAME, each with\n"
+    replace: "#endif  // TAR_ATOM_GNULIB_EXCLUDE\n\n/* Use ADD_FUNC to append to EX the patterns in FILE_NAME, each with\n"
+  - desc: "gnulib-exclude-file begins"
+    find: "int\nadd_exclude_fp (void (*add_func) (struct exclude *, char const *, int, void *),\n"
+    replace: "#if defined(TAR_ATOM_GNULIB_EXCLUDE_FILE)\nint\nadd_exclude_fp (void (*add_func) (struct exclude *, char const *, int, void *),\n"
+  - desc: "gnulib-exclude-file ends"
+    find: "  return rc;\n}\n"
+    replace: "  return rc;\n}\n#endif  // TAR_ATOM_GNULIB_EXCLUDE_FILE\n"

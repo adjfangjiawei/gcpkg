@@ -1,0 +1,38 @@
+# §7.0.4 split of xmlstring.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "xmlstring.c"
+rules:
+  - desc: "string begins at xmlStrndup .. xmlStrASPrintf"
+    find: |-
+      /************************************************************************
+       *                                                                      *
+       *                Commodity functions to handle xmlChars                *
+    replace: |-
+      #if defined(XML_ATOM_STRING)
+      /************************************************************************
+       *                                                                      *
+       *                Commodity functions to handle xmlChars                *
+  - desc: "string ends; utf8 begins at xmlUTF8Size .. xmlUTF8Strsub"
+    find: |-
+      /************************************************************************
+       *                                                                      *
+       *              Generic UTF8 handling routines                          *
+    replace: |-
+      #endif /* XML_ATOM_STRING */
+      #if defined(XML_ATOM_UTF8)
+      /************************************************************************
+       *                                                                      *
+       *              Generic UTF8 handling routines                          *
+  - desc: "utf8 ends; string begins at xmlEscapeFormatString"
+    find: |-
+      /**
+       * xmlEscapeFormatString:
+    replace: |-
+      #endif /* XML_ATOM_UTF8 */
+      #if defined(XML_ATOM_STRING)
+      /**
+       * xmlEscapeFormatString:
+  - desc: "string ends"
+    find: "    return *msg;\n}\n\n"
+    replace: "    return *msg;\n}\n\n\n#endif /* XML_ATOM_STRING */"

@@ -4,7 +4,7 @@ version: "1.0.8"
 version_range: "1.0.0..6.99.99"
 license: "bzip2-1.0.6"
 homepage: "https://sourceware.org/bzip2/"
-description: "bzip2 command-line utility (bzip2, bunzip2, bzcat)"
+description: "bzip2 command-line tool"
 abi_surface: tool
 compat_ring: 1
 exports_link_artifacts: false
@@ -72,6 +72,8 @@ modes:
       - "plugins/systems/cc"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-    consume_dependencies: ["ports/bzip2--sourceware/headers", "ports/bzip2--sourceware/libbz2"]
+    consume_dependencies:
+      - "ports/bzip2--sourceware/headers"
+      - "ports/bzip2--sourceware/libbz2"
     runtime_dependencies: []
 features: {}

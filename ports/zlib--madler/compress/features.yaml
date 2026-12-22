@@ -24,7 +24,8 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/zlib--madler/headers"
-      - "ports/zlib--madler/deflate"
+      - port: "ports/zlib--madler/deflate"
+        visibility: public
     runtime_dependencies: []
 features:
   static:

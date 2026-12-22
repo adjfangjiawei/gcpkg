@@ -1,0 +1,39 @@
+schema: 2
+port: ports/7zip--ip7zip/stream-in-buffer
+version: "26.06"
+version_range: "21.00..29.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://github.com/ip7z/7zip"
+description: "Buffered byte input"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++, msvc-stl]
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
+      sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
+      strip: 1
+      extract_paths: ["*/CPP/7zip/Common/InBuffer.cpp"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/7zip--ip7zip/config"
+      - port: "ports/7zip--ip7zip/c-alloc"
+        visibility: public
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

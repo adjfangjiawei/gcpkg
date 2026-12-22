@@ -1,0 +1,62 @@
+# §7.0.4 split of xmlmemory.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "xmlmemory.c"
+rules:
+  - desc: "xmlMemMutex: one variable for all atoms, owned by globals"
+    find: "static xmlMutex xmlMemMutex;\n"
+    replace: "#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN xmlMutex xmlMemMutex;\n#else\nXML_HIDDEN extern xmlMutex xmlMemMutex;\n#endif\n"
+  - desc: "debug-memory begins at debugMemSize"
+    find: "static unsigned long  debugMemSize = 0;"
+    replace: |-
+      #if defined(XML_ATOM_DEBUG_MEMORY)
+      static unsigned long  debugMemSize = 0;
+  - desc: "debug-memory ends"
+    find: "#if defined(XML_ATOM_GLOBALS)"
+    replace: |-
+      #endif /* XML_ATOM_DEBUG_MEMORY */
+      #if defined(XML_ATOM_GLOBALS)
+  - desc: "debug-memory begins at xmlMallocLoc .. xmlInitMemory"
+    find: "/************************************************************************"
+    replace: |-
+      #if defined(XML_ATOM_DEBUG_MEMORY)
+      /************************************************************************
+  - desc: "debug-memory ends; globals begins at xmlInitMemoryInternal"
+    find: |-
+      /**
+       * xmlInitMemoryInternal:
+    replace: |-
+      #endif /* XML_ATOM_DEBUG_MEMORY */
+      #if defined(XML_ATOM_GLOBALS)
+      /**
+       * xmlInitMemoryInternal:
+  - desc: "globals ends; debug-memory begins at xmlCleanupMemory"
+    find: |-
+      /**
+       * xmlCleanupMemory:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_DEBUG_MEMORY)
+      /**
+       * xmlCleanupMemory:
+  - desc: "debug-memory ends; globals begins at xmlCleanupMemoryInternal"
+    find: |-
+      /**
+       * xmlCleanupMemoryInternal:
+    replace: |-
+      #endif /* XML_ATOM_DEBUG_MEMORY */
+      #if defined(XML_ATOM_GLOBALS)
+      /**
+       * xmlCleanupMemoryInternal:
+  - desc: "globals ends; allocator begins at xmlMemSetup .. xmlGcMemGet"
+    find: |-
+      /**
+       * xmlMemSetup:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_ALLOCATOR)
+      /**
+       * xmlMemSetup:
+  - desc: "allocator ends"
+    find: "    if (mallocAtomicFunc != NULL) *mallocAtomicFunc = xmlMallocAtomic;\n    if (reallocFunc != NULL) *reallocFunc = xmlRealloc;\n    if (strdupFunc != NULL) *strdupFunc = xmlMemStrdup;\n    return(0);\n}\n\n"
+    replace: "    if (mallocAtomicFunc != NULL) *mallocAtomicFunc = xmlMallocAtomic;\n    if (reallocFunc != NULL) *reallocFunc = xmlRealloc;\n    if (strdupFunc != NULL) *strdupFunc = xmlMemStrdup;\n    return(0);\n}\n\n\n#endif /* XML_ATOM_ALLOCATOR */"

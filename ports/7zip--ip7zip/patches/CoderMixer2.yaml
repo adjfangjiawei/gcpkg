@@ -1,0 +1,23 @@
+# §7.0.4 split of CPP/7zip/Archive/Common/CoderMixer2.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Archive/Common/CoderMixer2.cpp"
+rules:
+  - desc: "arc-coder-graph-st begins"
+    find: "#ifdef USE_MIXER_ST\n\nZ7_COM7F_IMF(CSequentialInStreamCalcSize::Read(void *data, UInt32 size, UInt32 *processedSize))"
+    replace: "#if defined(Z7_ATOM_ARC_CODER_GRAPH_ST)\n#ifdef USE_MIXER_ST\n\nZ7_COM7F_IMF(CSequentialInStreamCalcSize::Read(void *data, UInt32 size, UInt32 *processedSize))"
+  - desc: "arc-coder-graph-st ends; shared code"
+    find: "namespace NCoderMixer2 {"
+    replace: "#endif  // Z7_ATOM_ARC_CODER_GRAPH_ST\nnamespace NCoderMixer2 {"
+  - desc: "arc-coder-graph begins"
+    find: "static void BoolVector_Fill_False(CBoolVector &v, unsigned size)"
+    replace: "#if defined(Z7_ATOM_ARC_CODER_GRAPH)\nstatic void BoolVector_Fill_False(CBoolVector &v, unsigned size)"
+  - desc: "arc-coder-graph ends; arc-coder-graph-st begins"
+    find: "#ifdef USE_MIXER_ST\n\nCMixerST::CMixerST(bool encodeMode):"
+    replace: "#endif  // Z7_ATOM_ARC_CODER_GRAPH\n#if defined(Z7_ATOM_ARC_CODER_GRAPH_ST)\n#ifdef USE_MIXER_ST\n\nCMixerST::CMixerST(bool encodeMode):"
+  - desc: "arc-coder-graph-st ends; arc-coder-graph-mt begins"
+    find: "#ifdef USE_MIXER_MT"
+    replace: "#endif  // Z7_ATOM_ARC_CODER_GRAPH_ST\n#if defined(Z7_ATOM_ARC_CODER_GRAPH_MT)\n#ifdef USE_MIXER_MT"
+  - desc: "arc-coder-graph-mt ends; shared code"
+    find: "#endif\n\n}\n"
+    replace: "#endif\n\n#endif  // Z7_ATOM_ARC_CODER_GRAPH_MT\n}\n"

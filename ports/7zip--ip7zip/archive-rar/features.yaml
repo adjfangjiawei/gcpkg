@@ -4,7 +4,7 @@ version: "26.06"
 version_range: "21.00..29.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://github.com/ip7z/7zip"
-description: "7-Zip RAR and RAR5 archive format handlers"
+description: "RAR archives up to version 4"
 abi_surface: cxx
 stdlib_support: [libstdc++, libc++, msvc-stl]
 compat_ring: 1
@@ -17,9 +17,7 @@ modes:
       url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
       sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
       strip: 1
-      extract_paths:
-        - "*/CPP/7zip/Archive/Rar/RarHandler.cpp"
-        - "*/CPP/7zip/Archive/Rar/Rar5Handler.cpp"
+      extract_paths: ["*/CPP/7zip/Archive/Rar/RarHandler.cpp"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cc"
@@ -27,9 +25,73 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/7zip--ip7zip/config"
-      - "ports/7zip--ip7zip/archive-common"
-      - "ports/7zip--ip7zip/codec-rar"
-      - "ports/7zip--ip7zip/crypto-rar"
-      - "ports/7zip--ip7zip/c-blake2-bridge"
+      - port: "ports/7zip--ip7zip/c-alloc"
+        visibility: public
+      - port: "ports/7zip--ip7zip/c-crc32"
+        visibility: public
+      - port: "ports/7zip--ip7zip/com-ids"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-bstr"
+        visibility: public
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/win-filetime"
+        visibility: public
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/win-time"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-propvariant"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-flag-text"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-utf"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string-convert"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-int-to-string"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-utils"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-crc-out"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-registry"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-filter"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-progress"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-copy-coder"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-rar1"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-rar2"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-rar3"
+        visibility: public
+      - port: "ports/7zip--ip7zip/crypto-aes-coder"
+        visibility: public
+      - port: "ports/7zip--ip7zip/crypto-rar2"
+        visibility: public
+      - port: "ports/7zip--ip7zip/crypto-rar3"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-registry"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-prop-types"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-item-name"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-find-signature"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-zero-tail"
+        visibility: public
     runtime_dependencies: []
-features: {}
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

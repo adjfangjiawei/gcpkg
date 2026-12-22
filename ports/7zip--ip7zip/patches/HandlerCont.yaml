@@ -1,0 +1,17 @@
+# §7.0.4 split of CPP/7zip/Archive/HandlerCont.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Archive/HandlerCont.cpp"
+rules:
+  - desc: "arc-disk-image begins"
+    find: "namespace NExt {"
+    replace: "#if defined(Z7_ATOM_ARC_DISK_IMAGE)\nnamespace NExt {"
+  - desc: "arc-disk-image ends; arc-container begins"
+    find: "Z7_COM7F_IMF(CHandlerCont::Extract(const UInt32 * const indices, UInt32 numItems,"
+    replace: "#endif  // Z7_ATOM_ARC_DISK_IMAGE\n#if defined(Z7_ATOM_ARC_CONTAINER)\nZ7_COM7F_IMF(CHandlerCont::Extract(const UInt32 * const indices, UInt32 numItems,"
+  - desc: "arc-container ends; arc-disk-image begins"
+    find: "CHandlerImg::CHandlerImg()"
+    replace: "#endif  // Z7_ATOM_ARC_CONTAINER\n#if defined(Z7_ATOM_ARC_DISK_IMAGE)\nCHandlerImg::CHandlerImg()"
+  - desc: "arc-disk-image ends; shared code"
+    find: "}\n\n}\n"
+    replace: "}\n\n#endif  // Z7_ATOM_ARC_DISK_IMAGE\n}\n"

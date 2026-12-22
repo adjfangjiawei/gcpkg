@@ -1,0 +1,26 @@
+schema: 2
+port: ports/ninja--ninja-build/ansi-escape
+version: "1.12.1"
+version_range: "1.10.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://ninja-build.org"
+description: "Removal of terminal escape codes"
+abi_surface: cxx
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://codeload.github.com/ninja-build/ninja/tar.gz/refs/tags/v1.12.1"
+      sha256: "821bdff48a3f683bc4bb3b6f0b5fe7b2d647cf65d52aeb63328c91a6c6df285a"
+      strip: 1
+      extract_paths: ["src/util.cc"]
+    build_dependencies:
+      - "plugins/acquire/http-tar[gz]"
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/recipe[meta]"
+    consume_dependencies: ["ports/ninja--ninja-build/headers"]
+    runtime_dependencies: []
+features: {}

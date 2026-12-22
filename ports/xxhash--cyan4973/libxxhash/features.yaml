@@ -13,7 +13,7 @@ modes:
     scope: system
     portable: false
     mutates_host: false
-    build_dependencies: ["plugins/channels/pkgconfig"]
+    build_dependencies: ["plugins/channels/pkgconfig", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pkgconfig"
@@ -24,7 +24,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/apt"
@@ -35,7 +35,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/dnf"
@@ -46,7 +46,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/brew"
@@ -57,7 +57,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pacman"

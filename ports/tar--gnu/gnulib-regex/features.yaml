@@ -2,23 +2,58 @@ schema: 2
 port: ports/tar--gnu/gnulib-regex
 version: "1.35"
 version_range: "1.28..2.99"
-license: "GPL-3.0-or-later"
-description: "GNU tar 1.35 functional atom: GNUlib POSIX regex & fnmatch pattern matcher"
+license: "LGPL-2.1-or-later"
+homepage: "https://www.gnu.org/software/tar/"
+description: "POSIX and GNU regular expressions"
+no_example_reason: "Takes the place of a function of the C library under gnulib's name rpl_*, which gnulib's own system headers put in; exercised through ports/tar--gnu/cli."
 abi_surface: c
 compat_ring: 1
 default_mode: source
 modes:
   source:
+    when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] }
     scope: store
     portable: true
     source:
       url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
       sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+      strip: 1
+      extract_paths: ["*/gnu/regex.c"]
     build_dependencies:
-      - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
     consume_dependencies:
       - "ports/tar--gnu/config"
-      - "ports/tar--gnu/gnulib-c-strcase"
+      - port: "ports/tar--gnu/gnulib-mbrtowc"
+        visibility: public
+      - port: "ports/tar--gnu/gnulib-free"
+        visibility: public
+      - port: "ports/tar--gnu/gnulib-dynarray-resize"
+        visibility: public
+      - port: "ports/tar--gnu/gnulib-nl-langinfo"
+        visibility: public
+        when: { os: ["linux", "macos"] }
+      - port: "ports/tar--gnu/gnulib-btowc"
+        visibility: public
+        when: { os: ["macos", "freebsd"] }
+      - port: "ports/tar--gnu/gnulib-calloc"
+        visibility: public
+        when: { any: [{ os: ["macos", "freebsd"] }, { arch: "armv7" }] }
+      - port: "ports/tar--gnu/gnulib-malloc"
+        visibility: public
+        when: { any: [{ os: "macos" }, { arch: "armv7" }] }
+      - port: "ports/tar--gnu/gnulib-realloc"
+        visibility: public
+        when: { any: [{ os: "macos" }, { arch: "armv7" }] }
     runtime_dependencies: []
-features: {}
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

@@ -25,6 +25,8 @@ defines:
   freebsd: ["Z_HAVE_UNISTD_H=1", "Z_HAVE_STDARG_H=1"]
   android: ["Z_HAVE_UNISTD_H=1", "Z_HAVE_STDARG_H=1", "_LARGEFILE64_SOURCE=1"]
   windows: ["Z_HAVE_STDARG_H=1", "_CRT_SECURE_NO_DEPRECATE", "_CRT_NONSTDC_NO_DEPRECATE"]
+cflags:
+  posix_static: ["-DHAVE_HIDDEN"]   # as upstream: ZLIB_INTERNAL functions stay out of the exports of libz.so
 headers:
   files:
     - "zlib.h"
@@ -39,6 +41,9 @@ headers:
       os:
         windows:
           Z_HAVE_UNISTD_H: false
+  internal:
+    root: "share/zlib-internal"
+    files: ["zlib.map"]
   license_src: "LICENSE"
   license_dst: "share/licenses/zlib/LICENSE"
   cmake_package: "ZLIBHeaders"
@@ -223,6 +228,7 @@ libz:
   cmake_target: "ZLIB::ZLIB"
   pc_name: "zlib"
   pc_description: "Standard zlib compression library"
+  version_script: "zlib.map"
   base_atoms:
     - { id: "ports/zlib--madler/adler32", lib: "z_adler32" }
     - { id: "ports/zlib--madler/crc32", lib: "z_crc32" }

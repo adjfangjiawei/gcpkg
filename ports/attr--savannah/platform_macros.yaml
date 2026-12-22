@@ -1,4 +1,4 @@
-# Atomic platform facts for ports/attr--savannah 2.5.2 (ZERO static values in Lua!)
+# Platform facts and atom specs for ports/attr--savannah 2.5.2 (static data lives here, not in Lua)
 schema: 1
 family: ports/attr--savannah
 version: "2.5.2"
@@ -18,18 +18,48 @@ deps:
   external_channel: "plugins/channels/external"
   headers: "ports/attr--savannah/headers"
   primary_lib: "ports/attr--savannah/libattr"
-include_subdirs: ["include", "libattr"]
+  cli_list: ["ports/attr--savannah/attr", "ports/attr--savannah/getfattr", "ports/attr--savannah/setfattr"]
 defines:
-  base: ["HAVE_CONFIG_H=0", "_GNU_SOURCE"]
+  base: ["HAVE_CONFIG_H=1", "_GNU_SOURCE", "_FILE_OFFSET_BITS=64"]
+config_h:
+  filename: "config.h"
+  guard: "GCPKG_ATTR_CONFIG_H"
+  macros:
+    PACKAGE: "\"attr\""
+    VERSION: "\"2.5.2\""
+    SYSCONFDIR: "\"/etc\""   # where xattr.conf, the system-wide copy policy, is looked up at run time
+    HAVE_ALLOCA: true
+    HAVE_ALLOCA_H: true
+    # what upstream's libattr/libattr.h, included through -include, declares
+    HAVE_ATTR_LIBATTR_H: true
+    HAVE_FGETXATTR: true
+    HAVE_FLISTXATTR: true
+    HAVE_FSETXATTR: true
+    HAVE_GETXATTR: true
+    HAVE_LISTXATTR: true
+    HAVE_SETXATTR: true
 headers:
   files:
-    - { src: "include/libattr.h", dst: "attr/libattr.h" }
-    - { src: "include/attributes.h", dst: "attr/attributes.h" }
+    - { src: "include/libattr.h", dst: "attr/libattr.h", patch: "patches/libattr_h.yaml" }
+    - { src: "include/attributes.h", dst: "attr/attributes.h", patch: "patches/attributes_h.yaml" }
     - { src: "include/error_context.h", dst: "attr/error_context.h" }
+  internal:
+    root: "share/attr-internal"
+    files: ["include/error_context.h", "include/misc.h", "include/nls.h", "include/walk_tree.h", "exports"]
+    include_subdirs: ["include"]
+    atom_header_dir: "attr"
+    atom_headers:
+      high-water-alloc: "include/misc.h"
+      next-line: "include/misc.h"
+      quote: "include/misc.h"
+      unquote: "include/misc.h"
+      walk-tree: "include/walk_tree.h"
+  license_src: "doc/COPYING.LGPL"
+  license_dst: "share/licenses/attr/COPYING.LGPL"
   cmake_package: "AttrHeaders"
   cmake_target: "Attr::headers"
   pc_name: "libattr-headers"
-  pc_description: "Canonical public headers for libattr"
+  pc_description: "Public libattr headers"
   formal_stub: "/* formal ports/attr--savannah 2.5.2 header */\n"
 abi_defaults:
   default_os: "linux"
@@ -67,33 +97,171 @@ atoms:
     cmake_package: "attrSyscalls"
     cmake_target: "Attr::syscalls"
     pc_name: "libattr-syscalls"
-    pc_description: "Atomic libattr xattr syscall wrappers"
-    sources: ["libattr/syscalls.c", "libattr/libattr.c"]
-    atom_deps: []
-  copy:
-    lib_name: "attr_copy"
-    cmake_package: "attrCopy"
-    cmake_target: "Attr::copy"
-    pc_name: "libattr-copy"
-    pc_description: "Atomic libattr file/fd extended attribute copier"
-    sources: ["libattr/attr_copy_file.c", "libattr/attr_copy_fd.c", "libattr/attr_copy_action.c", "libattr/attr_copy_check.c"]
-    atom_deps:
-      - { id: "ports/attr--savannah/syscalls", lib: "attr_syscalls", cmake_package: "attrSyscalls", cmake_target: "Attr::syscalls", pc_name: "libattr-syscalls" }
+    pc_description: "Extended attribute system calls under their pre-glibc symbol versions"
+    sources:
+      - { src: "libattr/syscalls.c", when: { os: "linux" } }
+  attr-name:
+    lib_name: "attr_name"
+    cmake_package: "attrName"
+    cmake_target: "Attr::name"
+    pc_name: "libattr-name"
+    pc_description: "Mapping between IRIX attribute names and Linux ones"
+    sources:
+      - { src: "libattr/libattr.c", patch: "patches/libattr.yaml" }
+    defines: ["ATTR_ATOM_NAME"]
+  attr-get:
+    lib_name: "attr_get"
+    cmake_package: "attrGet"
+    cmake_target: "Attr::get"
+    pc_name: "libattr-get"
+    pc_description: "Read of one attribute through the IRIX API"
+    sources:
+      - { src: "libattr/libattr.c", patch: "patches/libattr.yaml" }
+    defines: ["ATTR_ATOM_GET"]
+    atom_deps: ["attr-name"]
+  attr-set:
+    lib_name: "attr_set"
+    cmake_package: "attrSet"
+    cmake_target: "Attr::set"
+    pc_name: "libattr-set"
+    pc_description: "Write of one attribute through the IRIX API"
+    sources:
+      - { src: "libattr/libattr.c", patch: "patches/libattr.yaml" }
+    defines: ["ATTR_ATOM_SET"]
+    atom_deps: ["attr-name"]
+  attr-remove:
+    lib_name: "attr_remove"
+    cmake_package: "attrRemove"
+    cmake_target: "Attr::remove"
+    pc_name: "libattr-remove"
+    pc_description: "Removal of one attribute through the IRIX API"
+    sources:
+      - { src: "libattr/libattr.c", patch: "patches/libattr.yaml" }
+    defines: ["ATTR_ATOM_REMOVE"]
+    atom_deps: ["attr-name"]
+  attr-list:
+    lib_name: "attr_list"
+    cmake_package: "attrList"
+    cmake_target: "Attr::list"
+    pc_name: "libattr-list"
+    pc_description: "Listing of attributes through the IRIX API"
+    sources:
+      - { src: "libattr/libattr.c", patch: "patches/libattr.yaml" }
+    defines: ["ATTR_ATOM_LIST"]
+    atom_deps: ["attr-name"]
+  attr-multi:
+    lib_name: "attr_multi"
+    cmake_package: "attrMulti"
+    cmake_target: "Attr::multi"
+    pc_name: "libattr-multi"
+    pc_description: "Batch of attribute operations through the IRIX API"
+    sources:
+      - { src: "libattr/libattr.c", patch: "patches/libattr.yaml" }
+    defines: ["ATTR_ATOM_MULTI"]
+    atom_deps: ["attr-get", "attr-set", "attr-remove"]
+  copy-action:
+    lib_name: "attr_copy_action"
+    cmake_package: "attrCopyAction"
+    cmake_target: "Attr::copy_action"
+    pc_name: "libattr-copy-action"
+    pc_description: "Copy policy for an attribute from xattr.conf"
+    sources: ["libattr/attr_copy_action.c"]
+  copy-check:
+    lib_name: "attr_copy_check"
+    cmake_package: "attrCopyCheck"
+    cmake_target: "Attr::copy_check"
+    pc_name: "libattr-copy-check"
+    pc_description: "Default filter for attribute copies"
+    sources: ["libattr/attr_copy_check.c"]
+    atom_deps: ["copy-action"]
+  copy-fd:
+    lib_name: "attr_copy_fd"
+    cmake_package: "attrCopyFd"
+    cmake_target: "Attr::copy_fd"
+    pc_name: "libattr-copy-fd"
+    pc_description: "Copy of extended attributes between open files"
+    sources: ["libattr/attr_copy_fd.c"]
+    atom_deps: ["copy-check"]
+  copy-file:
+    lib_name: "attr_copy_file"
+    cmake_package: "attrCopyFile"
+    cmake_target: "Attr::copy_file"
+    pc_name: "libattr-copy-file"
+    pc_description: "Copy of extended attributes between paths"
+    sources: ["libattr/attr_copy_file.c"]
+    atom_deps: ["copy-check"]
+  high-water-alloc:
+    lib_name: "attr_high_water_alloc"
+    cmake_package: "attrHighWaterAlloc"
+    cmake_target: "Attr::high_water_alloc"
+    pc_name: "libattr-high-water-alloc"
+    pc_description: "Buffer that only grows"
+    sources: ["libmisc/high_water_alloc.c"]
+  next-line:
+    lib_name: "attr_next_line"
+    cmake_package: "attrNextLine"
+    cmake_target: "Attr::next_line"
+    pc_name: "libattr-next-line"
+    pc_description: "Reader for lines of any length"
+    sources: ["libmisc/next_line.c"]
+    atom_deps: ["high-water-alloc"]
+  quote:
+    lib_name: "attr_quote"
+    cmake_package: "attrQuote"
+    cmake_target: "Attr::quote"
+    pc_name: "libattr-quote"
+    pc_description: "Octal escaping of unprintable characters"
+    sources: ["libmisc/quote.c"]
+    atom_deps: ["high-water-alloc"]
+  unquote:
+    lib_name: "attr_unquote"
+    cmake_package: "attrUnquote"
+    cmake_target: "Attr::unquote"
+    pc_name: "libattr-unquote"
+    pc_description: "Decoder for octal escapes"
+    sources: ["libmisc/unquote.c"]
+  walk-tree:
+    lib_name: "attr_walk_tree"
+    cmake_package: "attrWalkTree"
+    cmake_target: "Attr::walk_tree"
+    pc_name: "libattr-walk-tree"
+    pc_description: "Recursive directory walk"
+    sources: ["libmisc/walk_tree.c"]
 libattr:
   lib_name: "attr"
   cmake_package: "Attr"
   cmake_target: "Attr::attr"
   pc_name: "libattr"
   pc_description: "Extended attributes library (libattr)"
+  version_script: "exports"
   base_atoms:
-    - { id: "ports/attr--savannah/syscalls", lib: "attr_syscalls" }
-    - { id: "ports/attr--savannah/copy", lib: "attr_copy" }
+    - "syscalls"
+    - "attr-name"
+    - "attr-get"
+    - "attr-set"
+    - "attr-remove"
+    - "attr-list"
+    - "attr-multi"
+    - "copy-action"
+    - "copy-check"
+    - "copy-fd"
+    - "copy-file"
+attr:
+  exe_name: "attr"
+  sources: ["tools/attr.c"]
+  link_deps: [{ atom: "attr-get" }, { atom: "attr-set" }, { atom: "attr-remove" }, { atom: "attr-list" }]
+getfattr:
+  exe_name: "getfattr"
+  sources: ["tools/getfattr.c"]
+  link_deps: [{ atom: "high-water-alloc" }, { atom: "quote" }, { atom: "walk-tree" }]
+setfattr:
+  exe_name: "setfattr"
+  sources: ["tools/setfattr.c"]
+  link_deps: [{ atom: "high-water-alloc" }, { atom: "next-line" }, { atom: "quote" }, { atom: "unquote" }]
 umbrella:
   cmake_package: "Attr"
   cmake_config_file: "AttrConfig.cmake"
   guard_prop: "_GCPKG_ATTR__SAVANNAH_META_KEY"
   members:
     - { id: "ports/attr--savannah/headers", pkg: "AttrHeaders" }
-    - { id: "ports/attr--savannah/syscalls", pkg: "attrSyscalls" }
-    - { id: "ports/attr--savannah/copy", pkg: "attrCopy" }
     - { id: "ports/attr--savannah/libattr", pkg: "Attr" }

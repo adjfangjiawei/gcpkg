@@ -1,0 +1,20 @@
+# §7.0.4 split of CPP/7zip/Common/MethodProps.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Common/MethodProps.cpp"
+rules:
+  - desc: "coder-prop-values begins"
+    find: "UInt64 Calc_From_Val_Percents(UInt64 val, UInt64 percents)"
+    replace: "#if defined(Z7_ATOM_CODER_PROP_VALUES)\nUInt64 Calc_From_Val_Percents(UInt64 val, UInt64 percents)"
+  - desc: "coder-prop-values ends; coder-method-props begins"
+    find: "static HRESULT SetLogSizeProp(UInt64 number, NCOM::CPropVariant &destProp)"
+    replace: "#endif  // Z7_ATOM_CODER_PROP_VALUES\n#if defined(Z7_ATOM_CODER_METHOD_PROPS)\nstatic HRESULT SetLogSizeProp(UInt64 number, NCOM::CPropVariant &destProp)"
+  - desc: "coder-method-props ends"
+    find: "  return ParseMethodFromString(s);\n}\n"
+    replace: "  return ParseMethodFromString(s);\n}\n#endif  // Z7_ATOM_CODER_METHOD_PROPS\n"
+  - desc: "exports ParseStringToUInt64"
+    find: "static unsigned ParseStringToUInt64(const UString &srcString, UInt64 &number)\n"
+    replace: "unsigned ParseStringToUInt64(const UString &srcString, UInt64 &number)\n"
+  - desc: "names shared between the atoms of this file"
+    find: "#include \"MethodProps.h\"\n"
+    replace: "#include \"MethodProps.h\"\nunsigned ParseStringToUInt64(const UString &srcString, UInt64 &number);\n"

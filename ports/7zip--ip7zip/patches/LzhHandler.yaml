@@ -1,0 +1,20 @@
+# §7.0.4 split of CPP/7zip/Archive/LzhHandler.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Archive/LzhHandler.cpp"
+rules:
+  - desc: "arc-lzh-crc16 begins"
+    find: "static const UInt16 kCrc16Poly = 0xA001;"
+    replace: "#if defined(Z7_ATOM_ARC_LZH_CRC16)\nstatic const UInt16 kCrc16Poly = 0xA001;"
+  - desc: "arc-lzh-crc16 ends; shared code"
+    find: "UInt32 LzhCrc16Update(UInt32 crc, const void *data, size_t size);"
+    replace: "#endif  // Z7_ATOM_ARC_LZH_CRC16\nUInt32 LzhCrc16Update(UInt32 crc, const void *data, size_t size);"
+  - desc: "arc-lzh-crc16 begins"
+    find: "UInt32 LzhCrc16Update(UInt32 crc, const void *data, size_t size)\n{"
+    replace: "#if defined(Z7_ATOM_ARC_LZH_CRC16)\nUInt32 LzhCrc16Update(UInt32 crc, const void *data, size_t size)\n{"
+  - desc: "arc-lzh-crc16 ends; archive-lzh begins"
+    find: "namespace NArchive {"
+    replace: "#endif  // Z7_ATOM_ARC_LZH_CRC16\n#if defined(Z7_ATOM_ARCHIVE_LZH)\nnamespace NArchive {"
+  - desc: "archive-lzh ends"
+    find: "}}\n"
+    replace: "}}\n#endif  // Z7_ATOM_ARCHIVE_LZH\n"

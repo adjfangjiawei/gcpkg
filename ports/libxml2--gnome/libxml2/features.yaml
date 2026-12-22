@@ -4,7 +4,7 @@ version: "2.14.5"
 version_range: "2.9.0..7.99.99"
 license: "MIT"
 homepage: "https://gitlab.gnome.org/GNOME/libxml2"
-description: "GNOME XML C library (thin-assembled, ZERO C recompilation)"
+description: "libxml2 assembled from its prebuilt atoms"
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -81,15 +81,169 @@ modes:
       - "plugins/systems/cc"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-      - port: "ports/libxml2--gnome/memory-threads[static]"
+      - port: "ports/libxml2--gnome/allocator[static]"
         profile: target
-      - port: "ports/libxml2--gnome/containers[static]"
+      - port: "ports/libxml2--gnome/string[static]"
         profile: target
-      - port: "ports/libxml2--gnome/encoding-io[static]"
+      - port: "ports/libxml2--gnome/utf8[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/char[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/unicode[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/message[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/threads[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/random[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/globals[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/debug-memory[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/list[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/dict[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/hash[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/escape[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/uri[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/buffer[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/error[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/parser-error[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/valid-error[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/html-entities[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/html-elements[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/encoding[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/file-io[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/output-buffer[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/input-buffer[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/automata[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/regexp-exec[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/regexp[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/qname[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/dtd-lookup[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/tree[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/id[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/entities[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/attribute-syntax[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/dtd[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/tree-copy[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/dom-wrap[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/node-path[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/pattern[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/markup-output[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/html-doc[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/html-save[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/save[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/dump-dtd[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/debug-dump[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/version[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/parser-context[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/resource-loader[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/valid[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/sax2-locator[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/sax2-entity[static]"
         profile: target
       - port: "ports/libxml2--gnome/parser[static]"
         profile: target
-      - port: "ports/libxml2--gnome/tree-save[static]"
+      - port: "ports/libxml2--gnome/sax2[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/parser-new[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/html-parser[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/parser-options[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/parse-document[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/push-parser[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/parse-fragment[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/parse-dtd[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/validate-document[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/catalog[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/features[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/xpath[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/xpointer[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/xinclude[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/xlink[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/c14n[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/module[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/schema-item[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/schema-types[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/reader-namespace[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/schema-context[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/schema-value[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/schema-parser[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/schema-validator[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/relaxng-parser[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/relaxng-validator[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/reader[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/schematron[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/writer[static]"
+        profile: target
+      - port: "ports/libxml2--gnome/cleanup[static]"
         profile: target
     consume_dependencies: ["ports/libxml2--gnome/headers"]
     runtime_dependencies: []
@@ -97,26 +251,8 @@ features:
   static:
     default: true
     conflicts: ["shared"]
-    description: "Thin-assemble static libxml2.a from pre-built atoms"
+    description: "Assemble static libxml2.a from prebuilt atoms"
   shared:
     default: false
     conflicts: ["static"]
-    description: "Thin-assemble shared libxml2.so from pre-built atoms"
-  html:
-    default: true
-    description: "Include html atom(s) in assembled library"
-    build_dependencies:
-      - port: "ports/libxml2--gnome/html[static]"
-        profile: target
-  xpath:
-    default: true
-    description: "Include xpath atom(s) in assembled library"
-    build_dependencies:
-      - port: "ports/libxml2--gnome/xpath[static]"
-        profile: target
-  schemas:
-    default: true
-    description: "Include schemas atom(s) in assembled library"
-    build_dependencies:
-      - port: "ports/libxml2--gnome/schemas[static]"
-        profile: target
+    description: "Assemble shared libxml2.so from prebuilt atoms"

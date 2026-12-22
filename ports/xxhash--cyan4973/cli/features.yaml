@@ -28,6 +28,7 @@ modes:
       strip: 1
       extract_paths:
         - "*/cli/*"
+        - "*/xxhash.h"
         - "*/LICENSE"
     build_dependencies:
       - "plugins/acquire/http-tar"

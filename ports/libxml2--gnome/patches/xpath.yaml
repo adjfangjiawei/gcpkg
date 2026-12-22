@@ -1,0 +1,18 @@
+# xpath sets up its own function table and constants, so that the initialisation of the library need not know it.
+schema: 1
+source_file: "xpath.c"
+rules:
+  - desc: "entry points of xpath set the module up themselves: nothing below them does it"
+    find: "static unsigned char xmlXPathSFHash[SF_HASH_SIZE];\n"
+    replace: "static unsigned char xmlXPathSFHash[SF_HASH_SIZE];\n\nstatic void xmlXPathSetUp(void);\n"
+  - desc: "xmlInitXPathInternal() runs once"
+    find: "xmlInitXPathInternal(void) {\n    size_t i;\n"
+    replace: "xmlInitXPathInternal(void) {\n    static int done = 0;\n    size_t i;\n\n    if (done)\n        return;\n"
+  - desc: "xmlInitXPathInternal() runs once"
+    find: "        xmlXPathSFHash[bucketIndex] = i;\n    }\n}\n"
+    replace: "        xmlXPathSFHash[bucketIndex] = i;\n    }\n    done = 1;\n}\n\n/* In the assembled library xmlInitParser() has already done this. */\nstatic void\nxmlXPathSetUp(void) {\n    xmlLockLibrary();\n    xmlInitXPathInternal();\n    xmlUnlockLibrary();\n}\n"
+  - desc: "set-up at every entry point that needs it"
+    find: "    xmlInitParser();\n"
+    replace: "    xmlXPathSetUp();\n"
+    min_matches: 4
+    max_matches: 4

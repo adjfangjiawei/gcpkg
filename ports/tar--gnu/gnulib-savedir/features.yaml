@@ -3,7 +3,8 @@ port: ports/tar--gnu/gnulib-savedir
 version: "1.35"
 version_range: "1.28..2.99"
 license: "GPL-3.0-or-later"
-description: "GNU tar 1.35 functional atom: GNUlib long-path directory traversal & cwd save/restore"
+homepage: "https://www.gnu.org/software/tar/"
+description: "Read the names of a directory into one buffer"
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -14,11 +15,28 @@ modes:
     source:
       url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
       sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+      strip: 1
+      extract_paths: ["*/gnu/savedir.c"]
     build_dependencies:
-      - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
     consume_dependencies:
       - "ports/tar--gnu/config"
-      - "ports/tar--gnu/gnulib-safer-io"
+      - port: "ports/tar--gnu/gnulib-opendir-safer"
+        visibility: public
+      - port: "ports/tar--gnu/gnulib-xmalloc"
+        visibility: public
+      - port: "ports/tar--gnu/gnulib-free"
+        visibility: public
     runtime_dependencies: []
-features: {}
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

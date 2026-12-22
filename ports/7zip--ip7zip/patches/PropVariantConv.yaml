@@ -1,0 +1,14 @@
+# §7.0.4 split of CPP/Windows/PropVariantConv.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/Windows/PropVariantConv.cpp"
+rules:
+  - desc: "win-time-text begins"
+    find: "static const unsigned k_TimeStringBufferSize = 64;"
+    replace: "#if defined(Z7_ATOM_WIN_TIME_TEXT)\nstatic const unsigned k_TimeStringBufferSize = 64;"
+  - desc: "win-time-text ends; win-propvariant-text begins"
+    find: "void ConvertPropVariantToShortString(const PROPVARIANT &prop, char *dest) throw()"
+    replace: "#endif  // Z7_ATOM_WIN_TIME_TEXT\n#if defined(Z7_ATOM_WIN_PROPVARIANT_TEXT)\nvoid ConvertPropVariantToShortString(const PROPVARIANT &prop, char *dest) throw()"
+  - desc: "win-propvariant-text ends"
+    find: "    default: dest[0] = '?'; dest[1] = ':'; ConvertUInt32ToString(prop.vt, dest + 2);\n  }\n}\n"
+    replace: "    default: dest[0] = '?'; dest[1] = ':'; ConvertUInt32ToString(prop.vt, dest + 2);\n  }\n}\n#endif  // Z7_ATOM_WIN_PROPVARIANT_TEXT\n"

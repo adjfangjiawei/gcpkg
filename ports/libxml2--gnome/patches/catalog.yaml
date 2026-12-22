@@ -1,0 +1,86 @@
+# §7.0.4 split of catalog.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "catalog.c"
+rules:
+  - desc: "the functions the parser calls"
+    find: "#endif /* LIBXML_CATALOG_ENABLED */\n"
+    replace: "\nconst xmlCatalogFuncs xmlCatalogParserFuncs = {\n    xmlCatalogGetDefaults, xmlCatalogAddLocal, xmlCatalogFreeLocal, xmlCatalogLocalResolve,\n    xmlCatalogLocalResolveURI, xmlCatalogResolve, xmlCatalogResolveURI\n};\n\n#endif /* LIBXML_CATALOG_ENABLED */\n"
+  - desc: "xmlCatalogMutex: one variable for all atoms, owned by globals"
+    find: "static xmlRMutex xmlCatalogMutex;\n"
+    replace: "#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN xmlRMutex xmlCatalogMutex;\n#else\nXML_HIDDEN extern xmlRMutex xmlCatalogMutex;\n#endif\n"
+  - desc: "xmlDebugCatalogs: one variable for all atoms, owned by globals"
+    find: "static int xmlDebugCatalogs = 0;   /* used for debugging */\n"
+    replace: "#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN int xmlDebugCatalogs = 0;\n#else\nXML_HIDDEN extern int xmlDebugCatalogs;\n#endif\n"
+  - desc: "catalog begins at MAX_DELEGATE"
+    find: "#define MAX_DELEGATE\t50"
+    replace: "#if defined(XML_ATOM_CATALOG)\n#define MAX_DELEGATE\t50"
+  - desc: "catalog ends"
+    find: "#ifndef XML_XML_DEFAULT_CATALOG"
+    replace: |-
+      #endif /* XML_ATOM_CATALOG */
+      #ifndef XML_XML_DEFAULT_CATALOG
+  - desc: "catalog begins at xmlCatalogNormalizePublic"
+    find: "static xmlChar *xmlCatalogNormalizePublic(const xmlChar *pubID);"
+    replace: |-
+      #if defined(XML_ATOM_CATALOG)
+      static xmlChar *xmlCatalogNormalizePublic(const xmlChar *pubID);
+  - desc: "catalog ends"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tTypes, all private\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_CATALOG */\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tTypes, all private\t\t\t\t*"
+  - desc: "catalog begins at xmlCatalogDefaultAllow"
+    find: "static xmlCatalogAllow xmlCatalogDefaultAllow = XML_CATA_ALLOW_ALL;"
+    replace: |-
+      #if defined(XML_ATOM_CATALOG)
+      static xmlCatalogAllow xmlCatalogDefaultAllow = XML_CATA_ALLOW_ALL;
+  - desc: "catalog ends"
+    find: |-
+      /*
+       * A mutex for modifying the shared global catalog(s)
+    replace: |-
+      #endif /* XML_ATOM_CATALOG */
+      /*
+       * A mutex for modifying the shared global catalog(s)
+  - desc: "catalog begins at xmlCatalogErrMemory .. xmlCatalogIsEmpty"
+    find: |-
+      /*
+       * Whether the default system catalog was initialized.
+    replace: |-
+      #if defined(XML_ATOM_CATALOG)
+      /*
+       * Whether the default system catalog was initialized.
+  - desc: "catalog ends; globals begins at xmlInitCatalogInternal"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *   Public interfaces manipulating the global shared default catalog\t*"
+    replace: "#endif /* XML_ATOM_CATALOG */\n#if defined(XML_ATOM_GLOBALS)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *   Public interfaces manipulating the global shared default catalog\t*"
+  - desc: "globals ends; catalog begins at xmlInitializeCatalog .. xmlCatalogCleanup"
+    find: |-
+      /**
+       * xmlInitializeCatalog:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_CATALOG)
+      /**
+       * xmlInitializeCatalog:
+  - desc: "catalog ends; globals begins at xmlCleanupCatalogInternal"
+    find: |-
+      /**
+       * xmlCleanupCatalogInternal:
+    replace: |-
+      #endif /* XML_ATOM_CATALOG */
+      #if defined(XML_ATOM_GLOBALS)
+      /**
+       * xmlCleanupCatalogInternal:
+  - desc: "globals ends; catalog begins at xmlCatalogResolveSystem .. xmlCatalogGetPublic"
+    find: |-
+      /**
+       * xmlCatalogResolveSystem:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_CATALOG)
+      /**
+       * xmlCatalogResolveSystem:
+  - desc: "catalog ends"
+    find: "#endif /* LIBXML_CATALOG_ENABLED */"
+    replace: |-
+      #endif /* XML_ATOM_CATALOG */
+      #endif /* LIBXML_CATALOG_ENABLED */

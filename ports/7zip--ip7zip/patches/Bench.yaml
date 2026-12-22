@@ -1,0 +1,20 @@
+# §7.0.4 split of CPP/7zip/UI/Common/Bench.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/UI/Common/Bench.cpp"
+rules:
+  - desc: "ui-bench begins"
+    find: "using namespace NWindows;\n\n"
+    replace: "using namespace NWindows;\n#if defined(Z7_ATOM_UI_BENCH)\n\n"
+  - desc: "ui-bench ends; win-system-info begins"
+    find: "#ifdef Z7_LARGE_PAGES\n\n#ifdef _WIN32"
+    replace: "#endif  // Z7_ATOM_UI_BENCH\n#if defined(Z7_ATOM_WIN_SYSTEM_INFO)\n#ifdef Z7_LARGE_PAGES\n\n#ifdef _WIN32"
+  - desc: "win-system-info ends; ui-bench begins"
+    find: "  #endif\n}\n\n#endif\n\n\n"
+    replace: "  #endif\n}\n\n#endif\n\n#endif  // Z7_ATOM_WIN_SYSTEM_INFO\n#if defined(Z7_ATOM_UI_BENCH)\n\n"
+  - desc: "ui-bench ends"
+    find: "  f.NewLine();\n\n  }\n  return S_OK;\n}\n"
+    replace: "  f.NewLine();\n\n  }\n  return S_OK;\n}\n#endif  // Z7_ATOM_UI_BENCH\n"
+  - desc: "win-system-info defines the flag it reports"
+    find: "#ifdef _WIN32\nextern bool g_LargePagesMode;\n#endif\n"
+    replace: "extern bool g_LargePagesMode;\nbool g_LargePagesMode = false;\n"

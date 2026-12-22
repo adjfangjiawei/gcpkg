@@ -1,0 +1,20 @@
+# §7.0.4 split of CPP/7zip/Common/StreamObjects.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Common/StreamObjects.cpp"
+rules:
+  - desc: "stream-memory-in begins"
+    find: "Z7_COM7F_IMF(CBufferInStream::Read(void *data, UInt32 size, UInt32 *processedSize))"
+    replace: "#if defined(Z7_ATOM_STREAM_MEMORY_IN)\nZ7_COM7F_IMF(CBufferInStream::Read(void *data, UInt32 size, UInt32 *processedSize))"
+  - desc: "stream-memory-in ends; stream-memory-out begins"
+    find: "void CByteDynBuffer::Free() throw()"
+    replace: "#endif  // Z7_ATOM_STREAM_MEMORY_IN\n#if defined(Z7_ATOM_STREAM_MEMORY_OUT)\nvoid CByteDynBuffer::Free() throw()"
+  - desc: "stream-memory-out ends; stream-size-count begins"
+    find: "Z7_COM7F_IMF(CSequentialOutStreamSizeCount::Write(const void *data, UInt32 size, UInt32 *processedSize))"
+    replace: "#endif  // Z7_ATOM_STREAM_MEMORY_OUT\n#if defined(Z7_ATOM_STREAM_SIZE_COUNT)\nZ7_COM7F_IMF(CSequentialOutStreamSizeCount::Write(const void *data, UInt32 size, UInt32 *processedSize))"
+  - desc: "stream-size-count ends; stream-block-cache begins"
+    find: "static const UInt64 kEmptyTag = (UInt64)(Int64)-1;"
+    replace: "#endif  // Z7_ATOM_STREAM_SIZE_COUNT\n#if defined(Z7_ATOM_STREAM_BLOCK_CACHE)\nstatic const UInt64 kEmptyTag = (UInt64)(Int64)-1;"
+  - desc: "stream-block-cache ends"
+    find: "Z7_COM7F_IMF(CCachedInStream::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition))\n{\n  switch (seekOrigin)\n  {\n    case STREAM_SEEK_SET: break;\n    case STREAM_SEEK_CUR: offset += _pos; break;\n    case STREAM_SEEK_END: offset += _size; break;\n    default: return STG_E_INVALIDFUNCTION;\n  }\n  if (offset < 0)\n    return HRESULT_WIN32_ERROR_NEGATIVE_SEEK;\n  _pos = (UInt64)offset;\n  if (newPosition)\n    *newPosition = (UInt64)offset;\n  return S_OK;\n}\n"
+    replace: "Z7_COM7F_IMF(CCachedInStream::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition))\n{\n  switch (seekOrigin)\n  {\n    case STREAM_SEEK_SET: break;\n    case STREAM_SEEK_CUR: offset += _pos; break;\n    case STREAM_SEEK_END: offset += _size; break;\n    default: return STG_E_INVALIDFUNCTION;\n  }\n  if (offset < 0)\n    return HRESULT_WIN32_ERROR_NEGATIVE_SEEK;\n  _pos = (UInt64)offset;\n  if (newPosition)\n    *newPosition = (UInt64)offset;\n  return S_OK;\n}\n#endif  // Z7_ATOM_STREAM_BLOCK_CACHE\n"

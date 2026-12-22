@@ -1,0 +1,649 @@
+# §7.0.4 split of valid.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "valid.c"
+rules:
+  - desc: "export xmlVErrMemory (valid-error) to sibling atoms"
+    find: |-
+      static void
+      xmlVErrMemory(
+    replace: |-
+      XML_HIDDEN void
+      xmlVErrMemory(
+  - desc: "export xmlErrValid (valid-error) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(3,0)
+      xmlErrValid(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(3,0)
+      xmlErrValid(
+  - desc: "export xmlErrValidNode (valid-error) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(4,0)
+      xmlErrValidNode(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(4,0)
+      xmlErrValidNode(
+  - desc: "export xmlErrValidNodeNr (valid-error) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(4,0)
+      xmlErrValidNodeNr(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(4,0)
+      xmlErrValidNodeNr(
+  - desc: "export xmlErrValidWarning (valid-error) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(4,0)
+      xmlErrValidWarning(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(4,0)
+      xmlErrValidWarning(
+  - desc: "export xmlFreeElement (tree) to sibling atoms"
+    find: |-
+      static void
+      xmlFreeElement(
+    replace: |-
+      XML_HIDDEN void
+      xmlFreeElement(
+  - desc: "export xmlFreeElementTableEntry (tree) to sibling atoms"
+    find: |-
+      static void
+      xmlFreeElementTableEntry(
+    replace: |-
+      XML_HIDDEN void
+      xmlFreeElementTableEntry(
+  - desc: "export xmlScanIDAttributeDecl (dtd) to sibling atoms"
+    find: |-
+      static int
+      xmlScanIDAttributeDecl(
+    replace: |-
+      XML_HIDDEN int
+      xmlScanIDAttributeDecl(
+  - desc: "export xmlFreeAttribute (tree) to sibling atoms"
+    find: |-
+      static void
+      xmlFreeAttribute(
+    replace: |-
+      XML_HIDDEN void
+      xmlFreeAttribute(
+  - desc: "export xmlFreeAttributeTableEntry (tree) to sibling atoms"
+    find: |-
+      static void
+      xmlFreeAttributeTableEntry(
+    replace: |-
+      XML_HIDDEN void
+      xmlFreeAttributeTableEntry(
+  - desc: "export xmlFreeNotation (tree) to sibling atoms"
+    find: |-
+      static void
+      xmlFreeNotation(
+    replace: |-
+      XML_HIDDEN void
+      xmlFreeNotation(
+  - desc: "export xmlFreeNotationTableEntry (tree) to sibling atoms"
+    find: |-
+      static void
+      xmlFreeNotationTableEntry(
+    replace: |-
+      XML_HIDDEN void
+      xmlFreeNotationTableEntry(
+  - desc: "export xmlIsStreaming (tree) to sibling atoms"
+    find: |-
+      static int
+      xmlIsStreaming(
+    replace: |-
+      XML_HIDDEN int
+      xmlIsStreaming(
+  - desc: "export xmlAddIDInternal (tree) to sibling atoms"
+    find: |-
+      static int
+      xmlAddIDInternal(
+    replace: |-
+      XML_HIDDEN int
+      xmlAddIDInternal(
+  - desc: "export xmlFreeRef (tree) to sibling atoms"
+    find: |-
+      static void
+      xmlFreeRef(
+    replace: |-
+      XML_HIDDEN void
+      xmlFreeRef(
+  - desc: "export xmlFreeRefTableEntry (tree) to sibling atoms"
+    find: |-
+      static void
+      xmlFreeRefTableEntry(
+    replace: |-
+      XML_HIDDEN void
+      xmlFreeRefTableEntry(
+  - desc: "export xmlValidateAttributeValueInternal (attribute-syntax) to sibling atoms"
+    find: |-
+      static int
+      xmlValidateAttributeValueInternal(
+    replace: |-
+      XML_HIDDEN int
+      xmlValidateAttributeValueInternal(
+    min_matches: 2
+    max_matches: 2
+  - desc: "dtd begins at xmlGetDtdElementDesc2"
+    find: |-
+      static xmlElementPtr
+      xmlGetDtdElementDesc2(xmlValidCtxtPtr ctxt, xmlDtdPtr dtd, const xmlChar *name);
+    replace: |-
+      #if defined(XML_ATOM_DTD)
+      static xmlElementPtr
+      xmlGetDtdElementDesc2(xmlValidCtxtPtr ctxt, xmlDtdPtr dtd, const xmlChar *name);
+  - desc: "dtd ends"
+    find: |-
+      #ifdef LIBXML_VALID_ENABLED
+      XML_HIDDEN int
+    replace: |-
+      #endif /* XML_ATOM_DTD */
+      #ifdef LIBXML_VALID_ENABLED
+      XML_HIDDEN int
+  - desc: "valid-error begins at xmlVErrMemory .. xmlErrValid"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tError handling routines\t\t\t\t*"
+    replace: "#if defined(XML_ATOM_VALID_ERROR)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tError handling routines\t\t\t\t*"
+  - desc: "valid-error ends"
+    find: "                  NULL, NULL, 0, msg, extra);\n}\n"
+    replace: "                  NULL, NULL, 0, msg, extra);\n}\n\n#else  /* exported by valid-error */\nvoid xmlVErrMemory(xmlValidCtxtPtr ctxt);\nvoid LIBXML_ATTR_FORMAT(3,0) xmlErrValid(xmlValidCtxtPtr ctxt, xmlParserErrors error, const char *msg, const char *extra);\n#endif /* XML_ATOM_VALID_ERROR */"
+  - desc: "valid-error begins at xmlErrValidNode .. xmlErrValidWarning"
+    find: |-
+      /**
+       * xmlErrValidNode:
+    replace: |-
+      #if defined(XML_ATOM_VALID_ERROR)
+      /**
+       * xmlErrValidNode:
+  - desc: "valid-error ends"
+    find: |-
+      #ifdef LIBXML_REGEXP_ENABLED
+      /*
+       * If regexp are enabled we can do continuous validation without the
+    replace: |-
+      #else  /* exported by valid-error */
+      void LIBXML_ATTR_FORMAT(4,0) xmlErrValidNode(xmlValidCtxtPtr ctxt, xmlNodePtr node, xmlParserErrors error, const char *msg, const xmlChar * str1, const xmlChar * str2, const xmlChar * str3);
+      void LIBXML_ATTR_FORMAT(4,0) xmlErrValidNodeNr(xmlValidCtxtPtr ctxt, xmlNodePtr node, xmlParserErrors error, const char *msg, const xmlChar * str1, int int2, const xmlChar * str3);
+      void LIBXML_ATTR_FORMAT(4,0) xmlErrValidWarning(xmlValidCtxtPtr ctxt, xmlNodePtr node, xmlParserErrors error, const char *msg, const xmlChar * str1, const xmlChar * str2, const xmlChar * str3);
+      #endif /* XML_ATOM_VALID_ERROR */
+      #ifdef LIBXML_REGEXP_ENABLED
+      /*
+       * If regexp are enabled we can do continuous validation without the
+  - desc: "valid begins at vstateVPush .. vstateVPop"
+    find: |-
+      static int
+      vstateVPush(xmlValidCtxtPtr ctxt, xmlElementPtr elemDecl, xmlNodePtr node) {
+    replace: |-
+      #if defined(XML_ATOM_VALID)
+      static int
+      vstateVPush(xmlValidCtxtPtr ctxt, xmlElementPtr elemDecl, xmlNodePtr node) {
+  - desc: "valid ends"
+    find: "#else /* not LIBXML_REGEXP_ENABLED */"
+    replace: |-
+      #endif /* XML_ATOM_VALID */
+      #else /* not LIBXML_REGEXP_ENABLED */
+  - desc: "valid begins at ROLLBACK_OR"
+    find: |-
+      /*
+       * If regexp are not enabled, it uses a home made algorithm less
+    replace: |-
+      #if defined(XML_ATOM_VALID)
+      /*
+       * If regexp are not enabled, it uses a home made algorithm less
+  - desc: "valid ends"
+    find: "typedef struct _xmlValidState {\n    xmlElementContentPtr cont;\t/* pointer to the content model subtree */"
+    replace: "#endif /* XML_ATOM_VALID */\ntypedef struct _xmlValidState {\n    xmlElementContentPtr cont;\t/* pointer to the content model subtree */"
+  - desc: "valid begins at MAX_RECURSE"
+    find: "#define MAX_RECURSE 25000"
+    replace: |-
+      #if defined(XML_ATOM_VALID)
+      #define MAX_RECURSE 25000
+  - desc: "valid ends"
+    find: "#define MAX_DEPTH ((sizeof(_xmlValidState.occurs)) * 8)"
+    replace: |-
+      #endif /* XML_ATOM_VALID */
+      #define MAX_DEPTH ((sizeof(_xmlValidState.occurs)) * 8)
+  - desc: "valid begins at CONT"
+    find: "#define CONT ctxt->vstate->cont"
+    replace: |-
+      #if defined(XML_ATOM_VALID)
+      #define CONT ctxt->vstate->cont
+  - desc: "valid ends"
+    find: "#define DEPTH ctxt->vstate->depth"
+    replace: |-
+      #endif /* XML_ATOM_VALID */
+      #define DEPTH ctxt->vstate->depth
+  - desc: "valid begins at OCCURS"
+    find: "#define OCCURS ctxt->vstate->occurs"
+    replace: |-
+      #if defined(XML_ATOM_VALID)
+      #define OCCURS ctxt->vstate->occurs
+  - desc: "valid ends"
+    find: "#define PARENT_OCCURRENCE (ctxt->vstate->occurs & ((1 << DEPTH) - 1))"
+    replace: |-
+      #endif /* XML_ATOM_VALID */
+      #define PARENT_OCCURRENCE (ctxt->vstate->occurs & ((1 << DEPTH) - 1))
+  - desc: "valid begins at vstateVPush .. vstateVPop"
+    find: "#define SET_OCCURRENCE ctxt->vstate->occurs |= (1 << DEPTH)"
+    replace: |-
+      #if defined(XML_ATOM_VALID)
+      #define SET_OCCURRENCE ctxt->vstate->occurs |= (1 << DEPTH)
+  - desc: "valid ends"
+    find: "    return(ctxt->vstateNr);\n}\n\n#endif /* LIBXML_REGEXP_ENABLED */"
+    replace: "    return(ctxt->vstateNr);\n}\n\n#endif /* XML_ATOM_VALID */\n#endif /* LIBXML_REGEXP_ENABLED */"
+  - desc: "valid begins at nodeVPush .. xmlFreeValidCtxt"
+    find: |-
+      static int
+      nodeVPush(xmlValidCtxtPtr ctxt, xmlNodePtr value)
+    replace: |-
+      #if defined(XML_ATOM_VALID)
+      static int
+      nodeVPush(xmlValidCtxtPtr ctxt, xmlNodePtr value)
+  - desc: "valid ends"
+    find: |-
+      }
+
+      #endif /* LIBXML_VALID_ENABLED */
+    replace: |-
+      }
+
+      #endif /* XML_ATOM_VALID */
+      #endif /* LIBXML_VALID_ENABLED */
+  - desc: "dtd begins at xmlNewDocElementContent .. xmlCopyElementContent"
+    find: |-
+      /**
+       * xmlNewDocElementContent:
+    replace: |-
+      #if defined(XML_ATOM_DTD)
+      /**
+       * xmlNewDocElementContent:
+  - desc: "dtd ends; tree begins at xmlFreeDocElementContent .. xmlFreeElementContent"
+    find: |-
+      /**
+       * xmlFreeDocElementContent:
+    replace: |-
+      #endif /* XML_ATOM_DTD */
+      #if defined(XML_ATOM_TREE)
+      /**
+       * xmlFreeDocElementContent:
+  - desc: "tree ends; dump-dtd begins at xmlSprintfElementContent .. xmlSnprintfElementContent"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlSprintfElementContent:
+    replace: |-
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_DUMP_DTD)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlSprintfElementContent:
+  - desc: "dump-dtd ends; tree begins at xmlFreeElement"
+    find: "/****************************************************************\n *\t\t\t\t\t\t\t\t*\n *\tRegistration of DTD declarations\t\t\t*"
+    replace: "#endif /* XML_ATOM_DUMP_DTD */\n#if defined(XML_ATOM_TREE)\n/****************************************************************\n *\t\t\t\t\t\t\t\t*\n *\tRegistration of DTD declarations\t\t\t*"
+  - desc: "tree ends; dtd begins at xmlAddElementDecl"
+    find: |-
+      /**
+       * xmlAddElementDecl:
+    replace: |-
+      #else  /* exported by tree */
+      void xmlFreeElement(xmlElementPtr elem);
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_DTD)
+      /**
+       * xmlAddElementDecl:
+  - desc: "dtd ends; tree begins at xmlFreeElementTableEntry .. xmlFreeElementTable"
+    find: |-
+      XML_HIDDEN void
+      xmlFreeElementTableEntry(void *elem, const xmlChar *name ATTRIBUTE_UNUSED) {
+    replace: |-
+      #endif /* XML_ATOM_DTD */
+      #if defined(XML_ATOM_TREE)
+      XML_HIDDEN void
+      xmlFreeElementTableEntry(void *elem, const xmlChar *name ATTRIBUTE_UNUSED) {
+  - desc: "tree ends; dtd begins at xmlCopyElement .. xmlCopyElementTable"
+    find: |-
+      /**
+       * xmlCopyElement:
+    replace: |-
+      #else  /* exported by tree */
+      void xmlFreeElementTableEntry(void *elem, const xmlChar *name ATTRIBUTE_UNUSED);
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_DTD)
+      /**
+       * xmlCopyElement:
+  - desc: "dtd ends; dump-dtd begins at xmlDumpElementDecl .. xmlDumpElementTable"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlDumpElementDecl:
+    replace: |-
+      #endif /* XML_ATOM_DTD */
+      #if defined(XML_ATOM_DUMP_DTD)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlDumpElementDecl:
+  - desc: "dump-dtd ends; dtd begins at xmlCreateEnumeration"
+    find: |-
+      /**
+       * xmlCreateEnumeration:
+    replace: |-
+      #endif /* XML_ATOM_DUMP_DTD */
+      #if defined(XML_ATOM_DTD)
+      /**
+       * xmlCreateEnumeration:
+  - desc: "dtd ends; tree begins at xmlFreeEnumeration"
+    find: |-
+      /**
+       * xmlFreeEnumeration:
+    replace: |-
+      #endif /* XML_ATOM_DTD */
+      #if defined(XML_ATOM_TREE)
+      /**
+       * xmlFreeEnumeration:
+  - desc: "tree ends; dtd begins at xmlCopyEnumeration .. xmlScanIDAttributeDecl"
+    find: |-
+      /**
+       * xmlCopyEnumeration:
+    replace: |-
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_DTD)
+      /**
+       * xmlCopyEnumeration:
+  - desc: "dtd ends; tree begins at xmlFreeAttribute"
+    find: |-
+      /**
+       * xmlFreeAttribute:
+    replace: |-
+      #else  /* exported by dtd */
+      int xmlScanIDAttributeDecl(xmlValidCtxtPtr ctxt, xmlElementPtr elem, int err);
+      #endif /* XML_ATOM_DTD */
+      #if defined(XML_ATOM_TREE)
+      /**
+       * xmlFreeAttribute:
+  - desc: "tree ends; dtd begins at xmlAddAttributeDecl"
+    find: |-
+      /**
+       * xmlAddAttributeDecl:
+    replace: |-
+      #else  /* exported by tree */
+      void xmlFreeAttribute(xmlAttributePtr attr);
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_DTD)
+      /**
+       * xmlAddAttributeDecl:
+  - desc: "dtd ends; tree begins at xmlFreeAttributeTableEntry .. xmlFreeAttributeTable"
+    find: |-
+      XML_HIDDEN void
+      xmlFreeAttributeTableEntry(void *attr, const xmlChar *name ATTRIBUTE_UNUSED) {
+    replace: |-
+      #endif /* XML_ATOM_DTD */
+      #if defined(XML_ATOM_TREE)
+      XML_HIDDEN void
+      xmlFreeAttributeTableEntry(void *attr, const xmlChar *name ATTRIBUTE_UNUSED) {
+  - desc: "tree ends; dtd begins at xmlCopyAttribute .. xmlCopyAttributeTable"
+    find: |-
+      /**
+       * xmlCopyAttribute:
+    replace: |-
+      #else  /* exported by tree */
+      void xmlFreeAttributeTableEntry(void *attr, const xmlChar *name ATTRIBUTE_UNUSED);
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_DTD)
+      /**
+       * xmlCopyAttribute:
+  - desc: "dtd ends; dump-dtd begins at xmlDumpAttributeDecl .. xmlDumpAttributeTable"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlDumpAttributeDecl:
+    replace: |-
+      #endif /* XML_ATOM_DTD */
+      #if defined(XML_ATOM_DUMP_DTD)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlDumpAttributeDecl:
+  - desc: "dump-dtd ends; tree begins at xmlFreeNotation"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\t\tNOTATIONs\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_DUMP_DTD */\n#if defined(XML_ATOM_TREE)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\t\tNOTATIONs\t\t\t\t*"
+  - desc: "tree ends; dtd begins at xmlAddNotationDecl"
+    find: |-
+      /**
+       * xmlAddNotationDecl:
+    replace: |-
+      #else  /* exported by tree */
+      void xmlFreeNotation(xmlNotationPtr nota);
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_DTD)
+      /**
+       * xmlAddNotationDecl:
+  - desc: "dtd ends; tree begins at xmlFreeNotationTableEntry .. xmlFreeNotationTable"
+    find: |-
+      XML_HIDDEN void
+      xmlFreeNotationTableEntry(void *nota, const xmlChar *name ATTRIBUTE_UNUSED) {
+    replace: |-
+      #endif /* XML_ATOM_DTD */
+      #if defined(XML_ATOM_TREE)
+      XML_HIDDEN void
+      xmlFreeNotationTableEntry(void *nota, const xmlChar *name ATTRIBUTE_UNUSED) {
+  - desc: "tree ends; dtd begins at xmlCopyNotation .. xmlCopyNotationTable"
+    find: |-
+      /**
+       * xmlCopyNotation:
+    replace: |-
+      #else  /* exported by tree */
+      void xmlFreeNotationTableEntry(void *nota, const xmlChar *name ATTRIBUTE_UNUSED);
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_DTD)
+      /**
+       * xmlCopyNotation:
+  - desc: "dtd ends; dump-dtd begins at xmlDumpNotationDecl .. xmlDumpNotationTable"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlDumpNotationDecl:
+    replace: |-
+      #endif /* XML_ATOM_DTD */
+      #if defined(XML_ATOM_DUMP_DTD)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlDumpNotationDecl:
+  - desc: "dump-dtd ends; tree begins at xmlIsStreaming .. xmlAddIDSafe"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\t\tIDs\t\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_DUMP_DTD */\n#if defined(XML_ATOM_TREE)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\t\tIDs\t\t\t\t\t*"
+  - desc: "tree ends; id begins at xmlAddID"
+    find: |-
+      /**
+       * xmlAddID:
+    replace: |-
+      #else  /* exported by tree */
+      int xmlIsStreaming(xmlValidCtxtPtr ctxt);
+      int xmlAddIDInternal(xmlAttrPtr attr, const xmlChar *value, xmlIDPtr *idPtr);
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_ID)
+      /**
+       * xmlAddID:
+  - desc: "id ends; tree begins at xmlFreeIDTableEntry .. xmlRemoveID"
+    find: |-
+      static void
+      xmlFreeIDTableEntry(void *id, const xmlChar *name ATTRIBUTE_UNUSED) {
+    replace: |-
+      #endif /* XML_ATOM_ID */
+      #if defined(XML_ATOM_TREE)
+      static void
+      xmlFreeIDTableEntry(void *id, const xmlChar *name ATTRIBUTE_UNUSED) {
+  - desc: "tree ends; id begins at xmlGetID"
+    find: |-
+      /**
+       * xmlGetID:
+    replace: |-
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_ID)
+      /**
+       * xmlGetID:
+  - desc: "id ends; valid begins at xmlValidateMemo"
+    find: "typedef struct xmlValidateMemo_t"
+    replace: |-
+      #endif /* XML_ATOM_ID */
+      #if defined(XML_ATOM_VALID)
+      typedef struct xmlValidateMemo_t
+  - desc: "valid ends; tree begins at xmlFreeRef .. xmlFreeRefTableEntry"
+    find: |-
+      /**
+       * xmlFreeRef:
+    replace: |-
+      #endif /* XML_ATOM_VALID */
+      #if defined(XML_ATOM_TREE)
+      /**
+       * xmlFreeRef:
+  - desc: "tree ends; id begins at xmlWalkRemoveRef .. xmlAddRef"
+    find: |-
+      /**
+       * xmlWalkRemoveRef:
+    replace: |-
+      #else  /* exported by tree */
+      void xmlFreeRef(xmlLinkPtr lk);
+      void xmlFreeRefTableEntry(void *payload, const xmlChar *name ATTRIBUTE_UNUSED);
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_ID)
+      /**
+       * xmlWalkRemoveRef:
+  - desc: "id ends; tree begins at xmlFreeRefTable"
+    find: |-
+      /**
+       * xmlFreeRefTable:
+    replace: |-
+      #endif /* XML_ATOM_ID */
+      #if defined(XML_ATOM_TREE)
+      /**
+       * xmlFreeRefTable:
+  - desc: "tree ends; id begins at xmlIsRef .. xmlGetRefs"
+    find: |-
+      /**
+       * xmlIsRef:
+    replace: |-
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_ID)
+      /**
+       * xmlIsRef:
+  - desc: "id ends; dtd-lookup begins at xmlGetDtdElementDesc"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tRoutines for validity checking\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_ID */\n#if defined(XML_ATOM_DTD_LOOKUP)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tRoutines for validity checking\t\t\t\t*"
+  - desc: "dtd-lookup ends; dtd begins at xmlGetDtdElementDesc2"
+    find: |-
+      /**
+       * xmlGetDtdElementDesc2:
+    replace: |-
+      #endif /* XML_ATOM_DTD_LOOKUP */
+      #if defined(XML_ATOM_DTD)
+      /**
+       * xmlGetDtdElementDesc2:
+  - desc: "dtd ends; dtd-lookup begins at xmlGetDtdQElementDesc .. xmlGetDtdNotationDesc"
+    find: |-
+      /**
+       * xmlGetDtdQElementDesc:
+    replace: |-
+      #endif /* XML_ATOM_DTD */
+      #if defined(XML_ATOM_DTD_LOOKUP)
+      /**
+       * xmlGetDtdQElementDesc:
+  - desc: "dtd-lookup ends; valid begins at xmlValidateNotationUse"
+    find: |-
+      #ifdef LIBXML_VALID_ENABLED
+      /**
+       * xmlValidateNotationUse:
+    replace: |-
+      #endif /* XML_ATOM_DTD_LOOKUP */
+      #if defined(XML_ATOM_VALID)
+      #ifdef LIBXML_VALID_ENABLED
+      /**
+       * xmlValidateNotationUse:
+  - desc: "valid ends; dtd-lookup begins at xmlIsMixedElement"
+    find: |-
+      /**
+       * xmlIsMixedElement:
+    replace: |-
+      #endif /* XML_ATOM_VALID */
+      #if defined(XML_ATOM_DTD_LOOKUP)
+      /**
+       * xmlIsMixedElement:
+  - desc: "dtd-lookup ends"
+    find: "    return(1);\n}\n\n#ifdef LIBXML_VALID_ENABLED"
+    replace: "    return(1);\n}\n\n#endif /* XML_ATOM_DTD_LOOKUP */\n#ifdef LIBXML_VALID_ENABLED"
+  - desc: "valid begins at xmlValidNormalizeString"
+    find: |-
+      /**
+       * xmlValidNormalizeString:
+    replace: |-
+      #if defined(XML_ATOM_VALID)
+      /**
+       * xmlValidNormalizeString:
+  - desc: "valid ends; attribute-syntax begins at xmlIsDocNameStartChar .. xmlValidateNmtokensValue"
+    find: |-
+      static int
+      xmlIsDocNameStartChar(xmlDocPtr doc, int c) {
+    replace: |-
+      #endif /* XML_ATOM_VALID */
+      #if defined(XML_ATOM_ATTRIBUTE_SYNTAX)
+      static int
+      xmlIsDocNameStartChar(xmlDocPtr doc, int c) {
+  - desc: "attribute-syntax ends; valid begins at xmlValidateNotationDecl"
+    find: |-
+      /**
+       * xmlValidateNotationDecl:
+    replace: |-
+      #endif /* XML_ATOM_ATTRIBUTE_SYNTAX */
+      #if defined(XML_ATOM_VALID)
+      /**
+       * xmlValidateNotationDecl:
+  - desc: "valid ends; attribute-syntax begins at xmlValidateAttributeValueInternal .. xmlValidateAttributeValue"
+    find: |-
+      /**
+       * xmlValidateAttributeValueInternal:
+    replace: |-
+      #endif /* XML_ATOM_VALID */
+      #if defined(XML_ATOM_ATTRIBUTE_SYNTAX)
+      /**
+       * xmlValidateAttributeValueInternal:
+  - desc: "attribute-syntax ends; valid begins at xmlValidateAttributeValue2 .. xmlValidateDocumentFinal"
+    find: |-
+      /**
+       * xmlValidateAttributeValue2:
+    replace: |-
+      #else  /* exported by attribute-syntax */
+      int xmlValidateAttributeValueInternal(xmlDocPtr doc, xmlAttributeType type, const xmlChar *value);
+      #endif /* XML_ATOM_ATTRIBUTE_SYNTAX */
+      #if defined(XML_ATOM_VALID)
+      /**
+       * xmlValidateAttributeValue2:
+  - desc: "valid ends; validate-document begins at xmlValidateDtd .. xmlCtxtValidateDtd"
+    find: |-
+      /**
+       * xmlValidateDtd:
+    replace: |-
+      #endif /* XML_ATOM_VALID */
+      #if defined(XML_ATOM_VALIDATE_DOCUMENT)
+      /**
+       * xmlValidateDtd:
+  - desc: "validate-document ends; valid begins at xmlValidateNotationCallback .. xmlValidateDtdFinal"
+    find: |-
+      static void
+      xmlValidateNotationCallback(void *payload, void *data,
+    replace: |-
+      #endif /* XML_ATOM_VALIDATE_DOCUMENT */
+      #if defined(XML_ATOM_VALID)
+      static void
+      xmlValidateNotationCallback(void *payload, void *data,
+  - desc: "valid ends; validate-document begins at xmlValidateDocumentInternal .. xmlCtxtValidateDocument"
+    find: |-
+      /**
+       * xmlValidateDocumentInternal:
+    replace: |-
+      #endif /* XML_ATOM_VALID */
+      #if defined(XML_ATOM_VALIDATE_DOCUMENT)
+      /**
+       * xmlValidateDocumentInternal:
+  - desc: "validate-document ends; valid begins at xmlValidGetPotentialChildren .. xmlValidGetValidElements"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tRoutines for dynamic validation editing\t\t\t*"
+    replace: "#endif /* XML_ATOM_VALIDATE_DOCUMENT */\n#if defined(XML_ATOM_VALID)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tRoutines for dynamic validation editing\t\t\t*"
+  - desc: "valid ends"
+    find: "    return(nb_valid_elements);\n}"
+    replace: "    return(nb_valid_elements);\n}\n#endif /* XML_ATOM_VALID */"

@@ -1,0 +1,10 @@
+# Change to CPP/7zip/UI/Console/Main.cpp (7-Zip 26.06)
+schema: 1
+source_file: "CPP/7zip/UI/Console/Main.cpp"
+rules:
+  - desc: "win-dll defines g_hInstance"
+    find: "#ifdef _WIN32\nextern\nHINSTANCE g_hInstance;\nHINSTANCE g_hInstance = NULL;\n#endif\n\n"
+    replace: ""
+  - desc: "com-ids defines the identifiers of the interfaces"
+    find: "#include \"../../../Common/MyInitGuid.h\"\n\n"
+    replace: ""

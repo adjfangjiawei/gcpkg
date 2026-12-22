@@ -1,0 +1,28 @@
+# §7.0.4 split of HTMLtree.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "HTMLtree.c"
+rules:
+  - desc: "html-save begins at htmlGetMetaEncoding .. htmlSetMetaEncoding"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tGetting/Setting encoding meta tags\t\t\t*"
+    replace: "#if defined(XML_ATOM_HTML_SAVE)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tGetting/Setting encoding meta tags\t\t\t*"
+  - desc: "html-save ends; html-elements begins at htmlIsBooleanAttr"
+    find: |-
+      /**
+       * booleanHTMLAttrs:
+    replace: |-
+      #endif /* XML_ATOM_HTML_SAVE */
+      #if defined(XML_ATOM_HTML_ELEMENTS)
+      /**
+       * booleanHTMLAttrs:
+  - desc: "html-elements ends; html-save begins at htmlFindOutputEncoder .. htmlSaveFileEnc"
+    find: "#ifdef LIBXML_OUTPUT_ENABLED"
+    replace: |-
+      #endif /* XML_ATOM_HTML_ELEMENTS */
+      #if defined(XML_ATOM_HTML_SAVE)
+      #ifdef LIBXML_OUTPUT_ENABLED
+  - desc: "html-save ends"
+    find: "#endif /* LIBXML_HTML_ENABLED */"
+    replace: |-
+      #endif /* XML_ATOM_HTML_SAVE */
+      #endif /* LIBXML_HTML_ENABLED */

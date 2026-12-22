@@ -1,0 +1,17 @@
+# §7.0.4 split of CPP/7zip/Compress/PpmdZip.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Compress/PpmdZip.cpp"
+rules:
+  - desc: "codec-ppmd-zip-dec begins"
+    find: "CDecoder::CDecoder(bool fullFileMode):"
+    replace: "#if defined(Z7_ATOM_CODEC_PPMD_ZIP_DEC)\nCDecoder::CDecoder(bool fullFileMode):"
+  - desc: "codec-ppmd-zip-dec ends; codec-ppmd-zip-enc begins"
+    find: "// ---------- Encoder ----------"
+    replace: "#endif  // Z7_ATOM_CODEC_PPMD_ZIP_DEC\n#if defined(Z7_ATOM_CODEC_PPMD_ZIP_ENC)\n// ---------- Encoder ----------"
+  - desc: "codec-ppmd-zip-enc ends; shared code"
+    find: "}}"
+    replace: "#endif  // Z7_ATOM_CODEC_PPMD_ZIP_ENC\n}}"
+  - desc: "CBuf::Alloc is a few lines that both atoms inline"
+    find: "bool CBuf::Alloc()\n"
+    replace: "inline bool CBuf::Alloc()\n"

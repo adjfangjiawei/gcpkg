@@ -1,0 +1,483 @@
+# §7.0.4 split of programs/fileio.c (zstd 1.5.7) by function.
+# Every atom compiles the same patched copy; its ZSTD_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "programs/fileio.c"
+rules:
+  - desc: "zlib types are used by cli-gzip alone"
+    find: |-
+      #if defined(ZSTD_GZCOMPRESS) || defined(ZSTD_GZDECOMPRESS)
+      #  include <zlib.h>
+    replace: |-
+      #if (defined(ZSTD_GZCOMPRESS) || defined(ZSTD_GZDECOMPRESS)) && defined(ZSTD_ATOM_CLI_GZIP)
+      #  include <zlib.h>
+  - desc: "liblzma types are used by cli-lzma alone"
+    find: |-
+      #if defined(ZSTD_LZMACOMPRESS) || defined(ZSTD_LZMADECOMPRESS)
+      #  include <lzma.h>
+    replace: |-
+      #if (defined(ZSTD_LZMACOMPRESS) || defined(ZSTD_LZMADECOMPRESS)) && defined(ZSTD_ATOM_CLI_LZMA)
+      #  include <lzma.h>
+  - desc: "liblz4 types are used by cli-lz4 alone"
+    find: |-
+      #if defined(ZSTD_LZ4COMPRESS) || defined(ZSTD_LZ4DECOMPRESS)
+      #  define LZ4F_ENABLE_OBSOLETE_ENUMS
+    replace: |-
+      #if (defined(ZSTD_LZ4COMPRESS) || defined(ZSTD_LZ4DECOMPRESS)) && defined(ZSTD_ATOM_CLI_LZ4)
+      #  define LZ4F_ENABLE_OBSOLETE_ENUMS
+  - desc: "export addHandler (cli-fileio-open) to sibling atoms"
+    find: "static void addHandler("
+    replace: "void addHandler("
+  - desc: "export clearHandler (cli-fileio-open) to sibling atoms"
+    find: "static void clearHandler("
+    replace: "void clearHandler("
+  - desc: "export FIO_shouldDisplayFileSummary (cli-fileio-prefs) to sibling atoms"
+    find: "static int FIO_shouldDisplayFileSummary("
+    replace: "int FIO_shouldDisplayFileSummary("
+  - desc: "export FIO_shouldDisplayMultipleFileSummary (cli-fileio-prefs) to sibling atoms"
+    find: "static int FIO_shouldDisplayMultipleFileSummary("
+    replace: "int FIO_shouldDisplayMultipleFileSummary("
+  - desc: "export FIO_removeFile (cli-fileio-open) to sibling atoms"
+    find: "static int FIO_removeFile("
+    replace: "int FIO_removeFile("
+  - desc: "export FIO_openSrcFile (cli-fileio-open) to sibling atoms"
+    find: "static FILE* FIO_openSrcFile("
+    replace: "FILE* FIO_openSrcFile("
+  - desc: "export FIO_openDstFile (cli-fileio-open) to sibling atoms"
+    find: |-
+      static FILE*
+      FIO_openDstFile(
+    replace: |-
+      FILE*
+      FIO_openDstFile(
+  - desc: "export FIO_getDictFileStat (cli-dict-file) to sibling atoms"
+    find: "static void FIO_getDictFileStat("
+    replace: "void FIO_getDictFileStat("
+  - desc: "export FIO_freeDict (cli-dict-file) to sibling atoms"
+    find: "static void FIO_freeDict("
+    replace: "void FIO_freeDict("
+  - desc: "export FIO_initDict (cli-dict-file) to sibling atoms"
+    find: "static void FIO_initDict("
+    replace: "void FIO_initDict("
+  - desc: "export FIO_createFilename_fromOutDir (cli-output-name) to sibling atoms"
+    find: |-
+      static char*
+      FIO_createFilename_fromOutDir(
+    replace: |-
+      char*
+      FIO_createFilename_fromOutDir(
+  - desc: "export FIO_highbit64 (cli-fileio-prefs) to sibling atoms"
+    find: "static unsigned FIO_highbit64("
+    replace: "unsigned FIO_highbit64("
+  - desc: "export FIO_adjustMemLimitForPatchFromMode (cli-fileio-prefs) to sibling atoms"
+    find: "static void FIO_adjustMemLimitForPatchFromMode("
+    replace: "void FIO_adjustMemLimitForPatchFromMode("
+  - desc: "export FIO_multiFilesConcatWarning (cli-fileio-open) to sibling atoms"
+    find: "static int FIO_multiFilesConcatWarning("
+    replace: "int FIO_multiFilesConcatWarning("
+  - desc: "export FIO_compressGzFrame (cli-gzip) to sibling atoms"
+    find: |-
+      static unsigned long long
+      FIO_compressGzFrame(
+    replace: |-
+      unsigned long long
+      FIO_compressGzFrame(
+  - desc: "export FIO_compressLzmaFrame (cli-lzma) to sibling atoms"
+    find: |-
+      static unsigned long long
+      FIO_compressLzmaFrame(
+    replace: |-
+      unsigned long long
+      FIO_compressLzmaFrame(
+  - desc: "export FIO_compressLz4Frame (cli-lz4) to sibling atoms"
+    find: |-
+      static unsigned long long
+      FIO_compressLz4Frame(
+    replace: |-
+      unsigned long long
+      FIO_compressLz4Frame(
+  - desc: "export FIO_decompressGzFrame (cli-gzip) to sibling atoms"
+    find: |-
+      static unsigned long long
+      FIO_decompressGzFrame(
+    replace: |-
+      unsigned long long
+      FIO_decompressGzFrame(
+  - desc: "export FIO_decompressLzmaFrame (cli-lzma) to sibling atoms"
+    find: |-
+      static unsigned long long
+      FIO_decompressLzmaFrame(
+    replace: |-
+      unsigned long long
+      FIO_decompressLzmaFrame(
+  - desc: "export FIO_decompressLz4Frame (cli-lz4) to sibling atoms"
+    find: |-
+      static unsigned long long
+      FIO_decompressLz4Frame(
+    replace: |-
+      unsigned long long
+      FIO_decompressLz4Frame(
+  - desc: "cli-console begins at g_display_prefs"
+    find: "FIO_display_prefs_t g_display_prefs = {2, FIO_ps_auto};"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_CONSOLE)
+      FIO_display_prefs_t g_display_prefs = {2, FIO_ps_auto};
+  - desc: "cli-console ends"
+    find: "#define ZSTD_STATIC_LINKING_ONLY   /* ZSTD_magicNumber, ZSTD_frameHeaderSize_max */"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_CONSOLE */
+      #define ZSTD_STATIC_LINKING_ONLY   /* ZSTD_magicNumber, ZSTD_frameHeaderSize_max */
+  - desc: "cli-fileio-decompress begins at LZ4_MAGICNUMBER"
+    find: "#define LZ4_MAGICNUMBER 0x184D2204"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_FILEIO_DECOMPRESS)
+      #define LZ4_MAGICNUMBER 0x184D2204
+  - desc: "cli-fileio-decompress ends"
+    find: "#if (defined(ZSTD_LZ4COMPRESS) || defined(ZSTD_LZ4DECOMPRESS)) && defined(ZSTD_ATOM_CLI_LZ4)"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILEIO_DECOMPRESS */
+      #if (defined(ZSTD_LZ4COMPRESS) || defined(ZSTD_LZ4DECOMPRESS)) && defined(ZSTD_ATOM_CLI_LZ4)
+  - desc: "zlib-version begins at FIO_zlibVersion"
+    find: "char const* FIO_zlibVersion(void)"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_GZIP) || (defined(ZSTD_ATOM_CLI) && !defined(ZSTD_GZCOMPRESS))
+      char const* FIO_zlibVersion(void)
+  - desc: "zlib-version ends; lz4-version begins at FIO_lz4Version"
+    find: "char const* FIO_lz4Version(void)"
+    replace: |-
+      #endif /* zlib-version */
+      #if defined(ZSTD_ATOM_CLI_LZ4) || (defined(ZSTD_ATOM_CLI) && !defined(ZSTD_LZ4COMPRESS))
+      char const* FIO_lz4Version(void)
+  - desc: "lz4-version ends; lzma-version begins at FIO_lzmaVersion"
+    find: "char const* FIO_lzmaVersion(void)"
+    replace: |-
+      #endif /* lz4-version */
+      #if defined(ZSTD_ATOM_CLI_LZMA) || (defined(ZSTD_ATOM_CLI) && !defined(ZSTD_LZMACOMPRESS))
+      char const* FIO_lzmaVersion(void)
+  - desc: "lzma-version ends; cli-fileio-compress begins at ADAPT_WINDOWLOG_DEFAULT"
+    find: |-
+      /*-*************************************
+      *  Constants
+    replace: |-
+      #endif /* lzma-version */
+      #if defined(ZSTD_ATOM_CLI_FILEIO_COMPRESS)
+      /*-*************************************
+      *  Constants
+  - desc: "cli-fileio-compress ends; cli-dict-file begins at DICTSIZE_MAX"
+    find: "#define DICTSIZE_MAX (32 MB)   /* protection against large input (attack scenario) */"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILEIO_COMPRESS */
+      #if defined(ZSTD_ATOM_CLI_DICT_FILE)
+      #define DICTSIZE_MAX (32 MB)   /* protection against large input (attack scenario) */
+  - desc: "cli-dict-file ends"
+    find: "#define FNSPACE 30"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_DICT_FILE */
+      #define FNSPACE 30
+  - desc: "cli-fileio-open begins at INThandler .. clearHandler"
+    find: |-
+      /*-************************************
+      *  Signal (Ctrl-C trapping)
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_FILEIO_OPEN)
+      /*-************************************
+      *  Signal (Ctrl-C trapping)
+  - desc: "cli-fileio-open ends"
+    find: "/*-*********************************************************"
+    replace: |-
+      #else  /* exported by cli-fileio-open */
+      void addHandler(char const* dstFileName);
+      void clearHandler(void);
+      #endif /* ZSTD_ATOM_CLI_FILEIO_OPEN */
+      /*-*********************************************************
+  - desc: "cli begins at ABRThandler"
+    find: "#define MAX_STACK_FRAMES    50"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI)
+      #define MAX_STACK_FRAMES    50
+  - desc: "cli ends"
+    find: "    raise(sig);\n}"
+    replace: "    raise(sig);\n}\n#endif /* ZSTD_ATOM_CLI */"
+  - desc: "cli begins at FIO_addAbortHandler"
+    find: "void FIO_addAbortHandler(void)"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI)
+      void FIO_addAbortHandler(void)
+  - desc: "cli ends"
+    find: |-
+      /*-*************************************
+      *  Parameters: FIO_ctx_t
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI */
+      /*-*************************************
+      *  Parameters: FIO_ctx_t
+  - desc: "cli-fileio-prefs begins at FIO_shouldDisplayFileSummary .. FIO_shouldDisplayMultipleFileSummary"
+    find: "int FIO_shouldDisplayFileSummary(FIO_ctx_t const* fCtx)"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_FILEIO_PREFS)
+      int FIO_shouldDisplayFileSummary(FIO_ctx_t const* fCtx)
+  - desc: "cli-fileio-prefs ends"
+    find: |-
+      /*-*************************************
+      *  Parameters: Initialization
+    replace: |-
+      #else  /* exported by cli-fileio-prefs */
+      int FIO_shouldDisplayFileSummary(FIO_ctx_t const* fCtx);
+      int FIO_shouldDisplayMultipleFileSummary(FIO_ctx_t const* fCtx);
+      #endif /* ZSTD_ATOM_CLI_FILEIO_PREFS */
+      /*-*************************************
+      *  Parameters: Initialization
+  - desc: "cli-fileio-prefs begins at FIO_createPreferences .. FIO_determineHasStdinInput"
+    find: "FIO_prefs_t* FIO_createPreferences(void)"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_FILEIO_PREFS)
+      FIO_prefs_t* FIO_createPreferences(void)
+  - desc: "cli-fileio-prefs ends; cli-fileio-open begins at FIO_removeFile .. FIO_openDstFile"
+    find: |-
+      /*-*************************************
+      *  Functions
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILEIO_PREFS */
+      #if defined(ZSTD_ATOM_CLI_FILEIO_OPEN)
+      /*-*************************************
+      *  Functions
+  - desc: "cli-fileio-open ends; cli-dict-file begins at FIO_getDictFileStat .. FIO_setDictBufferMalloc"
+    find: "/* FIO_getDictFileStat() :"
+    replace: |-
+      #else  /* exported by cli-fileio-open */
+      int FIO_removeFile(const char* path);
+      FILE* FIO_openSrcFile(const FIO_prefs_t* const prefs, const char* srcFileName, stat_t* statbuf);
+      FILE* FIO_openDstFile(FIO_ctx_t* fCtx, FIO_prefs_t* const prefs, const char* srcFileName, const char* dstFileName, const int mode);
+      #endif /* ZSTD_ATOM_CLI_FILEIO_OPEN */
+      #if defined(ZSTD_ATOM_CLI_DICT_FILE)
+      /* FIO_getDictFileStat() :
+  - desc: "cli-dict-file ends"
+    find: "#if (PLATFORM_POSIX_VERSION > 0)"
+    replace: |-
+      #else  /* exported by cli-dict-file */
+      void FIO_getDictFileStat(const char* fileName, stat_t* dictFileStat);
+      #endif /* ZSTD_ATOM_CLI_DICT_FILE */
+      #if (PLATFORM_POSIX_VERSION > 0)
+  - desc: "cli-dict-file begins at FIO_munmap .. FIO_setDictBufferMMap"
+    find: |-
+      static void FIO_munmap(FIO_Dict_t* dict)
+      {
+          munmap(dict->dictBuffer, dict->dictBufferSize);
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_DICT_FILE)
+      static void FIO_munmap(FIO_Dict_t* dict)
+      {
+          munmap(dict->dictBuffer, dict->dictBufferSize);
+  - desc: "cli-dict-file ends"
+    find: "#elif defined(_MSC_VER) || defined(_WIN32)"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_DICT_FILE */
+      #elif defined(_MSC_VER) || defined(_WIN32)
+  - desc: "cli-dict-file begins at FIO_munmap .. FIO_setDictBufferMMap"
+    find: |-
+      static void FIO_munmap(FIO_Dict_t* dict)
+      {
+          UnmapViewOfFile(dict->dictBuffer);
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_DICT_FILE)
+      static void FIO_munmap(FIO_Dict_t* dict)
+      {
+          UnmapViewOfFile(dict->dictBuffer);
+  - desc: "cli-dict-file ends"
+    find: "    return (size_t)fileSize;\n}\n#else"
+    replace: "    return (size_t)fileSize;\n}\n#endif /* ZSTD_ATOM_CLI_DICT_FILE */\n#else"
+  - desc: "cli-dict-file begins at FIO_setDictBufferMMap .. FIO_munmap"
+    find: |-
+      static size_t FIO_setDictBufferMMap(FIO_Dict_t* dict, const char* fileName, FIO_prefs_t* const prefs, stat_t* dictFileStat)
+      {
+         return FIO_setDictBufferMalloc(dict, fileName, prefs, dictFileStat);
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_DICT_FILE)
+      static size_t FIO_setDictBufferMMap(FIO_Dict_t* dict, const char* fileName, FIO_prefs_t* const prefs, stat_t* dictFileStat)
+      {
+         return FIO_setDictBufferMalloc(dict, fileName, prefs, dictFileStat);
+  - desc: "cli-dict-file ends"
+    find: "   dict->dictBufferSize = 0;\n}\n#endif"
+    replace: "   dict->dictBufferSize = 0;\n}\n#endif /* ZSTD_ATOM_CLI_DICT_FILE */\n#endif"
+  - desc: "cli-dict-file begins at FIO_freeDict .. FIO_initDict"
+    find: "void FIO_freeDict(FIO_Dict_t* dict) {"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_DICT_FILE)
+      void FIO_freeDict(FIO_Dict_t* dict) {
+  - desc: "cli-dict-file ends; cli-output-name begins at FIO_checkFilenameCollisions .. FIO_createFilename_fromOutDir"
+    find: "/* FIO_checkFilenameCollisions() :"
+    replace: |-
+      #else  /* exported by cli-dict-file */
+      void FIO_freeDict(FIO_Dict_t* dict);
+      void FIO_initDict(FIO_Dict_t* dict, const char* fileName, FIO_prefs_t* const prefs, stat_t* dictFileStat, FIO_dictBufferType_t dictBufferType);
+      #endif /* ZSTD_ATOM_CLI_DICT_FILE */
+      #if defined(ZSTD_ATOM_CLI_OUTPUT_NAME)
+      /* FIO_checkFilenameCollisions() :
+  - desc: "cli-output-name ends; cli-fileio-prefs begins at FIO_highbit64 .. FIO_adjustMemLimitForPatchFromMode"
+    find: "/* FIO_highbit64() :"
+    replace: |-
+      #else  /* exported by cli-output-name */
+      char* FIO_createFilename_fromOutDir(const char* path, const char* outDirName, const size_t suffixLen);
+      #endif /* ZSTD_ATOM_CLI_OUTPUT_NAME */
+      #if defined(ZSTD_ATOM_CLI_FILEIO_PREFS)
+      /* FIO_highbit64() :
+  - desc: "cli-fileio-prefs ends; cli-fileio-open begins at FIO_multiFilesConcatWarning"
+    find: "/* FIO_multiFilesConcatWarning() :"
+    replace: |-
+      #else  /* exported by cli-fileio-prefs */
+      unsigned FIO_highbit64(unsigned long long v);
+      void FIO_adjustMemLimitForPatchFromMode(FIO_prefs_t* const prefs, unsigned long long const dictSize, unsigned long long const maxSrcFileSize);
+      #endif /* ZSTD_ATOM_CLI_FILEIO_PREFS */
+      #if defined(ZSTD_ATOM_CLI_FILEIO_OPEN)
+      /* FIO_multiFilesConcatWarning() :
+  - desc: "cli-fileio-open ends"
+    find: "static ZSTD_inBuffer setInBuffer(const void* buf, size_t s, size_t pos)"
+    replace: |-
+      #else  /* exported by cli-fileio-open */
+      int FIO_multiFilesConcatWarning(const FIO_ctx_t* fCtx, FIO_prefs_t* prefs, const char* outFileName, int displayLevelCutoff);
+      #endif /* ZSTD_ATOM_CLI_FILEIO_OPEN */
+      static ZSTD_inBuffer setInBuffer(const void* buf, size_t s, size_t pos)
+  - desc: "cli-fileio-compress begins at ZSTD_cycleLog .. FIO_freeCResources"
+    find: "/** ZSTD_cycleLog() :"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_FILEIO_COMPRESS)
+      /** ZSTD_cycleLog() :
+  - desc: "cli-fileio-compress ends; cli-gzip begins at FIO_compressGzFrame"
+    find: |-
+      #ifdef ZSTD_GZCOMPRESS
+      unsigned long long
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILEIO_COMPRESS */
+      #if defined(ZSTD_ATOM_CLI_GZIP)
+      #ifdef ZSTD_GZCOMPRESS
+      unsigned long long
+  - desc: "cli-gzip ends; cli-lzma begins at FIO_compressLzmaFrame"
+    find: |-
+      #ifdef ZSTD_LZMACOMPRESS
+      unsigned long long
+    replace: |-
+      #else  /* exported by cli-gzip */
+      unsigned long long FIO_compressGzFrame(const cRess_t* ress, const char* srcFileName, U64 const srcFileSize, int compressionLevel, U64* readsize);
+      #endif /* ZSTD_ATOM_CLI_GZIP */
+      #if defined(ZSTD_ATOM_CLI_LZMA)
+      #ifdef ZSTD_LZMACOMPRESS
+      unsigned long long
+  - desc: "cli-lzma ends; cli-lz4 begins at FIO_LZ4_GetBlockSize_FromBlockId .. FIO_compressLz4Frame"
+    find: |-
+      #ifdef ZSTD_LZ4COMPRESS
+
+      #if LZ4_VERSION_NUMBER <= 10600
+    replace: |-
+      #else  /* exported by cli-lzma */
+      unsigned long long FIO_compressLzmaFrame(cRess_t* ress, const char* srcFileName, U64 const srcFileSize, int compressionLevel, U64* readsize, int plain_lzma);
+      #endif /* ZSTD_ATOM_CLI_LZMA */
+      #if defined(ZSTD_ATOM_CLI_LZ4)
+      #ifdef ZSTD_LZ4COMPRESS
+
+      #if LZ4_VERSION_NUMBER <= 10600
+  - desc: "cli-lz4 ends; cli-fileio-compress begins at FIO_compressZstdFrame .. checked_index"
+    find: |-
+      static unsigned long long
+      FIO_compressZstdFrame(FIO_ctx_t* const fCtx,
+    replace: |-
+      #else  /* exported by cli-lz4 */
+      unsigned long long FIO_compressLz4Frame(cRess_t* ress, const char* srcFileName, U64 const srcFileSize, int compressionLevel, int checksumFlag, U64* readsize);
+      #endif /* ZSTD_ATOM_CLI_LZ4 */
+      #if defined(ZSTD_ATOM_CLI_FILEIO_COMPRESS)
+      static unsigned long long
+      FIO_compressZstdFrame(FIO_ctx_t* const fCtx,
+  - desc: "cli-fileio-compress ends"
+    find: "#define INDEX(options, index) checked_index((options), sizeof(options)  / sizeof(char*), (size_t)(index))"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILEIO_COMPRESS */
+      #define INDEX(options, index) checked_index((options), sizeof(options)  / sizeof(char*), (size_t)(index))
+  - desc: "cli-fileio-compress begins at FIO_displayCompressionParameters"
+    find: "void FIO_displayCompressionParameters(const FIO_prefs_t* prefs)"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_FILEIO_COMPRESS)
+      void FIO_displayCompressionParameters(const FIO_prefs_t* prefs)
+  - desc: "cli-fileio-compress ends"
+    find: "#undef INDEX"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILEIO_COMPRESS */
+      #undef INDEX
+  - desc: "cli-fileio-compress begins at FIO_compressFilename .. FIO_compressMultipleFilenames"
+    find: "int FIO_compressFilename(FIO_ctx_t* const fCtx, FIO_prefs_t* const prefs, const char* dstFileName,"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_FILEIO_COMPRESS)
+      int FIO_compressFilename(FIO_ctx_t* const fCtx, FIO_prefs_t* const prefs, const char* dstFileName,
+  - desc: "cli-fileio-compress ends"
+    find: "#endif /* #ifndef ZSTD_NOCOMPRESS */"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILEIO_COMPRESS */
+      #endif /* #ifndef ZSTD_NOCOMPRESS */
+  - desc: "cli-fileio-decompress begins at FIO_createDResources .. FIO_zstdErrorHelp"
+    find: "static dRess_t FIO_createDResources(FIO_prefs_t* const prefs, const char* dictFileName)"
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_FILEIO_DECOMPRESS)
+      static dRess_t FIO_createDResources(FIO_prefs_t* const prefs, const char* dictFileName)
+  - desc: "cli-fileio-decompress ends"
+    find: "/** FIO_decompressFrame() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILEIO_DECOMPRESS */
+      /** FIO_decompressFrame() :
+  - desc: "cli-fileio-decompress begins at FIO_decompressZstdFrame"
+    find: |-
+      static unsigned long long
+      FIO_decompressZstdFrame(FIO_ctx_t* const fCtx, dRess_t* ress,
+    replace: |-
+      #if defined(ZSTD_ATOM_CLI_FILEIO_DECOMPRESS)
+      static unsigned long long
+      FIO_decompressZstdFrame(FIO_ctx_t* const fCtx, dRess_t* ress,
+  - desc: "cli-fileio-decompress ends; cli-gzip begins at FIO_decompressGzFrame"
+    find: |-
+      #ifdef ZSTD_GZDECOMPRESS
+      unsigned long long
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILEIO_DECOMPRESS */
+      #if defined(ZSTD_ATOM_CLI_GZIP)
+      #ifdef ZSTD_GZDECOMPRESS
+      unsigned long long
+  - desc: "cli-gzip ends; cli-lzma begins at FIO_decompressLzmaFrame"
+    find: |-
+      #ifdef ZSTD_LZMADECOMPRESS
+      unsigned long long
+    replace: |-
+      #else  /* exported by cli-gzip */
+      unsigned long long FIO_decompressGzFrame(dRess_t* ress, const char* srcFileName);
+      #endif /* ZSTD_ATOM_CLI_GZIP */
+      #if defined(ZSTD_ATOM_CLI_LZMA)
+      #ifdef ZSTD_LZMADECOMPRESS
+      unsigned long long
+  - desc: "cli-lzma ends; cli-lz4 begins at FIO_decompressLz4Frame"
+    find: |-
+      #ifdef ZSTD_LZ4DECOMPRESS
+      unsigned long long
+    replace: |-
+      #else  /* exported by cli-lzma */
+      unsigned long long FIO_decompressLzmaFrame(dRess_t* ress, const char* srcFileName, int plain_lzma);
+      #endif /* ZSTD_ATOM_CLI_LZMA */
+      #if defined(ZSTD_ATOM_CLI_LZ4)
+      #ifdef ZSTD_LZ4DECOMPRESS
+      unsigned long long
+  - desc: "cli-lz4 ends; cli-fileio-decompress begins at FIO_decompressFrames .. FIO_decompressMultipleFilenames"
+    find: "/** FIO_decompressFrames() :"
+    replace: |-
+      #else  /* exported by cli-lz4 */
+      unsigned long long FIO_decompressLz4Frame(dRess_t* ress, const char* srcFileName);
+      #endif /* ZSTD_ATOM_CLI_LZ4 */
+      #if defined(ZSTD_ATOM_CLI_FILEIO_DECOMPRESS)
+      /** FIO_decompressFrames() :
+  - desc: "cli-fileio-decompress ends; cli-fileio-list begins at FIO_analyzeFrames .. FIO_listMultipleFiles"
+    find: |-
+      /* **************************************************************************
+       *  .zst file info (--list command)
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILEIO_DECOMPRESS */
+      #if defined(ZSTD_ATOM_CLI_FILEIO_LIST)
+      /* **************************************************************************
+       *  .zst file info (--list command)
+  - desc: "cli-fileio-list ends"
+    find: "#endif /* #ifndef ZSTD_NODECOMPRESS */"
+    replace: |-
+      #endif /* ZSTD_ATOM_CLI_FILEIO_LIST */
+      #endif /* #ifndef ZSTD_NODECOMPRESS */

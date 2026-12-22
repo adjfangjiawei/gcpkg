@@ -1,0 +1,20 @@
+# §7.0.4 split of CPP/7zip/UI/Console/MainAr.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/UI/Console/MainAr.cpp"
+rules:
+  - desc: "con-list begins"
+    find: "CStdOutStream *g_StdStream = NULL;"
+    replace: "#if defined(Z7_ATOM_CON_LIST)\nCStdOutStream *g_StdStream = NULL;"
+  - desc: "con-list ends; shared code"
+    find: "extern\nCStdOutStream *g_ErrStream;"
+    replace: "#endif  // Z7_ATOM_CON_LIST\nextern\nCStdOutStream *g_ErrStream;"
+  - desc: "con-list begins"
+    find: "CStdOutStream *g_ErrStream = NULL;"
+    replace: "#if defined(Z7_ATOM_CON_LIST)\nCStdOutStream *g_ErrStream = NULL;"
+  - desc: "con-list ends; cli begins"
+    find: "extern int Main2("
+    replace: "#endif  // Z7_ATOM_CON_LIST\n#if defined(Z7_ATOM_CLI)\nextern int Main2("
+  - desc: "cli ends"
+    find: "  return res;\n}\n"
+    replace: "  return res;\n}\n#endif  // Z7_ATOM_CLI\n"

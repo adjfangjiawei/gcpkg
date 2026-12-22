@@ -1,0 +1,7 @@
+# gnulib's stand-in for <selinux/context.h> gives way to the header of libselinux.
+schema: 1
+source_file: "gnu/se-context.in.h"
+rules:
+  - desc: "libselinux has the real header"
+    find: "#ifndef SELINUX_CONTEXT_H\n#define SELINUX_CONTEXT_H\n"
+    replace: "#if HAVE_SELINUX_CONTEXT_H\n#include_next <selinux/context.h>\n#elif !defined SELINUX_CONTEXT_H\n#define SELINUX_CONTEXT_H\n"

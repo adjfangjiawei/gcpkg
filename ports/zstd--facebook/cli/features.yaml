@@ -4,7 +4,7 @@ version: "1.5.7"
 version_range: "1.5.0..2.99.99"
 license: "BSD-3-Clause OR GPL-2.0-only"
 homepage: "https://github.com/facebook/zstd"
-description: "Zstandard command-line compression utility (zstd, unzstd, zstdcat)"
+description: "Zstandard command-line tool"
 abi_surface: tool
 compat_ring: 1
 exports_link_artifacts: false
@@ -66,13 +66,34 @@ modes:
       url: "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
       sha256: "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
       strip: 1
-      extract_paths: ["programs/zstdcli.c", "programs/zstdcli_trace.c"]
-      exclude_paths: ["lib/common/xxhash.c", "lib/common/xxhash.h"]
+      extract_paths: ["programs/zstdcli.c", "programs/fileio.c"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cc"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-    consume_dependencies: ["ports/zstd--facebook/headers", "ports/zstd--facebook/libzstd", "ports/zstd--facebook/cli-io", "ports/zstd--facebook/cli-bench"]
+    consume_dependencies:
+      - "ports/zstd--facebook/headers"
+      - "ports/zstd--facebook/libzstd"
+      - "ports/zstd--facebook/cli-console"
+      - "ports/zstd--facebook/cli-file-stat"
+      - "ports/zstd--facebook/cli-file-table"
+      - "ports/zstd--facebook/cli-core-count"
+      - "ports/zstd--facebook/cli-fileio-prefs"
+      - "ports/zstd--facebook/cli-fileio-async"
+      - "ports/zstd--facebook/cli-fileio-compress"
+      - "ports/zstd--facebook/cli-fileio-decompress"
+      - "ports/zstd--facebook/cli-fileio-list"
+      - "ports/zstd--facebook/cli-benchzstd"
+      - "ports/zstd--facebook/cli-dibio"
+      - "ports/zstd--facebook/cli-trace"
     runtime_dependencies: []
-features: {}
+features:
+  gzip:
+    default: false
+    description: "Handle .gz files"
+    consume_dependencies: ["ports/zstd--facebook/cli-gzip", "ports/zstd--facebook/cli-fileio-compress[gzip]", "ports/zstd--facebook/cli-fileio-decompress[gzip]"]
+  legacy:
+    default: false
+    description: "Decode frames of zstd v0.1 to v0.7"
+    consume_dependencies: ["ports/zstd--facebook/libzstd[legacy]"]

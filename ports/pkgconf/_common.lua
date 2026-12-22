@@ -77,6 +77,16 @@ local function formal_abi(ctx, macros)
     return abi
 end
 
+local function fetch_source(ctx, macros, extractPaths)
+    local src = macros.source or {}
+    return ctx.use((macros.deps or {}).http_tar).prepare({
+        url = src.url,
+        sha256 = src.sha256,
+        strip = src.strip,
+        extract_paths = extractPaths,
+    }, ctx.src_dir, { scope = ctx, fs = ctx.fs, offline = ctx.offline, cache_dir = ctx.cache_dir, log = ctx.log })
+end
+
 local function atom_name_from_ctx(ctx)
     local leaf = tostring(ctx.port_id or ctx.name or ""):match("([^/]+)$")
     if not leaf or leaf == "" then error("E_PORT_INVALID: cannot derive atom name from " .. tostring(ctx.port_id)) end
@@ -95,13 +105,7 @@ function M.config()
             local depsCfg = macros.deps or {}
             local src = macros.source or {}
             local art = macros.artifacts or {}
-            local ht = ctx.use(depsCfg.http_tar)
-            local srcDir = ht.acquire(ctx, {
-                url = src.url,
-                sha256 = src.sha256,
-                strip = src.strip,
-                extract_paths = src.config_extract_paths,
-            })
+            local srcDir = fetch_source(ctx, macros, src.config_extract_paths)
             local incRoot = util.join(ctx.prefix, "include", art.include_subdir)
             local hdrDir = util.join(ctx.prefix, "include", art.header_subdir)
             ctx.fs.mkdirs(hdrDir)
@@ -160,7 +164,8 @@ function M.atom()
         resolve_inputs = function(ctx)
             local macros, name, spec = resolve_atom(ctx)
             local src = macros.source or {}
-            return { version = ctx.version or macros.version, url = src.url, sha256 = src.sha256, atom = name, sources = spec.sources }
+            local digests = spec.defines and ctx.use(macros.deps.recipe).atomic.patch_digests(ctx, spec.sources) or {}
+            return { version = ctx.version or macros.version, url = src.url, sha256 = src.sha256, atom = name, sources = spec.sources, digests = digests }
         end,
         build = function(ctx)
             local macros, name, spec = resolve_atom(ctx)
@@ -169,17 +174,22 @@ function M.atom()
             local art = macros.artifacts or {}
             local defs = macros.abi_defaults or {}
             local cc = ctx.use(depsCfg.cc_bootstrap)
-            local ht = ctx.use(depsCfg.http_tar)
             local cfg = assert(ctx.dep(depsCfg.config), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing " .. tostring(depsCfg.config))
 
-            local srcDir = ht.acquire(ctx, {
-                url = src.url,
-                sha256 = src.sha256,
-                strip = src.strip,
-                extract_paths = spec.sources,
-            })
+            local extract = util.concat(spec.headers or {})
+            for _, e in ipairs(spec.sources or {}) do extract[#extract + 1] = type(e) == "table" and e.src or e end
+            local srcDir = fetch_source(ctx, macros, extract)
             local fullSrcs = {}
-            for _, rel in ipairs(spec.sources or {}) do fullSrcs[#fullSrcs + 1] = util.join(srcDir, rel) end
+            for _, e in ipairs(spec.sources or {}) do
+                local p = util.join(srcDir, type(e) == "table" and e.src or e)
+                if type(e) == "table" and e.patch then
+                    -- §7.0.4: cut the shared file down to the functions this atom owns.
+                    local atomic = ctx.use(depsCfg.recipe).atomic
+                    local doc = atomic.read_family_yaml(ctx, e.patch)
+                    p = atomic.patch_file_anchors(p, util.join(ctx.build_dir, "patched_src", e.src), doc.rules, { port = ctx.port_id, fs = ctx.fs })
+                end
+                fullSrcs[#fullSrcs + 1] = p
+            end
             local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
             local libName = tostring(art.lib_prefix) .. name:gsub("%-", "_")
             local libFile = lookup_by_os(art.static_lib_prefix_by_os, osName) .. libName .. lookup_by_os(art.static_lib_ext_by_os, osName)
@@ -187,7 +197,7 @@ function M.atom()
             cc.static_lib({
                 sources = fullSrcs,
                 includes = util.concat(cfg.includes or {}, { srcDir }),
-                defines = (macros.defines and macros.defines.base) or {},
+                defines = util.concat((macros.defines and macros.defines.base) or {}, spec.defines or {}),
                 std = "c99",
                 pic = true,
                 output = outLib,
@@ -216,6 +226,9 @@ function M.atom()
             ctx.use(depsCfg.http_tar)
             if not ctx.dep(depsCfg.config) then
                 error("E_UNDECLARED_PLUGIN_DEPENDENCY: atom '" .. name .. "' requires " .. tostring(depsCfg.config))
+            end
+            for _, e in ipairs(spec.sources or {}) do
+                if type(e) == "table" and e.patch then ctx.use(depsCfg.recipe).atomic.read_family_yaml(ctx, e.patch) end
             end
             for _, depId in ipairs(spec.deps or {}) do
                 if not ctx.dep(depId) then
@@ -320,13 +333,15 @@ function M.lib()
     }
 end
 
-function M.cli()
+-- `key`: section of atoms.yaml that describes one executable (`cli`, `bomtool`).
+function M.cli(key)
+    key = key or "cli"
     return {
         resolve_inputs = function(ctx)
             local macros = load_macros(ctx)
             local atomsDoc = load_atoms(ctx, macros)
             local src = macros.source or {}
-            return { version = ctx.version or macros.version, url = src.url, sha256 = src.sha256, sources = atomsDoc.cli.sources }
+            return { version = ctx.version or macros.version, url = src.url, sha256 = src.sha256, sources = atomsDoc[key].sources }
         end,
         build = function(ctx)
             local macros = load_macros(ctx)
@@ -336,25 +351,26 @@ function M.cli()
             local art = macros.artifacts or {}
             local defs = macros.abi_defaults or {}
             local cc = ctx.use(depsCfg.cc_bootstrap)
-            local ht = ctx.use(depsCfg.http_tar)
             local cfg = assert(ctx.dep(depsCfg.config), "missing config dep")
-            local extract = util.concat(atomsDoc.cli.sources or {}, atomsDoc.cli.headers or {})
-            local srcDir = ht.acquire(ctx, { url = src.url, sha256 = src.sha256, strip = src.strip, extract_paths = extract })
+            local extract = util.concat(atomsDoc[key].sources or {}, atomsDoc[key].headers or {})
+            local srcDir = fetch_source(ctx, macros, extract)
             local fullSrcs = {}
-            for _, rel in ipairs(atomsDoc.cli.sources or {}) do fullSrcs[#fullSrcs + 1] = util.join(srcDir, rel) end
+            for _, rel in ipairs(atomsDoc[key].sources or {}) do fullSrcs[#fullSrcs + 1] = util.join(srcDir, rel) end
+            local includes = util.concat(cfg.includes or {}, { srcDir })
+            for _, h in ipairs(atomsDoc[key].headers or {}) do includes[#includes + 1] = util.join(srcDir, util.dirname(h)) end
             local libDirs, libs = {}, {}
-            for _, depId in ipairs(atomsDoc.cli.deps or {}) do
+            for _, depId in ipairs(atomsDoc[key].deps or {}) do
                 local d = assert(ctx.dep(depId), "missing cli dep " .. depId)
                 for _, ld in ipairs(d.libdirs or {}) do libDirs[#libDirs + 1] = ld end
                 for _, l in ipairs(d.libs or {}) do libs[#libs + 1] = l end
             end
             local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
             local exeExt = lookup_by_os(art.exe_ext_by_os, osName)
-            local mainExe = art.exe_name .. exeExt
+            local mainExe = atomsDoc[key].exe_name .. exeExt
             local outExe = util.join(ctx.prefix, "bin", mainExe)
             cc.executable({
                 sources = fullSrcs,
-                includes = util.concat(cfg.includes or {}, { srcDir }),
+                includes = util.uniq(includes),
                 defines = (macros.defines and macros.defines.base) or {},
                 libdirs = util.uniq(libDirs),
                 libs = libs,
@@ -367,8 +383,8 @@ function M.cli()
                 log = ctx.log,
             })
             local finalBin = util.join(ctx.final_prefix or ctx.prefix, "bin")
-            local binMap = { [art.exe_name] = util.join(finalBin, mainExe) }
-            for _, aliasName in ipairs(art.exe_aliases or {}) do
+            local binMap = { [atomsDoc[key].exe_name] = util.join(finalBin, mainExe) }
+            for _, aliasName in ipairs(atomsDoc[key].aliases or {}) do
                 local aExe = aliasName .. exeExt
                 local aPath = util.join(ctx.prefix, "bin", aExe)
                 if not ctx.fs.exists(aPath) then pcall(ctx.fs.symlink, mainExe, aPath) end
@@ -386,26 +402,26 @@ function M.cli()
             ctx.use(depsCfg.cc_bootstrap)
             ctx.use(depsCfg.http_tar)
             if not ctx.dep(depsCfg.config) then error("E_UNDECLARED_PLUGIN_DEPENDENCY: cli requires config") end
-            for _, depId in ipairs(atomsDoc.cli.deps or {}) do
+            for _, depId in ipairs(atomsDoc[key].deps or {}) do
                 if not ctx.dep(depId) then error("E_UNDECLARED_PLUGIN_DEPENDENCY: cli requires " .. depId) end
             end
             ctx.sim:fetch_source(src.url, src.sha256, { cached = (not (ctx.faults and ctx.faults.network_down)) })
             local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
             local exeExt = lookup_by_os(art.exe_ext_by_os, osName)
-            local mainExe = art.exe_name .. exeExt
+            local mainExe = atomsDoc[key].exe_name .. exeExt
             local binDir = util.join(ctx.prefix, "bin")
             local finalBin = util.join(ctx.final_prefix, "bin")
             ctx.fs.mkdirs(binDir)
             ctx.fs.write(util.join(binDir, mainExe), tostring(art.formal_exe_marker))
-            local binMap = { [art.exe_name] = util.join(finalBin, mainExe) }
-            for _, aliasName in ipairs(art.exe_aliases or {}) do
+            local binMap = { [atomsDoc[key].exe_name] = util.join(finalBin, mainExe) }
+            for _, aliasName in ipairs(atomsDoc[key].aliases or {}) do
                 local aExe = aliasName .. exeExt
                 ctx.fs.write(util.join(binDir, aExe), tostring(art.formal_exe_marker))
                 binMap[aliasName] = util.join(finalBin, aExe)
             end
             ctx.intent.record("atomic.link_exe", "bin/" .. mainExe, {
                 version = ctx.version or macros.version,
-                linked_deps = #(atomsDoc.cli.deps or {}),
+                linked_deps = #(atomsDoc[key].deps or {}),
             }, "ok")
             return {
                 scope = "store",

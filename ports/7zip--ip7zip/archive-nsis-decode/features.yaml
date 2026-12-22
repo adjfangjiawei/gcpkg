@@ -1,0 +1,60 @@
+schema: 2
+port: ports/7zip--ip7zip/archive-nsis-decode
+version: "26.06"
+version_range: "21.00..29.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://github.com/ip7z/7zip"
+description: "Decoder for the data of NSIS installers"
+no_example_reason: "Stage of a format handler, works on its private structs; exercised through ports/7zip--ip7zip/archive-nsis."
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++, msvc-stl]
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
+      sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
+      strip: 1
+      extract_paths: ["*/CPP/7zip/Archive/Nsis/NsisDecode.cpp"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/7zip--ip7zip/config"
+      - port: "ports/7zip--ip7zip/c-bcj-x86"
+        visibility: public
+      - port: "ports/7zip--ip7zip/com-ids"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-utils"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-in-buffer"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-out-buffer"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-limited-in"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-filter"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-bcj-coder"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-bzip2-dec"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-deflate-dec"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-lzma-dec"
+        visibility: public
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

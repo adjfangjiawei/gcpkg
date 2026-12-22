@@ -208,22 +208,26 @@ features:
 
 ### 当前活跃 `ports/` 家族原子化整改状态（实事求是追踪）
 
-| 活跃家族 | 当前版本 | 当前状态 | 整改方向（严格对齐 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md)） |
+| 活跃家族 | 当前版本 | 当前状态 | 说明或整改方向（严格对齐 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md)） |
 | --- | --- | --- | --- |
-| **`ports/pkgconf/`** | `2.3.0` | **最接近达标（需补 `bomtool` + 实编复检）** | `libpkgconf/*.c` 已做到 1 功能点 = 1 原子，补齐 `cli/bomtool` 并通过真机编译 API 验收 |
-| **`ports/xxhash--cyan4973/`** | `0.8.4` | **算法级拆分成型（待实编与 Patch 锚点验收）** | 核验单文件 Patch 拆解 `xxh32`/`xxh64`/`xxh3`/`x86dispatch` 实机编译与最小原子消费 |
-| **`ports/libb2--blake2/`** | `0.98.1` | **算法级拆分成型（待实编验收）** | 核验 `blake2s`/`blake2b`/`blake2sp`/`blake2bp` 实机编译与 API 断言 |
-| **`ports/zstd--facebook/`** | `1.5.7` | **不合格（待彻底重拆）** | 彻底打散 `entropy`/`decompress`/`compress-core`/`common`/`dictbuilder`/`legacy-*`/`cli-*`，拆出 `hist`、`ddict`、`huf-decompress`（含 `when: x86_64` 汇编）等全量单功能点原子，剥离 vendored `xxhash.c` 与独立三方 `divsufsort` |
-| **`ports/zlib--madler/`** | `1.3.1` | **不合格（待彻底重拆）** | 拆散 `deflate`/`inflate`/`gzio` 合桶为全量 15 个单功能点原子 + `libz` 并实编验收 |
-| **`ports/bzip2--sourceware/`** | `1.0.8` | **不合格（待彻底重拆）** | 拆开 `blocksort`/`huffman` 与 `crctable`/`randtable`，补 `bzip2recover` 并实编验收 |
-| **`ports/attr--savannah/`** | `2.5.2` | **不合格（待彻底重拆）** | 补 L0 `config`、拆散 `copy`、补全 `libmisc/*` 与 `attr`/`getfattr`/`setfattr` CLI 并实编验收 |
-| **`ports/libxml2--gnome/`** | `2.14.5` | **不合格（待彻底重拆）** | 补 L0 `config`（渲染 `config.h`/`xmlversion.h`），拆散 `schemas`/`xpath`/`containers`/`parser`/`tree-save`/`encoding-io` 并补 `xmllint`/`xmlcatalog` |
+| **`ports/pkgconf/`** | `2.3.0` | **已拆分，Linux 实编验收** | 22 个原子 + `lib`/`cli`/`bomtool`；与上游未拆分构建对比 680 条查询，输出一致 |
+| **`ports/xxhash--cyan4973/`** | `0.8.4` | **已拆分，Linux 实编验收** | `xxh32`/`xxh64`/`xxh3`/`x86dispatch` 由单文件 Patch 拆出 + `libxxhash`/`cli` |
+| **`ports/libb2--blake2/`** | `0.98.1` | **已拆分，Linux 实编验收** | `blake2s`/`blake2b`/`blake2sp`/`blake2bp` + `libb2`；只编译上游的参考实现，不含 SIMD 版本 |
+| **`ports/libdivsufsort--y-256/`** | `2.0.1` | **已拆分，Linux 实编验收** | 新增家族：10 个原子 + `libdivsufsort`（10 个导出符号与上游一致）；`zstd` 的字典训练改用本端口，不再编译 vendored 副本 |
+| **`ports/zstd--facebook/`** | `1.5.7` | **已拆分，Linux 实编验收** | 88 个原子 + `libzstd`（187 个导出符号与上游 Makefile 构建一致）+ `cli`；`XXH64` 与 `divsufsort` 来自各自端口；可选特性 `legacy`/`deprecated`/`gzip` |
+| **`ports/zlib--madler/`** | `1.3.1` | **已拆分，Linux 实编验收** | 15 个原子 + `libz`（88 个导出符号及符号版本与上游一致） |
+| **`ports/bzip2--sourceware/`** | `1.0.8` | **已拆分，Linux 实编验收** | 14 个原子 + `libbz2`（35 个导出符号与上游一致）+ `cli`/`bzip2recover` |
+| **`ports/attr--savannah/`** | `2.5.2` | **已拆分，Linux 实编验收** | 16 个原子 + `libattr`（26 个导出符号及符号版本与上游一致）+ `attr`/`getfattr`/`setfattr` |
+| **`ports/libxml2--gnome/`** | `2.14.5` | **已拆分，Linux 实编验收** | 83 个原子 + `libxml2`（1390 个导出符号与上游一致）+ `xmllint`/`xmlcatalog`；zlib、lzma、HTTP、ICU 未启用，`iconv` 仅 Linux 启用 |
+| **`ports/ninja--ninja-build/`** | `1.12.1` | **已拆分，Linux 实编验收** | 42 个原子（其中 4 个仅 Windows）+ `cli` |
+| **`ports/patchelf--nixos/`** | `0.18.0` | **已拆分，Linux 实编验收** | 12 个原子（`src/patchelf.cc` 按功能 Patch 拆解，可作为 C++ 库使用）+ `cli`；24 项编辑结果与上游逐字节一致 |
+| **`ports/7zip--ip7zip/`** | `26.06` | **已拆分，Linux 实编验收** | 374 个原子（8 个仅 Windows，6 个仅 POSIX）+ `lib7z`（接口同上游 `7z.so`，不支持外部编解码器文件）+ `cli`；每种格式、编解码器与哈希各为一个原子；`BLAKE2sp`/`XXH64` 来自 `libb2`/`xxhash`；与上游未拆分构建对比 761 个样本、96 项写入任务，结果一致；全部原子另经 Windows/macOS 交叉编译（未运行） |
 | **`ports/curl/`** | `8.13.0` | **相对较好但仍未完全合格（待深化整改）** | 拆散 `containers`/`proto-http`/`proto-rtsp`/`cfilters`/`vauth-basic`/`proxy`/`vdns`/`vtls`（各 TLS 后端独立原子）/`cli`，并将 `_common.lua` 静态表外置 `atoms.yaml` |
-| **`ports/ninja--ninja-build/`** | `1.12.1` | **部分合桶（待细化）** | 拆开 `build-engine`/`depfile-parser`/`deps-log`/`util`/`metrics`/`line-printer`/`lexer`/`state`/`dyndep` |
-| **`ports/7zip--ip7zip/`** | `26.06` | **部分合桶（待细化）** | 拆开 `archive-arj-lzh`/`archive-bin-enc` 等多格式合桶，保持零 vendored `Blake2s`/`Xxh64` |
-| **`ports/tar--gnu/`** | `1.35` | **部分合桶（待细化）** | 拆开 `gnulib-safer-io`/`gnulib-parse-datetime`/`gnulib-progname` 等多职责 gnulib 桶 |
-| **`ports/patchelf--nixos/`** | `0.18.0` | **单体（待源码审计拆分）** | 审计 `src/patchelf.cc` 真实结构并按功能点判定是否需 Patch 解耦 |
+| **`ports/tar--gnu/`** | `1.35` | **已拆分，Linux 实编验收** | 287 个原子（gnulib 按代码行功能点拆解，`config`/`headers`/`settings` 为 L0；63 个仅 musl/BSD/macOS 构建、3 个需 `acl`/`selinux` 存根端口）+ `cli`/`rmt`；`xattrs` 默认开，`acl`/`selinux`/`iconv`/`nls`/`rmt` 按特性选配；glibc Linux 真机实编 223 个叶子原子 + 伞包、220 个 `[shared]`、220 个 `pkg-config --static` 独立链接、`nm` 0 重复符号 0 依赖环、`--formal-test` 63 项全过；与上游未拆分构建对比 23 项功能矩阵（8 种格式、增量快照、diff/update/delete、checkpoint、xattrs 等）逐字节一致 |
+| **`ports/fmt--fmtlib/`** | `12.1.0` | **已拆分，Linux 实编验收** | 3 个原子（`headers`/`format`/`os`；`fmt.cc` 仅为 C++20 模块壳不单列）+ `fmt-format`/`fmt-os`；`-fvisibility=hidden`/`-fvisibility-inlines-hidden` + `FMT_API` 对齐上游，64 个导出符号与上游 `libfmt.so` 一致 |
 | **`ports/llvm-project/`、`gcc--gnu/`、`zig--ziglang/`、`msvc--microsoft/`、`winsdk--microsoft/`** | — | **粗粒度/待源码驱动重建** | 须逐一拉取锁定版本上游源码做全量 `#include`/符号分析后按单功能点尺度逐步重建并真机编译验收 |
+
+> “Linux 实编验收”指：在空 Store 中用 gcc（x86_64 Linux）真机安装全部原子、`[static]`/`[shared]` 组装库与 CLI，核对重复符号、依赖环与声明的依赖边，并与上游未拆分构建对比导出符号和 CLI 结果。除 `7zip` 外，这些家族的 Windows 与 macOS 代码尚未编译过。各新原子的 `examples/` 尚未编写。
 
 > 随时运行 `gcpkg ports --ports ./plugins:./sys-ports:./ports` 查看当前仓库实时端口目录。
 

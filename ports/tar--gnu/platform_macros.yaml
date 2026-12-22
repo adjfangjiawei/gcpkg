@@ -1,171 +1,4405 @@
+# GNU tar 1.35: platform facts and atoms. What configure and gnulib's makefile would find out is in `headers.internal`;
+# the build logic is in plugins/recipe/atomic.lua.
 schema: 1
+family: ports/tar--gnu
 version: "1.35"
+version_min: "1.28"
+version_max: "2.99"
 version_range: "1.28..2.99"
-files:
-  atoms: "atoms.yaml"
+languages: "C"
 source:
   url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
   sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
   strip: 1
-  config_extract_paths:
-    - "src/arith.h"
-    - "src/common.h"
-    - "src/tar.h"
-    - "src/xattrs.h"
-    - "lib/paxlib.h"
-    - "lib/rmt.h"
-    - "lib/system.h"
-    - "lib/system-ioctl.h"
-    - "lib/wordsplit.h"
-    - "lib/xattr-at.h"
-    - "lib/attr-xattr.in.h"
 deps:
-  cc_bootstrap: "plugins/systems/cc"
+  recipe: "plugins/recipe"
+  c_toolchain: "plugins/toolchain/c-toolchain"
+  cc: "plugins/systems/cc"
   http_tar: "plugins/acquire/http-tar"
   external_channel: "plugins/channels/external"
-  meta_recipe: "plugins/recipe"
-  config: "ports/tar--gnu/config"
+  headers: "ports/tar--gnu/config"
   cli: "ports/tar--gnu/cli"
-  rmt: "ports/tar--gnu/rmt"
-artifacts:
-  include_subdir: "tar-gnu"
-  lib_prefix: "tar_"
-  exe_name: "tar"
-  rmt_exe_name: "rmt"
-  rmt_subdir: "libexec"
-  meta_marker_rel: "share/gcpkg/tar-gnu.meta"
-  formal_archive_header: "!<arch>\n"
-  formal_exe_marker: "ELF_VIRTUAL_GNU_TAR_1_35"
-  static_lib_prefix_by_os:
-    windows: ""
-    default: "lib"
-  static_lib_ext_by_os:
-    windows: ".lib"
-    default: ".a"
-  exe_ext_by_os:
-    windows: ".exe"
-    default: ""
-  public_headers:
-    - "src/arith.h"
-    - "src/common.h"
-    - "src/tar.h"
-    - "src/xattrs.h"
-    - "lib/paxlib.h"
-    - "lib/rmt.h"
-    - "lib/system.h"
-    - "lib/system-ioctl.h"
-    - "lib/wordsplit.h"
-    - "lib/xattr-at.h"
 abi_defaults:
   default_os: "linux"
   default_arch: "x86_64"
+  libc_by_os: { macos: "darwin-libsystem", freebsd: "freebsd-libc", default: "glibc" }
   min_glibc: "2.28"
-  libc_by_os:
-    linux: "glibc"
-    macos: "darwin-libsystem"
-    freebsd: "freebsd-libc"
-    windows: "ucrt"
-    default: "glibc"
-defines:
-  base:
-    - "HAVE_CONFIG_H=1"
-    - "LOCALEDIR=\"/share/locale\""
-config_macros:
-  base:
-    PACKAGE: "\"tar\""
-    PACKAGE_NAME: "\"GNU tar\""
-    PACKAGE_STRING: "\"GNU tar 1.35\""
-    PACKAGE_TARNAME: "\"tar\""
-    PACKAGE_VERSION: "\"1.35\""
-    VERSION: "\"1.35\""
-    DEFAULT_ARCHIVE: "\"-\""
-    DEFAULT_ARCHIVE_FORMAT: "GNU_FORMAT"
-    DEFAULT_BLOCKING: 20
-    DEFAULT_QUOTING_STYLE: "escape_quoting_style"
-    DEFAULT_RMT_DIR: "\"/libexec\""
-    STDC_HEADERS: 1
-    HAVE_INTTYPES_H: 1
-    HAVE_STDINT_H: 1
-    HAVE_STDLIB_H: 1
-    HAVE_STRING_H: 1
-    HAVE_SYS_STAT_H: 1
-    HAVE_SYS_TYPES_H: 1
-    USE_ACL: false
-    HAVE_POSIX_ACLS: false
-    HAVE_ACL_LIBACL_H: false
-    HAVE_SELINUX_SELINUX_H: false
-    HAVE_SELINUX_CONTEXT_H: false
-    HAVE_ATTR_XATTR_H: false
-    HAVE_XATTRS: false
-    HAVE_ICONV: false
-    HAVE_ICONV_H: false
-    ENABLE_NLS: false
-    HAVE_LIBINTL_H: false
-    GZIP_PROGRAM: "\"gzip\""
-    BZIP2_PROGRAM: "\"bzip2\""
-    XZ_PROGRAM: "\"xz\""
-    ZSTD_PROGRAM: "\"zstd\""
-    LZIP_PROGRAM: "\"lzip\""
-    LZOP_PROGRAM: "\"lzop\""
-    LZMA_PROGRAM: "\"lzma\""
-    COMPRESS_PROGRAM: "\"compress\""
-  posix:
-    HAVE_UNISTD_H: 1
-    HAVE_FCNTL_H: 1
-    HAVE_DIRENT_H: 1
-    HAVE_SYS_WAIT_H: 1
-    HAVE_SYS_IOCTL_H: 1
-    HAVE_UTIME_H: 1
-    HAVE_LSTAT: 1
-    HAVE_SYMLINK: 1
-    HAVE_READLINK: 1
-    HAVE_MKFIFO: 1
-    HAVE_OPENAT: 1
-    HAVE_FSTATAT: 1
-    HAVE_UNLINKAT: 1
-    HAVE_FCHMODAT: 1
-    HAVE_FCHOWNAT: 1
-    HAVE_UTIMENSAT: 1
-  os:
-    linux:
-      HAVE_SYS_XATTR_H: 1
-      HAVE_SYS_SYSMACROS_H: 1
-      HAVE_LINUX_FD_H: 1
-    macos:
-      HAVE_SYS_XATTR_H: 1
-      HAVE_SYS_MTIO_H: false
-    freebsd:
-      HAVE_SYS_MTIO_H: 1
-      HAVE_SYS_EXTATTR_H: 1
-feature_macros:
-  acl:
-    USE_ACL: 1
-    HAVE_POSIX_ACLS: 1
-    HAVE_ACL_LIBACL_H: 1
-  selinux:
-    HAVE_SELINUX_SELINUX_H: 1
-    HAVE_SELINUX_CONTEXT_H: 1
-  xattrs:
-    HAVE_XATTRS: 1
-    HAVE_ATTR_XATTR_H: 1
-  iconv:
-    HAVE_ICONV: 1
-    HAVE_ICONV_H: 1
-  nls:
-    ENABLE_NLS: 1
-    HAVE_LIBINTL_H: 1
+  soversion: "0"
+artifacts:
+  binaries: ["tar"]
+  exe_ext_by_os: { default: "" }
+  static_lib_ext_by_os: { default: ".a" }
+  static_lib_prefix_by_os: { default: "lib" }
+  shared_lib_ext_by_os: { macos: ".dylib", default: ".so" }
+  formal_archive_header: "!<arch>\n"
+  formal_shared_marker: "FORMAL_SHARED_TAR_1_35"
+  formal_exe_marker: "FORMAL_TAR_1_35"
 external:
-  virtual_host_bin_dir: "/__gcpkg_sim__/host/tar/bin"
-  any_of_binaries: ["gtar", "tar"]
-  wrapper_bin: "tar"
-channels:
-  apt:    { plugin: "plugins/channels/apt",    package: "tar",     virtual_host_bin_dir: "/__gcpkg_sim__/apt/bin" }
-  dnf:    { plugin: "plugins/channels/dnf",    package: "tar",     virtual_host_bin_dir: "/__gcpkg_sim__/dnf/bin" }
-  pacman: { plugin: "plugins/channels/pacman", package: "tar",     virtual_host_bin_dir: "/__gcpkg_sim__/pacman/bin" }
-  brew:   { plugin: "plugins/channels/brew",   package: "gnu-tar", virtual_host_bin_dir: "/__gcpkg_sim__/brew/bin" }
-  apk:    { plugin: "plugins/channels/apk",    package: "tar",     virtual_host_bin_dir: "/__gcpkg_sim__/apk/bin" }
-  zypper: { plugin: "plugins/channels/zypper", package: "tar",     virtual_host_bin_dir: "/__gcpkg_sim__/zypper/bin" }
-  pkg:    { plugin: "plugins/channels/pkg",    package: "gtar",    virtual_host_bin_dir: "/__gcpkg_sim__/pkg/bin" }
-  winget: { plugin: "plugins/channels/winget", package: "GnuWin32.Tar", virtual_host_bin_dir: "/__gcpkg_sim__/winget/bin" }
-  choco:  { plugin: "plugins/channels/choco",  package: "gnuwin32-tar.install", virtual_host_bin_dir: "/__gcpkg_sim__/choco/bin" }
-  scoop:  { plugin: "plugins/channels/scoop",  package: "tar",     virtual_host_bin_dir: "/__gcpkg_sim__/scoop/bin" }
+  virtual_host_bin_dir: "/__gcpkg_sim__/bin"
+defines:
+  # gnulib's inline functions become static, so that no atom has to hold their external definitions
+  base: ["HAVE_CONFIG_H", "_GL_EXTERN_INLINE_STDHEADER_BUG="]
+headers:
+  internal:
+    root: "share/tar-internal"
+    include_subdirs: [".", "gnu", "lib", "src"]
+    # headers, and sources that other sources include
+    files:
+      - "gnu/acl-internal.h"
+      - "gnu/acl.h"
+      - "gnu/allocator.h"
+      - "gnu/anytostr.c"
+      - "gnu/areadlink.h"
+      - "gnu/arg-nonnull.h"
+      - "gnu/argmatch.h"
+      - "gnu/argp-fmtstream.h"
+      - "gnu/argp-namefrob.h"
+      - "gnu/argp-version-etc.h"
+      - "gnu/argp.h"
+      - "gnu/assure.h"
+      - "gnu/at-func.c"
+      - "gnu/attribute.h"
+      - "gnu/backup-internal.h"
+      - "gnu/backupfile.h"
+      - "gnu/basename-lgpl.h"
+      - "gnu/bitrotate.h"
+      - "gnu/c-ctype.h"
+      - "gnu/c-strcase.h"
+      - "gnu/c-strcaseeq.h"
+      - "gnu/c32to-impl.h"
+      - "gnu/careadlinkat.h"
+      - "gnu/cdefs.h"
+      - "gnu/chdir-long.h"
+      - "gnu/cloexec.h"
+      - "gnu/close-stream.h"
+      - "gnu/closeout.h"
+      - "gnu/dirent--.h"
+      - "gnu/dirent-safer.h"
+      - "gnu/dirname.h"
+      - "gnu/dynarray.h"
+      - "gnu/eloop-threshold.h"
+      - "gnu/exclude.h"
+      - "gnu/exitfail.h"
+      - "gnu/fcntl--.h"
+      - "gnu/fcntl-safer.h"
+      - "gnu/filename.h"
+      - "gnu/filenamecat.h"
+      - "gnu/flexmember.h"
+      - "gnu/fnmatch_loop.c"
+      - "gnu/fpending.h"
+      - "gnu/fprintftime.h"
+      - "gnu/full-read.h"
+      - "gnu/full-write.c"
+      - "gnu/full-write.h"
+      - "gnu/getopt-core.h"
+      - "gnu/getopt-ext.h"
+      - "gnu/getopt-pfx-core.h"
+      - "gnu/getopt-pfx-ext.h"
+      - "gnu/getopt_int.h"
+      - "gnu/gettext.h"
+      - "gnu/hard-locale.h"
+      - "gnu/hash.h"
+      - "gnu/human.h"
+      - "gnu/ialloc.h"
+      - "gnu/idx.h"
+      - "gnu/intprops-internal.h"
+      - "gnu/intprops.h"
+      - "gnu/inttostr.h"
+      - "gnu/libc-config.h"
+      - "gnu/localcharset.h"
+      - "gnu/malloc/dynarray-skeleton.c"
+      - "gnu/malloc/dynarray.h"
+      - "gnu/malloca.h"
+      - "gnu/mbchar.h"
+      - "gnu/mbsrtowcs-impl.h"
+      - "gnu/mbuiter.h"
+      - "gnu/minmax.h"
+      - "gnu/mktime-internal.h"
+      - "gnu/modechange.h"
+      - "gnu/nstrftime.c"
+      - "gnu/obstack.h"
+      - "gnu/openat-priv.h"
+      - "gnu/openat.h"
+      - "gnu/opendirat.h"
+      - "gnu/parse-datetime.h"
+      - "gnu/pathmax.h"
+      - "gnu/priv-set.h"
+      - "gnu/progname.h"
+      - "gnu/quote.h"
+      - "gnu/quotearg.h"
+      - "gnu/regcomp.c"
+      - "gnu/regex.h"
+      - "gnu/regex_internal.c"
+      - "gnu/regex_internal.h"
+      - "gnu/regexec.c"
+      - "gnu/renameatu.h"
+      - "gnu/root-uid.h"
+      - "gnu/safe-read.c"
+      - "gnu/safe-read.h"
+      - "gnu/safe-write.h"
+      - "gnu/same-inode.h"
+      - "gnu/save-cwd.h"
+      - "gnu/savedir.h"
+      - "gnu/selinux-at.h"
+      - "gnu/setlocale_null.h"
+      - "gnu/stat-macros.h"
+      - "gnu/stat-time.h"
+      - "gnu/stdio-impl.h"
+      - "gnu/stdopen.h"
+      - "gnu/streq.h"
+      - "gnu/strerror-override.h"
+      - "gnu/strftime.h"
+      - "gnu/strnlen1.h"
+      - "gnu/strtol.c"
+      - "gnu/sys-limits.h"
+      - "gnu/time-internal.h"
+      - "gnu/timespec.h"
+      - "gnu/unicase/simple-mapping.h"
+      - "gnu/unicase/tolower.h"
+      - "gnu/unistd--.h"
+      - "gnu/unistd-safer.h"
+      - "gnu/unlinkdir.h"
+      - "gnu/unlocked-io.h"
+      - "gnu/utimens.h"
+      - "gnu/verify.h"
+      - "gnu/version-etc.h"
+      - "gnu/xalloc-oversized.h"
+      - "gnu/xalloc.h"
+      - "gnu/xgetcwd.h"
+      - "gnu/xsize.h"
+      - "gnu/xstrtol.c"
+      - "gnu/xstrtol.h"
+      - "gnu/xvasprintf.h"
+      - "lib/paxlib.h"
+      - "lib/rmt.h"
+      - "lib/system-ioctl.h"
+      - "lib/system.h"
+      - { src: "lib/wordsplit.h", patch: "patches/wordsplit_h.yaml" }
+      - "lib/xattr-at.h"
+      - "src/arith.h"
+      - { src: "src/common.h", patch: "patches/common_h.yaml" }
+      - "src/tar.h"
+      - "src/xattrs.h"
+    # config.status and gnulib's makefile: `template_macros` holds what they would find out
+    templates:
+      - { src: "config.h.in", path: "config.h", macros: "config", autoheader: true }
+      - { src: "gnu/alloca.in.h", path: "gnu/alloca.h", macros: "gnulib" }
+      - { src: "gnu/ctype.in.h", path: "gnu/ctype.h", macros: "gnulib" }
+      - { src: "gnu/dirent.in.h", path: "gnu/dirent.h", macros: "gnulib" }
+      - { src: "gnu/error.in.h", path: "gnu/error.h", macros: "gnulib" }
+      - { src: "gnu/fcntl.in.h", path: "gnu/fcntl.h", macros: "gnulib" }
+      - { src: "gnu/fnmatch.in.h", path: "gnu/fnmatch.h", macros: "gnulib", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { src: "gnu/getopt-cdefs.in.h", path: "gnu/getopt-cdefs.h", macros: "gnulib" }
+      - { src: "gnu/getopt.in.h", path: "gnu/getopt.h", macros: "gnulib" }
+      - { src: "gnu/inttypes.in.h", path: "gnu/inttypes.h", macros: "gnulib" }
+      - { src: "gnu/langinfo.in.h", path: "gnu/langinfo.h", macros: "gnulib" }
+      - { src: "gnu/limits.in.h", path: "gnu/limits.h", macros: "gnulib" }
+      - { src: "gnu/locale.in.h", path: "gnu/locale.h", macros: "gnulib" }
+      - { src: "gnu/se-context.in.h", path: "gnu/selinux/context.h", macros: "gnulib", patch: "patches/se-context_in_h.yaml" }
+      - { src: "gnu/se-selinux.in.h", path: "gnu/selinux/selinux.h", macros: "gnulib", patch: "patches/se-selinux_in_h.yaml" }
+      - { src: "gnu/signal.in.h", path: "gnu/signal.h", macros: "gnulib" }
+      - { src: "gnu/stdckdint.in.h", path: "gnu/stdckdint.h", macros: "gnulib" }
+      - { src: "gnu/stddef.in.h", path: "gnu/stddef.h", macros: "gnulib" }
+      - { src: "gnu/stdint.in.h", path: "gnu/stdint.h", macros: "gnulib", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { src: "gnu/stdio.in.h", path: "gnu/stdio.h", macros: "gnulib" }
+      - { src: "gnu/stdlib.in.h", path: "gnu/stdlib.h", macros: "gnulib" }
+      - { src: "gnu/string.in.h", path: "gnu/string.h", macros: "gnulib" }
+      - { src: "gnu/strings.in.h", path: "gnu/strings.h", macros: "gnulib" }
+      - { src: "gnu/sys_stat.in.h", path: "gnu/sys/stat.h", macros: "gnulib" }
+      - { src: "gnu/sys_time.in.h", path: "gnu/sys/time.h", macros: "gnulib" }
+      - { src: "gnu/sys_types.in.h", path: "gnu/sys/types.h", macros: "gnulib" }
+      - { src: "gnu/time.in.h", path: "gnu/time.h", macros: "gnulib" }
+      - { src: "gnu/uchar.in.h", path: "gnu/uchar.h", macros: "gnulib" }
+      - { src: "gnu/unicase.in.h", path: "gnu/unicase.h", macros: "gnulib", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { src: "gnu/uninorm.in.h", path: "gnu/uninorm.h", macros: "gnulib", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { src: "gnu/unistd.in.h", path: "gnu/unistd.h", macros: "gnulib" }
+      - { src: "gnu/unitypes.in.h", path: "gnu/unitypes.h", macros: "gnulib", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { src: "gnu/utime.in.h", path: "gnu/utime.h", macros: "gnulib", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { src: "gnu/wchar.in.h", path: "gnu/wchar.h", macros: "gnulib" }
+      - { src: "gnu/wctype.in.h", path: "gnu/wctype.h", macros: "gnulib" }
+      # the macros that gnulib's headers need, without what tar sets for itself
+      - { src: "config.h.in", path: "gnulib-common.h", macros: "common", autoheader: true }
+    template_inserts:
+      "definition of _GL_ARG_NONNULL": "gnu/arg-nonnull.h"
+      "definition of _GL_WARN_ON_USE": "gnu/warn-on-use.h"
+      "definition of _Noreturn": "gnu/_Noreturn.h"
+      "definitions of _GL_FUNCDECL_RPL": "gnu/c++defs.h"
+    # gnulib: GNULIB_X = the module is in use, HAVE_X = the system declares it, REPLACE_X = the system's version is faulty
+    template_defaults:
+      gnulib: { GNULIB_: 0, HAVE_: 1, REPLACE_: 0 }
+    template_macros:
+      common: { base: {} }
+      config:
+        base: {
+          BZIP2_PROGRAM: "\"bzip2\"", COMPRESS_PROGRAM: "\"compress\"", DEFAULT_ARCHIVE: "\"-\"",
+          DEFAULT_ARCHIVE_FORMAT: "GNU_FORMAT", DEFAULT_BLOCKING: 20, DEFAULT_QUOTING_STYLE: "escape_quoting_style",
+          D_INO_IN_DIRENT: 1, ENABLE_ERROR_PRINT_PROGNAME: 1, FLEXIBLE_ARRAY_MEMBER: "/**/", FUNC_FFLUSH_STDIN: "(-1)",
+          FUNC_NL_LANGINFO_YESEXPR_WORKS: 1, GNULIB_AREADLINKAT: 1, GNULIB_AREADLINKAT_WITH_SIZE: 1,
+          GNULIB_DIRENT_SAFER: 1, GNULIB_DIRNAME: 1, GNULIB_EXCLUDE_SINGLE_THREAD: 1, GNULIB_FCNTL_SAFER: 1,
+          GNULIB_FDOPENDIR: 1, GNULIB_FDUTIMENSAT: 1, GNULIB_FD_SAFER_FLAG: 1, GNULIB_FOPEN_GNU: 1,
+          GNULIB_MSVC_NOTHROW: 1, GNULIB_OPENAT: 1, GNULIB_OPENAT_SAFER: 1, GNULIB_REGEX_SINGLE_THREAD: 1,
+          GNULIB_XALLOC: 1, GNULIB_XALLOC_DIE: 1, GZIP_PROGRAM: "\"gzip\"", HAVE_ALLOCA: 1, HAVE_CHOWN: 1,
+          HAVE_CLOCK_GETTIME: 1, HAVE_COMPOUND_LITERALS: 1, HAVE_DECL_CLEARERR_UNLOCKED: 1, HAVE_DECL_FEOF_UNLOCKED: 1,
+          HAVE_DECL_FERROR_UNLOCKED: 1, HAVE_DECL_FFLUSH_UNLOCKED: 1, HAVE_DECL_FGETS_UNLOCKED: 1,
+          HAVE_DECL_FPUTC_UNLOCKED: 1, HAVE_DECL_FPUTS_UNLOCKED: 1, HAVE_DECL_FREAD_UNLOCKED: 1,
+          HAVE_DECL_FWRITE_UNLOCKED: 1, HAVE_DECL_GETCHAR_UNLOCKED: 1, HAVE_DECL_GETC_UNLOCKED: 1, HAVE_DECL_ISBLANK: 1,
+          HAVE_DECL_PROGRAM_INVOCATION_NAME: 1, HAVE_DECL_PROGRAM_INVOCATION_SHORT_NAME: 1,
+          HAVE_DECL_PUTCHAR_UNLOCKED: 1, HAVE_DECL_PUTC_UNLOCKED: 1, HAVE_DECL_SETENV: 1, HAVE_DECL_STRERROR_R: 1,
+          HAVE_DECL_UNSETENV: 1, HAVE_DECL___ARGV: 0, HAVE_DECL___FPENDING: 1, HAVE_FACCESSAT: 1, HAVE_FCHMOD: 1,
+          HAVE_FCHMODAT: 1, HAVE_FCHOWN: 1, HAVE_FCNTL: 1, HAVE_FCNTL_H: 1, HAVE_FDOPENDIR: 1, HAVE_FLOCKFILE: 1,
+          HAVE_FSEEKO: 1, HAVE_FSTATAT: 1, HAVE_FSYNC: 1, HAVE_FUNLOCKFILE: 1, HAVE_FUTIMENS: 1, HAVE_FUTIMES: 1,
+          HAVE_FUTIMESAT: 1, HAVE_GRP_H: 1, HAVE_ICONV: 1, HAVE_ICONV_H: 1, HAVE_ISBLANK: 1, HAVE_LANGINFO_CODESET: 1,
+          HAVE_LCHMOD: 1, HAVE_LCHOWN: 1, HAVE_LINK: 1, HAVE_LINKAT: 1, HAVE_LINUX_FD_H: 1, HAVE_LINUX_XATTR_H: 1,
+          HAVE_LISTXATTR: 1, HAVE_LOCALE_H: 1, HAVE_LONG_FILE_NAMES: 1, HAVE_LSTAT: 1, HAVE_LUTIMES: 1,
+          HAVE_MALLOC_POSIX: 1, HAVE_MBRTOWC: 1, HAVE_MEMORY_H: 1, HAVE_MEMPCPY: 1, HAVE_MINIMALLY_WORKING_GETCWD: 1,
+          HAVE_MINMAX_IN_SYS_PARAM_H: 1, HAVE_MKFIFO: 1, HAVE_MKFIFOAT: 1, HAVE_MKNOD: 1, HAVE_MKNODAT: 1,
+          HAVE_NETDB_H: 1, HAVE_OPENAT: 1, HAVE_PATHCONF: 1, HAVE_PROGRAM_INVOCATION_NAME: 1,
+          HAVE_PROGRAM_INVOCATION_SHORT_NAME: 1, HAVE_PTHREAD_API: 1, HAVE_PWD_H: 1, HAVE_READLINK: 1,
+          HAVE_READLINKAT: 1, HAVE_RENAMEAT: 1, HAVE_SEARCH_H: 1, HAVE_SETENV: 1, HAVE_SETLOCALE: 1, HAVE_SLEEP: 1,
+          HAVE_STDBOOL_H: 1, HAVE_STDINT_H: 1, HAVE_STDIO_EXT_H: 1, HAVE_STRERROR_R: 1, HAVE_STRING_H: 1,
+          HAVE_STRUCT_STAT_ST_ATIM_TV_NSEC: 1, HAVE_STRUCT_STAT_ST_BLKSIZE: 1, HAVE_STRUCT_TM_TM_ZONE: 1,
+          HAVE_ST_BLOCKS: 1, HAVE_SYMLINK: 1, HAVE_SYMLINKAT: 1, HAVE_SYS_MTIO_H: 1, HAVE_SYS_PARAM_H: 1,
+          HAVE_SYS_TIME_H: 1, HAVE_SYS_WAIT_H: 1, HAVE_SYS_XATTR_H: 1, HAVE_THREADS_H: 1, HAVE_TIMESPEC_GET: 1,
+          HAVE_TM_GMTOFF: 1, HAVE_TSEARCH: 1, HAVE_UNISTD_H: 1, HAVE_UNLINKAT: 1, HAVE_UNSETENV: 1, HAVE_UTIMENSAT: 1,
+          HAVE_VISIBILITY: 1, HAVE_WORKING_MBRTOC32: 1, HAVE_WORKING_O_NOFOLLOW: 1, HAVE_WORKING_UTIMES: 1,
+          HAVE___BUILTIN_EXPECT: 1, HAVE___INLINE: 1, ICONV_CONST: "", LINK_FOLLOWS_SYMLINKS: 0,
+          LSTAT_FOLLOWS_SLASHED_SYMLINK: 1, LZIP_PROGRAM: "\"lzip\"", LZMA_PROGRAM: "\"lzma\"",
+          LZOP_PROGRAM: "\"lzop\"", MAJOR_IN_SYSMACROS: 1, MALLOC_0_IS_NONNULL: 1, MBRTOC32_IN_C_LOCALE_MAYBE_EILSEQ: 1,
+          MBRTOWC_IN_C_LOCALE_MAYBE_EILSEQ: 1, MTIO_CHECK_FIELD: "mt_type", NEED_MKTIME_INTERNAL: 1,
+          NL_LANGINFO_MTSAFE: 1, PACKAGE: "\"tar\"", PACKAGE_BUGREPORT: "\"bug-tar@gnu.org\"",
+          PACKAGE_NAME: "\"GNU tar\"", PACKAGE_TARNAME: "\"tar\"", PACKAGE_URL: "\"https://www.gnu.org/software/tar/\"",
+          PACKAGE_VERSION: "\"1.35\"", PROMOTED_MODE_T: "mode_t", SETLOCALE_NULL_ALL_MTSAFE: 0,
+          SETLOCALE_NULL_ONE_MTSAFE: 1, STDC_HEADERS: 1, TIME_T_IS_SIGNED: 1,
+          TYPEOF_STRUCT_STAT_ST_ATIM_IS_STRUCT_TIMESPEC: 1, UNLINK_CANNOT_UNLINK_DIR: 1,
+          USE_UNLOCKED_IO: "GNULIB_STDIO_SINGLE_THREAD", VERSION: "\"1.35\"", XZ_PROGRAM: "\"xz\"",
+          ZSTD_PROGRAM: "\"zstd\"", _ALL_SOURCE: 1, _DARWIN_C_SOURCE: 1, _GNU_SOURCE: 1, _HPUX_ALT_XOPEN_SOCKET_API: 1,
+          _NETBSD_SOURCE: 1, _OPENBSD_SOURCE: 1, _POSIX_PTHREAD_SEMANTICS: 1, _REGEX_INCLUDE_LIMITS_H: 1,
+          _REGEX_LARGE_OFFSETS: 1, _TANDEM_SOURCE: 1, __EXTENSIONS__: 1, __GETOPT_PREFIX: "rpl_",
+          __STDC_WANT_IEC_60559_ATTRIBS_EXT__: 1, __STDC_WANT_IEC_60559_BFP_EXT__: 1,
+          __STDC_WANT_IEC_60559_DFP_EXT__: 1, __STDC_WANT_IEC_60559_EXT__: 1, __STDC_WANT_IEC_60559_FUNCS_EXT__: 1,
+          __STDC_WANT_IEC_60559_TYPES_EXT__: 1, __STDC_WANT_LIB_EXT2__: 1, __STDC_WANT_MATH_SPEC_FUNCS__: 1,
+          __USE_MINGW_ANSI_STDIO: 1, major_t: "int", minor_t: "int", my_strftime: "nstrftime", re_comp: "rpl_re_comp",
+          re_compile_fastmap: "rpl_re_compile_fastmap", re_compile_pattern: "rpl_re_compile_pattern",
+          re_exec: "rpl_re_exec", re_match: "rpl_re_match", re_match_2: "rpl_re_match_2", re_search: "rpl_re_search",
+          re_search_2: "rpl_re_search_2", re_set_registers: "rpl_re_set_registers", re_set_syntax: "rpl_re_set_syntax",
+          re_syntax_options: "rpl_re_syntax_options", regcomp: "rpl_regcomp", regerror: "rpl_regerror",
+          regexec: "rpl_regexec", regfree: "rpl_regfree", restrict: "__restrict__"
+        }
+        os:
+          macos: {
+            CHOWN_CHANGE_TIME_BUG: 1, CHOWN_FAILS_TO_HONOR_ID_OF_NEGATIVE_ONE: 1, CHOWN_TRAILING_SLASH_BUG: 1,
+            D_INO_IN_DIRENT: false, FCHOWNAT_EMPTY_FILENAME_BUG: 1, FCHOWNAT_NOFOLLOW_BUG: 1,
+            GNULIB_PROGRAM_INVOCATION_NAME: 1, GNULIB_PROGRAM_INVOCATION_SHORT_NAME: 1, HAVE_ACCESS: 1,
+            HAVE_DECL_FFLUSH_UNLOCKED: 0, HAVE_DECL_FGETS_UNLOCKED: 0, HAVE_DECL_FPUTC_UNLOCKED: 0,
+            HAVE_DECL_FPUTS_UNLOCKED: 0, HAVE_DECL_FREAD_UNLOCKED: 0, HAVE_DECL_FWRITE_UNLOCKED: 0,
+            HAVE_DECL_PROGRAM_INVOCATION_NAME: 0, HAVE_DECL_PROGRAM_INVOCATION_SHORT_NAME: 0, HAVE_DECL___ARGV: false,
+            HAVE_DECL___FPENDING: false, HAVE_FUTIMESAT: false, HAVE_GETPROGNAME: 1, HAVE_ICONV: false,
+            HAVE_LINUX_FD_H: false, HAVE_LINUX_XATTR_H: false, HAVE_MEMPCPY: false,
+            HAVE_MINIMALLY_WORKING_GETCWD: false, HAVE_PROGRAM_INVOCATION_NAME: false,
+            HAVE_PROGRAM_INVOCATION_SHORT_NAME: false, HAVE_STDIO_EXT_H: false, HAVE_STRUCT_LCONV_DECIMAL_POINT: 1,
+            HAVE_STRUCT_LCONV_INT_P_CS_PRECEDES: 1, HAVE_STRUCT_STAT_ST_ATIMESPEC_TV_NSEC: 1,
+            HAVE_STRUCT_STAT_ST_ATIM_TV_NSEC: false, HAVE_STRUCT_STAT_ST_BIRTHTIMESPEC_TV_NSEC: 1,
+            HAVE_SYS_MTIO_H: false, HAVE_SYS_XATTR_H: false, HAVE_THREADS_H: false, HAVE_WORKING_FSTATAT_ZERO_FLAG: 1,
+            HAVE_WORKING_MBRTOC32: false, HAVE_WORKING_O_NOFOLLOW: 0, HAVE_WORKING_UTIMES: false,
+            HAVE___HEADER_INLINE: 1, LINKAT_SYMLINK_NOTSUP: 1, LINKAT_TRAILING_SLASH_BUG: 1, LINK_FOLLOWS_SYMLINKS: -2,
+            LSTAT_FOLLOWS_SLASHED_SYMLINK: false, MAJOR_IN_SYSMACROS: false, MALLOC_0_IS_NONNULL: 0,
+            MBRTOC32_IN_C_LOCALE_MAYBE_EILSEQ: false, NEED_FCHMODAT_NONSYMLINK_FIX: 1, NEED_MKTIME_WORKING: 1,
+            PROMOTED_MODE_T: "int", READLINK_TRAILING_SLASH_BUG: 1, READLINK_TRUNCATE_BUG: 1,
+            RENAME_TRAILING_SLASH_SOURCE_BUG: 1, REPLACE_FUNC_STAT_FILE: 1, REPLACE_FUNC_UTIME_FILE: 1,
+            REPLACE_NL_LANGINFO: 1, REPLACE_STRERROR_0: 1, TYPEOF_STRUCT_STAT_ST_ATIM_IS_STRUCT_TIMESPEC: false,
+            UNLINK_CANNOT_UNLINK_DIR: false, UNLINK_PARENT_BUG: 1
+          }
+          freebsd: {
+            CHOWN_CHANGE_TIME_BUG: 1, CHOWN_FAILS_TO_HONOR_ID_OF_NEGATIVE_ONE: 1, CHOWN_TRAILING_SLASH_BUG: 1,
+            D_INO_IN_DIRENT: false, FCHOWNAT_EMPTY_FILENAME_BUG: 1, FCHOWNAT_NOFOLLOW_BUG: 1,
+            GNULIB_PROGRAM_INVOCATION_NAME: 1, GNULIB_PROGRAM_INVOCATION_SHORT_NAME: 1, HAVE_ACCESS: 1,
+            HAVE_DECL_FGETS_UNLOCKED: 0, HAVE_DECL_PROGRAM_INVOCATION_NAME: 0,
+            HAVE_DECL_PROGRAM_INVOCATION_SHORT_NAME: 0, HAVE_DECL___ARGV: false, HAVE_DECL___FPENDING: false,
+            HAVE_GETPROGNAME: 1, HAVE_LINUX_FD_H: false, HAVE_LINUX_XATTR_H: false, HAVE_LISTXATTR: false,
+            HAVE_MINIMALLY_WORKING_GETCWD: false, HAVE_PROGRAM_INVOCATION_NAME: false,
+            HAVE_PROGRAM_INVOCATION_SHORT_NAME: false, HAVE_STDIO_EXT_H: false, HAVE_STRUCT_LCONV_DECIMAL_POINT: 1,
+            HAVE_STRUCT_LCONV_INT_P_CS_PRECEDES: 1, HAVE_STRUCT_STAT_ST_BIRTHTIMESPEC_TV_NSEC: 1, HAVE_SYS_BUF_H: 1,
+            HAVE_SYS_XATTR_H: false, HAVE_WEAK_SYMBOLS: 1, HAVE_WORKING_FSTATAT_ZERO_FLAG: 1,
+            HAVE_WORKING_MBRTOC32: false, HAVE_WORKING_O_NOFOLLOW: 0, HAVE_WORKING_UTIMES: false,
+            LINKAT_SYMLINK_NOTSUP: 0, LINKAT_TRAILING_SLASH_BUG: 1, LINK_FOLLOWS_SYMLINKS: -2,
+            LSTAT_FOLLOWS_SLASHED_SYMLINK: false, MAJOR_IN_SYSMACROS: false, NEED_FCHMODAT_NONSYMLINK_FIX: 1,
+            NEED_MKTIME_WORKING: 1, OPEN_TRAILING_SLASH_BUG: 1, PROMOTED_MODE_T: "int", READLINK_TRAILING_SLASH_BUG: 1,
+            READLINK_TRUNCATE_BUG: 1, RENAME_TRAILING_SLASH_SOURCE_BUG: 1, REPLACE_FUNC_STAT_FILE: 1,
+            REPLACE_FUNC_UTIME_FILE: 1, REPLACE_STRERROR_0: 1
+          }
+        libc:
+          glibc: {
+            ENABLE_ERROR_PRINT_PROGNAME: false, FUNC_FFLUSH_STDIN: 0, HAVE_DECL_ISBLANK: false, HAVE_RENAMEAT2: 1,
+            HAVE_SGTTY_H: 1, HAVE_VISIBILITY: false, SETLOCALE_NULL_ALL_MTSAFE: 1, STRERROR_R_CHAR_P: 1,
+            _REGEX_INCLUDE_LIMITS_H: false, _REGEX_LARGE_OFFSETS: false, re_comp: false, re_compile_fastmap: false,
+            re_compile_pattern: false, re_exec: false, re_match: false, re_match_2: false, re_search: false,
+            re_search_2: false, re_set_registers: false, re_set_syntax: false, re_syntax_options: false, regcomp: false,
+            regerror: false, regexec: false, regfree: false
+          }
+          musl: { HAVE_LANGINFO_YESEXPR: 1, HAVE_LIBINTL_H: 1, HAVE_PARTLY_WORKING_GETCWD: 1, REPLACE_NL_LANGINFO: 1 }
+        bits:
+          "32": { _FILE_OFFSET_BITS: 64, _TIME_BITS: 64 }
+      gnulib:
+        base: {
+          APPLE_UNIVERSAL_BUILD: 0, ASM_SYMBOL_PREFIX: "", BITSIZEOF_PTRDIFF_T: "", BITSIZEOF_SIG_ATOMIC_T: "",
+          BITSIZEOF_SIZE_T: "", BITSIZEOF_WCHAR_T: 32, BITSIZEOF_WINT_T: "", CXX_HAS_CHAR8_TYPE: 0,
+          CXX_HAS_UCHAR_TYPES: 0, DIR_HAS_FD_MEMBER: 1, GNULIBHEADERS_OVERRIDE_CHAR16_T: 0,
+          GNULIBHEADERS_OVERRIDE_CHAR32_T: 0, GNULIBHEADERS_OVERRIDE_CHAR8_T: 1, GNULIBHEADERS_OVERRIDE_WINT_T: 0,
+          GNULIB_BTOWC: 1, GNULIB_C32ISALNUM: 1, GNULIB_C32ISALPHA: 1, GNULIB_C32ISBLANK: 1, GNULIB_C32ISCNTRL: 1,
+          GNULIB_C32ISDIGIT: 1, GNULIB_C32ISGRAPH: 1, GNULIB_C32ISLOWER: 1, GNULIB_C32ISPRINT: 1, GNULIB_C32ISPUNCT: 1,
+          GNULIB_C32ISSPACE: 1, GNULIB_C32ISUPPER: 1, GNULIB_C32ISXDIGIT: 1, GNULIB_C32TOLOWER: 1, GNULIB_C32WIDTH: 1,
+          GNULIB_CALLOC_GNU: 1, GNULIB_CALLOC_POSIX: 1, GNULIB_CANONICALIZE_FILE_NAME: 1, GNULIB_CHDIR: 1,
+          GNULIB_CHMOD: 1, GNULIB_CHOWN: 1, GNULIB_CLOSE: 1, GNULIB_CLOSEDIR: 1, GNULIB_DIRFD: 1, GNULIB_DUP: 1,
+          GNULIB_DUP2: 1, GNULIB_ENVIRON: 1, GNULIB_EUIDACCESS: 1, GNULIB_FACCESSAT: 1, GNULIB_FCHDIR: 1,
+          GNULIB_FCHMODAT: 1, GNULIB_FCHOWNAT: 1, GNULIB_FCNTL: 1, GNULIB_FDOPENDIR: 1, GNULIB_FGETC: 1,
+          GNULIB_FGETS: 1, GNULIB_FNMATCH: 1, GNULIB_FOPEN: 1, GNULIB_FOPEN_GNU: 1, GNULIB_FPRINTF: 1, GNULIB_FPUTC: 1,
+          GNULIB_FPUTS: 1, GNULIB_FREAD: 1, GNULIB_FREE_POSIX: 1, GNULIB_FSCANF: 1, GNULIB_FSEEK: 1, GNULIB_FSEEKO: 1,
+          GNULIB_FSTAT: 1, GNULIB_FSTATAT: 1, GNULIB_FUTIMENS: 1, GNULIB_FWRITE: 1, GNULIB_GETC: 1, GNULIB_GETCHAR: 1,
+          GNULIB_GETCWD: 1, GNULIB_GETDELIM: 1, GNULIB_GETDTABLESIZE: 1, GNULIB_GETGROUPS: 1, GNULIB_GETLINE: 1,
+          GNULIB_GETOPT_POSIX: 1, GNULIB_GETPAGESIZE: 1, GNULIB_GETPROGNAME: 1, GNULIB_GETTIMEOFDAY: 1,
+          GNULIB_GROUP_MEMBER: 1, GNULIB_ISBLANK: 1, GNULIB_ISWBLANK: 1, GNULIB_ISWDIGIT: 1, GNULIB_ISWXDIGIT: 1,
+          GNULIB_LCHMOD: 1, GNULIB_LCHOWN: 1, GNULIB_LINK: 1, GNULIB_LINKAT: 1, GNULIB_LOCALECONV: 1, GNULIB_LSEEK: 1,
+          GNULIB_LSTAT: 1, GNULIB_MALLOC_GNU: 1, GNULIB_MALLOC_POSIX: 1, GNULIB_MBRTOC32: 1, GNULIB_MBRTOWC: 1,
+          GNULIB_MBSCASECMP: 1, GNULIB_MBSINIT: 1, GNULIB_MBSRTOWCS: 1, GNULIB_MBTOWC: 1, GNULIB_MDA_ACCESS: 1,
+          GNULIB_MDA_CHDIR: 1, GNULIB_MDA_CHMOD: 1, GNULIB_MDA_CLOSE: 1, GNULIB_MDA_CREAT: 1, GNULIB_MDA_DUP: 1,
+          GNULIB_MDA_DUP2: 1, GNULIB_MDA_ECVT: 1, GNULIB_MDA_EXECL: 1, GNULIB_MDA_EXECLE: 1, GNULIB_MDA_EXECLP: 1,
+          GNULIB_MDA_EXECV: 1, GNULIB_MDA_EXECVE: 1, GNULIB_MDA_EXECVP: 1, GNULIB_MDA_EXECVPE: 1,
+          GNULIB_MDA_FCLOSEALL: 1, GNULIB_MDA_FCVT: 1, GNULIB_MDA_FDOPEN: 1, GNULIB_MDA_FILENO: 1, GNULIB_MDA_GCVT: 1,
+          GNULIB_MDA_GETCWD: 1, GNULIB_MDA_GETPID: 1, GNULIB_MDA_GETW: 1, GNULIB_MDA_ISATTY: 1, GNULIB_MDA_LSEEK: 1,
+          GNULIB_MDA_MEMCCPY: 1, GNULIB_MDA_MKDIR: 1, GNULIB_MDA_MKTEMP: 1, GNULIB_MDA_OPEN: 1, GNULIB_MDA_PUTENV: 1,
+          GNULIB_MDA_PUTW: 1, GNULIB_MDA_READ: 1, GNULIB_MDA_RMDIR: 1, GNULIB_MDA_STRDUP: 1, GNULIB_MDA_SWAB: 1,
+          GNULIB_MDA_TEMPNAM: 1, GNULIB_MDA_TZSET: 1, GNULIB_MDA_UMASK: 1, GNULIB_MDA_UNLINK: 1, GNULIB_MDA_UTIME: 1,
+          GNULIB_MDA_WCSDUP: 1, GNULIB_MDA_WRITE: 1, GNULIB_MEMCHR: 1, GNULIB_MEMPCPY: 1, GNULIB_MEMRCHR: 1,
+          GNULIB_MKDIR: 1, GNULIB_MKDIRAT: 1, GNULIB_MKDTEMP: 1, GNULIB_MKFIFO: 1, GNULIB_MKFIFOAT: 1, GNULIB_MKNOD: 1,
+          GNULIB_MKNODAT: 1, GNULIB_MKTIME: 1, GNULIB_NL_LANGINFO: 1, GNULIB_OPEN: 1, GNULIB_OPENAT: 1,
+          GNULIB_OPENDIR: 1, GNULIB_PIPE: 1, GNULIB_PRINTF: 1, GNULIB_PUTC: 1, GNULIB_PUTCHAR: 1, GNULIB_PUTS: 1,
+          GNULIB_RAISE: 1, GNULIB_RAWMEMCHR: 1, GNULIB_READ: 1, GNULIB_READDIR: 1, GNULIB_READLINK: 1,
+          GNULIB_READLINKAT: 1, GNULIB_REALLOCARRAY: 1, GNULIB_REALLOC_GNU: 1, GNULIB_REALLOC_POSIX: 1,
+          GNULIB_REALPATH: 1, GNULIB_RENAME: 1, GNULIB_RENAMEAT: 1, GNULIB_REWINDDIR: 1, GNULIB_RMDIR: 1,
+          GNULIB_RPMATCH: 1, GNULIB_SCANF: 1, GNULIB_SETENV: 1, GNULIB_SETLOCALE_NULL: 1, GNULIB_SLEEP: 1,
+          GNULIB_SNPRINTF: 1, GNULIB_STAT: 1, GNULIB_STPCPY: 1, GNULIB_STRCHRNUL: 1, GNULIB_STRDUP: 1,
+          GNULIB_STRERROR: 1, GNULIB_STRNDUP: 1, GNULIB_STRNLEN: 1, GNULIB_STRTOIMAX: 1, GNULIB_STRTOL: 1,
+          GNULIB_STRTOLL: 1, GNULIB_STRTOUL: 1, GNULIB_STRTOULL: 1, GNULIB_STRTOUMAX: 1, GNULIB_SYMLINK: 1,
+          GNULIB_SYMLINKAT: 1, GNULIB_TIMEGM: 1, GNULIB_TIME_R: 1, GNULIB_TIME_RZ: 1, GNULIB_TZSET: 1,
+          GNULIB_UNICASE_EMPTY_PREFIX_CONTEXT_DLL_VARIABLE: "LIBUNISTRING_DLL_VARIABLE",
+          GNULIB_UNICASE_EMPTY_SUFFIX_CONTEXT_DLL_VARIABLE: "LIBUNISTRING_DLL_VARIABLE",
+          GNULIB_UNINORM_NFC_DLL_VARIABLE: "LIBUNISTRING_DLL_VARIABLE",
+          GNULIB_UNINORM_NFD_DLL_VARIABLE: "LIBUNISTRING_DLL_VARIABLE",
+          GNULIB_UNINORM_NFKC_DLL_VARIABLE: "LIBUNISTRING_DLL_VARIABLE",
+          GNULIB_UNINORM_NFKD_DLL_VARIABLE: "LIBUNISTRING_DLL_VARIABLE", GNULIB_UNISTD_H_GETOPT: "01", GNULIB_UNLINK: 1,
+          GNULIB_UNLINKAT: 1, GNULIB_UNSETENV: 1, GNULIB_UTIME: 1, GNULIB_UTIMENSAT: 1, GNULIB_VASPRINTF: 1,
+          GNULIB_VFPRINTF: 1, GNULIB_VPRINTF: 1, GNULIB_VSNPRINTF: 1, GNULIB_WCRTOMB: 1, GNULIB_WCWIDTH: 1,
+          GNULIB_WMEMCHR: 1, GNULIB_WMEMPCPY: 1, GNULIB_WRITE: 1, GUARD_PREFIX: "GL", HAVE_CANONICALIZE_FILE_NAME: 0,
+          HAVE_CRTDEFS_H: 0, HAVE_ERROR: 0, HAVE_ERROR_AT_LINE: 0, HAVE_ERROR_H: 0, HAVE_GETPROGNAME: 0,
+          HAVE_GROUP_MEMBER: 0, HAVE_MBSLEN: 0, HAVE_OS_H: 0, HAVE_RAWMEMCHR: 0, HAVE_SELINUX_SELINUX_H: 0,
+          HAVE_SIGNED_SIG_ATOMIC_T: "", HAVE_SIGNED_WCHAR_T: "", HAVE_SIGNED_WINT_T: "", HAVE_SYS_BITYPES_H: 0,
+          HAVE_SYS_INTTYPES_H: 0, HAVE_SYS_LOADAVG_H: 0, HAVE_SYS_PARAM_H: 0, HAVE_TIMEZONE_T: 0,
+          HAVE_UNISTRING_WOE32DLL_H: 0, HAVE_WINSOCK2_H: 0, HAVE_XLOCALE_H: 0, INCLUDE_NEXT: "include_next",
+          INT32_MAX_LT_INTMAX_MAX: 1, INT64_MAX_EQ_LONG_MAX: 1, LOCALENAME_ENHANCE_LOCALE_FUNCS: 0,
+          NEXT_CTYPE_H: "<ctype.h>", NEXT_DIRENT_H: "<dirent.h>", NEXT_ERROR_H: "<error.h>", NEXT_FCNTL_H: "<fcntl.h>",
+          NEXT_FNMATCH_H: "<fnmatch.h>", NEXT_GETOPT_H: "<getopt.h>", NEXT_INTTYPES_H: "<inttypes.h>",
+          NEXT_LANGINFO_H: "<langinfo.h>", NEXT_LIMITS_H: "<limits.h>", NEXT_LOCALE_H: "<locale.h>",
+          NEXT_SELINUX_SELINUX_H: "", NEXT_SIGNAL_H: "<signal.h>", NEXT_STDDEF_H: "<stddef.h>",
+          NEXT_STDINT_H: "<stdint.h>", NEXT_STDIO_H: "<stdio.h>", NEXT_STDLIB_H: "<stdlib.h>",
+          NEXT_STRINGS_H: "<strings.h>", NEXT_STRING_H: "<string.h>", NEXT_SYS_STAT_H: "<sys/stat.h>",
+          NEXT_SYS_TIME_H: "<sys/time.h>", NEXT_SYS_TYPES_H: "<sys/types.h>", NEXT_TIME_H: "<time.h>",
+          NEXT_UCHAR_H: "<uchar.h>", NEXT_UNISTD_H: "<unistd.h>", NEXT_UTIME_H: "<utime.h>", NEXT_WCHAR_H: "<wchar.h>",
+          NEXT_WCTYPE_H: "<wctype.h>", PRAGMA_COLUMNS: "", PRAGMA_SYSTEM_HEADER: "#pragma GCC system_header",
+          PRIPTR_PREFIX: "\"l\"", PTHREAD_H_DEFINES_STRUCT_TIMESPEC: 0, PTRDIFF_T_SUFFIX: "", REPLACE_BTOWC: 1,
+          REPLACE_CTIME: "GNULIB_PORTCHECK", REPLACE_FCLOSE: 1, REPLACE_FCNTL: 1, REPLACE_FNMATCH: 1, REPLACE_FOPEN: 1,
+          REPLACE_FOPEN_FOR_FOPEN_GNU: 1, REPLACE_FREE: 1, REPLACE_FSEEK: 1, REPLACE_FSEEKO: 1, REPLACE_GETCWD: 1,
+          REPLACE_MBRTOC32: 1, REPLACE_MBRTOWC: 1, REPLACE_MBSRTOWCS: 1, REPLACE_NANOSLEEP: "GNULIB_PORTCHECK",
+          REPLACE_REALPATH: 1, REPLACE_STRFTIME: "GNULIB_PORTCHECK", REPLACE_STRTOL: 1, REPLACE_STRTOLL: 1,
+          REPLACE_STRTOUL: 1, REPLACE_STRTOULL: 1, REPLACE_TIMESPEC_GET: "GNULIB_PORTCHECK", REPLACE_UTIME: 1,
+          SIG_ATOMIC_T_SUFFIX: "", SIZE_T_SUFFIX: "", SMALL_WCHAR_T: 0, SYS_TIME_H_DEFINES_STRUCT_TIMESPEC: 0,
+          TIME_H_DEFINES_STRUCT_TIMESPEC: 1, TIME_H_DEFINES_TIME_UTC: 1, UINT32_MAX_LT_UINTMAX_MAX: 1,
+          UINT64_MAX_EQ_ULONG_MAX: 1, UNDEFINE_STRTOK_R: 0, UNISTD_H_DEFINES_STRUCT_TIMESPEC: 0,
+          UNISTD_H_HAVE_SYS_RANDOM_H: 1, UNISTD_H_HAVE_WINSOCK2_H: 0, UNISTD_H_HAVE_WINSOCK2_H_AND_USE_SOCKETS: 0,
+          WCHAR_T_SUFFIX: "", WINDOWS_64_BIT_OFF_T: 0, WINDOWS_64_BIT_ST_SIZE: 0, WINDOWS_STAT_INODES: 0,
+          WINDOWS_STAT_TIMESPEC: 0, WINT_T_SUFFIX: ""
+        }
+        os:
+          macos: {
+            GNULIBHEADERS_OVERRIDE_CHAR16_T: 1, GNULIBHEADERS_OVERRIDE_CHAR32_T: 1, HAVE_DECL_ENVIRON: 0,
+            HAVE_DECL_EXECVPE: 0, HAVE_DECL_FCLOSEALL: 0, HAVE_DECL_MEMRCHR: 0, HAVE_DECL_PROGRAM_INVOCATION_NAME: 0,
+            HAVE_EUIDACCESS: 0, HAVE_FEATURES_H: 0, HAVE_GETPROGNAME: 1, HAVE_LANGINFO_ALTMON: 0, HAVE_MBRTOC32: 0,
+            HAVE_MEMPCPY: 0, HAVE_REALLOCARRAY: 0, HAVE_SIGHANDLER_T: 0, HAVE_UCHAR_H: 0, HAVE_WMEMPCPY: 0,
+            HAVE_XLOCALE_H: 1, REPLACE_CALLOC_FOR_CALLOC_GNU: 1, REPLACE_CHOWN: 1, REPLACE_FACCESSAT: 1,
+            REPLACE_FCHMODAT: 1, REPLACE_FCHOWNAT: 1, REPLACE_FDOPENDIR: 1, REPLACE_FSTATAT: 1, REPLACE_GETDELIM: 1,
+            REPLACE_GETGROUPS: 1, REPLACE_GETLINE: 1, REPLACE_LCHOWN: 1, REPLACE_LINK: 1, REPLACE_LINKAT: 1,
+            REPLACE_LOCALECONV: 1, REPLACE_LSTAT: 1, REPLACE_MALLOC_FOR_MALLOC_GNU: 1, REPLACE_MBRTOC32: 0,
+            REPLACE_MEMCHR: 1, REPLACE_MKDIR: 1, REPLACE_MKFIFO: 1, REPLACE_MKFIFOAT: 1, REPLACE_MKNOD: 1,
+            REPLACE_MKNODAT: 1, REPLACE_MKTIME: 1, REPLACE_NL_LANGINFO: 1, REPLACE_OPENAT: 1, REPLACE_READLINK: 1,
+            REPLACE_READLINKAT: 1, REPLACE_REALLOC_FOR_REALLOC_GNU: 1, REPLACE_RENAME: 1, REPLACE_RENAMEAT: 1,
+            REPLACE_RMDIR: 1, REPLACE_SETENV: 1, REPLACE_SLEEP: 1, REPLACE_STAT: 1, REPLACE_STRERROR: 1,
+            REPLACE_SYMLINK: 1, REPLACE_SYMLINKAT: 1, REPLACE_TIMEGM: 1, REPLACE_UNLINK: 1, REPLACE_UNLINKAT: 1,
+            REPLACE_UNSETENV: 1, REPLACE_UTIMENSAT: 1, REPLACE_WCWIDTH: 1
+          }
+          freebsd: {
+            HAVE_ALLOCA_H: 0, HAVE_DECL_ECVT: 0, HAVE_DECL_ENVIRON: 0, HAVE_DECL_FCVT: 0, HAVE_DECL_GCVT: 0,
+            HAVE_DECL_PROGRAM_INVOCATION_NAME: 0, HAVE_EUIDACCESS: 0, HAVE_FEATURES_H: 0, HAVE_GETPROGNAME: 1,
+            HAVE_SIGHANDLER_T: 0, HAVE_XLOCALE_H: 1, REPLACE_CALLOC_FOR_CALLOC_GNU: 1, REPLACE_CHOWN: 1,
+            REPLACE_DUP2: 1, REPLACE_FACCESSAT: 1, REPLACE_FCHMODAT: 1, REPLACE_FCHOWNAT: 1, REPLACE_FDOPENDIR: 1,
+            REPLACE_FSTATAT: 1, REPLACE_GETDELIM: 1, REPLACE_GETGROUPS: 1, REPLACE_GETLINE: 1, REPLACE_ISWDIGIT: 1,
+            REPLACE_ISWXDIGIT: 1, REPLACE_LCHOWN: 1, REPLACE_LINK: 1, REPLACE_LINKAT: 1, REPLACE_LOCALECONV: 1,
+            REPLACE_LSTAT: 1, REPLACE_MEMCHR: 1, REPLACE_MKDIR: 1, REPLACE_MKFIFO: 1, REPLACE_MKFIFOAT: 1,
+            REPLACE_MKNOD: 1, REPLACE_MKNODAT: 1, REPLACE_MKTIME: 1, REPLACE_OPEN: 1, REPLACE_OPENAT: 1,
+            REPLACE_READLINK: 1, REPLACE_READLINKAT: 1, REPLACE_RENAME: 1, REPLACE_RENAMEAT: 1, REPLACE_RMDIR: 1,
+            REPLACE_SETENV: 1, REPLACE_SLEEP: 1, REPLACE_STAT: 1, REPLACE_STRERROR: 1, REPLACE_SYMLINK: 1,
+            REPLACE_SYMLINKAT: 1, REPLACE_TIMEGM: 1, REPLACE_UNLINK: 1, REPLACE_UNLINKAT: 1, REPLACE_UNSETENV: 1,
+            REPLACE_UTIMENSAT: 1, REPLACE_WCWIDTH: 1
+          }
+        libc:
+          glibc: {
+            GNULIBHEADERS_OVERRIDE_CHAR8_T: 0, HAVE_CANONICALIZE_FILE_NAME: 1, HAVE_ERROR: 1, HAVE_ERROR_AT_LINE: 1,
+            HAVE_ERROR_H: 1, HAVE_GROUP_MEMBER: 1, HAVE_RAWMEMCHR: 1, REPLACE_GETCWD: 0, REPLACE_REALPATH: 0
+          }
+          musl: {
+            HAVE_DECL_FCLOSEALL: 0, HAVE_LANGINFO_ALTMON: 0, HAVE_RPMATCH: 0, HAVE_SYS_CDEFS_H: 0, HAVE_WMEMPCPY: 0,
+            REPLACE_BTOWC: 0, REPLACE_FUTIMENS: 1, REPLACE_MBSRTOWCS: 0, REPLACE_NL_LANGINFO: 1, REPLACE_UTIME: 0
+          }
+        bits:
+          "32": {
+            INT64_MAX_EQ_LONG_MAX: 0, REPLACE_CALLOC_FOR_CALLOC_GNU: 1, REPLACE_CALLOC_FOR_CALLOC_POSIX: 1,
+            REPLACE_MALLOC_FOR_MALLOC_GNU: 1, REPLACE_MALLOC_FOR_MALLOC_POSIX: 1, REPLACE_REALLOCARRAY: 1,
+            REPLACE_REALLOC_FOR_REALLOC_POSIX: 1, UINT64_MAX_EQ_ULONG_MAX: 0
+          }
+    # what the features of ports/tar--gnu/config add
+    feature_macros:
+      xattrs:
+        config: { HAVE_XATTRS: 1 }
+      acl:
+        config: {
+          HAVE_ACL_DELETE_DEF_FILE: 1, HAVE_ACL_ENTRIES: 1, HAVE_ACL_EXTENDED_FILE: 1, HAVE_ACL_FIRST_ENTRY: 1,
+          HAVE_ACL_FREE: 1, HAVE_ACL_FROM_MODE: 1, HAVE_ACL_FROM_TEXT: 1, HAVE_ACL_GET_FD: 1, HAVE_ACL_GET_FILE: 1,
+          HAVE_ACL_LIBACL_H: 1, HAVE_ACL_SET_FD: 1, HAVE_ACL_SET_FILE: 1, HAVE_POSIX_ACLS: 1, HAVE_SYS_ACL_H: 1,
+          USE_ACL: 1
+        }
+      selinux:
+        config: {
+          HAVE_SELINUX_CONTEXT_H: 1, HAVE_SELINUX_SELINUX_H: 1, fgetfilecon: "rpl_fgetfilecon",
+          getfilecon: "rpl_getfilecon", lgetfilecon: "rpl_lgetfilecon"
+        }
+        gnulib: { HAVE_SELINUX_SELINUX_H: 1, NEXT_SELINUX_SELINUX_H: "<selinux/selinux.h>" }
+      iconv:
+        config: { HAVE_ICONV: 1, HAVE_ICONV_H: 1, ICONV_CONST: "" }
+      nls:
+        config: { ENABLE_NLS: 1 }
+    generated:
+      - { path: "gnu/configmake.h", content: "#define LOCALEDIR \"/share/locale\"\n" }
+      - { path: "lib/rmt-command.h", content: "#ifndef DEFAULT_RMT_COMMAND\n# define DEFAULT_RMT_COMMAND \"/libexec/rmt\"\n#endif\n" }
+    # one C and C++ entry point per independent atom; gnulib-common.h holds what config.h defines for every platform
+    atom_header_dir: "tar"
+    atom_header_prologue: ["gnulib-common.h"]
+    atom_header_includes: ["errno.h", "limits.h", "stdarg.h", "stddef.h", "stdint.h", "stdio.h", "stdlib.h", "string.h", "sys/stat.h", "sys/types.h", "time.h", "unistd.h"]
+    atom_headers:
+      child-pipe: "src/common.h"
+      header-checksum: "src/common.h"
+      header-decode: "src/common.h"
+      full-transfer: "src/common.h"
+      integer-text: "src/common.h"
+      name-buffer: "src/common.h"
+      page-aligned: "src/common.h"
+      prefix-replace: "src/common.h"
+      quoted-text: "src/common.h"
+      string-assign: "src/common.h"
+      timespec-text: "src/common.h"
+      name-join: "src/common.h"
+      name-prefix: "src/common.h"
+      owner-names: "src/common.h"
+      file-errors: "lib/paxlib.h"
+      mode-text: "lib/paxlib.h"
+      safe-names: "lib/paxlib.h"
+      remote-tape: "lib/rmt.h"
+      file-truncate: "src/common.h"
+      owner-compare: "src/common.h"
+      shell-start: "src/common.h"
+      format-name: "src/common.h"
+      signal-name: "src/common.h"
+      name-transform: "src/common.h"
+      ascii-check: "src/common.h"
+      utf8-convert: "src/common.h"
+      word-split: "lib/wordsplit.h"
+      xattr-map: "src/common.h"
+      pax-record: "src/common.h"
+      xattr-at: { path: "lib/xattr-at.h", when: { os: "linux" } }
+      gnulib-areadlinkat-sized: "gnu/areadlink.h"
+      gnulib-argmatch: "gnu/argmatch.h"
+      gnulib-argp-fmtstream: "gnu/argp-fmtstream.h"
+      gnulib-argp-help: "gnu/argp.h"
+      gnulib-argp-parse: "gnu/argp.h"
+      gnulib-argp-version: { paths: ["gnu/argp.h", "gnu/argp-version-etc.h"] }
+      gnulib-backup-name: "gnu/backupfile.h"
+      gnulib-backup-type: "gnu/backupfile.h"
+      gnulib-last-component: "gnu/basename-lgpl.h"
+      gnulib-base-name: "gnu/dirname.h"
+      gnulib-mdir-name: "gnu/dirname.h"
+      gnulib-dir-name: "gnu/dirname.h"
+      gnulib-strip-slashes: "gnu/dirname.h"
+      gnulib-c-strcasecmp: "gnu/c-strcase.h"
+      gnulib-chdir-long: "gnu/chdir-long.h"
+      gnulib-close-stream: "gnu/close-stream.h"
+      gnulib-close-stdout: "gnu/closeout.h"
+      gnulib-dup-safer: "gnu/unistd-safer.h"
+      gnulib-fd-safer: "gnu/unistd-safer.h"
+      gnulib-exclude: "gnu/exclude.h"
+      gnulib-exclude-file: "gnu/exclude.h"
+      gnulib-fdutimensat: "gnu/utimens.h"
+      gnulib-fprintftime: "gnu/fprintftime.h"
+      gnulib-safe-read: "gnu/safe-read.h"
+      gnulib-safe-write: "gnu/safe-write.h"
+      gnulib-full-read: "gnu/full-read.h"
+      gnulib-full-write: "gnu/full-write.h"
+      gnulib-current-time: "gnu/timespec.h"
+      gnulib-hard-locale: "gnu/hard-locale.h"
+      gnulib-hash: "gnu/hash.h"
+      gnulib-human-readable: "gnu/human.h"
+      gnulib-human-options: "gnu/human.h"
+      gnulib-integer-text: "gnu/inttostr.h"
+      gnulib-locale-charset: "gnu/localcharset.h"
+      gnulib-mode-change: "gnu/modechange.h"
+      gnulib-nstrftime: "gnu/strftime.h"
+      gnulib-obstack: "gnu/obstack.h"
+      gnulib-open-safer: "gnu/fcntl-safer.h"
+      gnulib-openat-safer: "gnu/fcntl-safer.h"
+      gnulib-opendir-safer: "gnu/dirent-safer.h"
+      gnulib-opendirat: "gnu/opendirat.h"
+      gnulib-parse-datetime: "gnu/parse-datetime.h"
+      gnulib-program-name: "gnu/progname.h"
+      gnulib-quotearg: { paths: ["gnu/quotearg.h", "gnu/quote.h"] }
+      gnulib-renameatu: "gnu/renameatu.h"
+      gnulib-save-cwd: "gnu/save-cwd.h"
+      gnulib-savedir: "gnu/savedir.h"
+      gnulib-setlocale-null: "gnu/setlocale_null.h"
+      gnulib-stdopen: "gnu/stdopen.h"
+      gnulib-strnlen1: "gnu/strnlen1.h"
+      gnulib-xstrtoumax: "gnu/xstrtol.h"
+      gnulib-version-etc: "gnu/version-etc.h"
+      gnulib-xgetcwd: "gnu/xgetcwd.h"
+      gnulib-xmalloc: "gnu/xalloc.h"
+      gnulib-xvasprintf: "gnu/xvasprintf.h"
+  license_src: "COPYING"
+  license_dst: "share/licenses/tar/COPYING"
+  cmake_package: "tar_config"
+  cmake_target: "GnuTar::config"
+  pc_name: "tar_config"
+  pc_description: "Headers of GNU tar and of its gnulib modules"
+  formal_stub: "/* formal ports/tar--gnu 1.35 header */\n"
+external_deps:
+  acl: { id: "ports/acl--savannah", lib: "acl", pc_name: "libacl" }
+  selinux: { id: "ports/libselinux--selinuxproject", lib: "selinux", pc_name: "libselinux" }
+  iconv: { id: "ports/libiconv--gnu", lib: "iconv" }
+# TAR_ATOM_<NAME> selects the code of an atom in the sources that several atoms share (patches/*.yaml).
+atoms:
+  archive-close:
+    lib_name: "tar_archive_close"
+    cmake_package: "tar_archive_close"
+    cmake_target: "GnuTar::archive_close"
+    pc_name: "tar_archive_close"
+    pc_description: "Close the archive after its last record"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_ARCHIVE_CLOSE"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "transfer-totals"
+      - "volume-map"
+      - "archive-compare"
+      - "file-errors"
+      - "remote-tape"
+      - "child-wait"
+      - "member-stat"
+      - "gnulib-free"
+  archive-open:
+    lib_name: "tar_archive_open"
+    cmake_package: "tar_archive_open"
+    cmake_target: "GnuTar::archive_open"
+    pc_name: "tar_archive_open"
+    pc_description: "Open the archive for reading or writing"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_ARCHIVE_OPEN"]
+    atom_deps:
+      - "archive-read"
+      - "archive-status"
+      - "compression-detect"
+      - "multi-volume"
+      - "record-buffer"
+      - "settings"
+      - "transfer-totals"
+      - "volume-label"
+      - "fatal-exit"
+      - "file-backup"
+      - "file-errors"
+      - "exit-status"
+      - "remote-tape"
+      - "compression-suffix"
+      - "compress-start"
+      - "decompress-start"
+      - "member-stat"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-memchr", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-open", when: { os: "freebsd" } }
+  archive-read:
+    lib_name: "tar_archive_read"
+    cmake_package: "tar_archive_read"
+    cmake_target: "GnuTar::archive_read"
+    pc_name: "tar_archive_read"
+    pc_description: "Read records from the archive"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_ARCHIVE_READ"]
+    atom_deps:
+      - "archive-write"
+      - "record-buffer"
+      - "settings"
+      - "checkpoint-actions"
+      - "fatal-exit"
+      - "read-diagnostics"
+      - "file-errors"
+      - "remote-tape"
+      - "archive-buffer-write"
+      - "warning-option"
+      - "gnulib-safe-read"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  archive-seek:
+    lib_name: "tar_archive_seek"
+    cmake_package: "tar_archive_seek"
+    cmake_target: "GnuTar::archive_seek"
+    pc_name: "tar_archive_seek"
+    pc_description: "Skip a part of the archive by seeking"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_ARCHIVE_SEEK"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "fatal-exit"
+      - "file-errors"
+      - "remote-tape"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  archive-status:
+    lib_name: "tar_archive_status"
+    cmake_package: "tar_archive_status"
+    cmake_target: "GnuTar::archive_status"
+    pc_name: "tar_archive_status"
+    pc_description: "Find out what kind of file the archive is"
+    sources:
+      - { src: "src/buffer.c", patch: "patches/buffer_c.yaml" }
+      - { src: "src/system.c", patch: "patches/system_c.yaml" }
+    defines: ["TAR_ATOM_ARCHIVE_STATUS"]
+    atom_deps:
+      - "settings"
+      - "file-backup"
+      - "file-errors"
+      - "tape-seek"
+      - { atom: "gnulib-stat", when: { os: ["macos", "freebsd"] } }
+  archive-write:
+    lib_name: "tar_archive_write"
+    cmake_package: "tar_archive_write"
+    cmake_target: "GnuTar::archive_write"
+    pc_name: "tar_archive_write"
+    pc_description: "Write records to the archive"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_ARCHIVE_WRITE"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "transfer-totals"
+      - "volume-map"
+      - "checkpoint-actions"
+      - "fatal-exit"
+      - "file-errors"
+      - "remote-tape"
+      - "archive-buffer-write"
+      - "child-wait"
+  child-pipe:
+    lib_name: "tar_child_pipe"
+    cmake_package: "tar_child_pipe"
+    cmake_target: "GnuTar::child_pipe"
+    pc_name: "tar_child_pipe"
+    pc_description: "Create a child process connected by a pipe"
+    sources:
+      - { src: "src/buffer.c", patch: "patches/buffer_c.yaml" }
+      - { src: "src/misc.c", patch: "patches/misc_c.yaml" }
+      - { src: "src/system.c", patch: "patches/system_c.yaml" }
+    defines: ["TAR_ATOM_CHILD_PIPE"]
+    atom_deps:
+      - "fatal-exit"
+      - "file-errors"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-dup2", when: { os: "freebsd" } }
+  compression-detect:
+    lib_name: "tar_compression_detect"
+    cmake_package: "tar_compression_detect"
+    cmake_target: "GnuTar::compression_detect"
+    pc_name: "tar_compression_detect"
+    pc_description: "Recognize the compression of an archive by its first bytes"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_COMPRESSION_DETECT"]
+    atom_deps: ["record-buffer", "settings", "header-checksum"]
+  global-header:
+    lib_name: "tar_global_header"
+    cmake_package: "tar_global_header"
+    cmake_target: "GnuTar::global_header"
+    pc_name: "tar_global_header"
+    pc_description: "Write the global pax header at the start of a volume"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_GLOBAL_HEADER"]
+    atom_deps: ["pax-header-write"]
+  multi-volume:
+    lib_name: "tar_multi_volume"
+    cmake_package: "tar_multi_volume"
+    cmake_target: "GnuTar::multi_volume"
+    pc_name: "tar_multi_volume"
+    pc_description: "Split a member over two volumes"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_MULTI_VOLUME"]
+    atom_deps:
+      - "archive-read"
+      - "archive-write"
+      - "global-header"
+      - "record-buffer"
+      - "settings"
+      - "transfer-totals"
+      - "volume-change"
+      - "volume-label"
+      - "volume-map"
+      - "volume-number"
+      - "checkpoint-actions"
+      - "header-encode"
+      - "header-write"
+      - "private-header"
+      - "file-errors"
+      - "exit-status"
+      - "remote-tape"
+      - "archive-buffer-write"
+      - "member-stat"
+      - "pax-header-name"
+      - "pax-header-store"
+      - "gnulib-safe-read"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  record-buffer:
+    lib_name: "tar_record_buffer"
+    cmake_package: "tar_record_buffer"
+    cmake_target: "GnuTar::record_buffer"
+    pc_name: "tar_record_buffer"
+    pc_description: "Buffer that holds one record of the archive"
+    sources:
+      - { src: "src/buffer.c", patch: "patches/buffer_c.yaml" }
+      - { src: "src/update.c", patch: "patches/update_c.yaml" }
+    defines: ["TAR_ATOM_RECORD_BUFFER"]
+    atom_deps:
+      - "settings"
+      - "page-aligned"
+      - "file-errors"
+      - "remote-tape"
+      - "tape-seek"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  settings:
+    lib_name: "tar_settings"
+    cmake_package: "tar_settings"
+    cmake_target: "GnuTar::settings"
+    pc_name: "tar_settings"
+    pc_description: "Variables that hold the command-line options"
+    sources:
+      - { src: "src/buffer.c", patch: "patches/buffer_c.yaml" }
+      - { src: "src/tar.c", patch: "patches/tar_c.yaml" }
+    defines: ["TAR_ATOM_SETTINGS"]
+  transfer-totals:
+    lib_name: "tar_transfer_totals"
+    cmake_package: "tar_transfer_totals"
+    cmake_target: "GnuTar::transfer_totals"
+    pc_name: "tar_transfer_totals"
+    pc_description: "Total of bytes and the speed of the transfer"
+    sources:
+      - { src: "src/buffer.c", patch: "patches/buffer_c.yaml" }
+      - { src: "src/delete.c", patch: "patches/delete_c.yaml" }
+    defines: ["TAR_ATOM_TRANSFER_TOTALS"]
+    atom_deps: ["record-buffer", "settings", "gnulib-current-time", "gnulib-human-readable", "gnulib-integer-text"]
+  volume-change:
+    lib_name: "tar_volume_change"
+    cmake_package: "tar_volume_change"
+    cmake_target: "GnuTar::volume_change"
+    pc_name: "tar_volume_change"
+    pc_description: "Go on with the next volume of an archive"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_VOLUME_CHANGE"]
+    atom_deps:
+      - "archive-read"
+      - "archive-status"
+      - "global-header"
+      - "record-buffer"
+      - "settings"
+      - "volume-map"
+      - "volume-number"
+      - "volume-state"
+      - "archive-compare"
+      - "fatal-exit"
+      - "current-header"
+      - "header-decode"
+      - "header-read"
+      - "file-backup"
+      - "string-assign"
+      - "file-errors"
+      - "exit-status"
+      - "remote-tape"
+      - "info-script"
+      - "shell-start"
+      - "member-stat"
+      - "pax-header-decode"
+      - "gnulib-fopen"
+      - "gnulib-safe-read"
+      - "gnulib-integer-text"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-getdelim", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-memchr", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-open", when: { os: "freebsd" } }
+  volume-label:
+    lib_name: "tar_volume_label"
+    cmake_package: "tar_volume_label"
+    cmake_target: "GnuTar::volume_label"
+    pc_name: "tar_volume_label"
+    pc_description: "Write or check the label of a volume"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_VOLUME_LABEL"]
+    atom_deps:
+      - "global-header"
+      - "record-buffer"
+      - "settings"
+      - "volume-number"
+      - "volume-state"
+      - "header-encode"
+      - "header-write"
+      - "fatal-exit"
+      - "header-decode"
+      - "string-assign"
+      - "file-errors"
+      - "member-stat"
+      - "pax-header-decode"
+      - "pax-header-read"
+      - "pax-header-store"
+      - "gnulib-strip-slashes"
+      - "gnulib-integer-text"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-fnmatch", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  volume-map:
+    lib_name: "tar_volume_map"
+    cmake_package: "tar_volume_map"
+    cmake_target: "GnuTar::volume_map"
+    pc_name: "tar_volume_map"
+    pc_description: "Track the members that the current record belongs to"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_VOLUME_MAP"]
+    atom_deps: ["record-buffer", "settings", "gnulib-xmalloc", "gnulib-free"]
+  volume-number:
+    lib_name: "tar_volume_number"
+    cmake_package: "tar_volume_number"
+    cmake_target: "GnuTar::volume_number"
+    pc_name: "tar_volume_number"
+    pc_description: "Count the volumes of an archive"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_VOLUME_NUMBER"]
+    atom_deps:
+      - "settings"
+      - "fatal-exit"
+      - "file-errors"
+      - "gnulib-fopen"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  volume-state:
+    lib_name: "tar_volume_state"
+    cmake_package: "tar_volume_state"
+    cmake_target: "GnuTar::volume_state"
+    pc_name: "tar_volume_state"
+    pc_description: "Label and unfinished member of the current volume"
+    sources: [{ src: "src/buffer.c", patch: "patches/buffer_c.yaml" }]
+    defines: ["TAR_ATOM_VOLUME_STATE"]
+  checkpoint-actions:
+    lib_name: "tar_checkpoint_actions"
+    cmake_package: "tar_checkpoint_actions"
+    cmake_target: "GnuTar::checkpoint_actions"
+    pc_name: "tar_checkpoint_actions"
+    pc_description: "Actions run after every so many records"
+    sources: ["src/checkpoint.c"]
+    atom_deps:
+      - "settings"
+      - "transfer-totals"
+      - "fatal-exit"
+      - "quoted-text"
+      - "file-errors"
+      - "exit-status"
+      - "checkpoint-script"
+      - "signal-name"
+      - "word-split"
+      - "gnulib-fopen"
+      - "gnulib-fprintftime"
+      - "gnulib-integer-text"
+      - "gnulib-program-name"
+      - "gnulib-strtol"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-sleep", when: { os: ["macos", "freebsd"] } }
+  archive-compare:
+    lib_name: "tar_archive_compare"
+    cmake_package: "tar_archive_compare"
+    cmake_target: "GnuTar::archive_compare"
+    pc_name: "tar_archive_compare"
+    pc_description: "Compare the members of an archive with the file system"
+    sources: [{ src: "src/compare.c", patch: "patches/compare_c.yaml" }]
+    defines: ["TAR_ATOM_ARCHIVE_COMPARE"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "volume-map"
+      - "difference-report"
+      - "subfile-open"
+      - "directory-scan"
+      - "directory-table"
+      - "dumpdir-check"
+      - "snapshot-file"
+      - "current-header"
+      - "header-decode"
+      - "header-print"
+      - "header-read"
+      - "member-info"
+      - "member-skip"
+      - "file-stat"
+      - "full-transfer"
+      - "page-aligned"
+      - "quoted-text"
+      - "read-diagnostics"
+      - "working-directory"
+      - "file-errors"
+      - "exit-status"
+      - "safe-names"
+      - "remote-tape"
+      - "sparse-compare"
+      - "owner-compare"
+      - "tape-seek"
+      - "member-stat"
+      - "timespec-compare"
+      - "name-transform"
+      - "warning-option"
+      - "gnulib-integer-text"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-openat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-readlinkat", when: { os: ["macos", "freebsd"] } }
+  difference-report:
+    lib_name: "tar_difference_report"
+    cmake_package: "tar_difference_report"
+    cmake_target: "GnuTar::difference_report"
+    pc_name: "tar_difference_report"
+    pc_description: "Report a difference between a member and its file"
+    sources: [{ src: "src/compare.c", patch: "patches/compare_c.yaml" }]
+    defines: ["TAR_ATOM_DIFFERENCE_REPORT"]
+    atom_deps: ["settings", "quoted-text", "exit-code"]
+  archive-create:
+    lib_name: "tar_archive_create"
+    cmake_package: "tar_archive_create"
+    cmake_target: "GnuTar::archive_create"
+    pc_name: "tar_archive_create"
+    pc_description: "Write a new archive from the files named on the command line"
+    sources: [{ src: "src/create.c", patch: "patches/create_c.yaml" }]
+    defines: ["TAR_ATOM_ARCHIVE_CREATE"]
+    atom_deps:
+      - "archive-close"
+      - "archive-open"
+      - "global-header"
+      - "settings"
+      - "archive-padding"
+      - "link-table"
+      - "member-write"
+      - "exclusion-files"
+      - "directory-scan"
+      - "snapshot-file"
+      - "read-diagnostics"
+      - "working-directory"
+      - "name-collect"
+      - "name-read"
+      - "name-scan"
+      - "name-sources"
+      - "member-stat"
+      - "deferred-unlink"
+      - "gnulib-xmalloc"
+      - "gnulib-free"
+      - { atom: "gnulib-openat", when: { os: ["macos", "freebsd"] } }
+  archive-padding:
+    lib_name: "tar_archive_padding"
+    cmake_package: "tar_archive_padding"
+    cmake_target: "GnuTar::archive_padding"
+    pc_name: "tar_archive_padding"
+    pc_description: "Fill the end of a member or of the archive with zero blocks"
+    sources: [{ src: "src/create.c", patch: "patches/create_c.yaml" }]
+    defines: ["TAR_ATOM_ARCHIVE_PADDING"]
+    atom_deps: ["record-buffer"]
+  directory-entries:
+    lib_name: "tar_directory_entries"
+    cmake_package: "tar_directory_entries"
+    cmake_target: "GnuTar::directory_entries"
+    pc_name: "tar_directory_entries"
+    pc_description: "Read the entries of a directory that is archived"
+    sources: [{ src: "src/create.c", patch: "patches/create_c.yaml" }]
+    defines: ["TAR_ATOM_DIRECTORY_ENTRIES"]
+    atom_deps:
+      - "settings"
+      - "subfile-open"
+      - "gnulib-savedir"
+      - { atom: "gnulib-fdopendir", when: { os: ["macos", "freebsd"] } }
+  exclusion-tag:
+    lib_name: "tar_exclusion_tag"
+    cmake_package: "tar_exclusion_tag"
+    cmake_target: "GnuTar::exclusion_tag"
+    pc_name: "tar_exclusion_tag"
+    pc_description: "Leave out directories that contain a tag file such as CACHEDIR.TAG"
+    sources: [{ src: "src/create.c", patch: "patches/create_c.yaml" }]
+    defines: ["TAR_ATOM_EXCLUSION_TAG"]
+    atom_deps:
+      - "settings"
+      - "subfile-open"
+      - "file-errors"
+      - "warning-option"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  header-encode:
+    lib_name: "tar_header_encode"
+    cmake_package: "tar_header_encode"
+    cmake_target: "GnuTar::header_encode"
+    pc_name: "tar_header_encode"
+    pc_description: "Encode numbers for a tar header"
+    sources: [{ src: "src/create.c", patch: "patches/create_c.yaml" }]
+    defines: ["TAR_ATOM_HEADER_ENCODE"]
+    atom_deps:
+      - "settings"
+      - "owner-names"
+      - "file-errors"
+      - "exit-status"
+      - "gnulib-integer-text"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  header-write:
+    lib_name: "tar_header_write"
+    cmake_package: "tar_header_write"
+    cmake_target: "GnuTar::header_write"
+    pc_name: "tar_header_write"
+    pc_description: "Write the header of a member"
+    sources: [{ src: "src/create.c", patch: "patches/create_c.yaml" }]
+    defines: ["TAR_ATOM_HEADER_WRITE"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "header-encode"
+      - "private-header"
+      - "current-header"
+      - "header-print"
+      - "group-map"
+      - "owner-map"
+      - "owner-names"
+      - "file-errors"
+      - "exit-status"
+      - "ascii-check"
+      - "pax-header-name"
+      - "pax-header-store"
+      - "pax-header-write"
+      - "pax-options"
+      - "gnulib-mode-change"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  link-table:
+    lib_name: "tar_link_table"
+    cmake_package: "tar_link_table"
+    cmake_target: "GnuTar::link_table"
+    pc_name: "tar_link_table"
+    pc_description: "Table of files with several hard links"
+    sources: [{ src: "src/create.c", patch: "patches/create_c.yaml" }]
+    defines: ["TAR_ATOM_LINK_TABLE"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "header-encode"
+      - "header-write"
+      - "memory-exhausted"
+      - "string-assign"
+      - "file-errors"
+      - "safe-names"
+      - "name-transform"
+      - "deferred-unlink"
+      - "gnulib-hash"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  member-write:
+    lib_name: "tar_member_write"
+    cmake_package: "tar_member_write"
+    cmake_target: "GnuTar::member_write"
+    pc_name: "tar_member_write"
+    pc_description: "Write a file into the archive as a member"
+    sources: [{ src: "src/create.c", patch: "patches/create_c.yaml" }]
+    defines: ["TAR_ATOM_MEMBER_WRITE"]
+    atom_deps:
+      - "archive-status"
+      - "record-buffer"
+      - "settings"
+      - "volume-map"
+      - "archive-padding"
+      - "directory-entries"
+      - "exclusion-tag"
+      - "header-encode"
+      - "header-write"
+      - "link-table"
+      - "subfile-open"
+      - "exclusion-files"
+      - "memory-exhausted"
+      - "directory-scan"
+      - "directory-table"
+      - "dumpdir"
+      - "file-stat"
+      - "full-transfer"
+      - "read-diagnostics"
+      - "string-assign"
+      - "working-directory"
+      - "name-scan"
+      - "file-errors"
+      - "safe-names"
+      - "sparse-write"
+      - "exit-code"
+      - "member-stat"
+      - "user-confirm"
+      - "name-transform"
+      - "deferred-unlink"
+      - "warning-option"
+      - "acl-attributes"
+      - "extended-attributes"
+      - "selinux-attributes"
+      - "pax-header-store"
+      - "gnulib-areadlinkat-sized"
+      - "gnulib-integer-text"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-fstatat", when: { os: ["macos", "freebsd"] } }
+  private-header:
+    lib_name: "tar_private_header"
+    cmake_package: "tar_private_header"
+    cmake_target: "GnuTar::private_header"
+    pc_name: "tar_private_header"
+    pc_description: "Header of a member that tar uses for itself"
+    sources: [{ src: "src/create.c", patch: "patches/create_c.yaml" }]
+    defines: ["TAR_ATOM_PRIVATE_HEADER"]
+    atom_deps: ["record-buffer", "header-encode"]
+  subfile-open:
+    lib_name: "tar_subfile_open"
+    cmake_package: "tar_subfile_open"
+    cmake_target: "GnuTar::subfile_open"
+    pc_name: "tar_subfile_open"
+    pc_description: "Open a file or directory below a directory that is archived"
+    sources:
+      - { src: "src/create.c", patch: "patches/create_c.yaml" }
+      - { src: "src/tar.c", patch: "patches/tar_c.yaml" }
+    defines: ["TAR_ATOM_SUBFILE_OPEN"]
+    atom_deps:
+      - "settings"
+      - "read-diagnostics"
+      - "working-directory"
+      - { atom: "gnulib-openat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-strerror", when: { os: ["macos", "freebsd"] } }
+  member-delete:
+    lib_name: "tar_member_delete"
+    cmake_package: "tar_member_delete"
+    cmake_target: "GnuTar::member_delete"
+    pc_name: "tar_member_delete"
+    pc_description: "Delete members from an archive in place"
+    sources: [{ src: "src/delete.c", patch: "patches/delete_c.yaml" }]
+    defines: ["TAR_ATOM_MEMBER_DELETE"]
+    atom_deps:
+      - "archive-close"
+      - "archive-open"
+      - "archive-read"
+      - "record-buffer"
+      - "settings"
+      - "transfer-totals"
+      - "current-header"
+      - "header-read"
+      - "member-skip"
+      - "name-match"
+      - "name-report"
+      - "name-scan"
+      - "file-errors"
+      - "exit-status"
+      - "remote-tape"
+      - "file-truncate"
+      - "tape-seek"
+      - "member-stat"
+      - "pax-header-decode"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  exclusion-files:
+    lib_name: "tar_exclusion_files"
+    cmake_package: "tar_exclusion_files"
+    cmake_target: "GnuTar::exclusion_files"
+    pc_name: "tar_exclusion_files"
+    pc_description: "Exclusion patterns that come from files inside the archived directories"
+    sources: [{ src: "src/exclist.c", patch: "patches/exclist_c.yaml" }]
+    defines: ["TAR_ATOM_EXCLUSION_FILES"]
+    atom_deps:
+      - "settings"
+      - "subfile-open"
+      - "vcs-ignore"
+      - "fatal-exit"
+      - "working-directory"
+      - "file-errors"
+      - "exit-status"
+      - "gnulib-base-name"
+      - "gnulib-exclude"
+      - "gnulib-exclude-file"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-faccessat", when: { os: ["macos", "freebsd"] } }
+  vcs-ignore:
+    lib_name: "tar_vcs_ignore"
+    cmake_package: "tar_vcs_ignore"
+    cmake_target: "GnuTar::vcs_ignore"
+    pc_name: "tar_vcs_ignore"
+    pc_description: "Read ignore files of version control systems"
+    sources: [{ src: "src/exclist.c", patch: "patches/exclist_c.yaml" }]
+    defines: ["TAR_ATOM_VCS_IGNORE"]
+    atom_deps: ["word-split", "gnulib-exclude", "gnulib-xmalloc"]
+  fatal-exit:
+    lib_name: "tar_fatal_exit"
+    cmake_package: "tar_fatal_exit"
+    cmake_target: "GnuTar::fatal_exit"
+    pc_name: "tar_fatal_exit"
+    pc_description: "End the program after a fatal error"
+    sources: [{ src: "src/exit.c", patch: "patches/exit_c.yaml" }]
+    defines: ["TAR_ATOM_FATAL_EXIT"]
+    atom_deps: [{ atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }]
+  memory-exhausted:
+    lib_name: "tar_memory_exhausted"
+    cmake_package: "tar_memory_exhausted"
+    cmake_target: "GnuTar::memory_exhausted"
+    pc_name: "tar_memory_exhausted"
+    pc_description: "End the program when memory runs out"
+    sources: [{ src: "src/exit.c", patch: "patches/exit_c.yaml" }]
+    defines: ["TAR_ATOM_MEMORY_EXHAUSTED"]
+    atom_deps: ["fatal-exit", { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }]
+  attributes-restore:
+    lib_name: "tar_attributes_restore"
+    cmake_package: "tar_attributes_restore"
+    cmake_target: "GnuTar::attributes_restore"
+    pc_name: "tar_attributes_restore"
+    pc_description: "Restore owner, mode and times of an extracted file"
+    sources: [{ src: "src/extract.c", patch: "patches/extract_c.yaml" }]
+    defines: ["TAR_ATOM_ATTRIBUTES_RESTORE"]
+    atom_deps:
+      - "settings"
+      - "time-text"
+      - "timespec-text"
+      - "working-directory"
+      - "file-errors"
+      - "warning-option"
+      - "acl-attributes"
+      - "extended-attributes"
+      - "selinux-attributes"
+      - "gnulib-fdutimensat"
+      - "gnulib-current-time"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-fchmodat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-fchownat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-fstatat", when: { os: ["macos", "freebsd"] } }
+    feature_defines:
+      "xattrs": ["HAVE_XATTRS=1"]
+  directory-attributes:
+    lib_name: "tar_directory_attributes"
+    cmake_package: "tar_directory_attributes"
+    cmake_target: "GnuTar::directory_attributes"
+    pc_name: "tar_directory_attributes"
+    pc_description: "Set the attributes of directories after their contents were extracted"
+    sources: [{ src: "src/extract.c", patch: "patches/extract_c.yaml" }]
+    defines: ["TAR_ATOM_DIRECTORY_ATTRIBUTES"]
+    atom_deps:
+      - "settings"
+      - "attributes-restore"
+      - "file-stat"
+      - "name-normalize"
+      - "string-assign"
+      - "working-directory"
+      - "file-errors"
+      - "exit-status"
+      - "xattr-map"
+      - "gnulib-last-component"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-fstatat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-readlinkat", when: { os: ["macos", "freebsd"] } }
+  directory-make:
+    lib_name: "tar_directory_make"
+    cmake_package: "tar_directory_make"
+    cmake_target: "GnuTar::directory_make"
+    pc_name: "tar_directory_make"
+    pc_description: "Create missing parent directories of an extracted file"
+    sources: [{ src: "src/extract.c", patch: "patches/extract_c.yaml" }]
+    defines: ["TAR_ATOM_DIRECTORY_MAKE"]
+    atom_deps:
+      - "attributes-restore"
+      - "directory-attributes"
+      - "header-print"
+      - "working-directory"
+      - "file-errors"
+      - { atom: "gnulib-fstatat", when: { os: ["macos", "freebsd"] } }
+  directory-rename:
+    lib_name: "tar_directory_rename"
+    cmake_package: "tar_directory_rename"
+    cmake_target: "GnuTar::directory_rename"
+    pc_name: "tar_directory_rename"
+    pc_description: "Rename a directory as recorded in an incremental archive"
+    sources: [{ src: "src/extract.c", patch: "patches/extract_c.yaml" }]
+    defines: ["TAR_ATOM_DIRECTORY_RENAME"]
+    atom_deps:
+      - "directory-attributes"
+      - "directory-make"
+      - "working-directory"
+      - "file-errors"
+      - "exit-status"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-renameat", when: { os: ["macos", "freebsd"] } }
+  extract-finish:
+    lib_name: "tar_extract_finish"
+    cmake_package: "tar_extract_finish"
+    cmake_target: "GnuTar::extract_finish"
+    pc_name: "tar_extract_finish"
+    pc_description: "Finish an extraction by applying what was postponed"
+    sources: [{ src: "src/extract.c", patch: "patches/extract_c.yaml" }]
+    defines: ["TAR_ATOM_EXTRACT_FINISH"]
+    atom_deps: ["directory-attributes", "link-placeholder"]
+  extract-recovery:
+    lib_name: "tar_extract_recovery"
+    cmake_package: "tar_extract_recovery"
+    cmake_target: "GnuTar::extract_recovery"
+    pc_name: "tar_extract_recovery"
+    pc_description: "Remove what stands in the way of an extracted file"
+    sources: [{ src: "src/extract.c", patch: "patches/extract_c.yaml" }]
+    defines: ["TAR_ATOM_EXTRACT_RECOVERY"]
+    atom_deps:
+      - "settings"
+      - "directory-make"
+      - "file-remove"
+      - "file-stat"
+      - "file-errors"
+      - "timespec-compare"
+      - "warning-option"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  link-placeholder:
+    lib_name: "tar_link_placeholder"
+    cmake_package: "tar_link_placeholder"
+    cmake_target: "GnuTar::link_placeholder"
+    pc_name: "tar_link_placeholder"
+    pc_description: "Stand in for unsafe symbolic links until the extraction ends"
+    sources: [{ src: "src/extract.c", patch: "patches/extract_c.yaml" }]
+    defines: ["TAR_ATOM_LINK_PLACEHOLDER"]
+    atom_deps:
+      - "settings"
+      - "memory-exhausted"
+      - "attributes-restore"
+      - "directory-attributes"
+      - "extract-recovery"
+      - "string-assign"
+      - "working-directory"
+      - "file-errors"
+      - "xattr-map"
+      - "gnulib-hash"
+      - "gnulib-xmalloc"
+      - "gnulib-free"
+      - { atom: "gnulib-fstatat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-linkat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-openat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-symlinkat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-unlinkat", when: { os: ["macos", "freebsd"] } }
+  member-extract:
+    lib_name: "tar_member_extract"
+    cmake_package: "tar_member_extract"
+    cmake_target: "GnuTar::member_extract"
+    pc_name: "tar_member_extract"
+    pc_description: "Extract a member to the file system"
+    sources: [{ src: "src/extract.c", patch: "patches/extract_c.yaml" }]
+    defines: ["TAR_ATOM_MEMBER_EXTRACT"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "volume-map"
+      - "fatal-exit"
+      - "attributes-restore"
+      - "directory-attributes"
+      - "extract-finish"
+      - "extract-recovery"
+      - "link-placeholder"
+      - "directory-purge"
+      - "current-header"
+      - "data-skip"
+      - "header-print"
+      - "member-skip"
+      - "file-backup"
+      - "file-remove"
+      - "file-stat"
+      - "full-transfer"
+      - "read-diagnostics"
+      - "working-directory"
+      - "name-prefix"
+      - "file-errors"
+      - "exit-status"
+      - "sparse-extract"
+      - "sparse-format"
+      - "command-pipe"
+      - "user-confirm"
+      - "warning-option"
+      - "gnulib-hash"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-fstatat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-linkat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-mkfifoat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-mknodat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-openat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-readlinkat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-symlinkat", when: { os: ["macos", "freebsd"] } }
+  directory-purge:
+    lib_name: "tar_directory_purge"
+    cmake_package: "tar_directory_purge"
+    cmake_target: "GnuTar::directory_purge"
+    pc_name: "tar_directory_purge"
+    pc_description: "Remove files that were gone when an incremental archive was made"
+    sources: [{ src: "src/incremen.c", patch: "patches/incremen_c.yaml" }]
+    defines: ["TAR_ATOM_DIRECTORY_PURGE"]
+    atom_deps:
+      - "settings"
+      - "directory-rename"
+      - "dumpdir"
+      - "dumpdir-check"
+      - "member-skip"
+      - "directory-read"
+      - "file-remove"
+      - "file-stat"
+      - "read-diagnostics"
+      - "name-join"
+      - "file-errors"
+      - "exit-status"
+      - "safe-names"
+      - "user-confirm"
+      - "gnulib-program-name"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  directory-scan:
+    lib_name: "tar_directory_scan"
+    cmake_package: "tar_directory_scan"
+    cmake_target: "GnuTar::directory_scan"
+    pc_name: "tar_directory_scan"
+    pc_description: "Compare a directory with the last snapshot for an incremental archive"
+    sources: [{ src: "src/incremen.c", patch: "patches/incremen_c.yaml" }]
+    defines: ["TAR_ATOM_DIRECTORY_SCAN"]
+    atom_deps:
+      - "settings"
+      - "directory-entries"
+      - "exclusion-tag"
+      - "subfile-open"
+      - "exclusion-files"
+      - "directory-table"
+      - "dumpdir"
+      - "name-buffer"
+      - "name-normalize"
+      - "read-diagnostics"
+      - "string-assign"
+      - "file-errors"
+      - "member-stat"
+      - "warning-option"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-fstatat", when: { os: ["macos", "freebsd"] } }
+  directory-table:
+    lib_name: "tar_directory_table"
+    cmake_package: "tar_directory_table"
+    cmake_target: "GnuTar::directory_table"
+    pc_name: "tar_directory_table"
+    pc_description: "Table of the directories known to an incremental archive"
+    sources: [{ src: "src/incremen.c", patch: "patches/incremen_c.yaml" }]
+    defines: ["TAR_ATOM_DIRECTORY_TABLE"]
+    atom_deps:
+      - "memory-exhausted"
+      - "dumpdir"
+      - "name-normalize"
+      - "prefix-replace"
+      - "read-diagnostics"
+      - "working-directory"
+      - "gnulib-hash"
+      - "gnulib-xmalloc"
+      - "gnulib-free"
+  dumpdir:
+    lib_name: "tar_dumpdir"
+    cmake_package: "tar_dumpdir"
+    cmake_target: "GnuTar::dumpdir"
+    pc_name: "tar_dumpdir"
+    pc_description: "List of the files of a directory in an incremental archive"
+    sources: [{ src: "src/incremen.c", patch: "patches/incremen_c.yaml" }]
+    defines: ["TAR_ATOM_DUMPDIR"]
+    atom_deps: ["gnulib-xmalloc", "gnulib-free"]
+  dumpdir-check:
+    lib_name: "tar_dumpdir_check"
+    cmake_package: "tar_dumpdir_check"
+    cmake_target: "GnuTar::dumpdir_check"
+    pc_name: "tar_dumpdir_check"
+    pc_description: "Validate the file list of a directory in an incremental archive"
+    sources: [{ src: "src/incremen.c", patch: "patches/incremen_c.yaml" }]
+    defines: ["TAR_ATOM_DUMPDIR_CHECK"]
+    atom_deps:
+      - "record-buffer"
+      - "volume-map"
+      - "current-header"
+      - "file-errors"
+      - "exit-status"
+      - "warning-option"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  dumpdir-list:
+    lib_name: "tar_dumpdir_list"
+    cmake_package: "tar_dumpdir_list"
+    cmake_target: "GnuTar::dumpdir_list"
+    pc_name: "tar_dumpdir_list"
+    pc_description: "Print the file list of a directory in an incremental archive"
+    sources: [{ src: "src/incremen.c", patch: "patches/incremen_c.yaml" }]
+    defines: ["TAR_ATOM_DUMPDIR_LIST"]
+    atom_deps: ["settings"]
+  rename-records:
+    lib_name: "tar_rename_records"
+    cmake_package: "tar_rename_records"
+    cmake_target: "GnuTar::rename_records"
+    pc_name: "tar_rename_records"
+    pc_description: "Record renamed directories in an incremental archive"
+    sources: [{ src: "src/incremen.c", patch: "patches/incremen_c.yaml" }]
+    defines: ["TAR_ATOM_RENAME_RECORDS"]
+    atom_deps:
+      - "settings"
+      - "directory-scan"
+      - "directory-table"
+      - "dumpdir"
+      - "safe-names"
+      - "gnulib-dir-name"
+      - "gnulib-obstack"
+      - "gnulib-xmalloc"
+      - "gnulib-free"
+  snapshot-file:
+    lib_name: "tar_snapshot_file"
+    cmake_package: "tar_snapshot_file"
+    cmake_target: "GnuTar::snapshot_file"
+    pc_name: "tar_snapshot_file"
+    pc_description: "Read and write the snapshot file of incremental archives"
+    sources: [{ src: "src/incremen.c", patch: "patches/incremen_c.yaml" }]
+    defines: ["TAR_ATOM_SNAPSHOT_FILE"]
+    atom_deps:
+      - "settings"
+      - "fatal-exit"
+      - "directory-table"
+      - "dumpdir"
+      - "integer-text"
+      - "quoted-text"
+      - "timespec-text"
+      - "name-scan"
+      - "file-errors"
+      - "exit-status"
+      - "file-truncate"
+      - "gnulib-fseeko"
+      - "gnulib-hash"
+      - "gnulib-integer-text"
+      - "gnulib-obstack"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-getdelim", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-open", when: { os: "freebsd" } }
+  snapshot-ranges:
+    lib_name: "tar_snapshot_ranges"
+    cmake_package: "tar_snapshot_ranges"
+    cmake_target: "GnuTar::snapshot_ranges"
+    pc_name: "tar_snapshot_ranges"
+    pc_description: "Print the value ranges of the snapshot file fields"
+    sources: [{ src: "src/incremen.c", patch: "patches/incremen_c.yaml" }]
+    defines: ["TAR_ATOM_SNAPSHOT_RANGES"]
+    atom_deps: ["snapshot-file", "integer-text"]
+  archive-list:
+    lib_name: "tar_archive_list"
+    cmake_package: "tar_archive_list"
+    cmake_target: "GnuTar::archive_list"
+    pc_name: "tar_archive_list"
+    pc_description: "Print the table of contents of an archive"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_ARCHIVE_LIST"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "dumpdir"
+      - "dumpdir-check"
+      - "dumpdir-list"
+      - "current-header"
+      - "header-print"
+      - "member-skip"
+  current-header:
+    lib_name: "tar_current_header"
+    cmake_package: "tar_current_header"
+    cmake_target: "GnuTar::current_header"
+    pc_name: "tar_current_header"
+    pc_description: "State of the member header that was read last"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_CURRENT_HEADER"]
+  data-skip:
+    lib_name: "tar_data_skip"
+    cmake_package: "tar_data_skip"
+    cmake_target: "GnuTar::data_skip"
+    pc_name: "tar_data_skip"
+    pc_description: "Skip the data of a member"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_DATA_SKIP"]
+    atom_deps:
+      - "archive-seek"
+      - "record-buffer"
+      - "settings"
+      - "volume-map"
+      - "fatal-exit"
+      - "file-errors"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  header-checksum:
+    lib_name: "tar_header_checksum"
+    cmake_package: "tar_header_checksum"
+    cmake_target: "GnuTar::header_checksum"
+    pc_name: "tar_header_checksum"
+    pc_description: "Compute the checksum of a tar header"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_HEADER_CHECKSUM"]
+    atom_deps: ["header-decode"]
+  header-decode:
+    lib_name: "tar_header_decode"
+    cmake_package: "tar_header_decode"
+    cmake_target: "GnuTar::header_decode"
+    pc_name: "tar_header_decode"
+    pc_description: "Decode the numbers in a tar header"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_HEADER_DECODE"]
+    atom_deps:
+      - "file-errors"
+      - "exit-status"
+      - "gnulib-integer-text"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  header-print:
+    lib_name: "tar_header_print"
+    cmake_package: "tar_header_print"
+    cmake_target: "GnuTar::header_print"
+    pc_name: "tar_header_print"
+    pc_description: "Print the line that describes a member"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_HEADER_PRINT"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "volume-state"
+      - "current-header"
+      - "header-decode"
+      - "header-read"
+      - "member-info"
+      - "time-text"
+      - "string-assign"
+      - "file-errors"
+      - "mode-text"
+      - "exit-status"
+      - "member-stat"
+      - "xattr-print"
+      - "gnulib-integer-text"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  header-read:
+    lib_name: "tar_header_read"
+    cmake_package: "tar_header_read"
+    cmake_target: "GnuTar::header_read"
+    pc_name: "tar_header_read"
+    pc_description: "Read the next member header together with its long name records"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_HEADER_READ"]
+    atom_deps:
+      - "record-buffer"
+      - "memory-exhausted"
+      - "current-header"
+      - "header-checksum"
+      - "header-decode"
+      - "string-assign"
+      - "file-errors"
+      - "exit-status"
+      - "pax-header-decode"
+      - "pax-header-read"
+      - "pax-record"
+      - "gnulib-strip-slashes"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  label-test:
+    lib_name: "tar_label_test"
+    cmake_package: "tar_label_test"
+    cmake_target: "GnuTar::label_test"
+    pc_name: "tar_label_test"
+    pc_description: "Test the volume label of an archive"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_LABEL_TEST"]
+    atom_deps:
+      - "archive-close"
+      - "archive-open"
+      - "settings"
+      - "volume-label"
+      - "volume-state"
+      - "current-header"
+      - "header-decode"
+      - "header-print"
+      - "header-read"
+      - "member-info"
+      - "string-assign"
+      - "name-match"
+      - "name-report"
+      - "gnulib-free"
+  member-info:
+    lib_name: "tar_member_info"
+    cmake_package: "tar_member_info"
+    cmake_target: "GnuTar::member_info"
+    pc_name: "tar_member_info"
+    pc_description: "Decode a member header into the file status it describes"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_MEMBER_INFO"]
+    atom_deps:
+      - "settings"
+      - "current-header"
+      - "header-decode"
+      - "string-assign"
+      - "owner-names"
+      - "sparse-format"
+      - "xattr-map"
+      - "pax-header-decode"
+  member-loop:
+    lib_name: "tar_member_loop"
+    cmake_package: "tar_member_loop"
+    cmake_target: "GnuTar::member_loop"
+    pc_name: "tar_member_loop"
+    pc_description: "Walk through the members of an archive"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_MEMBER_LOOP"]
+    atom_deps:
+      - "archive-close"
+      - "archive-open"
+      - "record-buffer"
+      - "settings"
+      - "exclusion-files"
+      - "current-header"
+      - "header-decode"
+      - "header-read"
+      - "member-info"
+      - "member-name"
+      - "member-skip"
+      - "name-match"
+      - "name-report"
+      - "file-errors"
+      - "exit-status"
+      - "member-stat"
+      - "warning-option"
+      - "gnulib-integer-text"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  member-name:
+    lib_name: "tar_member_name"
+    cmake_package: "tar_member_name"
+    cmake_target: "GnuTar::member_name"
+    pc_name: "tar_member_name"
+    pc_description: "Rewrite the name of a member as the options demand"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_MEMBER_NAME"]
+    atom_deps:
+      - "settings"
+      - "name-normalize"
+      - "name-join"
+      - "name-prefix"
+      - "safe-names"
+      - "name-transform"
+      - "gnulib-xmalloc"
+      - "gnulib-free"
+  member-skip:
+    lib_name: "tar_member_skip"
+    cmake_package: "tar_member_skip"
+    cmake_target: "GnuTar::member_skip"
+    pc_name: "tar_member_skip"
+    pc_description: "Skip a member that is not wanted"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_MEMBER_SKIP"]
+    atom_deps: ["record-buffer", "settings", "volume-map", "current-header", "data-skip", "sparse-skip"]
+  time-text:
+    lib_name: "tar_time_text"
+    cmake_package: "tar_time_text"
+    cmake_target: "GnuTar::time_text"
+    pc_name: "tar_time_text"
+    pc_description: "Write a time in the form used by listings"
+    sources: [{ src: "src/list.c", patch: "patches/list_c.yaml" }]
+    defines: ["TAR_ATOM_TIME_TEXT"]
+    atom_deps: ["settings", "timespec-text", "gnulib-integer-text"]
+  group-map:
+    lib_name: "tar_group_map"
+    cmake_package: "tar_group_map"
+    cmake_target: "GnuTar::group_map"
+    pc_name: "tar_group_map"
+    pc_description: "Replace group names while an archive is created"
+    sources: [{ src: "src/map.c", patch: "patches/map_c.yaml" }]
+    defines: ["TAR_ATOM_GROUP_MAP"]
+    atom_deps: ["settings", "id-map", "gnulib-hash"]
+  id-map:
+    lib_name: "tar_id_map"
+    cmake_package: "tar_id_map"
+    cmake_target: "GnuTar::id_map"
+    pc_name: "tar_id_map"
+    pc_description: "Read a table of names and the ids that replace them"
+    sources: [{ src: "src/map.c", patch: "patches/map_c.yaml" }]
+    defines: ["TAR_ATOM_ID_MAP"]
+    atom_deps:
+      - "fatal-exit"
+      - "memory-exhausted"
+      - "file-errors"
+      - "word-split"
+      - "gnulib-fopen"
+      - "gnulib-hash"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-getdelim", when: { os: ["macos", "freebsd"] } }
+  owner-map:
+    lib_name: "tar_owner_map"
+    cmake_package: "tar_owner_map"
+    cmake_target: "GnuTar::owner_map"
+    pc_name: "tar_owner_map"
+    pc_description: "Replace user names while an archive is created"
+    sources: [{ src: "src/map.c", patch: "patches/map_c.yaml" }]
+    defines: ["TAR_ATOM_OWNER_MAP"]
+    atom_deps: ["settings", "id-map", "gnulib-hash"]
+  directory-read:
+    lib_name: "tar_directory_read"
+    cmake_package: "tar_directory_read"
+    cmake_target: "GnuTar::directory_read"
+    pc_name: "tar_directory_read"
+    pc_description: "Read the names in a directory relative to the working directory"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_DIRECTORY_READ"]
+    atom_deps:
+      - "settings"
+      - "working-directory"
+      - "file-errors"
+      - "gnulib-savedir"
+      - { atom: "gnulib-fdopendir", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-openat", when: { os: ["macos", "freebsd"] } }
+  file-backup:
+    lib_name: "tar_file_backup"
+    cmake_package: "tar_file_backup"
+    cmake_target: "GnuTar::file_backup"
+    pc_name: "tar_file_backup"
+    pc_description: "Rename an existing file to a backup name before it is overwritten"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_FILE_BACKUP"]
+    atom_deps:
+      - "settings"
+      - "memory-exhausted"
+      - "file-stat"
+      - "string-assign"
+      - "working-directory"
+      - "file-errors"
+      - "exit-status"
+      - "remote-tape"
+      - "gnulib-backup-name"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-memchr", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-renameat", when: { os: ["macos", "freebsd"] } }
+  file-remove:
+    lib_name: "tar_file_remove"
+    cmake_package: "tar_file_remove"
+    cmake_target: "GnuTar::file_remove"
+    pc_name: "tar_file_remove"
+    pc_description: "Remove a file or a directory tree before extraction"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_FILE_REMOVE"]
+    atom_deps:
+      - "directory-attributes"
+      - "directory-read"
+      - "name-normalize"
+      - "working-directory"
+      - "name-join"
+      - "gnulib-free"
+      - { atom: "gnulib-unlinkat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-unlinkdir", when: { os: "macos" } }
+  file-stat:
+    lib_name: "tar_file_stat"
+    cmake_package: "tar_file_stat"
+    cmake_target: "GnuTar::file_stat"
+    pc_name: "tar_file_stat"
+    pc_description: "Read the status of a file relative to the working directory"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_FILE_STAT"]
+    atom_deps:
+      - "settings"
+      - "working-directory"
+      - "gnulib-fdutimensat"
+      - { atom: "gnulib-fstatat", when: { os: ["macos", "freebsd"] } }
+  full-transfer:
+    lib_name: "tar_full_transfer"
+    cmake_package: "tar_full_transfer"
+    cmake_target: "GnuTar::full_transfer"
+    pc_name: "tar_full_transfer"
+    pc_description: "Read or write a whole buffer on a file that may be nonblocking"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_FULL_TRANSFER"]
+    atom_deps: ["gnulib-fcntl", "gnulib-full-read", "gnulib-full-write"]
+  integer-text:
+    lib_name: "tar_integer_text"
+    cmake_package: "tar_integer_text"
+    cmake_target: "GnuTar::integer_text"
+    pc_name: "tar_integer_text"
+    pc_description: "Convert integers of any width to text"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_INTEGER_TEXT"]
+    atom_deps: ["gnulib-integer-text"]
+  name-buffer:
+    lib_name: "tar_name_buffer"
+    cmake_package: "tar_name_buffer"
+    cmake_target: "GnuTar::name_buffer"
+    pc_name: "tar_name_buffer"
+    pc_description: "Build file names below a directory that stays the same"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_NAME_BUFFER"]
+    atom_deps: ["gnulib-xmalloc", "gnulib-free"]
+  name-normalize:
+    lib_name: "tar_name_normalize"
+    cmake_package: "tar_name_normalize"
+    cmake_target: "GnuTar::name_normalize"
+    pc_name: "tar_name_normalize"
+    pc_description: "Remove redundant slashes and dots from a file name"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_NAME_NORMALIZE"]
+    atom_deps: ["working-directory", "gnulib-xmalloc"]
+  page-aligned:
+    lib_name: "tar_page_aligned"
+    cmake_package: "tar_page_aligned"
+    cmake_target: "GnuTar::page_aligned"
+    pc_name: "tar_page_aligned"
+    pc_description: "Allocate memory that starts at a page border"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_PAGE_ALIGNED"]
+    atom_deps: ["memory-exhausted", "gnulib-xmalloc"]
+  prefix-replace:
+    lib_name: "tar_prefix_replace"
+    cmake_package: "tar_prefix_replace"
+    cmake_target: "GnuTar::prefix_replace"
+    pc_name: "tar_prefix_replace"
+    pc_description: "Replace the first directory of a file name"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_PREFIX_REPLACE"]
+    atom_deps: ["gnulib-xmalloc"]
+  quoted-text:
+    lib_name: "tar_quoted_text"
+    cmake_package: "tar_quoted_text"
+    cmake_target: "GnuTar::quoted_text"
+    pc_name: "tar_quoted_text"
+    pc_description: "Quote special characters in a string with backslashes"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_QUOTED_TEXT"]
+    atom_deps: ["gnulib-quotearg"]
+  read-diagnostics:
+    lib_name: "tar_read_diagnostics"
+    cmake_package: "tar_read_diagnostics"
+    cmake_target: "GnuTar::read_diagnostics"
+    pc_name: "tar_read_diagnostics"
+    pc_description: "Report failed reads as warnings or errors, as the options demand"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_READ_DIAGNOSTICS"]
+    atom_deps:
+      - "settings"
+      - "file-errors"
+      - "exit-code"
+      - "warning-option"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  string-assign:
+    lib_name: "tar_string_assign"
+    cmake_package: "tar_string_assign"
+    cmake_target: "GnuTar::string_assign"
+    pc_name: "tar_string_assign"
+    pc_description: "Replace a string in allocated memory"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_STRING_ASSIGN"]
+    atom_deps: ["gnulib-xmalloc", "gnulib-free"]
+  timespec-text:
+    lib_name: "tar_timespec_text"
+    cmake_package: "tar_timespec_text"
+    cmake_target: "GnuTar::timespec_text"
+    pc_name: "tar_timespec_text"
+    pc_description: "Convert between seconds with a fraction and text"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_TIMESPEC_TEXT"]
+    atom_deps: ["gnulib-integer-text"]
+  working-directory:
+    lib_name: "tar_working_directory"
+    cmake_package: "tar_working_directory"
+    cmake_target: "GnuTar::working_directory"
+    pc_name: "tar_working_directory"
+    pc_description: "Follow the option --directory with open directories"
+    sources: [{ src: "src/misc.c", patch: "patches/misc_c.yaml" }]
+    defines: ["TAR_ATOM_WORKING_DIRECTORY"]
+    atom_deps:
+      - "settings"
+      - "name-buffer"
+      - "read-diagnostics"
+      - "file-errors"
+      - "gnulib-xgetcwd"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-openat", when: { os: ["macos", "freebsd"] } }
+  name-collect:
+    lib_name: "tar_name_collect"
+    cmake_package: "tar_name_collect"
+    cmake_target: "GnuTar::name_collect"
+    pc_name: "tar_name_collect"
+    pc_description: "Collect the files named on the command line with their subdirectories"
+    sources: [{ src: "src/names.c", patch: "patches/names_c.yaml" }]
+    defines: ["TAR_ATOM_NAME_COLLECT"]
+    atom_deps:
+      - "settings"
+      - "subfile-open"
+      - "memory-exhausted"
+      - "directory-scan"
+      - "directory-table"
+      - "rename-records"
+      - "snapshot-file"
+      - "file-stat"
+      - "name-normalize"
+      - "read-diagnostics"
+      - "working-directory"
+      - "name-match"
+      - "file-errors"
+      - "member-stat"
+      - "usage-hint"
+      - "gnulib-hash"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-openat", when: { os: ["macos", "freebsd"] } }
+  name-join:
+    lib_name: "tar_name_join"
+    cmake_package: "tar_name_join"
+    cmake_target: "GnuTar::name_join"
+    pc_name: "tar_name_join"
+    pc_description: "Join a directory and a file name into one path"
+    sources: [{ src: "src/names.c", patch: "patches/names_c.yaml" }]
+    defines: ["TAR_ATOM_NAME_JOIN"]
+    atom_deps: ["gnulib-xmalloc"]
+  name-match:
+    lib_name: "tar_name_match"
+    cmake_package: "tar_name_match"
+    cmake_target: "GnuTar::name_match"
+    pc_name: "tar_name_match"
+    pc_description: "Match member names with the names given by the user"
+    sources: [{ src: "src/names.c", patch: "patches/names_c.yaml" }]
+    defines: ["TAR_ATOM_NAME_MATCH"]
+    atom_deps:
+      - "settings"
+      - "working-directory"
+      - "name-read"
+      - "selection-options"
+      - "gnulib-exclude"
+      - "gnulib-xmalloc"
+      - "gnulib-free"
+  name-prefix:
+    lib_name: "tar_name_prefix"
+    cmake_package: "tar_name_prefix"
+    cmake_target: "GnuTar::name_prefix"
+    pc_name: "tar_name_prefix"
+    pc_description: "Length of the unsafe part at the start of a member name"
+    sources: [{ src: "src/names.c", patch: "patches/names_c.yaml" }]
+    defines: ["TAR_ATOM_NAME_PREFIX"]
+  name-read:
+    lib_name: "tar_name_read"
+    cmake_package: "tar_name_read"
+    cmake_target: "GnuTar::name_read"
+    pc_name: "tar_name_read"
+    pc_description: "Read file names from the command line or from a list file"
+    sources: [{ src: "src/names.c", patch: "patches/names_c.yaml" }]
+    defines: ["TAR_ATOM_NAME_READ"]
+    atom_deps:
+      - "settings"
+      - "fatal-exit"
+      - "quoted-text"
+      - "working-directory"
+      - "name-sources"
+      - "selection-options"
+      - "file-errors"
+      - "exit-status"
+      - "option-lines"
+      - "user-confirm"
+      - "warning-option"
+      - "word-split"
+      - "gnulib-fopen"
+      - "gnulib-program-name"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-stat", when: { os: ["macos", "freebsd"] } }
+  name-report:
+    lib_name: "tar_name_report"
+    cmake_package: "tar_name_report"
+    cmake_target: "GnuTar::name_report"
+    pc_name: "tar_name_report"
+    pc_description: "Report names that matched no member"
+    sources: [{ src: "src/names.c", patch: "patches/names_c.yaml" }]
+    defines: ["TAR_ATOM_NAME_REPORT"]
+    atom_deps:
+      - "settings"
+      - "name-match"
+      - "name-read"
+      - "selection-options"
+      - "file-errors"
+      - "exit-status"
+      - "exit-code"
+      - "gnulib-exclude"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  name-scan:
+    lib_name: "tar_name_scan"
+    cmake_package: "tar_name_scan"
+    cmake_target: "GnuTar::name_scan"
+    pc_name: "tar_name_scan"
+    pc_description: "Look up a member name in the list of names"
+    sources: [{ src: "src/names.c", patch: "patches/names_c.yaml" }]
+    defines: ["TAR_ATOM_NAME_SCAN"]
+    atom_deps: ["settings", "working-directory", "name-match"]
+  name-sources:
+    lib_name: "tar_name_sources"
+    cmake_package: "tar_name_sources"
+    cmake_target: "GnuTar::name_sources"
+    pc_name: "tar_name_sources"
+    pc_description: "Queue of names, directory changes and list files from the command line"
+    sources: [{ src: "src/names.c", patch: "patches/names_c.yaml" }]
+    defines: ["TAR_ATOM_NAME_SOURCES"]
+    atom_deps:
+      - "settings"
+      - "selection-option-names"
+      - "file-errors"
+      - "exit-status"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  owner-names:
+    lib_name: "tar_owner_names"
+    cmake_package: "tar_owner_names"
+    cmake_target: "GnuTar::owner_names"
+    pc_name: "tar_owner_names"
+    pc_description: "Convert between numeric ids and names of users"
+    sources: [{ src: "src/names.c", patch: "patches/names_c.yaml" }]
+    defines: ["TAR_ATOM_OWNER_NAMES"]
+    atom_deps: ["string-assign", "gnulib-xmalloc"]
+  selection-option-names:
+    lib_name: "tar_selection_option_names"
+    cmake_package: "tar_selection_option_names"
+    cmake_target: "GnuTar::selection_option_names"
+    pc_name: "tar_selection_option_names"
+    pc_description: "Names of the options that select files"
+    sources: [{ src: "src/names.c", patch: "patches/names_c.yaml" }]
+    defines: ["TAR_ATOM_SELECTION_OPTION_NAMES"]
+  selection-options:
+    lib_name: "tar_selection_options"
+    cmake_package: "tar_selection_options"
+    cmake_target: "GnuTar::selection_options"
+    pc_name: "tar_selection_options"
+    pc_description: "Parse the options that select files"
+    sources: [{ src: "src/names.c", patch: "patches/names_c.yaml" }]
+    defines: ["TAR_ATOM_SELECTION_OPTIONS"]
+    atom_deps:
+      - "settings"
+      - "exclusion-tag"
+      - "exclusion-files"
+      - "fatal-exit"
+      - "name-sources"
+      - "selection-option-names"
+      - "file-errors"
+      - "exit-code"
+      - "gnulib-exclude"
+      - "gnulib-exclude-file"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  file-errors:
+    lib_name: "tar_file_errors"
+    cmake_package: "tar_file_errors"
+    cmake_target: "GnuTar::file_errors"
+    pc_name: "tar_file_errors"
+    pc_description: "Error messages for failed system calls on files"
+    sources: [{ src: "lib/paxerror.c", patch: "patches/paxerror_c.yaml" }]
+    defines: ["TAR_ATOM_FILE_ERRORS"]
+    atom_deps:
+      - "fatal-exit"
+      - "mode-text"
+      - "exit-status"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  mode-text:
+    lib_name: "tar_mode_text"
+    cmake_package: "tar_mode_text"
+    cmake_target: "GnuTar::mode_text"
+    pc_name: "tar_mode_text"
+    pc_description: "Write a file mode in the form rwxr-xr-x"
+    sources: [{ src: "lib/paxerror.c", patch: "patches/paxerror_c.yaml" }]
+    defines: ["TAR_ATOM_MODE_TEXT"]
+  exit-status:
+    lib_name: "tar_exit_status"
+    cmake_package: "tar_exit_status"
+    cmake_target: "GnuTar::exit_status"
+    pc_name: "tar_exit_status"
+    pc_description: "Exit status that error reports leave behind"
+    sources: ["lib/paxexit-status.c"]
+  safe-names:
+    lib_name: "tar_safe_names"
+    cmake_package: "tar_safe_names"
+    cmake_target: "GnuTar::safe_names"
+    pc_name: "tar_safe_names"
+    pc_description: "Strip unsafe prefixes from member names"
+    sources: ["lib/paxnames.c"]
+    atom_deps:
+      - "memory-exhausted"
+      - "file-errors"
+      - "gnulib-hash"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  remote-tape:
+    lib_name: "tar_remote_tape"
+    cmake_package: "tar_remote_tape"
+    cmake_target: "GnuTar::remote_tape"
+    pc_name: "tar_remote_tape"
+    pc_description: "Use a tape drive or file on another host through its rmt program"
+    sources: ["lib/rtapelib.c"]
+    atom_deps:
+      - "gnulib-last-component"
+      - "gnulib-safe-read"
+      - "gnulib-full-write"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-dup2", when: { os: "freebsd" } }
+  sparse-compare:
+    lib_name: "tar_sparse_compare"
+    cmake_package: "tar_sparse_compare"
+    cmake_target: "GnuTar::sparse_compare"
+    pc_name: "tar_sparse_compare"
+    pc_description: "Compare a sparse member with its file"
+    sources: [{ src: "src/sparse.c", patch: "patches/sparse_c.yaml" }]
+    defines: ["TAR_ATOM_SPARSE_COMPARE"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "volume-map"
+      - "difference-report"
+      - "data-skip"
+      - "read-diagnostics"
+      - "file-errors"
+      - "exit-status"
+      - "sparse-format"
+      - "sparse-scan"
+      - "sparse-seek"
+      - "gnulib-full-read"
+      - "gnulib-integer-text"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  sparse-extract:
+    lib_name: "tar_sparse_extract"
+    cmake_package: "tar_sparse_extract"
+    cmake_target: "GnuTar::sparse_extract"
+    pc_name: "tar_sparse_extract"
+    pc_description: "Extract a sparse member with its holes"
+    sources: [{ src: "src/sparse.c", patch: "patches/sparse_c.yaml" }]
+    defines: ["TAR_ATOM_SPARSE_EXTRACT"]
+    atom_deps:
+      - "record-buffer"
+      - "volume-map"
+      - "full-transfer"
+      - "file-errors"
+      - "exit-status"
+      - "sparse-format"
+      - "sparse-seek"
+      - "file-truncate"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  sparse-format:
+    lib_name: "tar_sparse_format"
+    cmake_package: "tar_sparse_format"
+    cmake_target: "GnuTar::sparse_format"
+    pc_name: "tar_sparse_format"
+    pc_description: "Formats in which an archive describes a sparse file"
+    sources: [{ src: "src/sparse.c", patch: "patches/sparse_c.yaml" }]
+    defines: ["TAR_ATOM_SPARSE_FORMAT"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "fatal-exit"
+      - "current-header"
+      - "header-decode"
+      - "file-errors"
+      - "exit-status"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  sparse-scan:
+    lib_name: "tar_sparse_scan"
+    cmake_package: "tar_sparse_scan"
+    cmake_target: "GnuTar::sparse_scan"
+    pc_name: "tar_sparse_scan"
+    pc_description: "Find the holes of a file"
+    sources: [{ src: "src/sparse.c", patch: "patches/sparse_c.yaml" }]
+    defines: ["TAR_ATOM_SPARSE_SCAN"]
+    atom_deps:
+      - "settings"
+      - "full-transfer"
+      - { atom: "file-errors", when: { os: "macos" } }
+      - "sparse-format"
+      - { atom: "gnulib-error", when: { os: "macos" } }
+  sparse-seek:
+    lib_name: "tar_sparse_seek"
+    cmake_package: "tar_sparse_seek"
+    cmake_target: "GnuTar::sparse_seek"
+    pc_name: "tar_sparse_seek"
+    pc_description: "Move within a sparse file, or write zeros where seeking fails"
+    sources: [{ src: "src/sparse.c", patch: "patches/sparse_c.yaml" }]
+    defines: ["TAR_ATOM_SPARSE_SEEK"]
+    atom_deps: ["read-diagnostics"]
+  sparse-skip:
+    lib_name: "tar_sparse_skip"
+    cmake_package: "tar_sparse_skip"
+    cmake_target: "GnuTar::sparse_skip"
+    pc_name: "tar_sparse_skip"
+    pc_description: "Skip a sparse member"
+    sources: [{ src: "src/sparse.c", patch: "patches/sparse_c.yaml" }]
+    defines: ["TAR_ATOM_SPARSE_SKIP"]
+    atom_deps: ["data-skip", "sparse-format"]
+  sparse-write:
+    lib_name: "tar_sparse_write"
+    cmake_package: "tar_sparse_write"
+    cmake_target: "GnuTar::sparse_write"
+    pc_name: "tar_sparse_write"
+    pc_description: "Write a sparse file into the archive without its holes"
+    sources: [{ src: "src/sparse.c", patch: "patches/sparse_c.yaml" }]
+    defines: ["TAR_ATOM_SPARSE_WRITE"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "volume-map"
+      - "archive-padding"
+      - "header-encode"
+      - "header-write"
+      - "read-diagnostics"
+      - "file-errors"
+      - "sparse-format"
+      - "sparse-scan"
+      - "sparse-seek"
+      - "exit-code"
+      - "warning-option"
+      - "pax-header-name"
+      - "pax-header-store"
+      - "pax-options"
+      - "pax-record"
+      - "gnulib-full-read"
+      - "gnulib-integer-text"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  compression-suffix:
+    lib_name: "tar_compression_suffix"
+    cmake_package: "tar_compression_suffix"
+    cmake_target: "GnuTar::compression_suffix"
+    pc_name: "tar_compression_suffix"
+    pc_description: "Choose the compression program by the suffix of the archive name"
+    sources: ["src/suffix.c"]
+    atom_deps: ["settings", "gnulib-xmalloc"]
+  archive-buffer-write:
+    lib_name: "tar_archive_buffer_write"
+    cmake_package: "tar_archive_buffer_write"
+    cmake_target: "GnuTar::archive_buffer_write"
+    pc_name: "tar_archive_buffer_write"
+    pc_description: "Pass the last record to a compression program through its pipe"
+    sources: [{ src: "src/system.c", patch: "patches/system_c.yaml" }]
+    defines: ["TAR_ATOM_ARCHIVE_BUFFER_WRITE"]
+    atom_deps: ["record-buffer", "settings", "remote-tape", "gnulib-full-write"]
+  checkpoint-script:
+    lib_name: "tar_checkpoint_script"
+    cmake_package: "tar_checkpoint_script"
+    cmake_target: "GnuTar::checkpoint_script"
+    pc_name: "tar_checkpoint_script"
+    pc_description: "Run a command at a checkpoint"
+    sources: [{ src: "src/system.c", patch: "patches/system_c.yaml" }]
+    defines: ["TAR_ATOM_CHECKPOINT_SCRIPT"]
+    atom_deps:
+      - "child-pipe"
+      - "settings"
+      - "current-header"
+      - "file-errors"
+      - "shell-start"
+      - "format-name"
+      - "subcommand-name"
+      - "gnulib-integer-text"
+      - { atom: "gnulib-setenv", when: { os: ["macos", "freebsd"] } }
+  child-wait:
+    lib_name: "tar_child_wait"
+    cmake_package: "tar_child_wait"
+    cmake_target: "GnuTar::child_wait"
+    pc_name: "tar_child_wait"
+    pc_description: "Wait for a compression program and judge its exit status"
+    sources: [{ src: "src/system.c", patch: "patches/system_c.yaml" }]
+    defines: ["TAR_ATOM_CHILD_WAIT"]
+    atom_deps:
+      - "settings"
+      - "fatal-exit"
+      - "file-errors"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  command-pipe:
+    lib_name: "tar_command_pipe"
+    cmake_package: "tar_command_pipe"
+    cmake_target: "GnuTar::command_pipe"
+    pc_name: "tar_command_pipe"
+    pc_description: "Pipe an extracted member into a command"
+    sources: [{ src: "src/system.c", patch: "patches/system_c.yaml" }]
+    defines: ["TAR_ATOM_COMMAND_PIPE"]
+    atom_deps:
+      - "child-pipe"
+      - "settings"
+      - "file-errors"
+      - "exit-status"
+      - "member-environment"
+      - "shell-start"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  compress-start:
+    lib_name: "tar_compress_start"
+    cmake_package: "tar_compress_start"
+    cmake_target: "GnuTar::compress_start"
+    pc_name: "tar_compress_start"
+    pc_description: "Start the compression program behind the archive that is written"
+    sources: [{ src: "src/system.c", patch: "patches/system_c.yaml" }]
+    defines: ["TAR_ATOM_COMPRESS_START"]
+    atom_deps:
+      - "archive-status"
+      - "archive-write"
+      - "child-pipe"
+      - "record-buffer"
+      - "settings"
+      - "file-backup"
+      - "file-errors"
+      - "remote-tape"
+      - "archive-buffer-write"
+      - "child-wait"
+      - "shell-start"
+      - "gnulib-safe-read"
+      - "gnulib-program-name"
+      - { atom: "gnulib-memchr", when: { os: ["macos", "freebsd"] } }
+  decompress-start:
+    lib_name: "tar_decompress_start"
+    cmake_package: "tar_decompress_start"
+    cmake_target: "GnuTar::decompress_start"
+    pc_name: "tar_decompress_start"
+    pc_description: "Start the decompression program in front of the archive that is read"
+    sources: [{ src: "src/system.c", patch: "patches/system_c.yaml" }]
+    defines: ["TAR_ATOM_DECOMPRESS_START"]
+    atom_deps:
+      - "archive-read"
+      - "archive-status"
+      - "child-pipe"
+      - "compression-detect"
+      - "record-buffer"
+      - "settings"
+      - "fatal-exit"
+      - "file-errors"
+      - "remote-tape"
+      - "child-wait"
+      - "warning-option"
+      - "word-split"
+      - "gnulib-safe-read"
+      - "gnulib-full-write"
+      - "gnulib-program-name"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-memchr", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-open", when: { os: "freebsd" } }
+  file-truncate:
+    lib_name: "tar_file_truncate"
+    cmake_package: "tar_file_truncate"
+    cmake_target: "GnuTar::file_truncate"
+    pc_name: "tar_file_truncate"
+    pc_description: "Truncate a file at the current offset"
+    sources: [{ src: "src/system.c", patch: "patches/system_c.yaml" }]
+    defines: ["TAR_ATOM_FILE_TRUNCATE"]
+  info-script:
+    lib_name: "tar_info_script"
+    cmake_package: "tar_info_script"
+    cmake_target: "GnuTar::info_script"
+    pc_name: "tar_info_script"
+    pc_description: "Run the volume change command"
+    sources: [{ src: "src/system.c", patch: "patches/system_c.yaml" }]
+    defines: ["TAR_ATOM_INFO_SCRIPT"]
+    atom_deps:
+      - "child-pipe"
+      - "settings"
+      - "current-header"
+      - "file-errors"
+      - "shell-start"
+      - "format-name"
+      - "subcommand-name"
+      - "gnulib-integer-text"
+      - "gnulib-free"
+      - { atom: "gnulib-getdelim", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-setenv", when: { os: ["macos", "freebsd"] } }
+  member-environment:
+    lib_name: "tar_member_environment"
+    cmake_package: "tar_member_environment"
+    cmake_target: "GnuTar::member_environment"
+    pc_name: "tar_member_environment"
+    pc_description: "Describe a member to a command through environment variables"
+    sources: [{ src: "src/system.c", patch: "patches/system_c.yaml" }]
+    defines: ["TAR_ATOM_MEMBER_ENVIRONMENT"]
+    atom_deps:
+      - "settings"
+      - "memory-exhausted"
+      - "current-header"
+      - "timespec-text"
+      - "format-name"
+      - "gnulib-integer-text"
+      - { atom: "gnulib-setenv", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-unsetenv", when: { os: ["macos", "freebsd"] } }
+  owner-compare:
+    lib_name: "tar_owner_compare"
+    cmake_package: "tar_owner_compare"
+    cmake_target: "GnuTar::owner_compare"
+    pc_name: "tar_owner_compare"
+    pc_description: "Compare the owner of a member with that of its file"
+    sources: [{ src: "src/system.c", patch: "patches/system_c.yaml" }]
+    defines: ["TAR_ATOM_OWNER_COMPARE"]
+  shell-start:
+    lib_name: "tar_shell_start"
+    cmake_package: "tar_shell_start"
+    cmake_target: "GnuTar::shell_start"
+    pc_name: "tar_shell_start"
+    pc_description: "Start a shell"
+    sources: [{ src: "src/system.c", patch: "patches/system_c.yaml" }]
+    defines: ["TAR_ATOM_SHELL_START"]
+    atom_deps: ["child-pipe", "file-errors"]
+  tape-seek:
+    lib_name: "tar_tape_seek"
+    cmake_package: "tar_tape_seek"
+    cmake_target: "GnuTar::tape_seek"
+    pc_name: "tar_tape_seek"
+    pc_description: "Seek on a tape drive"
+    sources: [{ src: "src/system.c", patch: "patches/system_c.yaml" }]
+    defines: ["TAR_ATOM_TAPE_SEEK"]
+    atom_deps:
+      - { atom: "settings", when: { os: ["linux", "freebsd"] } }
+      - { atom: "remote-tape", when: { os: ["linux", "freebsd"] } }
+  exit-code:
+    lib_name: "tar_exit_code"
+    cmake_package: "tar_exit_code"
+    cmake_target: "GnuTar::exit_code"
+    pc_name: "tar_exit_code"
+    pc_description: "Raise the exit status of the program"
+    sources: [{ src: "src/tar.c", patch: "patches/tar_c.yaml" }]
+    defines: ["TAR_ATOM_EXIT_CODE"]
+    atom_deps: ["exit-status"]
+  format-name:
+    lib_name: "tar_format_name"
+    cmake_package: "tar_format_name"
+    cmake_target: "GnuTar::format_name"
+    pc_name: "tar_format_name"
+    pc_description: "Name of an archive format"
+    sources: [{ src: "src/tar.c", patch: "patches/tar_c.yaml" }]
+    defines: ["TAR_ATOM_FORMAT_NAME"]
+  member-stat:
+    lib_name: "tar_member_stat"
+    cmake_package: "tar_member_stat"
+    cmake_target: "GnuTar::member_stat"
+    pc_name: "tar_member_stat"
+    pc_description: "Set up the record that describes a member"
+    sources: [{ src: "src/tar.c", patch: "patches/tar_c.yaml" }]
+    defines: ["TAR_ATOM_MEMBER_STAT"]
+    atom_deps: ["subfile-open", "exclusion-files", "xattr-map", "pax-record", "gnulib-free"]
+  option-lines:
+    lib_name: "tar_option_lines"
+    cmake_package: "tar_option_lines"
+    cmake_target: "GnuTar::option_lines"
+    pc_name: "tar_option_lines"
+    pc_description: "Read command-line options from the output of a command"
+    sources: [{ src: "src/tar.c", patch: "patches/tar_c.yaml" }]
+    defines: ["TAR_ATOM_OPTION_LINES"]
+    atom_deps: ["selection-options", "gnulib-argp-parse"]
+  signal-name:
+    lib_name: "tar_signal_name"
+    cmake_package: "tar_signal_name"
+    cmake_target: "GnuTar::signal_name"
+    pc_name: "tar_signal_name"
+    pc_description: "Signal that a name on the command line stands for"
+    sources: [{ src: "src/tar.c", patch: "patches/tar_c.yaml" }]
+    defines: ["TAR_ATOM_SIGNAL_NAME"]
+    atom_deps:
+      - "fatal-exit"
+      - "file-errors"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  subcommand-name:
+    lib_name: "tar_subcommand_name"
+    cmake_package: "tar_subcommand_name"
+    cmake_target: "GnuTar::subcommand_name"
+    pc_name: "tar_subcommand_name"
+    pc_description: "Name of the chosen operation"
+    sources: [{ src: "src/tar.c", patch: "patches/tar_c.yaml" }]
+    defines: ["TAR_ATOM_SUBCOMMAND_NAME"]
+  timespec-compare:
+    lib_name: "tar_timespec_compare"
+    cmake_package: "tar_timespec_compare"
+    cmake_target: "GnuTar::timespec_compare"
+    pc_name: "tar_timespec_compare"
+    pc_description: "Compare two times with the precision that the archive keeps"
+    sources: [{ src: "src/tar.c", patch: "patches/tar_c.yaml" }]
+    defines: ["TAR_ATOM_TIMESPEC_COMPARE"]
+    atom_deps: ["current-header"]
+  usage-hint:
+    lib_name: "tar_usage_hint"
+    cmake_package: "tar_usage_hint"
+    cmake_target: "GnuTar::usage_hint"
+    pc_name: "tar_usage_hint"
+    pc_description: "Point to --help after a wrong command line"
+    sources: [{ src: "src/tar.c", patch: "patches/tar_c.yaml" }]
+    defines: ["TAR_ATOM_USAGE_HINT"]
+    atom_deps: ["gnulib-argp-help", "gnulib-close-stdout", "gnulib-program-name"]
+  user-confirm:
+    lib_name: "tar_user_confirm"
+    cmake_package: "tar_user_confirm"
+    cmake_target: "GnuTar::user_confirm"
+    pc_name: "tar_user_confirm"
+    pc_description: "Ask the user before an action"
+    sources: [{ src: "src/tar.c", patch: "patches/tar_c.yaml" }]
+    defines: ["TAR_ATOM_USER_CONFIRM"]
+    atom_deps:
+      - "settings"
+      - "file-errors"
+      - "usage-hint"
+      - "gnulib-fopen"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-rpmatch", when: { libc: "musl" } }
+      - { atom: "gnulib-getdelim", when: { os: ["macos", "freebsd"] } }
+  name-transform:
+    lib_name: "tar_name_transform"
+    cmake_package: "tar_name_transform"
+    cmake_target: "GnuTar::name_transform"
+    pc_name: "tar_name_transform"
+    pc_description: "Rewrite names with a sed expression"
+    sources: ["src/transform.c"]
+    atom_deps:
+      - "string-assign"
+      - "file-errors"
+      - "usage-hint"
+      - "gnulib-obstack"
+      - "gnulib-strtol"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-regex", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  deferred-unlink:
+    lib_name: "tar_deferred_unlink"
+    cmake_package: "tar_deferred_unlink"
+    cmake_target: "GnuTar::deferred_unlink"
+    pc_name: "tar_deferred_unlink"
+    pc_description: "Remove files after they were archived, once that is safe"
+    sources: ["src/unlink.c"]
+    atom_deps:
+      - "record-buffer"
+      - "name-normalize"
+      - "working-directory"
+      - "file-errors"
+      - "gnulib-xmalloc"
+      - "gnulib-free"
+      - { atom: "gnulib-unlinkat", when: { os: ["macos", "freebsd"] } }
+  archive-update:
+    lib_name: "tar_archive_update"
+    cmake_package: "tar_archive_update"
+    cmake_target: "GnuTar::archive_update"
+    pc_name: "tar_archive_update"
+    pc_description: "Append newer versions of files to an archive"
+    sources: [{ src: "src/update.c", patch: "patches/update_c.yaml" }]
+    defines: ["TAR_ATOM_ARCHIVE_UPDATE"]
+    atom_deps:
+      - "archive-close"
+      - "archive-open"
+      - "record-buffer"
+      - "settings"
+      - "archive-padding"
+      - "member-write"
+      - "exclusion-files"
+      - "current-header"
+      - "header-read"
+      - "member-info"
+      - "member-name"
+      - "member-skip"
+      - "directory-read"
+      - "file-stat"
+      - "name-buffer"
+      - "working-directory"
+      - "name-match"
+      - "name-report"
+      - "name-scan"
+      - "file-errors"
+      - "exit-status"
+      - "member-stat"
+      - "timespec-compare"
+      - "user-confirm"
+      - "deferred-unlink"
+      - "pax-options"
+      - "gnulib-full-read"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-openat", when: { os: ["macos", "freebsd"] } }
+  ascii-check:
+    lib_name: "tar_ascii_check"
+    cmake_package: "tar_ascii_check"
+    cmake_target: "GnuTar::ascii_check"
+    pc_name: "tar_ascii_check"
+    pc_description: "Tell whether a string is pure ASCII"
+    sources: [{ src: "src/utf8.c", patch: "patches/utf8_c.yaml" }]
+    defines: ["TAR_ATOM_ASCII_CHECK"]
+  utf8-convert:
+    lib_name: "tar_utf8_convert"
+    cmake_package: "tar_utf8_convert"
+    cmake_target: "GnuTar::utf8_convert"
+    pc_name: "tar_utf8_convert"
+    pc_description: "Convert a string between UTF-8 and the encoding of the locale"
+    sources: [{ src: "src/utf8.c", patch: "patches/utf8_c.yaml" }]
+    defines: ["TAR_ATOM_UTF8_CONVERT"]
+    atom_deps:
+      - { atom: "gnulib-locale-charset", when: { os: ["linux", "freebsd"] } }
+      - { atom: "gnulib-locale-charset", feature: "iconv" }
+      - "gnulib-xmalloc"
+      - "gnulib-free"
+      - { ext: "iconv", feature: "iconv", when: { os: "macos" } }
+    feature_defines:
+      "iconv": ["HAVE_ICONV=1"]
+  warning-option:
+    lib_name: "tar_warning_option"
+    cmake_package: "tar_warning_option"
+    cmake_target: "GnuTar::warning_option"
+    pc_name: "tar_warning_option"
+    pc_description: "Read the option --warning"
+    sources: ["src/warning.c"]
+    atom_deps: ["gnulib-argmatch"]
+  word-split:
+    lib_name: "tar_word_split"
+    cmake_package: "tar_word_split"
+    cmake_target: "GnuTar::word_split"
+    pc_name: "tar_word_split"
+    pc_description: "Split a string into words with the quoting and expansion rules of the shell"
+    sources: ["lib/wordsplit.c"]
+    atom_deps:
+      - "gnulib-free"
+      - { atom: "gnulib-calloc", when: { any: [{ os: ["macos", "freebsd"] }, { arch: "armv7" }] } }
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-realloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+  acl-attributes:
+    lib_name: "tar_acl_attributes"
+    cmake_package: "tar_acl_attributes"
+    cmake_target: "GnuTar::acl_attributes"
+    pc_name: "tar_acl_attributes"
+    pc_description: "Store POSIX access control lists of a member and restore them"
+    sources: [{ src: "src/xattrs.c", patch: "patches/xattrs_c.yaml" }]
+    defines: ["TAR_ATOM_ACL_ATTRIBUTES"]
+    atom_deps:
+      - "settings"
+      - { atom: "working-directory", feature: "acl" }
+      - "file-errors"
+      - { atom: "warning-option", feature: "acl" }
+      - { atom: "gnulib-openat-die", feature: "acl" }
+      - { atom: "gnulib-openat-proc-name", feature: "acl" }
+      - { atom: "gnulib-save-cwd", feature: "acl" }
+      - { atom: "gnulib-xmalloc", feature: "acl" }
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-free", feature: "acl" }
+      - { atom: "gnulib-file-has-acl", feature: "acl" }
+      - { ext: "acl", feature: "acl" }
+    feature_defines:
+      "acl": ["HAVE_ACL_DELETE_DEF_FILE=1", "HAVE_ACL_ENTRIES=1", "HAVE_ACL_EXTENDED_FILE=1", "HAVE_ACL_FIRST_ENTRY=1", "HAVE_ACL_FREE=1", "HAVE_ACL_FROM_MODE=1", "HAVE_ACL_FROM_TEXT=1", "HAVE_ACL_GET_FD=1", "HAVE_ACL_GET_FILE=1", "HAVE_ACL_LIBACL_H=1", "HAVE_ACL_SET_FD=1", "HAVE_ACL_SET_FILE=1", "HAVE_POSIX_ACLS=1", "HAVE_SYS_ACL_H=1", "USE_ACL=1"]
+  extended-attributes:
+    lib_name: "tar_extended_attributes"
+    cmake_package: "tar_extended_attributes"
+    cmake_target: "GnuTar::extended_attributes"
+    pc_name: "tar_extended_attributes"
+    pc_description: "Store extended file attributes of a member and restore them"
+    sources: [{ src: "src/xattrs.c", patch: "patches/xattrs_c.yaml" }]
+    defines: ["TAR_ATOM_EXTENDED_ATTRIBUTES"]
+    atom_deps:
+      - "settings"
+      - { atom: "working-directory", feature: "xattrs" }
+      - "file-errors"
+      - { atom: "warning-option", feature: "xattrs" }
+      - { atom: "xattr-map", feature: "xattrs" }
+      - { atom: "xattr-mask", feature: "xattrs" }
+      - { atom: "xattr-at", feature: "xattrs" }
+      - { atom: "gnulib-xmalloc", feature: "xattrs" }
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+    feature_defines:
+      "xattrs": ["HAVE_XATTRS=1"]
+  selinux-attributes:
+    lib_name: "tar_selinux_attributes"
+    cmake_package: "tar_selinux_attributes"
+    cmake_target: "GnuTar::selinux_attributes"
+    pc_name: "tar_selinux_attributes"
+    pc_description: "Store the SELinux context of a member and restore it"
+    sources: [{ src: "src/xattrs.c", patch: "patches/xattrs_c.yaml" }]
+    defines: ["TAR_ATOM_SELINUX_ATTRIBUTES"]
+    atom_deps:
+      - "settings"
+      - { atom: "working-directory", feature: "selinux" }
+      - "file-errors"
+      - { atom: "warning-option", feature: "selinux" }
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-getfilecon", feature: "selinux" }
+      - { atom: "gnulib-selinux-at", feature: "selinux" }
+      - { ext: "selinux", feature: "selinux" }
+    feature_defines:
+      "selinux": ["HAVE_SELINUX_CONTEXT_H=1", "HAVE_SELINUX_SELINUX_H=1", "fgetfilecon=rpl_fgetfilecon", "getfilecon=rpl_getfilecon", "lgetfilecon=rpl_lgetfilecon"]
+  xattr-map:
+    lib_name: "tar_xattr_map"
+    cmake_package: "tar_xattr_map"
+    cmake_target: "GnuTar::xattr_map"
+    pc_name: "tar_xattr_map"
+    pc_description: "List of the extended attributes of a member"
+    sources: [{ src: "src/xattrs.c", patch: "patches/xattrs_c.yaml" }]
+    defines: ["TAR_ATOM_XATTR_MAP"]
+    atom_deps: ["gnulib-xmalloc", "gnulib-free"]
+  xattr-mask:
+    lib_name: "tar_xattr_mask"
+    cmake_package: "tar_xattr_mask"
+    cmake_target: "GnuTar::xattr_mask"
+    pc_name: "tar_xattr_mask"
+    pc_description: "Patterns that select extended attributes"
+    sources: [{ src: "src/xattrs.c", patch: "patches/xattrs_c.yaml" }]
+    defines: ["TAR_ATOM_XATTR_MASK"]
+    atom_deps:
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-fnmatch", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  xattr-print:
+    lib_name: "tar_xattr_print"
+    cmake_package: "tar_xattr_print"
+    cmake_target: "GnuTar::xattr_print"
+    pc_name: "tar_xattr_print"
+    pc_description: "Print extended attributes in a listing"
+    sources: [{ src: "src/xattrs.c", patch: "patches/xattrs_c.yaml" }]
+    defines: ["TAR_ATOM_XATTR_PRINT"]
+    atom_deps: ["settings", "xattr-mask", "gnulib-obstack", "gnulib-xmalloc", "gnulib-free"]
+  pax-header-decode:
+    lib_name: "tar_pax_header_decode"
+    cmake_package: "tar_pax_header_decode"
+    cmake_target: "GnuTar::pax_header_decode"
+    pc_name: "tar_pax_header_decode"
+    pc_description: "Apply the records of a pax header to a member"
+    sources: [{ src: "src/xheader.c", patch: "patches/xheader_c.yaml" }]
+    defines: ["TAR_ATOM_PAX_HEADER_DECODE"]
+    atom_deps:
+      - "file-errors"
+      - "exit-status"
+      - "warning-option"
+      - "pax-keywords"
+      - "pax-options"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  pax-header-name:
+    lib_name: "tar_pax_header_name"
+    cmake_package: "tar_pax_header_name"
+    cmake_target: "GnuTar::pax_header_name"
+    pc_name: "tar_pax_header_name"
+    pc_description: "Name of a pax header record in the archive"
+    sources: [{ src: "src/xheader.c", patch: "patches/xheader_c.yaml" }]
+    defines: ["TAR_ATOM_PAX_HEADER_NAME"]
+    atom_deps:
+      - "settings"
+      - "string-assign"
+      - "safe-names"
+      - "pax-options"
+      - "gnulib-last-component"
+      - "gnulib-dir-name"
+      - "gnulib-integer-text"
+      - "gnulib-xmalloc"
+      - "gnulib-free"
+  pax-header-read:
+    lib_name: "tar_pax_header_read"
+    cmake_package: "tar_pax_header_read"
+    cmake_target: "GnuTar::pax_header_read"
+    pc_name: "tar_pax_header_read"
+    pc_description: "Read a pax header from the archive"
+    sources: [{ src: "src/xheader.c", patch: "patches/xheader_c.yaml" }]
+    defines: ["TAR_ATOM_PAX_HEADER_READ"]
+    atom_deps:
+      - "record-buffer"
+      - "fatal-exit"
+      - "memory-exhausted"
+      - "file-errors"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  pax-header-store:
+    lib_name: "tar_pax_header_store"
+    cmake_package: "tar_pax_header_store"
+    cmake_target: "GnuTar::pax_header_store"
+    pc_name: "tar_pax_header_store"
+    pc_description: "Add a keyword to the pax header of a member"
+    sources: [{ src: "src/xheader.c", patch: "patches/xheader_c.yaml" }]
+    defines: ["TAR_ATOM_PAX_HEADER_STORE"]
+    atom_deps: ["pax-keywords", "pax-options", "pax-record"]
+  pax-header-write:
+    lib_name: "tar_pax_header_write"
+    cmake_package: "tar_pax_header_write"
+    cmake_target: "GnuTar::pax_header_write"
+    pc_name: "tar_pax_header_write"
+    pc_description: "Write a pax header to the archive"
+    sources: [{ src: "src/xheader.c", patch: "patches/xheader_c.yaml" }]
+    defines: ["TAR_ATOM_PAX_HEADER_WRITE"]
+    atom_deps:
+      - "record-buffer"
+      - "settings"
+      - "private-header"
+      - "pax-header-name"
+      - "pax-options"
+      - "pax-record"
+      - "gnulib-free"
+  pax-keywords:
+    lib_name: "tar_pax_keywords"
+    cmake_package: "tar_pax_keywords"
+    cmake_target: "GnuTar::pax_keywords"
+    pc_name: "tar_pax_keywords"
+    pc_description: "Table of the pax keywords with the conversion of their values"
+    sources: [{ src: "src/xheader.c", patch: "patches/xheader_c.yaml" }]
+    defines: ["TAR_ATOM_PAX_KEYWORDS"]
+    atom_deps:
+      - "volume-state"
+      - "dumpdir"
+      - "integer-text"
+      - "string-assign"
+      - "timespec-text"
+      - "file-errors"
+      - "exit-status"
+      - "utf8-convert"
+      - "xattr-map"
+      - "pax-record"
+      - "gnulib-strip-slashes"
+      - "gnulib-integer-text"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-fnmatch", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  pax-options:
+    lib_name: "tar_pax_options"
+    cmake_package: "tar_pax_options"
+    cmake_target: "GnuTar::pax_options"
+    pc_name: "tar_pax_options"
+    pc_description: "Read the option --pax-option"
+    sources: [{ src: "src/xheader.c", patch: "patches/xheader_c.yaml" }]
+    defines: ["TAR_ATOM_PAX_OPTIONS"]
+    atom_deps:
+      - "string-assign"
+      - "timespec-text"
+      - "file-errors"
+      - "exit-status"
+      - "usage-hint"
+      - "pax-keywords"
+      - "pax-record"
+      - "gnulib-quotearg"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-fnmatch", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  pax-record:
+    lib_name: "tar_pax_record"
+    cmake_package: "tar_pax_record"
+    cmake_target: "GnuTar::pax_record"
+    pc_name: "tar_pax_record"
+    pc_description: "Build the text records of a pax header"
+    sources: [{ src: "src/xheader.c", patch: "patches/xheader_c.yaml" }]
+    defines: ["TAR_ATOM_PAX_RECORD"]
+    atom_deps:
+      - "file-errors"
+      - "exit-status"
+      - "utf8-convert"
+      - "gnulib-integer-text"
+      - "gnulib-obstack"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+  xattr-at:
+    lib_name: "tar_xattr_at"
+    cmake_package: "tar_xattr_at"
+    cmake_target: "GnuTar::xattr_at"
+    pc_name: "tar_xattr_at"
+    pc_description: "Extended attribute calls for a name below an open directory"
+    sources: ["lib/xattr-at.c"]
+    defines: ["HAVE_XATTRS=1"]
+    atom_deps: ["gnulib-openat-die", "gnulib-openat-proc-name", "gnulib-save-cwd", "gnulib-free"]
+  gnulib-areadlinkat-sized:
+    lib_name: "tar_gnulib_areadlinkat_sized"
+    cmake_package: "tar_gnulib_areadlinkat_sized"
+    cmake_target: "GnuTar::gnulib_areadlinkat_sized"
+    pc_name: "tar_gnulib_areadlinkat_sized"
+    pc_description: "Read a symbolic link below a directory into allocated memory, starting with an expected length"
+    sources: ["gnu/areadlinkat-with-size.c"]
+    atom_deps:
+      - "gnulib-free"
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-readlinkat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-realloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+  gnulib-argmatch:
+    lib_name: "tar_gnulib_argmatch"
+    cmake_package: "tar_gnulib_argmatch"
+    cmake_target: "GnuTar::gnulib_argmatch"
+    pc_name: "tar_gnulib_argmatch"
+    pc_description: "Match an argument with a list of keywords that may be abbreviated"
+    sources: ["gnu/argmatch.c"]
+    atom_deps:
+      - "gnulib-exit-failure"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  gnulib-argp-fmtstream:
+    lib_name: "tar_gnulib_argp_fmtstream"
+    cmake_package: "tar_gnulib_argp_fmtstream"
+    cmake_target: "GnuTar::gnulib_argp_fmtstream"
+    pc_name: "tar_gnulib_argp_fmtstream"
+    pc_description: "Output stream that wraps lines and indents them"
+    sources: ["gnu/argp-fmtstream.c"]
+    atom_deps:
+      - "gnulib-free"
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-memchr", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-realloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+  gnulib-argp-help:
+    lib_name: "tar_gnulib_argp_help"
+    cmake_package: "tar_gnulib_argp_help"
+    cmake_target: "GnuTar::gnulib_argp_help"
+    pc_name: "tar_gnulib_argp_help"
+    pc_description: "Format the help text of an argp option table"
+    sources:
+      - "gnu/argp-help.c"
+      - "gnu/argp-ba.c"
+      - "gnu/argp-eexst.c"
+      - { src: "gnu/argp-parse.c", patch: "patches/argp-parse_c.yaml" }
+    defines: ["TAR_ATOM_GNULIB_ARGP_HELP"]
+    atom_deps:
+      - "gnulib-argp-fmtstream"
+      - "gnulib-free"
+      - { atom: "gnulib-program-invocation", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-strerror", when: { os: ["macos", "freebsd"] } }
+  gnulib-argp-parse:
+    lib_name: "tar_gnulib_argp_parse"
+    cmake_package: "tar_gnulib_argp_parse"
+    cmake_target: "GnuTar::gnulib_argp_parse"
+    pc_name: "tar_gnulib_argp_parse"
+    pc_description: "Parse a command line by an argp option table"
+    sources: [{ src: "gnu/argp-parse.c", patch: "patches/argp-parse_c.yaml" }, "gnu/argp-pv.c", "gnu/argp-pvh.c"]
+    defines: ["TAR_ATOM_GNULIB_ARGP_PARSE"]
+    atom_deps:
+      - "gnulib-argp-help"
+      - "gnulib-last-component"
+      - "gnulib-getopt"
+      - "gnulib-free"
+      - { atom: "gnulib-program-invocation", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-sleep", when: { os: ["macos", "freebsd"] } }
+  gnulib-argp-version:
+    lib_name: "tar_gnulib_argp_version"
+    cmake_package: "tar_gnulib_argp_version"
+    cmake_target: "GnuTar::gnulib_argp_version"
+    pc_name: "tar_gnulib_argp_version"
+    pc_description: "Print the GNU version text for the argp option --version"
+    sources: ["gnu/argp-version-etc.c"]
+    atom_deps: ["gnulib-argp-parse", "gnulib-version-etc"]
+  gnulib-backup-name:
+    lib_name: "tar_gnulib_backup_name"
+    cmake_package: "tar_gnulib_backup_name"
+    cmake_target: "GnuTar::gnulib_backup_name"
+    pc_name: "tar_gnulib_backup_name"
+    pc_description: "Find a free name for the backup of a file"
+    sources: ["gnu/backupfile.c", { src: "gnu/backup-find.c", patch: "patches/backup-find_c.yaml" }]
+    defines: ["TAR_ATOM_GNULIB_BACKUP_NAME"]
+    atom_deps:
+      - "memory-exhausted"
+      - "gnulib-last-component"
+      - "gnulib-opendirat"
+      - "gnulib-renameatu"
+      - "gnulib-free"
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-realloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+  gnulib-backup-type:
+    lib_name: "tar_gnulib_backup_type"
+    cmake_package: "tar_gnulib_backup_type"
+    cmake_target: "GnuTar::gnulib_backup_type"
+    pc_name: "tar_gnulib_backup_type"
+    pc_description: "Read the kind of backup from its name or from VERSION_CONTROL"
+    sources: [{ src: "gnu/backup-find.c", patch: "patches/backup-find_c.yaml" }]
+    defines: ["TAR_ATOM_GNULIB_BACKUP_TYPE"]
+    atom_deps: ["gnulib-argmatch"]
+  gnulib-last-component:
+    lib_name: "tar_gnulib_last_component"
+    cmake_package: "tar_gnulib_last_component"
+    cmake_target: "GnuTar::gnulib_last_component"
+    pc_name: "tar_gnulib_last_component"
+    pc_description: "Find the last component of a file name"
+    sources: ["gnu/basename-lgpl.c"]
+  gnulib-base-name:
+    lib_name: "tar_gnulib_base_name"
+    cmake_package: "tar_gnulib_base_name"
+    cmake_target: "GnuTar::gnulib_base_name"
+    pc_name: "tar_gnulib_base_name"
+    pc_description: "Copy the last component of a file name"
+    sources: ["gnu/basename.c"]
+    atom_deps: ["gnulib-last-component", "gnulib-xmalloc"]
+  gnulib-mdir-name:
+    lib_name: "tar_gnulib_mdir_name"
+    cmake_package: "tar_gnulib_mdir_name"
+    cmake_target: "GnuTar::gnulib_mdir_name"
+    pc_name: "tar_gnulib_mdir_name"
+    pc_description: "Copy the directory part of a file name, or return NULL without memory"
+    sources: ["gnu/dirname-lgpl.c"]
+    atom_deps: ["gnulib-last-component", { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }]
+  gnulib-dir-name:
+    lib_name: "tar_gnulib_dir_name"
+    cmake_package: "tar_gnulib_dir_name"
+    cmake_target: "GnuTar::gnulib_dir_name"
+    pc_name: "tar_gnulib_dir_name"
+    pc_description: "Copy the directory part of a file name"
+    sources: ["gnu/dirname.c"]
+    atom_deps: ["memory-exhausted", "gnulib-mdir-name"]
+  gnulib-strip-slashes:
+    lib_name: "tar_gnulib_strip_slashes"
+    cmake_package: "tar_gnulib_strip_slashes"
+    cmake_target: "GnuTar::gnulib_strip_slashes"
+    pc_name: "tar_gnulib_strip_slashes"
+    pc_description: "Remove slashes from the end of a file name"
+    sources: ["gnu/stripslash.c"]
+    atom_deps: ["gnulib-last-component"]
+  gnulib-c-strcasecmp:
+    lib_name: "tar_gnulib_c_strcasecmp"
+    cmake_package: "tar_gnulib_c_strcasecmp"
+    cmake_target: "GnuTar::gnulib_c_strcasecmp"
+    pc_name: "tar_gnulib_c_strcasecmp"
+    pc_description: "Compare strings without regard to the case of ASCII letters"
+    sources: ["gnu/c-strcasecmp.c"]
+  gnulib-chdir-long:
+    lib_name: "tar_gnulib_chdir_long"
+    cmake_package: "tar_gnulib_chdir_long"
+    cmake_target: "GnuTar::gnulib_chdir_long"
+    pc_name: "tar_gnulib_chdir_long"
+    pc_description: "Change to a directory whose name is longer than PATH_MAX"
+    sources: ["gnu/chdir-long.c"]
+    atom_deps:
+      - { atom: "gnulib-memchr", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-memrchr", when: { os: "macos" } }
+      - { atom: "gnulib-openat", when: { os: ["macos", "freebsd"] } }
+  gnulib-close-stream:
+    lib_name: "tar_gnulib_close_stream"
+    cmake_package: "tar_gnulib_close_stream"
+    cmake_target: "GnuTar::gnulib_close_stream"
+    pc_name: "tar_gnulib_close_stream"
+    pc_description: "Close a stream and report errors of earlier writes"
+    sources: ["gnu/close-stream.c"]
+    atom_deps: [{ atom: "gnulib-fpending", when: { os: ["macos", "freebsd"] } }]
+  gnulib-close-stdout:
+    lib_name: "tar_gnulib_close_stdout"
+    cmake_package: "tar_gnulib_close_stdout"
+    cmake_target: "GnuTar::gnulib_close_stdout"
+    pc_name: "tar_gnulib_close_stdout"
+    pc_description: "Close standard output and standard error at exit, and fail if that fails"
+    sources: ["gnu/closeout.c"]
+    atom_deps:
+      - "gnulib-close-stream"
+      - "gnulib-exit-failure"
+      - "gnulib-quotearg"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  gnulib-dup-safer:
+    lib_name: "tar_gnulib_dup_safer"
+    cmake_package: "tar_gnulib_dup_safer"
+    cmake_target: "GnuTar::gnulib_dup_safer"
+    pc_name: "tar_gnulib_dup_safer"
+    pc_description: "Duplicate a file descriptor to a number above 2"
+    sources: ["gnu/dup-safer.c"]
+    atom_deps: ["gnulib-fcntl"]
+  gnulib-fd-safer:
+    lib_name: "tar_gnulib_fd_safer"
+    cmake_package: "tar_gnulib_fd_safer"
+    cmake_target: "GnuTar::gnulib_fd_safer"
+    pc_name: "tar_gnulib_fd_safer"
+    pc_description: "Move a file descriptor out of the range 0 to 2"
+    sources: ["gnu/fd-safer.c"]
+    atom_deps: ["gnulib-dup-safer"]
+  gnulib-exclude:
+    lib_name: "tar_gnulib_exclude"
+    cmake_package: "tar_gnulib_exclude"
+    cmake_target: "GnuTar::gnulib_exclude"
+    pc_name: "tar_gnulib_exclude"
+    pc_description: "List of exclusion patterns and the test of a file name against it"
+    sources: [{ src: "gnu/exclude.c", patch: "patches/exclude_c.yaml" }]
+    defines: ["TAR_ATOM_GNULIB_EXCLUDE"]
+    atom_deps:
+      - "gnulib-hash"
+      - "gnulib-basic-char"
+      - "gnulib-mbrtoc32"
+      - "gnulib-mbscasecmp"
+      - "gnulib-strnlen1"
+      - "gnulib-xmalloc"
+      - { atom: "gnulib-c32tolower", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - { atom: "gnulib-fnmatch", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+      - "gnulib-free"
+      - { atom: "gnulib-regex", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  gnulib-exclude-file:
+    lib_name: "tar_gnulib_exclude_file"
+    cmake_package: "tar_gnulib_exclude_file"
+    cmake_target: "GnuTar::gnulib_exclude_file"
+    pc_name: "tar_gnulib_exclude_file"
+    pc_description: "Read exclusion patterns from a file"
+    sources: [{ src: "gnu/exclude.c", patch: "patches/exclude_c.yaml" }]
+    defines: ["TAR_ATOM_GNULIB_EXCLUDE_FILE"]
+    atom_deps: ["gnulib-exclude", "gnulib-fopen", "gnulib-xmalloc"]
+  gnulib-exit-failure:
+    lib_name: "tar_gnulib_exit_failure"
+    cmake_package: "tar_gnulib_exit_failure"
+    cmake_target: "GnuTar::gnulib_exit_failure"
+    pc_name: "tar_gnulib_exit_failure"
+    pc_description: "Exit status that library functions use when they give up"
+    sources: ["gnu/exitfail.c"]
+  gnulib-fcntl:
+    lib_name: "tar_gnulib_fcntl"
+    cmake_package: "tar_gnulib_fcntl"
+    cmake_target: "GnuTar::gnulib_fcntl"
+    pc_name: "tar_gnulib_fcntl"
+    pc_description: "fcntl with F_DUPFD_CLOEXEC on systems without it"
+    sources: ["gnu/fcntl.c"]
+  gnulib-fdutimensat:
+    lib_name: "tar_gnulib_fdutimensat"
+    cmake_package: "tar_gnulib_fdutimensat"
+    cmake_target: "GnuTar::gnulib_fdutimensat"
+    pc_name: "tar_gnulib_fdutimensat"
+    pc_description: "Set file times by descriptor or by name"
+    sources: ["gnu/fdutimensat.c"]
+    atom_deps:
+      - { atom: "gnulib-futimens", when: { libc: "musl" } }
+      - { atom: "gnulib-utimensat", when: { os: ["macos", "freebsd"] } }
+  gnulib-fopen:
+    lib_name: "tar_gnulib_fopen"
+    cmake_package: "tar_gnulib_fopen"
+    cmake_target: "GnuTar::gnulib_fopen"
+    pc_name: "tar_gnulib_fopen"
+    pc_description: "fopen with the POSIX behaviour for slashes at the end and the flags e and x"
+    sources: ["gnu/fopen.c"]
+    atom_deps: [{ atom: "gnulib-open", when: { os: "freebsd" } }]
+  gnulib-fprintftime:
+    lib_name: "tar_gnulib_fprintftime"
+    cmake_package: "tar_gnulib_fprintftime"
+    cmake_target: "GnuTar::gnulib_fprintftime"
+    pc_name: "tar_gnulib_fprintftime"
+    pc_description: "Write a formatted time to a stream"
+    sources: ["gnu/fprintftime.c"]
+    atom_deps: ["gnulib-time-zone"]
+  gnulib-fseeko:
+    lib_name: "tar_gnulib_fseeko"
+    cmake_package: "tar_gnulib_fseeko"
+    cmake_target: "GnuTar::gnulib_fseeko"
+    pc_name: "tar_gnulib_fseeko"
+    pc_description: "fseeko that works on streams without data in the buffer"
+    sources: ["gnu/fseeko.c"]
+  gnulib-safe-read:
+    lib_name: "tar_gnulib_safe_read"
+    cmake_package: "tar_gnulib_safe_read"
+    cmake_target: "GnuTar::gnulib_safe_read"
+    pc_name: "tar_gnulib_safe_read"
+    pc_description: "read that goes on after an interrupt"
+    sources: ["gnu/safe-read.c"]
+  gnulib-safe-write:
+    lib_name: "tar_gnulib_safe_write"
+    cmake_package: "tar_gnulib_safe_write"
+    cmake_target: "GnuTar::gnulib_safe_write"
+    pc_name: "tar_gnulib_safe_write"
+    pc_description: "write that goes on after an interrupt"
+    sources: ["gnu/safe-write.c"]
+  gnulib-full-read:
+    lib_name: "tar_gnulib_full_read"
+    cmake_package: "tar_gnulib_full_read"
+    cmake_target: "GnuTar::gnulib_full_read"
+    pc_name: "tar_gnulib_full_read"
+    pc_description: "Read until the buffer is full or the file ends"
+    sources: ["gnu/full-read.c"]
+    atom_deps: ["gnulib-safe-read"]
+  gnulib-full-write:
+    lib_name: "tar_gnulib_full_write"
+    cmake_package: "tar_gnulib_full_write"
+    cmake_target: "GnuTar::gnulib_full_write"
+    pc_name: "tar_gnulib_full_write"
+    pc_description: "Write a whole buffer"
+    sources: ["gnu/full-write.c"]
+    atom_deps: ["gnulib-safe-write"]
+  gnulib-getopt:
+    lib_name: "tar_gnulib_getopt"
+    cmake_package: "tar_gnulib_getopt"
+    cmake_target: "GnuTar::gnulib_getopt"
+    pc_name: "tar_gnulib_getopt"
+    pc_description: "Command-line option scanner with long options"
+    sources: ["gnu/getopt.c", "gnu/getopt1.c"]
+    atom_deps: ["gnulib-free", { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }]
+  gnulib-current-time:
+    lib_name: "tar_gnulib_current_time"
+    cmake_package: "tar_gnulib_current_time"
+    cmake_target: "GnuTar::gnulib_current_time"
+    pc_name: "tar_gnulib_current_time"
+    pc_description: "Current time with nanoseconds"
+    sources: ["gnu/gettime.c"]
+  gnulib-hard-locale:
+    lib_name: "tar_gnulib_hard_locale"
+    cmake_package: "tar_gnulib_hard_locale"
+    cmake_target: "GnuTar::gnulib_hard_locale"
+    pc_name: "tar_gnulib_hard_locale"
+    pc_description: "Tell whether a locale category is other than C and POSIX"
+    sources: ["gnu/hard-locale.c"]
+    atom_deps: ["gnulib-setlocale-null"]
+  gnulib-hash:
+    lib_name: "tar_gnulib_hash"
+    cmake_package: "tar_gnulib_hash"
+    cmake_target: "GnuTar::gnulib_hash"
+    pc_name: "tar_gnulib_hash"
+    pc_description: "Hash table with chained entries that grows and shrinks"
+    sources: ["gnu/hash.c"]
+    atom_deps:
+      - "gnulib-free"
+      - { atom: "gnulib-calloc", when: { any: [{ os: ["macos", "freebsd"] }, { arch: "armv7" }] } }
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+  gnulib-human-readable:
+    lib_name: "tar_gnulib_human_readable"
+    cmake_package: "tar_gnulib_human_readable"
+    cmake_target: "GnuTar::gnulib_human_readable"
+    pc_name: "tar_gnulib_human_readable"
+    pc_description: "Print a size with a unit such as KiB or MB"
+    sources: [{ src: "gnu/human.c", patch: "patches/human_c.yaml" }]
+    defines: ["TAR_ATOM_GNULIB_HUMAN_READABLE"]
+    atom_deps: [{ atom: "gnulib-localeconv", when: { os: ["macos", "freebsd"] } }]
+  gnulib-human-options:
+    lib_name: "tar_gnulib_human_options"
+    cmake_package: "tar_gnulib_human_options"
+    cmake_target: "GnuTar::gnulib_human_options"
+    pc_name: "tar_gnulib_human_options"
+    pc_description: "Read a block size such as human-readable, si or 1M"
+    sources: [{ src: "gnu/human.c", patch: "patches/human_c.yaml" }]
+    defines: ["TAR_ATOM_GNULIB_HUMAN_OPTIONS"]
+    atom_deps: ["gnulib-argmatch", "gnulib-xstrtoumax"]
+  gnulib-integer-text:
+    lib_name: "tar_gnulib_integer_text"
+    cmake_package: "tar_gnulib_integer_text"
+    cmake_target: "GnuTar::gnulib_integer_text"
+    pc_name: "tar_gnulib_integer_text"
+    pc_description: "Decimal text of intmax_t, uintmax_t and off_t"
+    sources: ["gnu/imaxtostr.c", "gnu/umaxtostr.c", "gnu/offtostr.c"]
+  gnulib-locale-charset:
+    lib_name: "tar_gnulib_locale_charset"
+    cmake_package: "tar_gnulib_locale_charset"
+    cmake_target: "GnuTar::gnulib_locale_charset"
+    pc_name: "tar_gnulib_locale_charset"
+    pc_description: "Name of the character encoding of the locale"
+    sources: ["gnu/localcharset.c"]
+    atom_deps: [{ atom: "gnulib-nl-langinfo", when: { any: [{ libc: "musl" }, { os: "macos" }] } }]
+  gnulib-basic-char:
+    lib_name: "tar_gnulib_basic_char"
+    cmake_package: "tar_gnulib_basic_char"
+    cmake_target: "GnuTar::gnulib_basic_char"
+    pc_name: "tar_gnulib_basic_char"
+    pc_description: "Table of the characters that are one byte in every encoding"
+    sources: ["gnu/mbchar.c"]
+  gnulib-mbrtoc32:
+    lib_name: "tar_gnulib_mbrtoc32"
+    cmake_package: "tar_gnulib_mbrtoc32"
+    cmake_target: "GnuTar::gnulib_mbrtoc32"
+    pc_name: "tar_gnulib_mbrtoc32"
+    pc_description: "Convert a multibyte character to a 32-bit character"
+    sources: ["gnu/mbrtoc32.c"]
+    atom_deps:
+      - { atom: "gnulib-hard-locale", when: { os: "linux" } }
+      - { atom: "gnulib-mbrtowc", when: { os: ["macos", "freebsd"] } }
+  gnulib-mbrtowc:
+    lib_name: "tar_gnulib_mbrtowc"
+    cmake_package: "tar_gnulib_mbrtowc"
+    cmake_target: "GnuTar::gnulib_mbrtowc"
+    pc_name: "tar_gnulib_mbrtowc"
+    pc_description: "mbrtowc with the POSIX behaviour in the C locale"
+    sources: ["gnu/mbrtowc.c"]
+    atom_deps: ["gnulib-hard-locale"]
+  gnulib-mbscasecmp:
+    lib_name: "tar_gnulib_mbscasecmp"
+    cmake_package: "tar_gnulib_mbscasecmp"
+    cmake_target: "GnuTar::gnulib_mbscasecmp"
+    pc_name: "tar_gnulib_mbscasecmp"
+    pc_description: "Compare multibyte strings without regard to case"
+    sources: ["gnu/mbscasecmp.c"]
+    atom_deps:
+      - "gnulib-basic-char"
+      - "gnulib-mbrtoc32"
+      - "gnulib-strnlen1"
+      - { atom: "gnulib-c32tolower", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  gnulib-mode-change:
+    lib_name: "tar_gnulib_mode_change"
+    cmake_package: "tar_gnulib_mode_change"
+    cmake_target: "GnuTar::gnulib_mode_change"
+    pc_name: "tar_gnulib_mode_change"
+    pc_description: "Compile and apply symbolic file modes such as u+rwX"
+    sources: ["gnu/modechange.c"]
+    atom_deps: ["gnulib-xmalloc", "gnulib-free", { atom: "gnulib-stat", when: { os: ["macos", "freebsd"] } }]
+  gnulib-nstrftime:
+    lib_name: "tar_gnulib_nstrftime"
+    cmake_package: "tar_gnulib_nstrftime"
+    cmake_target: "GnuTar::gnulib_nstrftime"
+    pc_name: "tar_gnulib_nstrftime"
+    pc_description: "strftime with nanoseconds, time zones and GNU flags"
+    sources: ["gnu/nstrftime.c"]
+    atom_deps: ["gnulib-time-zone"]
+  gnulib-obstack:
+    lib_name: "tar_gnulib_obstack"
+    cmake_package: "tar_gnulib_obstack"
+    cmake_target: "GnuTar::gnulib_obstack"
+    pc_name: "tar_gnulib_obstack"
+    pc_description: "Stack of objects that grow in place"
+    sources: ["gnu/obstack.c"]
+    atom_deps: ["gnulib-exit-failure"]
+  gnulib-open-safer:
+    lib_name: "tar_gnulib_open_safer"
+    cmake_package: "tar_gnulib_open_safer"
+    cmake_target: "GnuTar::gnulib_open_safer"
+    pc_name: "tar_gnulib_open_safer"
+    pc_description: "open that returns a descriptor above 2"
+    sources: ["gnu/open-safer.c"]
+    atom_deps: ["gnulib-fd-safer", { atom: "gnulib-open", when: { os: "freebsd" } }]
+  gnulib-openat-safer:
+    lib_name: "tar_gnulib_openat_safer"
+    cmake_package: "tar_gnulib_openat_safer"
+    cmake_target: "GnuTar::gnulib_openat_safer"
+    pc_name: "tar_gnulib_openat_safer"
+    pc_description: "openat that returns a descriptor above 2"
+    sources: ["gnu/openat-safer.c"]
+    atom_deps: ["gnulib-fd-safer", { atom: "gnulib-openat", when: { os: ["macos", "freebsd"] } }]
+  gnulib-opendir-safer:
+    lib_name: "tar_gnulib_opendir_safer"
+    cmake_package: "tar_gnulib_opendir_safer"
+    cmake_target: "GnuTar::gnulib_opendir_safer"
+    pc_name: "tar_gnulib_opendir_safer"
+    pc_description: "opendir whose descriptor is above 2"
+    sources: ["gnu/opendir-safer.c"]
+    atom_deps: ["gnulib-fcntl", { atom: "gnulib-fdopendir", when: { os: ["macos", "freebsd"] } }]
+  gnulib-opendirat:
+    lib_name: "tar_gnulib_opendirat"
+    cmake_package: "tar_gnulib_opendirat"
+    cmake_target: "GnuTar::gnulib_opendirat"
+    pc_name: "tar_gnulib_opendirat"
+    pc_description: "Open a directory stream below a directory"
+    sources: ["gnu/opendirat.c"]
+    atom_deps: ["gnulib-openat-safer", { atom: "gnulib-fdopendir", when: { os: ["macos", "freebsd"] } }]
+  gnulib-openat-die:
+    lib_name: "tar_gnulib_openat_die"
+    cmake_package: "tar_gnulib_openat_die"
+    cmake_target: "GnuTar::gnulib_openat_die"
+    pc_name: "tar_gnulib_openat_die"
+    pc_description: "Give up when the working directory cannot be saved or restored"
+    sources: ["gnu/openat-die.c"]
+    atom_deps:
+      - "gnulib-exit-failure"
+      - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  gnulib-openat-proc-name:
+    lib_name: "tar_gnulib_openat_proc_name"
+    cmake_package: "tar_gnulib_openat_proc_name"
+    cmake_target: "GnuTar::gnulib_openat_proc_name"
+    pc_name: "tar_gnulib_openat_proc_name"
+    pc_description: "Name of a file below an open directory in /proc/self/fd"
+    sources: ["gnu/openat-proc.c"]
+    atom_deps:
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-open", when: { os: "freebsd" } }
+  gnulib-parse-datetime:
+    lib_name: "tar_gnulib_parse_datetime"
+    cmake_package: "tar_gnulib_parse_datetime"
+    cmake_target: "GnuTar::gnulib_parse_datetime"
+    pc_name: "tar_gnulib_parse_datetime"
+    pc_description: "Read a date and time as people write them"
+    sources: ["gnu/parse-datetime.c"]
+    atom_deps:
+      - "gnulib-current-time"
+      - "gnulib-nstrftime"
+      - "gnulib-time-zone"
+      - "gnulib-free"
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+  gnulib-program-name:
+    lib_name: "tar_gnulib_program_name"
+    cmake_package: "tar_gnulib_program_name"
+    cmake_target: "GnuTar::gnulib_program_name"
+    pc_name: "tar_gnulib_program_name"
+    pc_description: "Name the program was called with"
+    sources: ["gnu/progname.c"]
+  gnulib-quotearg:
+    lib_name: "tar_gnulib_quotearg"
+    cmake_package: "tar_gnulib_quotearg"
+    cmake_target: "GnuTar::gnulib_quotearg"
+    pc_name: "tar_gnulib_quotearg"
+    pc_description: "Quote a string for messages, the shell or C"
+    sources: ["gnu/quotearg.c"]
+    atom_deps: ["gnulib-c-strcasecmp", "gnulib-locale-charset", "gnulib-mbrtowc", "gnulib-xmalloc", "gnulib-free"]
+  gnulib-renameatu:
+    lib_name: "tar_gnulib_renameatu"
+    cmake_package: "tar_gnulib_renameatu"
+    cmake_target: "GnuTar::gnulib_renameatu"
+    pc_name: "tar_gnulib_renameatu"
+    pc_description: "renameat2 with a fallback for flags the system does not know"
+    sources: ["gnu/renameatu.c"]
+    atom_deps:
+      - { atom: "gnulib-strip-slashes", when: { os: ["macos", "freebsd"] } }
+      - "gnulib-free"
+      - { atom: "gnulib-fstatat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-readlinkat", when: { os: ["macos", "freebsd"] } }
+  gnulib-save-cwd:
+    lib_name: "tar_gnulib_save_cwd"
+    cmake_package: "tar_gnulib_save_cwd"
+    cmake_target: "GnuTar::gnulib_save_cwd"
+    pc_name: "tar_gnulib_save_cwd"
+    pc_description: "Remember the working directory and return to it"
+    sources: ["gnu/save-cwd.c"]
+    atom_deps:
+      - "gnulib-chdir-long"
+      - "gnulib-open-safer"
+      - "gnulib-free"
+      - { atom: "gnulib-getcwd", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  gnulib-savedir:
+    lib_name: "tar_gnulib_savedir"
+    cmake_package: "tar_gnulib_savedir"
+    cmake_target: "GnuTar::gnulib_savedir"
+    pc_name: "tar_gnulib_savedir"
+    pc_description: "Read the names of a directory into one buffer"
+    sources: ["gnu/savedir.c"]
+    atom_deps: ["gnulib-opendir-safer", "gnulib-xmalloc", "gnulib-free"]
+  gnulib-setlocale-null:
+    lib_name: "tar_gnulib_setlocale_null"
+    cmake_package: "tar_gnulib_setlocale_null"
+    cmake_target: "GnuTar::gnulib_setlocale_null"
+    pc_name: "tar_gnulib_setlocale_null"
+    pc_description: "Name of the current locale, safe with threads"
+    sources: ["gnu/setlocale_null.c", "gnu/setlocale-lock.c"]
+  gnulib-stdopen:
+    lib_name: "tar_gnulib_stdopen"
+    cmake_package: "tar_gnulib_stdopen"
+    cmake_target: "GnuTar::gnulib_stdopen"
+    pc_name: "tar_gnulib_stdopen"
+    pc_description: "Open the missing ones of the descriptors 0, 1 and 2"
+    sources: ["gnu/stdopen.c"]
+    atom_deps: ["gnulib-fcntl", { atom: "gnulib-open", when: { os: "freebsd" } }]
+  gnulib-strnlen1:
+    lib_name: "tar_gnulib_strnlen1"
+    cmake_package: "tar_gnulib_strnlen1"
+    cmake_target: "GnuTar::gnulib_strnlen1"
+    pc_name: "tar_gnulib_strnlen1"
+    pc_description: "strnlen that counts the final zero byte"
+    sources: ["gnu/strnlen1.c"]
+    atom_deps: [{ atom: "gnulib-memchr", when: { os: ["macos", "freebsd"] } }]
+  gnulib-strtol:
+    lib_name: "tar_gnulib_strtol"
+    cmake_package: "tar_gnulib_strtol"
+    cmake_target: "GnuTar::gnulib_strtol"
+    pc_name: "tar_gnulib_strtol"
+    pc_description: "strtol and strtoul with binary digits after 0b"
+    sources: ["gnu/strtol.c", "gnu/strtoul.c"]
+  gnulib-xstrtoumax:
+    lib_name: "tar_gnulib_xstrtoumax"
+    cmake_package: "tar_gnulib_xstrtoumax"
+    cmake_target: "GnuTar::gnulib_xstrtoumax"
+    pc_name: "tar_gnulib_xstrtoumax"
+    pc_description: "Read a number with a unit such as k or M, and report overflow"
+    sources: ["gnu/xstrtoumax.c"]
+  gnulib-time-zone:
+    lib_name: "tar_gnulib_time_zone"
+    cmake_package: "tar_gnulib_time_zone"
+    cmake_target: "GnuTar::gnulib_time_zone"
+    pc_name: "tar_gnulib_time_zone"
+    pc_description: "Time conversion in a given time zone"
+    sources: ["gnu/time_rz.c"]
+    atom_deps:
+      - "gnulib-free"
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-mktime", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-setenv", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-unsetenv", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-timegm", when: { os: ["macos", "freebsd"] } }
+  gnulib-version-etc:
+    lib_name: "tar_gnulib_version_etc"
+    cmake_package: "tar_gnulib_version_etc"
+    cmake_target: "GnuTar::gnulib_version_etc"
+    pc_name: "tar_gnulib_version_etc"
+    pc_description: "Print name, version, copyright and authors"
+    sources: ["gnu/version-etc.c", "gnu/version-etc-fsf.c"]
+  gnulib-xgetcwd:
+    lib_name: "tar_gnulib_xgetcwd"
+    cmake_package: "tar_gnulib_xgetcwd"
+    cmake_target: "GnuTar::gnulib_xgetcwd"
+    pc_name: "tar_gnulib_xgetcwd"
+    pc_description: "Working directory in allocated memory"
+    sources: ["gnu/xgetcwd.c"]
+    atom_deps:
+      - "memory-exhausted"
+      - { atom: "gnulib-getcwd", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+  gnulib-xmalloc:
+    lib_name: "tar_gnulib_xmalloc"
+    cmake_package: "tar_gnulib_xmalloc"
+    cmake_target: "GnuTar::gnulib_xmalloc"
+    pc_name: "tar_gnulib_xmalloc"
+    pc_description: "Allocation that ends the program when memory runs out"
+    sources: ["gnu/xmalloc.c"]
+    atom_deps:
+      - "memory-exhausted"
+      - { atom: "gnulib-calloc", when: { any: [{ os: ["macos", "freebsd"] }, { arch: "armv7" }] } }
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-realloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-reallocarray", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+  gnulib-xvasprintf:
+    lib_name: "tar_gnulib_xvasprintf"
+    cmake_package: "tar_gnulib_xvasprintf"
+    cmake_target: "GnuTar::gnulib_xvasprintf"
+    pc_name: "tar_gnulib_xvasprintf"
+    pc_description: "Formatted text in allocated memory"
+    sources: ["gnu/xvasprintf.c"]
+    atom_deps: ["memory-exhausted", "gnulib-xmalloc"]
+  gnulib-c32tolower:
+    lib_name: "tar_gnulib_c32tolower"
+    cmake_package: "tar_gnulib_c32tolower"
+    cmake_target: "GnuTar::gnulib_c32tolower"
+    pc_name: "tar_gnulib_c32tolower"
+    pc_description: "Lower case of a 32-bit character"
+    sources: ["gnu/c32tolower.c"]
+    atom_deps: [{ atom: "gnulib-uc-tolower", when: { os: "linux" } }]
+  gnulib-uc-tolower:
+    lib_name: "tar_gnulib_uc_tolower"
+    cmake_package: "tar_gnulib_uc_tolower"
+    cmake_target: "GnuTar::gnulib_uc_tolower"
+    pc_name: "tar_gnulib_uc_tolower"
+    pc_description: "Lower case of a Unicode character"
+    sources: ["gnu/unicase/tolower.c"]
+  gnulib-error:
+    lib_name: "tar_gnulib_error"
+    cmake_package: "tar_gnulib_error"
+    cmake_target: "GnuTar::gnulib_error"
+    pc_name: "tar_gnulib_error"
+    pc_description: "Print a message with program name and errno, then exit if asked to"
+    sources: ["gnu/error.c"]
+    atom_deps: [{ atom: "gnulib-getprogname", when: { os: "linux" } }]
+  gnulib-fnmatch:
+    lib_name: "tar_gnulib_fnmatch"
+    cmake_package: "tar_gnulib_fnmatch"
+    cmake_target: "GnuTar::gnulib_fnmatch"
+    pc_name: "tar_gnulib_fnmatch"
+    pc_description: "Match a name with a shell pattern"
+    sources: ["gnu/fnmatch.c"]
+    atom_deps:
+      - "gnulib-free"
+      - { atom: "gnulib-wmempcpy", when: { os: ["linux", "macos"] } }
+      - { atom: "gnulib-btowc", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-mbsrtowcs", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-memchr", when: { os: ["macos", "freebsd"] } }
+  gnulib-free:
+    lib_name: "tar_gnulib_free"
+    cmake_package: "tar_gnulib_free"
+    cmake_target: "GnuTar::gnulib_free"
+    pc_name: "tar_gnulib_free"
+    pc_description: "free that keeps errno"
+    sources: ["gnu/free.c"]
+  gnulib-futimens:
+    lib_name: "tar_gnulib_futimens"
+    cmake_package: "tar_gnulib_futimens"
+    cmake_target: "GnuTar::gnulib_futimens"
+    pc_name: "tar_gnulib_futimens"
+    pc_description: "futimens with the flags UTIME_NOW and UTIME_OMIT on every kernel"
+    sources: ["gnu/futimens.c"]
+    atom_deps: ["gnulib-utimens"]
+  gnulib-utimens:
+    lib_name: "tar_gnulib_utimens"
+    cmake_package: "tar_gnulib_utimens"
+    cmake_target: "GnuTar::gnulib_utimens"
+    pc_name: "tar_gnulib_utimens"
+    pc_description: "Set file times with nanoseconds by whatever the system offers"
+    sources: ["gnu/utimens.c"]
+    atom_deps:
+      - "gnulib-current-time"
+      - { atom: "gnulib-lstat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-stat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-utime", when: { os: ["macos", "freebsd"] } }
+  gnulib-getcwd:
+    lib_name: "tar_gnulib_getcwd"
+    cmake_package: "tar_gnulib_getcwd"
+    cmake_target: "GnuTar::gnulib_getcwd"
+    pc_name: "tar_gnulib_getcwd"
+    pc_description: "getcwd for names longer than PATH_MAX"
+    sources: ["gnu/getcwd.c"]
+    atom_deps:
+      - "gnulib-free"
+      - { atom: "gnulib-fdopendir", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-fstatat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-lstat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-openat", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-realloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+  gnulib-getprogname:
+    lib_name: "tar_gnulib_getprogname"
+    cmake_package: "tar_gnulib_getprogname"
+    cmake_target: "GnuTar::gnulib_getprogname"
+    pc_name: "tar_gnulib_getprogname"
+    pc_description: "getprogname on systems without it"
+    sources: ["gnu/getprogname.c"]
+  gnulib-dynarray-resize:
+    lib_name: "tar_gnulib_dynarray_resize"
+    cmake_package: "tar_gnulib_dynarray_resize"
+    cmake_target: "GnuTar::gnulib_dynarray_resize"
+    pc_name: "tar_gnulib_dynarray_resize"
+    pc_description: "Grow a dynamic array"
+    sources: ["gnu/malloc/dynarray_resize.c"]
+    atom_deps:
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-realloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+  gnulib-nl-langinfo:
+    lib_name: "tar_gnulib_nl_langinfo"
+    cmake_package: "tar_gnulib_nl_langinfo"
+    cmake_target: "GnuTar::gnulib_nl_langinfo"
+    pc_name: "tar_gnulib_nl_langinfo"
+    pc_description: "nl_langinfo with the items of current POSIX"
+    sources: ["gnu/nl_langinfo.c"]
+  gnulib-regex:
+    lib_name: "tar_gnulib_regex"
+    cmake_package: "tar_gnulib_regex"
+    cmake_target: "GnuTar::gnulib_regex"
+    pc_name: "tar_gnulib_regex"
+    pc_description: "POSIX and GNU regular expressions"
+    sources: ["gnu/regex.c"]
+    atom_deps:
+      - "gnulib-mbrtowc"
+      - "gnulib-free"
+      - "gnulib-dynarray-resize"
+      - { atom: "gnulib-nl-langinfo", when: { os: ["linux", "macos"] } }
+      - { atom: "gnulib-btowc", when: { os: ["macos", "freebsd"] } }
+      - { atom: "gnulib-calloc", when: { any: [{ os: ["macos", "freebsd"] }, { arch: "armv7" }] } }
+      - { atom: "gnulib-malloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+      - { atom: "gnulib-realloc", when: { any: [{ os: "macos" }, { arch: "armv7" }] } }
+  gnulib-rpmatch:
+    lib_name: "tar_gnulib_rpmatch"
+    cmake_package: "tar_gnulib_rpmatch"
+    cmake_target: "GnuTar::gnulib_rpmatch"
+    pc_name: "tar_gnulib_rpmatch"
+    pc_description: "Tell whether an answer means yes or no"
+    sources: ["gnu/rpmatch.c"]
+    atom_deps:
+      - { atom: "gnulib-free", feature: "nls" }
+      - { atom: "gnulib-nl-langinfo", feature: "nls" }
+      - { atom: "gnulib-regex", feature: "nls" }
+    feature_defines:
+      "nls": ["ENABLE_NLS=1"]
+  gnulib-wmempcpy:
+    lib_name: "tar_gnulib_wmempcpy"
+    cmake_package: "tar_gnulib_wmempcpy"
+    cmake_target: "GnuTar::gnulib_wmempcpy"
+    pc_name: "tar_gnulib_wmempcpy"
+    pc_description: "Copy wide characters and return the end"
+    sources: ["gnu/wmempcpy.c"]
+  gnulib-program-invocation:
+    lib_name: "tar_gnulib_program_invocation"
+    cmake_package: "tar_gnulib_program_invocation"
+    cmake_target: "GnuTar::gnulib_program_invocation"
+    pc_name: "tar_gnulib_program_invocation"
+    pc_description: "Names of the running program for argp"
+    sources: ["gnu/argp-pin.c"]
+  gnulib-careadlinkat:
+    lib_name: "tar_gnulib_careadlinkat"
+    cmake_package: "tar_gnulib_careadlinkat"
+    cmake_target: "GnuTar::gnulib_careadlinkat"
+    pc_name: "tar_gnulib_careadlinkat"
+    pc_description: "Read a symbolic link into a given or allocated buffer"
+    sources: ["gnu/careadlinkat.c", "gnu/allocator.c"]
+    atom_deps: ["gnulib-free"]
+  gnulib-areadlink:
+    lib_name: "tar_gnulib_areadlink"
+    cmake_package: "tar_gnulib_areadlink"
+    cmake_target: "GnuTar::gnulib_areadlink"
+    pc_name: "tar_gnulib_areadlink"
+    pc_description: "Read a symbolic link into allocated memory"
+    sources: ["gnu/areadlink.c"]
+    atom_deps: ["gnulib-careadlinkat", "gnulib-readlink"]
+  gnulib-areadlinkat:
+    lib_name: "tar_gnulib_areadlinkat"
+    cmake_package: "tar_gnulib_areadlinkat"
+    cmake_target: "GnuTar::gnulib_areadlinkat"
+    pc_name: "tar_gnulib_areadlinkat"
+    pc_description: "Read a symbolic link below a directory into allocated memory"
+    sources: ["gnu/areadlinkat.c"]
+    atom_deps: ["gnulib-careadlinkat", "gnulib-readlinkat"]
+  gnulib-at-func2:
+    lib_name: "tar_gnulib_at_func2"
+    cmake_package: "tar_gnulib_at_func2"
+    cmake_target: "GnuTar::gnulib_at_func2"
+    pc_name: "tar_gnulib_at_func2"
+    pc_description: "Call a function with two names below open directories"
+    sources: ["gnu/at-func2.c"]
+    atom_deps:
+      - "gnulib-openat-die"
+      - "gnulib-openat-proc-name"
+      - "gnulib-save-cwd"
+      - "gnulib-free"
+      - "gnulib-getcwd"
+      - "gnulib-file-name-concat"
+      - "gnulib-stat"
+  gnulib-btowc:
+    lib_name: "tar_gnulib_btowc"
+    cmake_package: "tar_gnulib_btowc"
+    cmake_target: "GnuTar::gnulib_btowc"
+    pc_name: "tar_gnulib_btowc"
+    pc_description: "btowc on systems where it fails for null bytes"
+    sources: ["gnu/btowc.c"]
+    atom_deps: ["gnulib-mbrtowc"]
+  gnulib-calloc:
+    lib_name: "tar_gnulib_calloc"
+    cmake_package: "tar_gnulib_calloc"
+    cmake_target: "GnuTar::gnulib_calloc"
+    pc_name: "tar_gnulib_calloc"
+    pc_description: "calloc that sets errno and checks for overflow"
+    sources: ["gnu/calloc.c"]
+  gnulib-chown:
+    lib_name: "tar_gnulib_chown"
+    cmake_package: "tar_gnulib_chown"
+    cmake_target: "GnuTar::gnulib_chown"
+    pc_name: "tar_gnulib_chown"
+    pc_description: "chown that follows symbolic links"
+    sources: ["gnu/chown.c"]
+    atom_deps: ["gnulib-stat"]
+  gnulib-cloexec:
+    lib_name: "tar_gnulib_cloexec"
+    cmake_package: "tar_gnulib_cloexec"
+    cmake_target: "GnuTar::gnulib_cloexec"
+    pc_name: "tar_gnulib_cloexec"
+    pc_description: "Set the close-on-exec flag of a descriptor"
+    sources: ["gnu/cloexec.c"]
+    atom_deps: ["gnulib-fcntl"]
+  gnulib-dup2:
+    lib_name: "tar_gnulib_dup2"
+    cmake_package: "tar_gnulib_dup2"
+    cmake_target: "GnuTar::gnulib_dup2"
+    pc_name: "tar_gnulib_dup2"
+    pc_description: "dup2 with the POSIX return value"
+    sources: ["gnu/dup2.c"]
+    atom_deps: ["gnulib-fcntl"]
+  gnulib-faccessat:
+    lib_name: "tar_gnulib_faccessat"
+    cmake_package: "tar_gnulib_faccessat"
+    cmake_target: "GnuTar::gnulib_faccessat"
+    pc_name: "tar_gnulib_faccessat"
+    pc_description: "faccessat with slashes at the end"
+    sources: ["gnu/faccessat.c"]
+    atom_deps: ["gnulib-fstatat"]
+  gnulib-fchmodat:
+    lib_name: "tar_gnulib_fchmodat"
+    cmake_package: "tar_gnulib_fchmodat"
+    cmake_target: "GnuTar::gnulib_fchmodat"
+    pc_name: "tar_gnulib_fchmodat"
+    pc_description: "fchmodat with AT_SYMLINK_NOFOLLOW"
+    sources: ["gnu/fchmodat.c"]
+    atom_deps: [{ atom: "gnulib-openat", when: { os: "freebsd" } }, "gnulib-readlinkat"]
+  gnulib-fchownat:
+    lib_name: "tar_gnulib_fchownat"
+    cmake_package: "tar_gnulib_fchownat"
+    cmake_target: "GnuTar::gnulib_fchownat"
+    pc_name: "tar_gnulib_fchownat"
+    pc_description: "fchownat that treats symbolic links as POSIX says"
+    sources: ["gnu/fchownat.c"]
+    atom_deps:
+      - "gnulib-openat-die"
+      - "gnulib-openat-proc-name"
+      - "gnulib-save-cwd"
+      - "gnulib-free"
+      - "gnulib-chown"
+      - "gnulib-lchown"
+  gnulib-fdopendir:
+    lib_name: "tar_gnulib_fdopendir"
+    cmake_package: "tar_gnulib_fdopendir"
+    cmake_target: "GnuTar::gnulib_fdopendir"
+    pc_name: "tar_gnulib_fdopendir"
+    pc_description: "Directory stream of a descriptor"
+    sources: ["gnu/fdopendir.c"]
+  gnulib-file-name-concat:
+    lib_name: "tar_gnulib_file_name_concat"
+    cmake_package: "tar_gnulib_file_name_concat"
+    cmake_target: "GnuTar::gnulib_file_name_concat"
+    pc_name: "tar_gnulib_file_name_concat"
+    pc_description: "Join a directory and a file name"
+    sources: ["gnu/filenamecat-lgpl.c"]
+    atom_deps: ["gnulib-last-component", { atom: "gnulib-malloc", when: { os: "macos" } }]
+  gnulib-fpending:
+    lib_name: "tar_gnulib_fpending"
+    cmake_package: "tar_gnulib_fpending"
+    cmake_target: "GnuTar::gnulib_fpending"
+    pc_name: "tar_gnulib_fpending"
+    pc_description: "Bytes that wait in the output buffer of a stream"
+    sources: ["gnu/fpending.c"]
+  gnulib-fstatat:
+    lib_name: "tar_gnulib_fstatat"
+    cmake_package: "tar_gnulib_fstatat"
+    cmake_target: "GnuTar::gnulib_fstatat"
+    pc_name: "tar_gnulib_fstatat"
+    pc_description: "fstatat with slashes at the end"
+    sources: ["gnu/fstatat.c"]
+  gnulib-getdelim:
+    lib_name: "tar_gnulib_getdelim"
+    cmake_package: "tar_gnulib_getdelim"
+    cmake_target: "GnuTar::gnulib_getdelim"
+    pc_name: "tar_gnulib_getdelim"
+    pc_description: "Read a line, or up to another delimiter, into a buffer that grows"
+    sources: ["gnu/getdelim.c", "gnu/getline.c"]
+    atom_deps: [{ atom: "gnulib-realloc", when: { os: "macos" } }]
+  gnulib-lchown:
+    lib_name: "tar_gnulib_lchown"
+    cmake_package: "tar_gnulib_lchown"
+    cmake_target: "GnuTar::gnulib_lchown"
+    pc_name: "tar_gnulib_lchown"
+    pc_description: "chown for a symbolic link itself"
+    sources: ["gnu/lchown.c"]
+    atom_deps: ["gnulib-chown", "gnulib-lstat"]
+  gnulib-link:
+    lib_name: "tar_gnulib_link"
+    cmake_package: "tar_gnulib_link"
+    cmake_target: "GnuTar::gnulib_link"
+    pc_name: "tar_gnulib_link"
+    pc_description: "link that rejects slashes at the end"
+    sources: ["gnu/link.c"]
+    atom_deps: ["gnulib-free", "gnulib-lstat", "gnulib-stat"]
+  gnulib-linkat:
+    lib_name: "tar_gnulib_linkat"
+    cmake_package: "tar_gnulib_linkat"
+    cmake_target: "GnuTar::gnulib_linkat"
+    pc_name: "tar_gnulib_linkat"
+    pc_description: "linkat with a choice to follow symbolic links"
+    sources: ["gnu/linkat.c"]
+    atom_deps:
+      - "gnulib-mdir-name"
+      - "gnulib-free"
+      - { atom: "gnulib-areadlink", when: { os: "macos" } }
+      - "gnulib-areadlinkat"
+      - { atom: "gnulib-at-func2", when: { os: "macos" } }
+      - "gnulib-file-name-concat"
+      - "gnulib-fstatat"
+      - { atom: "gnulib-link", when: { os: "macos" } }
+      - { atom: "gnulib-lstat", when: { os: "macos" } }
+      - { atom: "gnulib-stat", when: { os: "macos" } }
+      - { atom: "gnulib-symlink", when: { os: "macos" } }
+  gnulib-localeconv:
+    lib_name: "tar_gnulib_localeconv"
+    cmake_package: "tar_gnulib_localeconv"
+    cmake_target: "GnuTar::gnulib_localeconv"
+    pc_name: "tar_gnulib_localeconv"
+    pc_description: "localeconv with complete results"
+    sources: ["gnu/localeconv.c"]
+  gnulib-lstat:
+    lib_name: "tar_gnulib_lstat"
+    cmake_package: "tar_gnulib_lstat"
+    cmake_target: "GnuTar::gnulib_lstat"
+    pc_name: "tar_gnulib_lstat"
+    pc_description: "lstat with slashes at the end"
+    sources: ["gnu/lstat.c"]
+    atom_deps: ["gnulib-stat"]
+  gnulib-malloc:
+    lib_name: "tar_gnulib_malloc"
+    cmake_package: "tar_gnulib_malloc"
+    cmake_target: "GnuTar::gnulib_malloc"
+    pc_name: "tar_gnulib_malloc"
+    pc_description: "malloc that sets errno and never returns NULL for size 0"
+    sources: ["gnu/malloc.c"]
+  gnulib-malloca:
+    lib_name: "tar_gnulib_malloca"
+    cmake_package: "tar_gnulib_malloca"
+    cmake_target: "GnuTar::gnulib_malloca"
+    pc_name: "tar_gnulib_malloca"
+    pc_description: "Memory from the stack or, for large sizes, from the heap"
+    sources: ["gnu/malloca.c"]
+    atom_deps: ["gnulib-free"]
+  gnulib-mbsrtowcs:
+    lib_name: "tar_gnulib_mbsrtowcs"
+    cmake_package: "tar_gnulib_mbsrtowcs"
+    cmake_target: "GnuTar::gnulib_mbsrtowcs"
+    pc_name: "tar_gnulib_mbsrtowcs"
+    pc_description: "Convert a multibyte string to wide characters"
+    sources: ["gnu/mbsrtowcs.c", "gnu/mbsrtowcs-state.c"]
+    atom_deps: ["gnulib-mbrtowc", "gnulib-strnlen1"]
+  gnulib-memchr:
+    lib_name: "tar_gnulib_memchr"
+    cmake_package: "tar_gnulib_memchr"
+    cmake_target: "GnuTar::gnulib_memchr"
+    pc_name: "tar_gnulib_memchr"
+    pc_description: "memchr that does not read behind the match"
+    sources: ["gnu/memchr.c"]
+  gnulib-memrchr:
+    lib_name: "tar_gnulib_memrchr"
+    cmake_package: "tar_gnulib_memrchr"
+    cmake_target: "GnuTar::gnulib_memrchr"
+    pc_name: "tar_gnulib_memrchr"
+    pc_description: "Find the last occurrence of a byte"
+    sources: ["gnu/memrchr.c"]
+  gnulib-mkfifoat:
+    lib_name: "tar_gnulib_mkfifoat"
+    cmake_package: "tar_gnulib_mkfifoat"
+    cmake_target: "GnuTar::gnulib_mkfifoat"
+    pc_name: "tar_gnulib_mkfifoat"
+    pc_description: "Create a FIFO below a directory"
+    sources: ["gnu/mkfifoat.c"]
+    atom_deps: ["gnulib-fstatat"]
+  gnulib-mknodat:
+    lib_name: "tar_gnulib_mknodat"
+    cmake_package: "tar_gnulib_mknodat"
+    cmake_target: "GnuTar::gnulib_mknodat"
+    pc_name: "tar_gnulib_mknodat"
+    pc_description: "Create a device or FIFO below a directory"
+    sources: ["gnu/mknodat.c"]
+    atom_deps: ["gnulib-fstatat"]
+  gnulib-mktime:
+    lib_name: "tar_gnulib_mktime"
+    cmake_package: "tar_gnulib_mktime"
+    cmake_target: "GnuTar::gnulib_mktime"
+    pc_name: "tar_gnulib_mktime"
+    pc_description: "mktime for the whole range of time_t"
+    sources: ["gnu/mktime.c"]
+  gnulib-open:
+    lib_name: "tar_gnulib_open"
+    cmake_package: "tar_gnulib_open"
+    cmake_target: "GnuTar::gnulib_open"
+    pc_name: "tar_gnulib_open"
+    pc_description: "open that rejects slashes after the name of a file"
+    sources: ["gnu/open.c"]
+    atom_deps: ["gnulib-cloexec"]
+  gnulib-openat:
+    lib_name: "tar_gnulib_openat"
+    cmake_package: "tar_gnulib_openat"
+    cmake_target: "GnuTar::gnulib_openat"
+    pc_name: "tar_gnulib_openat"
+    pc_description: "openat that rejects slashes after the name of a file"
+    sources: ["gnu/openat.c"]
+    atom_deps: ["gnulib-cloexec"]
+  gnulib-readlink:
+    lib_name: "tar_gnulib_readlink"
+    cmake_package: "tar_gnulib_readlink"
+    cmake_target: "GnuTar::gnulib_readlink"
+    pc_name: "tar_gnulib_readlink"
+    pc_description: "readlink that rejects slashes after the name of a link"
+    sources: ["gnu/readlink.c"]
+    atom_deps: ["gnulib-stat"]
+  gnulib-readlinkat:
+    lib_name: "tar_gnulib_readlinkat"
+    cmake_package: "tar_gnulib_readlinkat"
+    cmake_target: "GnuTar::gnulib_readlinkat"
+    pc_name: "tar_gnulib_readlinkat"
+    pc_description: "readlinkat that rejects slashes after the name of a link"
+    sources: ["gnu/readlinkat.c"]
+  gnulib-realloc:
+    lib_name: "tar_gnulib_realloc"
+    cmake_package: "tar_gnulib_realloc"
+    cmake_target: "GnuTar::gnulib_realloc"
+    pc_name: "tar_gnulib_realloc"
+    pc_description: "realloc that sets errno and keeps size 0 apart from free"
+    sources: ["gnu/realloc.c"]
+    atom_deps: ["gnulib-free", "gnulib-malloc"]
+  gnulib-reallocarray:
+    lib_name: "tar_gnulib_reallocarray"
+    cmake_package: "tar_gnulib_reallocarray"
+    cmake_target: "GnuTar::gnulib_reallocarray"
+    pc_name: "tar_gnulib_reallocarray"
+    pc_description: "realloc for an array, with a check for overflow"
+    sources: ["gnu/reallocarray.c"]
+    atom_deps: ["gnulib-realloc"]
+  gnulib-renameat:
+    lib_name: "tar_gnulib_renameat"
+    cmake_package: "tar_gnulib_renameat"
+    cmake_target: "GnuTar::gnulib_renameat"
+    pc_name: "tar_gnulib_renameat"
+    pc_description: "renameat with slashes at the end"
+    sources: ["gnu/renameat.c"]
+    atom_deps: ["gnulib-renameatu"]
+  gnulib-setenv:
+    lib_name: "tar_gnulib_setenv"
+    cmake_package: "tar_gnulib_setenv"
+    cmake_target: "GnuTar::gnulib_setenv"
+    pc_name: "tar_gnulib_setenv"
+    pc_description: "Set an environment variable"
+    sources: ["gnu/setenv.c"]
+    atom_deps: ["gnulib-malloca"]
+  gnulib-unsetenv:
+    lib_name: "tar_gnulib_unsetenv"
+    cmake_package: "tar_gnulib_unsetenv"
+    cmake_target: "GnuTar::gnulib_unsetenv"
+    pc_name: "tar_gnulib_unsetenv"
+    pc_description: "Remove an environment variable"
+    sources: ["gnu/unsetenv.c"]
+  gnulib-sleep:
+    lib_name: "tar_gnulib_sleep"
+    cmake_package: "tar_gnulib_sleep"
+    cmake_target: "GnuTar::gnulib_sleep"
+    pc_name: "tar_gnulib_sleep"
+    pc_description: "sleep for more seconds than the system takes at once"
+    sources: ["gnu/sleep.c"]
+  gnulib-stat:
+    lib_name: "tar_gnulib_stat"
+    cmake_package: "tar_gnulib_stat"
+    cmake_target: "GnuTar::gnulib_stat"
+    pc_name: "tar_gnulib_stat"
+    pc_description: "stat that rejects slashes after the name of a file"
+    sources: ["gnu/stat.c"]
+  gnulib-strerror:
+    lib_name: "tar_gnulib_strerror"
+    cmake_package: "tar_gnulib_strerror"
+    cmake_target: "GnuTar::gnulib_strerror"
+    pc_name: "tar_gnulib_strerror"
+    pc_description: "Message for any errno value"
+    sources: ["gnu/strerror.c", "gnu/strerror-override.c"]
+  gnulib-symlink:
+    lib_name: "tar_gnulib_symlink"
+    cmake_package: "tar_gnulib_symlink"
+    cmake_target: "GnuTar::gnulib_symlink"
+    pc_name: "tar_gnulib_symlink"
+    pc_description: "symlink that rejects slashes at the end"
+    sources: ["gnu/symlink.c"]
+    atom_deps: ["gnulib-lstat"]
+  gnulib-symlinkat:
+    lib_name: "tar_gnulib_symlinkat"
+    cmake_package: "tar_gnulib_symlinkat"
+    cmake_target: "GnuTar::gnulib_symlinkat"
+    pc_name: "tar_gnulib_symlinkat"
+    pc_description: "symlinkat that rejects slashes at the end"
+    sources: ["gnu/symlinkat.c"]
+    atom_deps: ["gnulib-fstatat"]
+  gnulib-timegm:
+    lib_name: "tar_gnulib_timegm"
+    cmake_package: "tar_gnulib_timegm"
+    cmake_target: "GnuTar::gnulib_timegm"
+    pc_name: "tar_gnulib_timegm"
+    pc_description: "Inverse of gmtime"
+    sources: ["gnu/timegm.c"]
+    atom_deps: ["gnulib-mktime"]
+  gnulib-unlinkat:
+    lib_name: "tar_gnulib_unlinkat"
+    cmake_package: "tar_gnulib_unlinkat"
+    cmake_target: "GnuTar::gnulib_unlinkat"
+    pc_name: "tar_gnulib_unlinkat"
+    pc_description: "unlinkat that never removes a directory by accident"
+    sources: ["gnu/unlinkat.c"]
+    atom_deps: ["gnulib-free", "gnulib-fstatat", { atom: "gnulib-malloc", when: { os: "macos" } }]
+  gnulib-unlinkdir:
+    lib_name: "tar_gnulib_unlinkdir"
+    cmake_package: "tar_gnulib_unlinkdir"
+    cmake_target: "GnuTar::gnulib_unlinkdir"
+    pc_name: "tar_gnulib_unlinkdir"
+    pc_description: "Tell whether unlink may remove directories"
+    sources: ["gnu/unlinkdir.c"]
+  gnulib-utime:
+    lib_name: "tar_gnulib_utime"
+    cmake_package: "tar_gnulib_utime"
+    cmake_target: "GnuTar::gnulib_utime"
+    pc_name: "tar_gnulib_utime"
+    pc_description: "utime with slashes at the end"
+    sources: ["gnu/utime.c"]
+    atom_deps: ["gnulib-stat"]
+  gnulib-utimensat:
+    lib_name: "tar_gnulib_utimensat"
+    cmake_package: "tar_gnulib_utimensat"
+    cmake_target: "GnuTar::gnulib_utimensat"
+    pc_name: "tar_gnulib_utimensat"
+    pc_description: "utimensat with the flags UTIME_NOW and UTIME_OMIT on every kernel"
+    sources: ["gnu/utimensat.c"]
+    atom_deps:
+      - "gnulib-openat-die"
+      - "gnulib-openat-proc-name"
+      - "gnulib-save-cwd"
+      - "gnulib-free"
+      - "gnulib-utimens"
+      - { atom: "gnulib-fstatat", when: { os: "macos" } }
+  gnulib-getfilecon:
+    lib_name: "tar_gnulib_getfilecon"
+    cmake_package: "tar_gnulib_getfilecon"
+    cmake_target: "GnuTar::gnulib_getfilecon"
+    pc_name: "tar_gnulib_getfilecon"
+    pc_description: "SELinux context of a file, with an error instead of an empty context"
+    sources: ["gnu/getfilecon.c"]
+    defines:
+      - "HAVE_SELINUX_CONTEXT_H=1"
+      - "HAVE_SELINUX_SELINUX_H=1"
+      - "fgetfilecon=rpl_fgetfilecon"
+      - "getfilecon=rpl_getfilecon"
+      - "lgetfilecon=rpl_lgetfilecon"
+    atom_deps: [{ ext: "selinux" }]
+  gnulib-selinux-at:
+    lib_name: "tar_gnulib_selinux_at"
+    cmake_package: "tar_gnulib_selinux_at"
+    cmake_target: "GnuTar::gnulib_selinux_at"
+    pc_name: "tar_gnulib_selinux_at"
+    pc_description: "SELinux context of a name below an open directory"
+    sources: ["gnu/selinux-at.c"]
+    defines:
+      - "HAVE_SELINUX_CONTEXT_H=1"
+      - "HAVE_SELINUX_SELINUX_H=1"
+      - "fgetfilecon=rpl_fgetfilecon"
+      - "getfilecon=rpl_getfilecon"
+      - "lgetfilecon=rpl_lgetfilecon"
+    atom_deps:
+      - "gnulib-openat-die"
+      - "gnulib-openat-proc-name"
+      - "gnulib-save-cwd"
+      - "gnulib-free"
+      - "gnulib-getfilecon"
+      - { ext: "selinux" }
+  gnulib-file-has-acl:
+    lib_name: "tar_gnulib_file_has_acl"
+    cmake_package: "tar_gnulib_file_has_acl"
+    cmake_target: "GnuTar::gnulib_file_has_acl"
+    pc_name: "tar_gnulib_file_has_acl"
+    pc_description: "Tell whether a file has an access control list"
+    sources: ["gnu/file-has-acl.c", "gnu/acl-internal.c", "gnu/acl-errno-valid.c"]
+    defines:
+      - "HAVE_ACL_DELETE_DEF_FILE=1"
+      - "HAVE_ACL_ENTRIES=1"
+      - "HAVE_ACL_EXTENDED_FILE=1"
+      - "HAVE_ACL_FIRST_ENTRY=1"
+      - "HAVE_ACL_FREE=1"
+      - "HAVE_ACL_FROM_MODE=1"
+      - "HAVE_ACL_FROM_TEXT=1"
+      - "HAVE_ACL_GET_FD=1"
+      - "HAVE_ACL_GET_FILE=1"
+      - "HAVE_ACL_LIBACL_H=1"
+      - "HAVE_ACL_SET_FD=1"
+      - "HAVE_ACL_SET_FILE=1"
+      - "HAVE_POSIX_ACLS=1"
+      - "HAVE_SYS_ACL_H=1"
+      - "USE_ACL=1"
+    atom_deps: ["gnulib-free", { atom: "gnulib-malloc", when: { arch: "armv7" } }, { ext: "acl" }]
+cli:
+  exe_name: "tar"
+  sources: [{ src: "src/tar.c", patch: "patches/tar_c.yaml" }]
+  defines: ["HAVE_CONFIG_H", "_GL_EXTERN_INLINE_STDHEADER_BUG=", "TAR_ATOM_CLI"]
+  link_deps:
+    - { atom: "settings" }
+    - { atom: "transfer-totals" }
+    - { atom: "volume-number" }
+    - { atom: "checkpoint-actions" }
+    - { atom: "archive-compare" }
+    - { atom: "archive-create" }
+    - { atom: "link-table" }
+    - { atom: "member-delete" }
+    - { atom: "fatal-exit" }
+    - { atom: "attributes-restore" }
+    - { atom: "extract-finish" }
+    - { atom: "member-extract" }
+    - { atom: "snapshot-ranges" }
+    - { atom: "archive-list" }
+    - { atom: "label-test" }
+    - { atom: "member-loop" }
+    - { atom: "time-text" }
+    - { atom: "group-map" }
+    - { atom: "owner-map" }
+    - { atom: "timespec-text" }
+    - { atom: "name-match" }
+    - { atom: "name-read" }
+    - { atom: "name-sources" }
+    - { atom: "owner-names" }
+    - { atom: "selection-options" }
+    - { atom: "file-errors" }
+    - { atom: "exit-status" }
+    - { atom: "remote-tape" }
+    - { atom: "compression-suffix" }
+    - { atom: "exit-code" }
+    - { atom: "format-name" }
+    - { atom: "signal-name" }
+    - { atom: "subcommand-name" }
+    - { atom: "usage-hint" }
+    - { atom: "user-confirm" }
+    - { atom: "name-transform" }
+    - { atom: "archive-update" }
+    - { atom: "warning-option" }
+    - { atom: "word-split" }
+    - { atom: "xattr-mask" }
+    - { atom: "pax-options" }
+    - { atom: "gnulib-argmatch" }
+    - { atom: "gnulib-argp-help" }
+    - { atom: "gnulib-argp-parse" }
+    - { atom: "gnulib-argp-version" }
+    - { atom: "gnulib-backup-name" }
+    - { atom: "gnulib-backup-type" }
+    - { atom: "gnulib-base-name" }
+    - { atom: "gnulib-close-stdout" }
+    - { atom: "gnulib-exclude" }
+    - { atom: "gnulib-exit-failure" }
+    - { atom: "gnulib-fopen" }
+    - { atom: "gnulib-mode-change" }
+    - { atom: "gnulib-obstack" }
+    - { atom: "gnulib-parse-datetime" }
+    - { atom: "gnulib-program-name" }
+    - { atom: "gnulib-quotearg" }
+    - { atom: "gnulib-stdopen" }
+    - { atom: "gnulib-strtol" }
+    - { atom: "gnulib-xstrtoumax" }
+    - { atom: "gnulib-xmalloc" }
+    - { atom: "gnulib-xvasprintf" }
+    - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+    - { atom: "gnulib-free" }
+    - { atom: "gnulib-memchr", when: { os: ["macos", "freebsd"] } }
+    - { atom: "gnulib-stat", when: { os: ["macos", "freebsd"] } }
+  feature_defines:
+    "xattrs": ["HAVE_XATTRS=1"]
+    "acl": ["HAVE_ACL_DELETE_DEF_FILE=1", "HAVE_ACL_ENTRIES=1", "HAVE_ACL_EXTENDED_FILE=1", "HAVE_ACL_FIRST_ENTRY=1", "HAVE_ACL_FREE=1", "HAVE_ACL_FROM_MODE=1", "HAVE_ACL_FROM_TEXT=1", "HAVE_ACL_GET_FD=1", "HAVE_ACL_GET_FILE=1", "HAVE_ACL_LIBACL_H=1", "HAVE_ACL_SET_FD=1", "HAVE_ACL_SET_FILE=1", "HAVE_POSIX_ACLS=1", "HAVE_SYS_ACL_H=1", "USE_ACL=1"]
+    "selinux": ["HAVE_SELINUX_CONTEXT_H=1", "HAVE_SELINUX_SELINUX_H=1", "fgetfilecon=rpl_fgetfilecon", "getfilecon=rpl_getfilecon", "lgetfilecon=rpl_lgetfilecon"]
+    "iconv": ["HAVE_ICONV=1"]
+    "nls": ["ENABLE_NLS=1"]
+rmt:
+  exe_name: "rmt"
+  sources: ["rmt/rmt.c"]
+  defines: ["HAVE_CONFIG_H", "_GL_EXTERN_INLINE_STDHEADER_BUG="]
+  link_deps:
+    - { atom: "gnulib-argp-parse" }
+    - { atom: "gnulib-argp-version" }
+    - { atom: "gnulib-fopen" }
+    - { atom: "gnulib-safe-read" }
+    - { atom: "gnulib-full-write" }
+    - { atom: "gnulib-program-name" }
+    - { atom: "gnulib-strtol" }
+    - { atom: "gnulib-xmalloc" }
+    - { atom: "gnulib-error", when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] } }
+    - { atom: "gnulib-free" }
+    - { atom: "gnulib-getdelim", when: { os: ["macos", "freebsd"] } }
+    - { atom: "gnulib-open", when: { os: "freebsd" } }
+    - { atom: "gnulib-strerror", when: { os: ["macos", "freebsd"] } }
+umbrella:
+  cmake_package: "tar-gnu"
+  cmake_config_file: "tar-gnuConfig.cmake"
+  guard_prop: "_GCPKG_TAR__GNU_META_KEY"
+  members:
+    - { id: "ports/tar--gnu/config", pkg: "tar_config" }

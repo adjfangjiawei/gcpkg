@@ -1,0 +1,72 @@
+schema: 2
+port: ports/attr--savannah/setfattr
+version: "2.5.2"
+version_range: "2.4.0..3.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://savannah.nongnu.org/projects/attr"
+description: "Editor for extended attributes"
+abi_surface: tool
+compat_ring: 1
+exports_link_artifacts: false
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["setfattr"]
+      version_cmd: ["setfattr", "--version"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "attr"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "attr"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "attr"
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://download.savannah.nongnu.org/releases/attr/attr-2.5.2.tar.gz"
+      sha256: "39bf67452fa41d0948c2197601053f48b3d78a029389734332a6309a680c6c87"
+      strip: 1
+      extract_paths: ["tools/setfattr.c"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/attr--savannah/headers"
+      - "ports/attr--savannah/high-water-alloc"
+      - "ports/attr--savannah/next-line"
+      - "ports/attr--savannah/quote"
+      - "ports/attr--savannah/unquote"
+    runtime_dependencies: []
+features: {}

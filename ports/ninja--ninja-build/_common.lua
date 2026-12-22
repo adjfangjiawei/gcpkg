@@ -63,6 +63,21 @@ local function atom_sources_for_os(spec, osName)
     return spec.sources_posix or {}
 end
 
+-- Dependency ids that apply to `osName`; an entry is an id or `{ id, os }`.
+local function dep_ids(spec, osName)
+    local out = {}
+    for _, d in ipairs(spec.deps or {}) do
+        if type(d) ~= "table" then
+            out[#out + 1] = d
+        elseif d.os == osName then
+            out[#out + 1] = d.id
+        end
+    end
+    return out
+end
+
+local function source_path(e) return type(e) == "table" and e.src or e end
+
 local function formal_abi(ctx, macros)
     local defs = macros.abi_defaults or {}
     local tgt = ctx.target_facts or {}
@@ -174,7 +189,7 @@ function M.atom()
                 atom = name,
                 sources = atom_sources_for_os(spec, osName),
                 locked = true,
-                digests = { src.sha256 },
+                digests = util.concat({ src.sha256 }, spec.defines and ctx.use(macros.deps.recipe).atomic.patch_digests(ctx, spec.sources) or {}),
             }
         end,
         build = function(ctx)
@@ -187,11 +202,13 @@ function M.atom()
             local hdr = assert(ctx.dep(depsCfg.headers), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing " .. tostring(depsCfg.headers))
             local osName = target_os_name(ctx, macros)
             local relSrcs = atom_sources_for_os(spec, osName)
+            local extract = {}
+            for _, e in ipairs(relSrcs) do extract[#extract + 1] = source_path(e) end
             local srcDir = ht.prepare({
                 url = src.url,
                 sha256 = src.sha256,
                 strip = src.strip,
-                extract_paths = relSrcs,
+                extract_paths = extract,
             }, ctx.src_dir, {
                 scope = ctx,
                 fs = ctx.fs,
@@ -200,7 +217,16 @@ function M.atom()
                 log = ctx.log,
             })
             local fullSrcs = {}
-            for _, rel in ipairs(relSrcs) do fullSrcs[#fullSrcs + 1] = util.join(srcDir, rel) end
+            for _, e in ipairs(relSrcs) do
+                local p = util.join(srcDir, source_path(e))
+                if type(e) == "table" and e.patch then
+                    -- §7.0.4: cut the shared file down to the functions this atom owns.
+                    local atomic = ctx.use(depsCfg.recipe).atomic
+                    local doc = atomic.read_family_yaml(ctx, e.patch)
+                    p = atomic.patch_file_anchors(p, util.join(ctx.build_dir, "patched_src", e.src), doc.rules, { port = ctx.port_id, fs = ctx.fs })
+                end
+                fullSrcs[#fullSrcs + 1] = p
+            end
             local libName = tostring(art.lib_prefix) .. name:gsub("%-", "_")
             local libFile = lookup_by_os(art.static_lib_prefix_by_os, osName) .. libName .. lookup_by_os(art.static_lib_ext_by_os, osName)
             local outLib = util.join(ctx.prefix, "lib", libFile)
@@ -208,7 +234,7 @@ function M.atom()
                 cxx = true,
                 sources = fullSrcs,
                 includes = util.concat(hdr.includes or {}, { util.join(srcDir, "src") }),
-                defines = resolve_defines(ctx, macros),
+                defines = util.concat(resolve_defines(ctx, macros), spec.defines or {}),
                 std = macros.cxx_std,
                 pic = true,
                 output = outLib,
@@ -237,7 +263,10 @@ function M.atom()
             if not ctx.dep(depsCfg.headers) then
                 error("E_UNDECLARED_PLUGIN_DEPENDENCY: atom '" .. name .. "' requires " .. tostring(depsCfg.headers))
             end
-            for _, depId in ipairs(spec.deps or {}) do
+            for _, e in ipairs(spec.sources or {}) do
+                if type(e) == "table" and e.patch then ctx.use(depsCfg.recipe).atomic.read_family_yaml(ctx, e.patch) end
+            end
+            for _, depId in ipairs(dep_ids(spec, target_os_name(ctx, macros))) do
                 if not ctx.dep(depId) then
                     error("E_UNDECLARED_PLUGIN_DEPENDENCY: atom '" .. name .. "' requires " .. tostring(depId))
                 end
@@ -305,17 +334,10 @@ function M.cli()
             local fullSrcs = {}
             for _, rel in ipairs(atomsDoc.cli.sources or {}) do fullSrcs[#fullSrcs + 1] = util.join(srcDir, rel) end
             local libDirs, libs = {}, {}
-            for _, depId in ipairs(atomsDoc.cli.deps or {}) do
+            for _, depId in ipairs(dep_ids(atomsDoc.cli, target_os_name(ctx, macros))) do
                 local d = assert(ctx.dep(depId), "missing cli dep " .. depId)
                 for _, ld in ipairs(d.libdirs or {}) do libDirs[#libDirs + 1] = ld end
                 for _, l in ipairs(d.libs or {}) do libs[#libs + 1] = l end
-            end
-            -- Repeat core utility atoms once at tail for circular symbol refs between state/deps-log
-            for _, depId in ipairs(atomsDoc.cli.deps or {}) do
-                local d = ctx.dep(depId)
-                if d then
-                    for _, l in ipairs(d.libs or {}) do libs[#libs + 1] = l end
-                end
             end
             local osName = target_os_name(ctx, macros)
             local exeExt = lookup_by_os(art.exe_ext_by_os, osName)
@@ -354,7 +376,7 @@ function M.cli()
             ctx.use(depsCfg.cc_bootstrap)
             ctx.use(depsCfg.http_tar)
             if not ctx.dep(depsCfg.headers) then error("E_UNDECLARED_PLUGIN_DEPENDENCY: cli requires headers") end
-            for _, depId in ipairs(atomsDoc.cli.deps or {}) do
+            for _, depId in ipairs(dep_ids(atomsDoc.cli, target_os_name(ctx, macros))) do
                 if not ctx.dep(depId) then error("E_UNDECLARED_PLUGIN_DEPENDENCY: cli requires " .. depId) end
             end
             ctx.sim:fetch_source(src.url, src.sha256, { cached = (not (ctx.faults and ctx.faults.network_down)) })
@@ -367,7 +389,7 @@ function M.cli()
             ctx.fs.write(util.join(binDir, mainExe), tostring(art.formal_exe_marker))
             ctx.intent.record("atomic.link_exe", "bin/" .. mainExe, {
                 version = ctx.version or macros.version,
-                linked_deps = #(atomsDoc.cli.deps or {}),
+                linked_deps = #dep_ids(atomsDoc.cli, osName),
             }, "ok")
             return {
                 scope = "store",

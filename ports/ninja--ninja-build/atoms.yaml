@@ -1,157 +1,384 @@
+# Functional atoms of ninja. `patch` cuts a file that several atoms share; the define names the code an atom owns.
+# A dependency `{ id, os }` exists only on that OS.
 atoms:
-  util:
-    description: "Path canonicalization, Levenshtein edit distance, and StringPiece utilities"
+  messages:
+    description: "Error messages on stderr"
     sources:
-      - "src/util.cc"
+      - { src: "src/util.cc", patch: "patches/util.yaml" }
+    defines: ["NINJA_ATOM_MESSAGES"]
+    deps: []
+  string-piece:
+    description: "Splitting of string views"
+    sources:
       - "src/string_piece_util.cc"
+    deps: []
+  edit-distance:
+    description: "Levenshtein distance between two words"
+    sources:
       - "src/edit_distance.cc"
     deps: []
-
-  metrics:
-    description: "Build timing metrics, debug flags, and Ninja version metadata"
+  spellcheck:
+    description: "Closest match for a misspelled word"
     sources:
-      - "src/metrics.cc"
+      - { src: "src/util.cc", patch: "patches/util.yaml" }
+    defines: ["NINJA_ATOM_SPELLCHECK"]
+    deps:
+      - "ports/ninja--ninja-build/edit-distance"
+  canonicalize-path:
+    description: "Path normalisation without disk access"
+    sources:
+      - { src: "src/util.cc", patch: "patches/util.yaml" }
+    defines: ["NINJA_ATOM_CANONICALIZE_PATH"]
+    deps: []
+  shell-escape:
+    description: "Quoting of a command-line argument"
+    sources:
+      - { src: "src/util.cc", patch: "patches/util.yaml" }
+    defines: ["NINJA_ATOM_SHELL_ESCAPE"]
+    deps: []
+  read-file:
+    description: "Whole file read into a string"
+    sources:
+      - { src: "src/util.cc", patch: "patches/util.yaml" }
+    defines: ["NINJA_ATOM_READ_FILE"]
+    deps:
+      - { id: "ports/ninja--ninja-build/messages", os: "windows" }
+  close-on-exec:
+    description: "Close-on-exec flag of a descriptor"
+    sources:
+      - { src: "src/util.cc", patch: "patches/util.yaml" }
+    defines: ["NINJA_ATOM_CLOSE_ON_EXEC"]
+    deps: []
+  ansi-escape:
+    description: "Removal of terminal escape codes"
+    sources:
+      - { src: "src/util.cc", patch: "patches/util.yaml" }
+    defines: ["NINJA_ATOM_ANSI_ESCAPE"]
+    deps: []
+  processor-count:
+    description: "Number of usable processors under cgroup limits"
+    sources:
+      - { src: "src/util.cc", patch: "patches/util.yaml" }
+    defines: ["NINJA_ATOM_PROCESSOR_COUNT"]
+    deps:
+      - "ports/ninja--ninja-build/string-piece"
+  load-average:
+    description: "System load average"
+    sources:
+      - { src: "src/util.cc", patch: "patches/util.yaml" }
+    defines: ["NINJA_ATOM_LOAD_AVERAGE"]
+    deps: []
+  debug-flags:
+    description: "Switches of ninja -d"
+    sources:
       - "src/debug_flags.cc"
+    deps: []
+  version:
+    description: "Version check of a manifest"
+    sources:
       - "src/version.cc"
     deps:
-      - "ports/ninja--ninja-build/util"
-
+      - "ports/ninja--ninja-build/messages"
+  metrics:
+    description: "Timing of named code sections"
+    sources:
+      - "src/metrics.cc"
+    deps: []
   json:
-    description: "JSON string encoder for compdb and build trace serialization"
+    description: "JSON string escaping"
     sources:
       - "src/json.cc"
     deps: []
-
   line-printer:
-    description: "Smart terminal line printer and Ninja progress status renderer"
+    description: "Status line that overwrites itself on a terminal"
     sources:
       - "src/line_printer.cc"
-      - "src/status.cc"
+      - { src: "src/util.cc", patch: "patches/util.yaml" }
+    defines: ["NINJA_ATOM_LINE_PRINTER"]
+    deps: []
+  eval-env:
+    description: "Scoped variables with expansion"
+    sources:
+      - "src/eval_env.cc"
+    deps: []
+  lexer:
+    description: "Tokens of the ninja file syntax"
+    sources:
+      - "src/lexer.cc"
     deps:
-      - "ports/ninja--ninja-build/util"
+      - "ports/ninja--ninja-build/eval-env"
+  parser:
+    description: "Base of the ninja file parsers"
+    sources:
+      - "src/parser.cc"
+    deps:
       - "ports/ninja--ninja-build/metrics"
-
+      - "ports/ninja--ninja-build/lexer"
+  depfile-parser:
+    description: "Parser for Makefile-style .d files"
+    sources:
+      - "src/depfile_parser.cc"
+    deps: []
   disk-interface:
-    description: "Filesystem stat/mtime cache and directory materialization interface"
+    description: "File access with a stat cache"
     sources:
       - "src/disk_interface.cc"
     deps:
-      - "ports/ninja--ninja-build/util"
+      - "ports/ninja--ninja-build/messages"
+      - "ports/ninja--ninja-build/read-file"
       - "ports/ninja--ninja-build/metrics"
-
   subprocess:
-    description: "Platform-native asynchronous subprocess execution loop"
-    sources_posix:
-      - "src/subprocess-posix.cc"
-    sources_windows:
-      - "src/subprocess-win32.cc"
-      - "src/includes_normalize-win32.cc"
-      - "src/msvc_helper-win32.cc"
-      - "src/msvc_helper_main-win32.cc"
-      - "src/minidump-win32.cc"
-      - "src/getopt.c"
+    description: "Parallel child processes with captured output"
+    sources_posix: ["src/subprocess-posix.cc"]
+    sources_windows: ["src/subprocess-win32.cc"]
     deps:
-      - "ports/ninja--ninja-build/util"
-
-  eval-env:
-    description: "Ninja variable binding and lexical scope evaluator"
+      - "ports/ninja--ninja-build/messages"
+      - "ports/ninja--ninja-build/close-on-exec"
+  graph:
+    description: "Nodes and edges of the build graph"
     sources:
-      - "src/eval_env.cc"
+      - { src: "src/graph.cc", patch: "patches/graph.yaml" }
+      - { src: "src/state.cc", patch: "patches/state.yaml" }
+    defines: ["NINJA_ATOM_GRAPH"]
     deps:
-      - "ports/ninja--ninja-build/util"
-
-  lexer:
-    description: "Pre-generated re2c Ninja syntax lexer and base parser"
-    sources:
-      - "src/lexer.cc"
-      - "src/parser.cc"
-    deps:
-      - "ports/ninja--ninja-build/util"
+      - "ports/ninja--ninja-build/messages"
+      - "ports/ninja--ninja-build/shell-escape"
       - "ports/ninja--ninja-build/eval-env"
-      - "ports/ninja--ninja-build/disk-interface"
-
-  depfile-parser:
-    description: "GCC .d depfile and MSVC /showIncludes dependency parsers"
+  pool:
+    description: "Depth-limited queue of edges"
     sources:
-      - "src/depfile_parser.cc"
-      - "src/clparser.cc"
+      - { src: "src/state.cc", patch: "patches/state.yaml" }
+    defines: ["NINJA_ATOM_POOL"]
     deps:
-      - "ports/ninja--ninja-build/util"
-
-  deps-log:
-    description: "Binary .ninja_deps and .ninja_log incremental state logs"
+      - "ports/ninja--ninja-build/graph"
+  state:
+    description: "Contents of a parsed manifest"
     sources:
-      - "src/deps_log.cc"
+      - { src: "src/state.cc", patch: "patches/state.yaml" }
+    defines: ["NINJA_ATOM_STATE"]
+    deps:
+      - "ports/ninja--ninja-build/edit-distance"
+      - "ports/ninja--ninja-build/eval-env"
+      - "ports/ninja--ninja-build/graph"
+      - "ports/ninja--ninja-build/pool"
+  build-log:
+    description: "Log of commands run by earlier builds"
+    sources:
       - "src/build_log.cc"
     deps:
-      - "ports/ninja--ninja-build/util"
+      - "ports/ninja--ninja-build/close-on-exec"
       - "ports/ninja--ninja-build/metrics"
-      - "ports/ninja--ninja-build/disk-interface"
-      - "ports/ninja--ninja-build/state"
-
-  state:
-    description: "Build dependency graph (Node/Edge/Pool) and global State model"
+      - "ports/ninja--ninja-build/graph"
+  deps-log:
+    description: "Log of discovered header dependencies"
     sources:
-      - "src/state.cc"
-      - "src/graph.cc"
+      - "src/deps_log.cc"
+      - { src: "src/util.cc", patch: "patches/util.yaml" }
+    defines: ["NINJA_ATOM_DEPS_LOG"]
     deps:
-      - "ports/ninja--ninja-build/util"
-      - "ports/ninja--ninja-build/eval-env"
+      - "ports/ninja--ninja-build/close-on-exec"
       - "ports/ninja--ninja-build/metrics"
-      - "ports/ninja--ninja-build/disk-interface"
+      - "ports/ninja--ninja-build/graph"
+      - "ports/ninja--ninja-build/state"
+  clparser:
+    description: "Parser for cl.exe /showIncludes output"
+    sources:
+      - "src/clparser.cc"
+    deps:
+      - "ports/ninja--ninja-build/canonicalize-path"
+      - "ports/ninja--ninja-build/metrics"
+      - { id: "ports/ninja--ninja-build/includes-normalize", os: "windows" }
+  implicit-deps:
+    description: "Header dependencies attached to an edge"
+    sources:
+      - { src: "src/graph.cc", patch: "patches/graph.yaml" }
+    defines: ["NINJA_ATOM_IMPLICIT_DEPS"]
+    deps:
+      - "ports/ninja--ninja-build/canonicalize-path"
+      - "ports/ninja--ninja-build/debug-flags"
+      - "ports/ninja--ninja-build/metrics"
       - "ports/ninja--ninja-build/depfile-parser"
-
+      - "ports/ninja--ninja-build/graph"
+      - "ports/ninja--ninja-build/state"
+      - "ports/ninja--ninja-build/deps-log"
+  dyndep-parser:
+    description: "Parser for dyndep files"
+    sources:
+      - "src/dyndep_parser.cc"
+    deps:
+      - "ports/ninja--ninja-build/canonicalize-path"
+      - "ports/ninja--ninja-build/version"
+      - "ports/ninja--ninja-build/eval-env"
+      - "ports/ninja--ninja-build/lexer"
+      - "ports/ninja--ninja-build/parser"
+      - "ports/ninja--ninja-build/state"
+  dyndep:
+    description: "Dependencies discovered while a build runs"
+    sources:
+      - "src/dyndep.cc"
+    deps:
+      - "ports/ninja--ninja-build/debug-flags"
+      - "ports/ninja--ninja-build/eval-env"
+      - "ports/ninja--ninja-build/parser"
+      - "ports/ninja--ninja-build/dyndep-parser"
+  dependency-scan:
+    description: "Search for outputs that are out of date"
+    sources:
+      - { src: "src/graph.cc", patch: "patches/graph.yaml" }
+    defines: ["NINJA_ATOM_DEPENDENCY_SCAN"]
+    deps:
+      - "ports/ninja--ninja-build/debug-flags"
+      - "ports/ninja--ninja-build/graph"
+      - "ports/ninja--ninja-build/build-log"
+      - "ports/ninja--ninja-build/implicit-deps"
+      - "ports/ninja--ninja-build/dyndep"
   manifest-parser:
-    description: "build.ninja manifest parser and rule/edge materializer"
+    description: "Parser for build.ninja"
     sources:
       - "src/manifest_parser.cc"
     deps:
-      - "ports/ninja--ninja-build/lexer"
-      - "ports/ninja--ninja-build/state"
+      - "ports/ninja--ninja-build/messages"
+      - "ports/ninja--ninja-build/canonicalize-path"
+      - "ports/ninja--ninja-build/version"
       - "ports/ninja--ninja-build/eval-env"
-
-  dyndep:
-    description: "Dynamic dependency (dyndep) parser and runtime graph mutator"
-    sources:
-      - "src/dyndep.cc"
-      - "src/dyndep_parser.cc"
-    deps:
       - "ports/ninja--ninja-build/lexer"
+      - "ports/ninja--ninja-build/parser"
+      - "ports/ninja--ninja-build/graph"
       - "ports/ninja--ninja-build/state"
-      - "ports/ninja--ninja-build/disk-interface"
-
-  build-engine:
-    description: "Parallel build scheduler, cleaner, Graphviz exporter, and missing-deps auditor"
+  status:
+    description: "Progress report of a build"
+    sources:
+      - "src/status.cc"
+    deps:
+      - "ports/ninja--ninja-build/messages"
+      - "ports/ninja--ninja-build/ansi-escape"
+      - "ports/ninja--ninja-build/debug-flags"
+      - "ports/ninja--ninja-build/line-printer"
+      - "ports/ninja--ninja-build/graph"
+  builder:
+    description: "Scheduler that runs a build plan"
     sources:
       - "src/build.cc"
+    deps:
+      - "ports/ninja--ninja-build/messages"
+      - "ports/ninja--ninja-build/canonicalize-path"
+      - "ports/ninja--ninja-build/load-average"
+      - "ports/ninja--ninja-build/debug-flags"
+      - "ports/ninja--ninja-build/metrics"
+      - "ports/ninja--ninja-build/eval-env"
+      - "ports/ninja--ninja-build/depfile-parser"
+      - "ports/ninja--ninja-build/disk-interface"
+      - "ports/ninja--ninja-build/subprocess"
+      - "ports/ninja--ninja-build/graph"
+      - "ports/ninja--ninja-build/pool"
+      - "ports/ninja--ninja-build/state"
+      - "ports/ninja--ninja-build/build-log"
+      - "ports/ninja--ninja-build/deps-log"
+      - "ports/ninja--ninja-build/clparser"
+      - "ports/ninja--ninja-build/dependency-scan"
+      - "ports/ninja--ninja-build/implicit-deps"
+  clean:
+    description: "Removal of built files"
+    sources:
       - "src/clean.cc"
+    deps:
+      - "ports/ninja--ninja-build/messages"
+      - "ports/ninja--ninja-build/canonicalize-path"
+      - "ports/ninja--ninja-build/eval-env"
+      - "ports/ninja--ninja-build/graph"
+      - "ports/ninja--ninja-build/state"
+      - "ports/ninja--ninja-build/dyndep"
+  graphviz:
+    description: "Build graph as Graphviz input"
+    sources:
       - "src/graphviz.cc"
+    deps:
+      - "ports/ninja--ninja-build/messages"
+      - "ports/ninja--ninja-build/dyndep"
+  missing-deps:
+    description: "Search for undeclared dependencies on generated files"
+    sources:
       - "src/missing_deps.cc"
     deps:
+      - "ports/ninja--ninja-build/canonicalize-path"
+      - "ports/ninja--ninja-build/graph"
       - "ports/ninja--ninja-build/state"
       - "ports/ninja--ninja-build/deps-log"
-      - "ports/ninja--ninja-build/dyndep"
-      - "ports/ninja--ninja-build/subprocess"
-      - "ports/ninja--ninja-build/line-printer"
-      - "ports/ninja--ninja-build/json"
+      - "ports/ninja--ninja-build/implicit-deps"
+  includes-normalize:
+    description: "Case-exact relative include paths on Windows"
+    sources:
+      - "src/includes_normalize-win32.cc"
+    deps:
+      - "ports/ninja--ninja-build/messages"
+      - "ports/ninja--ninja-build/string-piece"
+      - "ports/ninja--ninja-build/canonicalize-path"
+  msvc-helper:
+    description: "Wrapper around cl.exe that extracts dependencies"
+    sources:
+      - "src/msvc_helper-win32.cc"
+      - "src/msvc_helper_main-win32.cc"
+    deps:
+      - "ports/ninja--ninja-build/messages"
+      - "ports/ninja--ninja-build/read-file"
+      - "ports/ninja--ninja-build/clparser"
+      - "ports/ninja--ninja-build/getopt"
+  minidump:
+    description: "Crash dump on Windows"
+    sources:
+      - "src/minidump-win32.cc"
+    deps:
+      - "ports/ninja--ninja-build/messages"
+  getopt:
+    description: "getopt_long for Windows"
+    sources:
+      - "src/getopt.c"
+    deps: []
 
 cli:
-  description: "Ninja parallel build executor CLI binary"
-  sources:
-    - "src/ninja.cc"
-  # Reverse topological link order (consumers before providers for single-pass static linkers)
+  description: "Ninja build tool"
+  sources: ["src/ninja.cc"]
+  # consumers before providers, for single-pass static linkers
   deps:
-    - "ports/ninja--ninja-build/build-engine"
+    - { id: "ports/ninja--ninja-build/msvc-helper", os: "windows" }
+    - { id: "ports/ninja--ninja-build/minidump", os: "windows" }
+    - "ports/ninja--ninja-build/missing-deps"
+    - "ports/ninja--ninja-build/graphviz"
+    - "ports/ninja--ninja-build/clean"
+    - "ports/ninja--ninja-build/builder"
+    - "ports/ninja--ninja-build/status"
     - "ports/ninja--ninja-build/manifest-parser"
+    - "ports/ninja--ninja-build/dependency-scan"
     - "ports/ninja--ninja-build/dyndep"
+    - "ports/ninja--ninja-build/dyndep-parser"
+    - "ports/ninja--ninja-build/implicit-deps"
+    - "ports/ninja--ninja-build/clparser"
+    - { id: "ports/ninja--ninja-build/includes-normalize", os: "windows" }
+    - { id: "ports/ninja--ninja-build/getopt", os: "windows" }
     - "ports/ninja--ninja-build/deps-log"
+    - "ports/ninja--ninja-build/build-log"
     - "ports/ninja--ninja-build/state"
-    - "ports/ninja--ninja-build/lexer"
-    - "ports/ninja--ninja-build/depfile-parser"
-    - "ports/ninja--ninja-build/eval-env"
+    - "ports/ninja--ninja-build/pool"
+    - "ports/ninja--ninja-build/graph"
     - "ports/ninja--ninja-build/subprocess"
     - "ports/ninja--ninja-build/disk-interface"
+    - "ports/ninja--ninja-build/depfile-parser"
+    - "ports/ninja--ninja-build/parser"
+    - "ports/ninja--ninja-build/lexer"
+    - "ports/ninja--ninja-build/eval-env"
     - "ports/ninja--ninja-build/line-printer"
     - "ports/ninja--ninja-build/json"
     - "ports/ninja--ninja-build/metrics"
-    - "ports/ninja--ninja-build/util"
+    - "ports/ninja--ninja-build/version"
+    - "ports/ninja--ninja-build/debug-flags"
+    - "ports/ninja--ninja-build/load-average"
+    - "ports/ninja--ninja-build/processor-count"
+    - "ports/ninja--ninja-build/ansi-escape"
+    - "ports/ninja--ninja-build/close-on-exec"
+    - "ports/ninja--ninja-build/read-file"
+    - "ports/ninja--ninja-build/shell-escape"
+    - "ports/ninja--ninja-build/canonicalize-path"
+    - "ports/ninja--ninja-build/spellcheck"
+    - "ports/ninja--ninja-build/edit-distance"
+    - "ports/ninja--ninja-build/string-piece"
+    - "ports/ninja--ninja-build/messages"

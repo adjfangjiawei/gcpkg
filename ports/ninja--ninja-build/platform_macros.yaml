@@ -53,6 +53,7 @@ source:
 
 deps:
   http_tar: "plugins/acquire/http-tar"
+  recipe: "plugins/recipe"
   cc_bootstrap: "plugins/systems/cc"
   c_toolchain: "plugins/toolchain/c-toolchain"
   headers: "ports/ninja--ninja-build/headers"

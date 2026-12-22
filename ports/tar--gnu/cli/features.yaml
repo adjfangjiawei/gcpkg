@@ -3,94 +3,132 @@ port: ports/tar--gnu/cli
 version: "1.35"
 version_range: "1.28..2.99"
 license: "GPL-3.0-or-later"
-description: "GNU tar 1.35 CLI executable (src/tar.c linked against all 47 functional-point static atoms)"
+homepage: "https://www.gnu.org/software/tar/"
+description: "Command-line program tar"
 abi_surface: tool
 compat_ring: 1
 exports_link_artifacts: false
 default_mode: source
 modes:
   source:
+    when: { posix: true }
     scope: store
     portable: true
     source:
       url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
       sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+      strip: 1
+      extract_paths: ["*/src/tar.c"]
     build_dependencies:
-      - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
     consume_dependencies:
       - "ports/tar--gnu/config"
-      - "ports/tar--gnu/buffer"
-      - "ports/tar--gnu/checkpoint"
-      - "ports/tar--gnu/compare"
-      - "ports/tar--gnu/create"
-      - "ports/tar--gnu/delete"
-      - "ports/tar--gnu/exclist"
-      - "ports/tar--gnu/exit"
-      - "ports/tar--gnu/extract"
-      - "ports/tar--gnu/incremen"
-      - "ports/tar--gnu/list"
-      - "ports/tar--gnu/map"
-      - "ports/tar--gnu/path-utils"
-      - "ports/tar--gnu/names"
-      - "ports/tar--gnu/sparse"
-      - "ports/tar--gnu/suffix"
-      - "ports/tar--gnu/system"
-      - "ports/tar--gnu/transform"
-      - "ports/tar--gnu/unlink"
-      - "ports/tar--gnu/update"
-      - "ports/tar--gnu/utf8"
-      - "ports/tar--gnu/warning"
-      - "ports/tar--gnu/xattrs"
-      - "ports/tar--gnu/xheader"
-      - "ports/tar--gnu/gnulib-xalloc"
-      - "ports/tar--gnu/gnulib-xstrtol"
-      - "ports/tar--gnu/gnulib-path"
-      - "ports/tar--gnu/gnulib-c-strcase"
-      - "ports/tar--gnu/gnulib-safer-io"
-      - "ports/tar--gnu/gnulib-savedir"
-      - "ports/tar--gnu/gnulib-areadlink"
-      - "ports/tar--gnu/gnulib-backupfile"
-      - "ports/tar--gnu/gnulib-hash"
-      - "ports/tar--gnu/gnulib-obstack"
-      - "ports/tar--gnu/gnulib-quotearg"
-      - "ports/tar--gnu/gnulib-human"
-      - "ports/tar--gnu/gnulib-modechange"
+      - "ports/tar--gnu/settings"
+      - "ports/tar--gnu/transfer-totals"
+      - "ports/tar--gnu/volume-number"
+      - "ports/tar--gnu/checkpoint-actions"
+      - "ports/tar--gnu/archive-compare"
+      - "ports/tar--gnu/archive-create"
+      - "ports/tar--gnu/link-table"
+      - "ports/tar--gnu/member-delete"
+      - "ports/tar--gnu/fatal-exit"
+      - "ports/tar--gnu/attributes-restore"
+      - "ports/tar--gnu/extract-finish"
+      - "ports/tar--gnu/member-extract"
+      - "ports/tar--gnu/snapshot-ranges"
+      - "ports/tar--gnu/archive-list"
+      - "ports/tar--gnu/label-test"
+      - "ports/tar--gnu/member-loop"
+      - "ports/tar--gnu/time-text"
+      - "ports/tar--gnu/group-map"
+      - "ports/tar--gnu/owner-map"
+      - "ports/tar--gnu/timespec-text"
+      - "ports/tar--gnu/name-match"
+      - "ports/tar--gnu/name-read"
+      - "ports/tar--gnu/name-sources"
+      - "ports/tar--gnu/owner-names"
+      - "ports/tar--gnu/selection-options"
+      - "ports/tar--gnu/file-errors"
+      - "ports/tar--gnu/exit-status"
+      - "ports/tar--gnu/remote-tape"
+      - "ports/tar--gnu/compression-suffix"
+      - "ports/tar--gnu/exit-code"
+      - "ports/tar--gnu/format-name"
+      - "ports/tar--gnu/signal-name"
+      - "ports/tar--gnu/subcommand-name"
+      - "ports/tar--gnu/usage-hint"
+      - "ports/tar--gnu/user-confirm"
+      - "ports/tar--gnu/name-transform"
+      - "ports/tar--gnu/archive-update"
+      - "ports/tar--gnu/warning-option"
+      - "ports/tar--gnu/word-split"
+      - "ports/tar--gnu/xattr-mask"
+      - "ports/tar--gnu/pax-options"
+      - "ports/tar--gnu/gnulib-argmatch"
+      - "ports/tar--gnu/gnulib-argp-help"
+      - "ports/tar--gnu/gnulib-argp-parse"
+      - "ports/tar--gnu/gnulib-argp-version"
+      - "ports/tar--gnu/gnulib-backup-name"
+      - "ports/tar--gnu/gnulib-backup-type"
+      - "ports/tar--gnu/gnulib-base-name"
+      - "ports/tar--gnu/gnulib-close-stdout"
       - "ports/tar--gnu/gnulib-exclude"
-      - "ports/tar--gnu/gnulib-regex"
+      - "ports/tar--gnu/gnulib-exit-failure"
+      - "ports/tar--gnu/gnulib-fopen"
+      - "ports/tar--gnu/gnulib-mode-change"
+      - "ports/tar--gnu/gnulib-obstack"
       - "ports/tar--gnu/gnulib-parse-datetime"
-      - "ports/tar--gnu/gnulib-acl"
-      - "ports/tar--gnu/gnulib-selinux"
-      - "ports/tar--gnu/gnulib-argp"
-      - "ports/tar--gnu/gnulib-progname"
-      - "ports/tar--gnu/paxlib"
-      - "ports/tar--gnu/wordsplit"
-      - "ports/tar--gnu/rtapelib"
-      - "ports/tar--gnu/xattr-at"
+      - "ports/tar--gnu/gnulib-program-name"
+      - "ports/tar--gnu/gnulib-quotearg"
+      - "ports/tar--gnu/gnulib-stdopen"
+      - "ports/tar--gnu/gnulib-strtol"
+      - "ports/tar--gnu/gnulib-xstrtoumax"
+      - "ports/tar--gnu/gnulib-xmalloc"
+      - "ports/tar--gnu/gnulib-xvasprintf"
+      - port: "ports/tar--gnu/gnulib-error"
+        when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] }
+      - "ports/tar--gnu/gnulib-free"
+      - port: "ports/tar--gnu/gnulib-memchr"
+        when: { os: ["macos", "freebsd"] }
+      - port: "ports/tar--gnu/gnulib-stat"
+        when: { os: ["macos", "freebsd"] }
     runtime_dependencies: []
 features:
+  xattrs:
+    default: true
+    when: { os: "linux" }
+    description: "Store and restore extended attributes (Linux)"
+    consume_dependencies:
+      - port: "ports/tar--gnu/attributes-restore[xattrs]"
+      - port: "ports/tar--gnu/extended-attributes[xattrs]"
   acl:
     default: false
-    description: "Link standalone POSIX ACL library (ports/acl--savannah)"
-    consume_requires: ["ports/acl--savannah"]
-    runtime_requires: ["ports/acl--savannah"]
+    when: { os: "linux" }
+    description: "Store and restore POSIX access control lists with ports/acl--savannah (Linux)"
+    consume_dependencies:
+      - port: "ports/tar--gnu/acl-attributes[acl]"
+      - port: "ports/acl--savannah"
   selinux:
     default: false
-    description: "Link standalone libselinux (ports/libselinux--selinuxproject)"
-    consume_requires: ["ports/libselinux--selinuxproject"]
-    runtime_requires: ["ports/libselinux--selinuxproject"]
-  xattrs:
-    default: false
-    description: "Link standalone libattr extended attributes (ports/attr--savannah)"
-    consume_requires: ["ports/attr--savannah"]
-    runtime_requires: ["ports/attr--savannah"]
+    when: { os: "linux" }
+    description: "Store and restore SELinux contexts with ports/libselinux--selinuxproject (Linux)"
+    consume_dependencies:
+      - port: "ports/tar--gnu/selinux-attributes[selinux]"
+      - port: "ports/libselinux--selinuxproject"
   iconv:
     default: false
-    description: "Link standalone GNU libiconv (ports/libiconv--gnu)"
-    consume_requires: ["ports/libiconv--gnu"]
-    runtime_requires: ["ports/libiconv--gnu"]
+    when: { os: "macos" }
+    description: "Convert file names in pax headers with ports/libiconv--gnu on macOS; elsewhere the C library does it anyway"
+    consume_dependencies:
+      - port: "ports/tar--gnu/utf8-convert[iconv]"
+      - port: "ports/libiconv--gnu"
   nls:
     default: false
-    description: "Link standalone GNU gettext libintl (ports/gettext--gnu)"
-    consume_requires: ["ports/gettext--gnu"]
-    runtime_requires: ["ports/gettext--gnu"]
+    when: { os: "linux" }
+    description: "Look messages up with the gettext of the C library (Linux); the catalogs are not installed"
+    consume_dependencies:
+      - port: "ports/tar--gnu/gnulib-rpmatch[nls]"
+        when: { libc: "musl" }

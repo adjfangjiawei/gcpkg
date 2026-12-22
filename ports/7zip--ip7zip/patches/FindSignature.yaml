@@ -1,0 +1,14 @@
+# §7.0.4 split of CPP/7zip/Archive/Common/FindSignature.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Archive/Common/FindSignature.cpp"
+rules:
+  - desc: "arc-find-signature begins"
+    find: "HRESULT FindSignatureInStream(ISequentialInStream *stream,"
+    replace: "#if defined(Z7_ATOM_ARC_FIND_SIGNATURE)\nHRESULT FindSignatureInStream(ISequentialInStream *stream,"
+  - desc: "arc-find-signature ends; arc-zero-tail begins"
+    find: "namespace NArchive {"
+    replace: "#endif  // Z7_ATOM_ARC_FIND_SIGNATURE\n#if defined(Z7_ATOM_ARC_ZERO_TAIL)\nnamespace NArchive {"
+  - desc: "arc-zero-tail ends"
+    find: "  }\n}\n}\n"
+    replace: "  }\n}\n}\n#endif  // Z7_ATOM_ARC_ZERO_TAIL\n"

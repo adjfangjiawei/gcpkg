@@ -4,7 +4,7 @@ version: "2.5.2"
 version_range: "2.4.0..3.99.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://savannah.nongnu.org/projects/attr"
-description: "Extended attributes library (libattr) (thin-assembled, ZERO C recompilation)"
+description: "Extended attribute library assembled from its prebuilt atoms"
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -72,7 +72,25 @@ modes:
       - "plugins/recipe"
       - port: "ports/attr--savannah/syscalls[static]"
         profile: target
-      - port: "ports/attr--savannah/copy[static]"
+      - port: "ports/attr--savannah/attr-name[static]"
+        profile: target
+      - port: "ports/attr--savannah/attr-get[static]"
+        profile: target
+      - port: "ports/attr--savannah/attr-set[static]"
+        profile: target
+      - port: "ports/attr--savannah/attr-remove[static]"
+        profile: target
+      - port: "ports/attr--savannah/attr-list[static]"
+        profile: target
+      - port: "ports/attr--savannah/attr-multi[static]"
+        profile: target
+      - port: "ports/attr--savannah/copy-action[static]"
+        profile: target
+      - port: "ports/attr--savannah/copy-check[static]"
+        profile: target
+      - port: "ports/attr--savannah/copy-fd[static]"
+        profile: target
+      - port: "ports/attr--savannah/copy-file[static]"
         profile: target
     consume_dependencies: ["ports/attr--savannah/headers"]
     runtime_dependencies: []
@@ -80,8 +98,8 @@ features:
   static:
     default: true
     conflicts: ["shared"]
-    description: "Thin-assemble static libattr.a from pre-built atoms"
+    description: "Assemble static libattr.a from prebuilt atoms"
   shared:
     default: false
     conflicts: ["static"]
-    description: "Thin-assemble shared libattr.so from pre-built atoms"
+    description: "Assemble shared libattr.so from prebuilt atoms"

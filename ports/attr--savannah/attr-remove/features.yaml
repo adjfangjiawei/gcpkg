@@ -1,0 +1,38 @@
+schema: 2
+port: ports/attr--savannah/attr-remove
+version: "2.5.2"
+version_range: "2.4.0..3.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://savannah.nongnu.org/projects/attr"
+description: "Removal of one attribute through the IRIX API"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://download.savannah.nongnu.org/releases/attr/attr-2.5.2.tar.gz"
+      sha256: "39bf67452fa41d0948c2197601053f48b3d78a029389734332a6309a680c6c87"
+      strip: 1
+      extract_paths: ["libattr/libattr.c"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/attr--savannah/headers"
+      - port: "ports/attr--savannah/attr-name"
+        visibility: public
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

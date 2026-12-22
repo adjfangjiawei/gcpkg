@@ -35,7 +35,9 @@ function M.headers()
         resolve_inputs = function(ctx)
             local m = load_macros(ctx)
             local src = m.source or {}
-            return { version = ctx.version or m.version, url = src.url, sha256 = src.sha256 }
+            local digests = atomic_of(ctx, m).patch_digests(ctx, (m.headers or {}).files, ((m.headers or {}).internal or {}).files,
+                ((m.headers or {}).internal or {}).templates)
+            return { version = ctx.version or m.version, url = src.url, sha256 = src.sha256, digests = digests }
         end,
         build = function(ctx)
             local m = load_macros(ctx)
@@ -55,7 +57,8 @@ function M.atom()
         resolve_inputs = function(ctx)
             local m, atomName, spec = resolve_atom_spec(ctx)
             local src = m.source or {}
-            return { version = ctx.version or m.version, url = src.url, sha256 = src.sha256, atom = atomName, sources = spec.sources }
+            local digests = atomic_of(ctx, m).patch_digests(ctx, spec.sources)
+            return { version = ctx.version or m.version, url = src.url, sha256 = src.sha256, atom = atomName, sources = spec.sources, digests = digests }
         end,
         build = function(ctx)
             local m, atomName, spec = resolve_atom_spec(ctx)
@@ -97,7 +100,8 @@ function M.cli(cfgKey)
         resolve_inputs = function(ctx)
             local m = load_macros(ctx)
             local src = m.source or {}
-            return { mode = ctx.mode or "source", version = ctx.version or m.version, url = src.url, sha256 = src.sha256 }
+            local digests = (ctx.mode or "source") == "source" and atomic_of(ctx, m).patch_digests(ctx, (m[k] or {}).sources) or {}
+            return { mode = ctx.mode or "source", version = ctx.version or m.version, url = src.url, sha256 = src.sha256, digests = digests }
         end,
         build = function(ctx)
             local m = load_macros(ctx)

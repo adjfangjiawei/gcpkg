@@ -1,0 +1,93 @@
+# §7.0.4 split of SAX2.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "SAX2.c"
+rules:
+  - desc: "sax2-locator begins at xmlSAX2GetPublicId .. xmlSAX2GetColumnNumber"
+    find: |-
+      /**
+       * xmlSAX2GetPublicId:
+    replace: |-
+      #if defined(XML_ATOM_SAX2_LOCATOR)
+      /**
+       * xmlSAX2GetPublicId:
+  - desc: "sax2-locator ends; sax2 begins at xmlSAX2IsStandalone .. xmlSAX2ResolveEntity"
+    find: |-
+      /**
+       * xmlSAX2IsStandalone:
+    replace: |-
+      #endif /* XML_ATOM_SAX2_LOCATOR */
+      #if defined(XML_ATOM_SAX2)
+      /**
+       * xmlSAX2IsStandalone:
+  - desc: "sax2 ends; sax2-entity begins at xmlSAX2GetEntity .. xmlSAX2EntityDecl"
+    find: |-
+      /**
+       * xmlSAX2GetEntity:
+    replace: |-
+      #endif /* XML_ATOM_SAX2 */
+      #if defined(XML_ATOM_SAX2_ENTITY)
+      /**
+       * xmlSAX2GetEntity:
+  - desc: "sax2-entity ends; sax2 begins at xmlSAX2AttributeDecl .. xmlSAX2UnparsedEntityDecl"
+    find: |-
+      /**
+       * xmlSAX2AttributeDecl:
+    replace: |-
+      #endif /* XML_ATOM_SAX2_ENTITY */
+      #if defined(XML_ATOM_SAX2)
+      /**
+       * xmlSAX2AttributeDecl:
+  - desc: "sax2 ends; sax2-locator begins at xmlSAX2SetDocumentLocator"
+    find: |-
+      /**
+       * xmlSAX2SetDocumentLocator:
+    replace: |-
+      #endif /* XML_ATOM_SAX2 */
+      #if defined(XML_ATOM_SAX2_LOCATOR)
+      /**
+       * xmlSAX2SetDocumentLocator:
+  - desc: "sax2-locator ends; sax2 begins at xmlSAX2StartDocument .. xmlSAX2AppendChild"
+    find: |-
+      /**
+       * xmlSAX2StartDocument:
+    replace: |-
+      #endif /* XML_ATOM_SAX2_LOCATOR */
+      #if defined(XML_ATOM_SAX2)
+      /**
+       * xmlSAX2StartDocument:
+  - desc: "sax2 ends"
+    find: |-
+      #if defined(LIBXML_SAX1_ENABLED)
+      /**
+    replace: |-
+      #endif /* XML_ATOM_SAX2 */
+      #if defined(LIBXML_SAX1_ENABLED)
+      /**
+  - desc: "sax2 begins at xmlSAX1Attribute .. xmlSAX1StartElement"
+    find: |-
+      /**
+       * xmlSAX1Attribute:
+    replace: |-
+      #if defined(XML_ATOM_SAX2)
+      /**
+       * xmlSAX1Attribute:
+  - desc: "sax2 ends"
+    find: "\txmlFree(prefix);\n\n}"
+    replace: "\txmlFree(prefix);\n\n}\n#endif /* XML_ATOM_SAX2 */"
+  - desc: "sax2 begins at xmlSAX2HtmlAttribute .. htmlDefaultSAXHandlerInit"
+    find: |-
+      #ifdef LIBXML_HTML_ENABLED
+      static void
+    replace: |-
+      #if defined(XML_ATOM_SAX2)
+      #ifdef LIBXML_HTML_ENABLED
+      static void
+  - desc: "sax2 ends"
+    find: "}\n\n#endif /* LIBXML_HTML_ENABLED */\n"
+    replace: |-
+      }
+
+      #endif /* LIBXML_HTML_ENABLED */
+
+      #endif /* XML_ATOM_SAX2 */

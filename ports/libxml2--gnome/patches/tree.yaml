@@ -1,0 +1,160 @@
+# §7.0.4 split of tree.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "tree.c"
+rules:
+  - desc: "export xmlGetEntityFromDtd (tree) to sibling atoms"
+    find: |-
+      static xmlEntityPtr
+      xmlGetEntityFromDtd(
+    replace: |-
+      XML_HIDDEN xmlEntityPtr
+      xmlGetEntityFromDtd(
+  - desc: "export xmlGetParameterEntityFromDtd (tree) to sibling atoms"
+    find: |-
+      static xmlEntityPtr
+      xmlGetParameterEntityFromDtd(
+    replace: |-
+      XML_HIDDEN xmlEntityPtr
+      xmlGetParameterEntityFromDtd(
+  - desc: "export xmlNodeSetDoc (tree) to sibling atoms"
+    find: |-
+      static int
+      xmlNodeSetDoc(
+    replace: |-
+      XML_HIDDEN int
+      xmlNodeSetDoc(
+  - desc: "export xmlUnlinkNodeInternal (tree) to sibling atoms"
+    find: |-
+      static void
+      xmlUnlinkNodeInternal(
+    replace: |-
+      XML_HIDDEN void
+      xmlUnlinkNodeInternal(
+    min_matches: 2
+    max_matches: 2
+  - desc: "export xmlTreeEnsureXMLDecl (tree) to sibling atoms"
+    find: |-
+      static xmlNsPtr
+      xmlTreeEnsureXMLDecl(
+    replace: |-
+      XML_HIDDEN xmlNsPtr
+      xmlTreeEnsureXMLDecl(
+  - desc: "export xmlNsInScope (tree) to sibling atoms"
+    find: |-
+      static int
+      xmlNsInScope(
+    replace: |-
+      XML_HIDDEN int
+      xmlNsInScope(
+  - desc: "export xmlNewReconciledNs (tree) to sibling atoms"
+    find: |-
+      static xmlNsPtr
+      xmlNewReconciledNs(
+    replace: |-
+      XML_HIDDEN xmlNsPtr
+      xmlNewReconciledNs(
+    min_matches: 2
+    max_matches: 2
+  - desc: "globals begins at xmlRegisterCallbacks"
+    find: |-
+      /*
+       * Internal variable indicating whether a callback has been registered
+    replace: |-
+      #if defined(XML_ATOM_GLOBALS)
+      /*
+       * Internal variable indicating whether a callback has been registered
+  - desc: "globals ends; tree begins at xmlNewEntityRef"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tForward declarations\t\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_GLOBALS */\n#if defined(XML_ATOM_TREE)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tForward declarations\t\t\t\t\t*"
+  - desc: "tree ends"
+    find: |-
+      XML_HIDDEN xmlNsPtr
+      xmlNewReconciledNs(xmlNodePtr tree, xmlNsPtr ns);
+    replace: |-
+      #endif /* XML_ATOM_TREE */
+      XML_HIDDEN xmlNsPtr
+      xmlNewReconciledNs(xmlNodePtr tree, xmlNsPtr ns);
+  - desc: "tree begins at xmlGetPropNodeInternal"
+    find: "static xmlAttrPtr\nxmlGetPropNodeInternal(const xmlNode *node, const xmlChar *name,\n\t\t       const xmlChar *nsName, int useDTD);"
+    replace: "#if defined(XML_ATOM_TREE)\nstatic xmlAttrPtr\nxmlGetPropNodeInternal(const xmlNode *node, const xmlChar *name,\n\t\t       const xmlChar *nsName, int useDTD);"
+  - desc: "tree ends"
+    find: |-
+      XML_HIDDEN void
+      xmlUnlinkNodeInternal(xmlNodePtr cur);
+    replace: |-
+      #endif /* XML_ATOM_TREE */
+      XML_HIDDEN void
+      xmlUnlinkNodeInternal(xmlNodePtr cur);
+  - desc: "tree begins at xmlStringText"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tA few static variables and macros\t\t\t*"
+    replace: "#if defined(XML_ATOM_TREE)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tA few static variables and macros\t\t\t*"
+  - desc: "tree ends"
+    find: "#define IS_STR_XML(str) ((str != NULL) && (str[0] == 'x') && \\"
+    replace: |-
+      #endif /* XML_ATOM_TREE */
+      #define IS_STR_XML(str) ((str != NULL) && (str[0] == 'x') && \
+  - desc: "tree begins at xmlGetEntityFromDtd .. xmlGetParameterEntityFromDtd"
+    find: |-
+      /**
+       * xmlGetEntityFromDtd:
+    replace: |-
+      #if defined(XML_ATOM_TREE)
+      /**
+       * xmlGetEntityFromDtd:
+  - desc: "tree ends; qname begins at xmlBuildQName .. xmlValidateNMToken"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tQName handling helper\t\t\t\t*"
+    replace: "#else  /* exported by tree */\nxmlEntityPtr xmlGetEntityFromDtd(const xmlDtd *dtd, const xmlChar *name);\nxmlEntityPtr xmlGetParameterEntityFromDtd(const xmlDtd *dtd, const xmlChar *name);\n#endif /* XML_ATOM_TREE */\n#if defined(XML_ATOM_QNAME)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tQName handling helper\t\t\t\t*"
+  - desc: "qname ends; tree begins at xmlNewNs .. xmlReplaceNode"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tAllocation and deallocation of basic structures\t\t*"
+    replace: "#endif /* XML_ATOM_QNAME */\n#if defined(XML_ATOM_TREE)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tAllocation and deallocation of basic structures\t\t*"
+  - desc: "tree ends; tree-copy begins at xmlCopyNamespace .. xmlCopyDoc"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tCopy operations\t\t\t\t\t\t*"
+    replace: "#else  /* exported by tree */\nint xmlNodeSetDoc(xmlNodePtr node, xmlDocPtr doc);\nvoid xmlUnlinkNodeInternal(xmlNodePtr cur);\n#endif /* XML_ATOM_TREE */\n#if defined(XML_ATOM_TREE_COPY)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tCopy operations\t\t\t\t\t\t*"
+  - desc: "tree-copy ends; error begins at xmlGetLineNoInternal .. xmlGetLineNo"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tContent access functions\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_TREE_COPY */\n#if defined(XML_ATOM_ERROR)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tContent access functions\t\t\t\t*"
+  - desc: "error ends; node-path begins at xmlGetNodePath"
+    find: |-
+      /**
+       * xmlGetNodePath:
+    replace: |-
+      #endif /* XML_ATOM_ERROR */
+      #if defined(XML_ATOM_NODE_PATH)
+      /**
+       * xmlGetNodePath:
+  - desc: "node-path ends; tree begins at xmlDocGetRootElement .. xmlSetCompressMode"
+    find: |-
+      /**
+       * xmlDocGetRootElement:
+    replace: |-
+      #endif /* XML_ATOM_NODE_PATH */
+      #if defined(XML_ATOM_TREE)
+      /**
+       * xmlDocGetRootElement:
+  - desc: "tree ends; dom-wrap begins at XML_TREE_NSMAP_PARENT"
+    find: "#define XML_TREE_NSMAP_PARENT -1"
+    replace: |-
+      #else  /* exported by tree */
+      xmlNsPtr xmlTreeEnsureXMLDecl(xmlDocPtr doc);
+      int xmlNsInScope(xmlDocPtr doc ATTRIBUTE_UNUSED, xmlNodePtr node, xmlNodePtr ancestor, const xmlChar * prefix);
+      xmlNsPtr xmlNewReconciledNs(xmlNodePtr tree, xmlNsPtr ns);
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_DOM_WRAP)
+      #define XML_TREE_NSMAP_PARENT -1
+  - desc: "dom-wrap ends"
+    find: "#define XML_TREE_NSMAP_XML -2"
+    replace: |-
+      #endif /* XML_ATOM_DOM_WRAP */
+      #define XML_TREE_NSMAP_XML -2
+  - desc: "dom-wrap begins at xmlDOMWrapNsMapFree .. xmlDOMWrapAdoptNode"
+    find: "#define XML_TREE_NSMAP_DOC -3"
+    replace: |-
+      #if defined(XML_ATOM_DOM_WRAP)
+      #define XML_TREE_NSMAP_DOC -3
+  - desc: "dom-wrap ends; tree begins at xmlIsXHTML .. xmlDeregisterNodeDefault"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tXHTML detection\t\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_DOM_WRAP */\n#if defined(XML_ATOM_TREE)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tXHTML detection\t\t\t\t\t*"
+  - desc: "tree ends"
+    find: "    xmlDeregisterNodeDefaultValue = func;\n    return(old);\n}\n\n"
+    replace: "    xmlDeregisterNodeDefaultValue = func;\n    return(old);\n}\n\n\n#endif /* XML_ATOM_TREE */"

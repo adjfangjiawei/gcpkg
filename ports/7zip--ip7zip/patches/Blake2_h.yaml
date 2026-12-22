@@ -1,0 +1,7 @@
+# Change to C/Blake2.h (7-Zip 26.06)
+schema: 1
+source_file: "C/Blake2.h"
+rules:
+  - desc: "CBlake2sp holds the state of libb2"
+    find: "  UInt32 states[Z7_BLAKE2SP_PARALLEL_DEGREE * Z7_BLAKE2SP_NUM_STRUCT_WORDS];\n  // MY_ALIGN(64)\n  UInt32  buf32[Z7_BLAKE2SP_PARALLEL_DEGREE * Z7_BLAKE2SP_NUM_STRUCT_WORDS * 2];\n"
+    replace: "  UInt64 state[320];  // blake2sp_state, see patches/blake2sp_libb2.c\n"

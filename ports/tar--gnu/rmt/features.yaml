@@ -3,25 +3,45 @@ port: ports/tar--gnu/rmt
 version: "1.35"
 version_range: "1.28..2.99"
 license: "GPL-3.0-or-later"
-description: "GNU tar 1.35 remote magnetic tape server (rmt/rmt.c)"
+homepage: "https://www.gnu.org/software/tar/"
+description: "Server that drives a tape for tar on another host"
 abi_surface: tool
 compat_ring: 1
 exports_link_artifacts: false
 default_mode: source
 modes:
   source:
+    when: { posix: true }
     scope: store
     portable: true
     source:
       url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
       sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+      strip: 1
+      extract_paths: ["*/rmt/rmt.c"]
     build_dependencies:
-      - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
     consume_dependencies:
       - "ports/tar--gnu/config"
-      - "ports/tar--gnu/gnulib-xalloc"
-      - "ports/tar--gnu/gnulib-safer-io"
-      - "ports/tar--gnu/gnulib-argp"
+      - "ports/tar--gnu/gnulib-argp-parse"
+      - "ports/tar--gnu/gnulib-argp-version"
+      - "ports/tar--gnu/gnulib-fopen"
+      - "ports/tar--gnu/gnulib-safe-read"
+      - "ports/tar--gnu/gnulib-full-write"
+      - "ports/tar--gnu/gnulib-program-name"
+      - "ports/tar--gnu/gnulib-strtol"
+      - "ports/tar--gnu/gnulib-xmalloc"
+      - port: "ports/tar--gnu/gnulib-error"
+        when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] }
+      - "ports/tar--gnu/gnulib-free"
+      - port: "ports/tar--gnu/gnulib-getdelim"
+        when: { os: ["macos", "freebsd"] }
+      - port: "ports/tar--gnu/gnulib-open"
+        when: { os: "freebsd" }
+      - port: "ports/tar--gnu/gnulib-strerror"
+        when: { os: ["macos", "freebsd"] }
     runtime_dependencies: []
 features: {}

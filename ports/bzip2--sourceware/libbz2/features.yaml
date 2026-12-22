@@ -4,7 +4,7 @@ version: "1.0.8"
 version_range: "1.0.0..6.99.99"
 license: "bzip2-1.0.6"
 homepage: "https://sourceware.org/bzip2/"
-description: "Standard libbz2 compression library (thin-assembled, ZERO C recompilation)"
+description: "bzip2 compression library assembled from its prebuilt atoms"
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -81,15 +81,33 @@ modes:
       - "plugins/systems/cc"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-      - port: "ports/bzip2--sourceware/tables[static]"
+      - port: "ports/bzip2--sourceware/crctable[static]"
+        profile: target
+      - port: "ports/bzip2--sourceware/randtable[static]"
+        profile: target
+      - port: "ports/bzip2--sourceware/assert[static]"
         profile: target
       - port: "ports/bzip2--sourceware/huffman[static]"
+        profile: target
+      - port: "ports/bzip2--sourceware/blocksort[static]"
         profile: target
       - port: "ports/bzip2--sourceware/compress[static]"
         profile: target
       - port: "ports/bzip2--sourceware/decompress[static]"
         profile: target
-      - port: "ports/bzip2--sourceware/bzlib[static]"
+      - port: "ports/bzip2--sourceware/compress-stream[static]"
+        profile: target
+      - port: "ports/bzip2--sourceware/decompress-stream[static]"
+        profile: target
+      - port: "ports/bzip2--sourceware/buffer-compress[static]"
+        profile: target
+      - port: "ports/bzip2--sourceware/buffer-decompress[static]"
+        profile: target
+      - port: "ports/bzip2--sourceware/file-write[static]"
+        profile: target
+      - port: "ports/bzip2--sourceware/file-read[static]"
+        profile: target
+      - port: "ports/bzip2--sourceware/bzopen[static]"
         profile: target
     consume_dependencies: ["ports/bzip2--sourceware/headers"]
     runtime_dependencies: []
@@ -97,8 +115,8 @@ features:
   static:
     default: true
     conflicts: ["shared"]
-    description: "Thin-assemble static libbz2.a from pre-built atoms"
+    description: "Assemble static libbz2.a from prebuilt atoms"
   shared:
     default: false
     conflicts: ["static"]
-    description: "Thin-assemble shared libbz2.so from pre-built atoms"
+    description: "Assemble shared libbz2.so from prebuilt atoms"

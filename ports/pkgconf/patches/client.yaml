@@ -1,0 +1,63 @@
+# §7.0.4 split of libpkgconf/client.c (pkgconf 2.3.0) by function.
+# Every atom compiles the same patched copy; its PKGCONF_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "libpkgconf/client.c"
+rules:
+  - desc: "client begins at trace_path_list .. pkgconf_client_set_buildroot_dir"
+    find: |-
+      /*
+       * !doc
+       *
+       * libpkgconf `client` module
+    replace: |-
+      #if defined(PKGCONF_ATOM_CLIENT)
+      /*
+       * !doc
+       *
+       * libpkgconf `client` module
+  - desc: "client ends; diagnostics begins at pkgconf_error .. pkgconf_default_error_handler"
+    find: |-
+      /*
+       * !doc
+       *
+       * .. c:function:: bool pkgconf_error(const pkgconf_client_t *client, const char *format, ...)
+    replace: |-
+      #endif /* PKGCONF_ATOM_CLIENT */
+      #if defined(PKGCONF_ATOM_DIAGNOSTICS)
+      /*
+       * !doc
+       *
+       * .. c:function:: bool pkgconf_error(const pkgconf_client_t *client, const char *format, ...)
+  - desc: "diagnostics ends; client begins at pkgconf_client_get_flags .. pkgconf_client_set_prefix_varname"
+    find: |-
+      /*
+       * !doc
+       *
+       * .. c:function:: unsigned int pkgconf_client_get_flags(const pkgconf_client_t *client)
+    replace: |-
+      #endif /* PKGCONF_ATOM_DIAGNOSTICS */
+      #if defined(PKGCONF_ATOM_CLIENT)
+      /*
+       * !doc
+       *
+       * .. c:function:: unsigned int pkgconf_client_get_flags(const pkgconf_client_t *client)
+  - desc: "client ends; diagnostics begins at pkgconf_client_get_warn_handler .. pkgconf_client_set_trace_handler"
+    find: |-
+      /*
+       * !doc
+       *
+       * .. c:function:: pkgconf_client_get_warn_handler(const pkgconf_client_t *client)
+    replace: |-
+      #endif /* PKGCONF_ATOM_CLIENT */
+      #if defined(PKGCONF_ATOM_DIAGNOSTICS)
+      /*
+       * !doc
+       *
+       * .. c:function:: pkgconf_client_get_warn_handler(const pkgconf_client_t *client)
+  - desc: "diagnostics ends"
+    find: "}\n#endif\n"
+    replace: |-
+      }
+      #endif
+
+      #endif /* PKGCONF_ATOM_DIAGNOSTICS */

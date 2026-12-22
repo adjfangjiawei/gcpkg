@@ -1,0 +1,80 @@
+# §7.0.4 split of lib/dictBuilder/cover.c (zstd 1.5.7) by function.
+# Every atom compiles the same patched copy; its ZSTD_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "lib/dictBuilder/cover.c"
+rules:
+  - desc: "cover begins at COVER_MAX_SAMPLES_SIZE"
+    find: |-
+      /*-*************************************
+      *  Constants
+    replace: |-
+      #if defined(ZSTD_ATOM_COVER)
+      /*-*************************************
+      *  Constants
+  - desc: "cover ends"
+    find: |-
+      /*-*************************************
+      *  Console display
+    replace: |-
+      #endif /* ZSTD_ATOM_COVER */
+      /*-*************************************
+      *  Console display
+  - desc: "cover begins at COVER_map_clear .. COVER_map_destroy"
+    find: |-
+      /*-*************************************
+      * Hash table
+    replace: |-
+      #if defined(ZSTD_ATOM_COVER)
+      /*-*************************************
+      * Hash table
+  - desc: "cover ends; dict-selection begins at COVER_sum"
+    find: |-
+      /*-*************************************
+      *  Helper functions
+    replace: |-
+      #endif /* ZSTD_ATOM_COVER */
+      #if defined(ZSTD_ATOM_DICT_SELECTION)
+      /*-*************************************
+      *  Helper functions
+  - desc: "dict-selection ends; cover begins at COVER_cmp .. COVER_ctx_init"
+    find: |-
+      /**
+       * Returns -1 if the dmer at lp is less than the dmer at rp.
+    replace: |-
+      #endif /* ZSTD_ATOM_DICT_SELECTION */
+      #if defined(ZSTD_ATOM_COVER)
+      /**
+       * Returns -1 if the dmer at lp is less than the dmer at rp.
+  - desc: "cover ends; dict-selection begins at COVER_warnOnSmallCorpus .. COVER_computeEpochs"
+    find: "void COVER_warnOnSmallCorpus(size_t maxDictSize, size_t nbDmers, int displayLevel)"
+    replace: |-
+      #endif /* ZSTD_ATOM_COVER */
+      #if defined(ZSTD_ATOM_DICT_SELECTION)
+      void COVER_warnOnSmallCorpus(size_t maxDictSize, size_t nbDmers, int displayLevel)
+  - desc: "dict-selection ends; cover begins at COVER_buildDictionary .. ZDICT_trainFromBuffer_cover"
+    find: |-
+      /**
+       * Given the prepared context build the dictionary.
+    replace: |-
+      #endif /* ZSTD_ATOM_DICT_SELECTION */
+      #if defined(ZSTD_ATOM_COVER)
+      /**
+       * Given the prepared context build the dictionary.
+  - desc: "cover ends; dict-selection begins at COVER_checkTotalCompressedSize .. COVER_selectDict"
+    find: "size_t COVER_checkTotalCompressedSize(const ZDICT_cover_params_t parameters,"
+    replace: |-
+      #endif /* ZSTD_ATOM_COVER */
+      #if defined(ZSTD_ATOM_DICT_SELECTION)
+      size_t COVER_checkTotalCompressedSize(const ZDICT_cover_params_t parameters,
+  - desc: "dict-selection ends; cover begins at COVER_tryParameters .. ZDICT_optimizeTrainFromBuffer_cover"
+    find: |-
+      /**
+       * Parameters for COVER_tryParameters().
+    replace: |-
+      #endif /* ZSTD_ATOM_DICT_SELECTION */
+      #if defined(ZSTD_ATOM_COVER)
+      /**
+       * Parameters for COVER_tryParameters().
+  - desc: "cover ends"
+    find: "    return dictSize;\n  }\n}\n"
+    replace: "    return dictSize;\n  }\n}\n\n#endif /* ZSTD_ATOM_COVER */"

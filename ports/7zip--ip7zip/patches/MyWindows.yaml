@@ -1,0 +1,26 @@
+# §7.0.4 split of CPP/Common/MyWindows.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/Common/MyWindows.cpp"
+rules:
+  - desc: "win-bstr begins"
+    find: "static inline void *AllocateForBSTR(size_t cb) { return ::malloc(cb); }"
+    replace: "#if defined(Z7_ATOM_WIN_BSTR)\nstatic inline void *AllocateForBSTR(size_t cb) { return ::malloc(cb); }"
+  - desc: "win-bstr ends; win-filetime begins"
+    find: "LONG CompareFileTime(const FILETIME* ft1, const FILETIME* ft2)"
+    replace: "#endif  // Z7_ATOM_WIN_BSTR\n#if defined(Z7_ATOM_WIN_FILETIME)\nLONG CompareFileTime(const FILETIME* ft1, const FILETIME* ft2)"
+  - desc: "win-filetime ends; win-last-error begins"
+    find: "DWORD GetLastError()"
+    replace: "#endif  // Z7_ATOM_WIN_FILETIME\n#if defined(Z7_ATOM_WIN_LAST_ERROR)\nDWORD GetLastError()"
+  - desc: "win-last-error ends; win-filetime begins"
+    find: "static LONG TIME_GetBias()"
+    replace: "#endif  // Z7_ATOM_WIN_LAST_ERROR\n#if defined(Z7_ATOM_WIN_FILETIME)\nstatic LONG TIME_GetBias()"
+  - desc: "win-filetime ends; win-tick-count begins"
+    find: "DWORD WINAPI GetTickCount(VOID)"
+    replace: "#endif  // Z7_ATOM_WIN_FILETIME\n#if defined(Z7_ATOM_WIN_TICK_COUNT)\nDWORD WINAPI GetTickCount(VOID)"
+  - desc: "win-tick-count ends; win-filetime begins"
+    find: "#define PERIOD_4 (4 * 365 + 1)"
+    replace: "#endif  // Z7_ATOM_WIN_TICK_COUNT\n#if defined(Z7_ATOM_WIN_FILETIME)\n#define PERIOD_4 (4 * 365 + 1)"
+  - desc: "win-filetime ends; shared code"
+    find: "}\n\n#endif\n"
+    replace: "}\n\n#endif  // Z7_ATOM_WIN_FILETIME\n#endif\n"

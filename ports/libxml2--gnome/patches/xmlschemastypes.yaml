@@ -1,0 +1,87 @@
+# §7.0.4 split of xmlschemastypes.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "xmlschemastypes.c"
+rules:
+  - desc: "schema-types begins at XML_SCHEMAS_NAMESPACE_NAME"
+    find: "#define XML_SCHEMAS_NAMESPACE_NAME \\"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_TYPES)
+      #define XML_SCHEMAS_NAMESPACE_NAME \
+  - desc: "schema-types ends"
+    find: "/* Date value */"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_TYPES */
+      /* Date value */
+  - desc: "schema-types begins at xmlSchemaValDatePtr"
+    find: "typedef xmlSchemaValDate *xmlSchemaValDatePtr;"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_TYPES)
+      typedef xmlSchemaValDate *xmlSchemaValDatePtr;
+  - desc: "schema-types ends"
+    find: "struct _xmlSchemaValDate {"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_TYPES */
+      struct _xmlSchemaValDate {
+  - desc: "schema-types begins at xmlSchemaValDurationPtr"
+    find: "typedef xmlSchemaValDuration *xmlSchemaValDurationPtr;"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_TYPES)
+      typedef xmlSchemaValDuration *xmlSchemaValDurationPtr;
+  - desc: "schema-types ends"
+    find: "struct _xmlSchemaValDuration {"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_TYPES */
+      struct _xmlSchemaValDuration {
+  - desc: "schema-types begins at xmlSchemaValDecimalPtr"
+    find: "typedef xmlSchemaValDecimal *xmlSchemaValDecimalPtr;"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_TYPES)
+      typedef xmlSchemaValDecimal *xmlSchemaValDecimalPtr;
+  - desc: "schema-types ends"
+    find: |-
+      struct _xmlSchemaValDecimal
+      {
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_TYPES */
+      struct _xmlSchemaValDecimal
+      {
+  - desc: "schema-types begins at xmlSchemaTypeErrMemory .. xmlSchemaNewQNameValue"
+    find: "static int xmlSchemaTypesInitialized = 0;"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_TYPES)
+      static int xmlSchemaTypesInitialized = 0;
+  - desc: "schema-types ends; schema-item begins at xmlSchemaFreeValue"
+    find: |-
+      /**
+       * xmlSchemaFreeValue:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_TYPES */
+      #if defined(XML_ATOM_SCHEMA_ITEM)
+      /**
+       * xmlSchemaFreeValue:
+  - desc: "schema-item ends; schema-types begins at xmlSchemaGetPredefinedType .. _xmlSchemaBase64Decode"
+    find: |-
+      /**
+       * xmlSchemaGetPredefinedType:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_ITEM */
+      #if defined(XML_ATOM_SCHEMA_TYPES)
+      /**
+       * xmlSchemaGetPredefinedType:
+  - desc: "schema-types ends"
+    find: "/****************************************************************\n *\t\t\t\t\t\t\t\t*\n *\tXML Schema Dates/Times Datatypes Handling\t\t*"
+    replace: "#endif /* XML_ATOM_SCHEMA_TYPES */\n/****************************************************************\n *\t\t\t\t\t\t\t\t*\n *\tXML Schema Dates/Times Datatypes Handling\t\t*"
+  - desc: "schema-types begins at xmlSchemaValidateDates .. xmlSchemaGetValType"
+    find: |-
+      /**
+       * xmlSchemaValidateDates:
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_TYPES)
+      /**
+       * xmlSchemaValidateDates:
+  - desc: "schema-types ends"
+    find: "#endif /* LIBXML_SCHEMAS_ENABLED */"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_TYPES */
+      #endif /* LIBXML_SCHEMAS_ENABLED */

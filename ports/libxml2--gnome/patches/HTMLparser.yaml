@@ -1,0 +1,104 @@
+# §7.0.4 split of HTMLparser.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "HTMLparser.c"
+rules:
+  - desc: "html-parser begins at htmlErrMemory .. htmlNodeInfoPop"
+    find: "#define HTML_MAX_ATTRS 100000000 /* 100 million */"
+    replace: |-
+      #if defined(XML_ATOM_HTML_PARSER)
+      #define HTML_MAX_ATTRS 100000000 /* 100 million */
+  - desc: "html-parser ends"
+    find: "#define BASE_PTR ctxt->input->base"
+    replace: |-
+      #endif /* XML_ATOM_HTML_PARSER */
+      #define BASE_PTR ctxt->input->base
+  - desc: "html-parser begins at htmlFindEncoding .. htmlSkipBlankChars"
+    find: "#define SHRINK \\"
+    replace: |-
+      #if defined(XML_ATOM_HTML_PARSER)
+      #define SHRINK \
+  - desc: "html-parser ends"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tThe list of HTML elements and their properties\t\t*"
+    replace: "#endif /* XML_ATOM_HTML_PARSER */\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tThe list of HTML elements and their properties\t\t*"
+  - desc: "html-elements begins at DATA_RAWTEXT"
+    find: "#define DATA_RAWTEXT        2"
+    replace: |-
+      #if defined(XML_ATOM_HTML_ELEMENTS)
+      #define DATA_RAWTEXT        2
+  - desc: "html-elements ends"
+    find: "#define DATA_PLAINTEXT      3"
+    replace: |-
+      #endif /* XML_ATOM_HTML_ELEMENTS */
+      #define DATA_PLAINTEXT      3
+  - desc: "html-parser begins at DATA_SCRIPT_ESC1"
+    find: "#define DATA_SCRIPT_ESC1    5"
+    replace: |-
+      #if defined(XML_ATOM_HTML_PARSER)
+      #define DATA_SCRIPT_ESC1    5
+  - desc: "html-parser ends; html-elements begins at html40ElementTable"
+    find: "static const htmlElemDesc"
+    replace: |-
+      #endif /* XML_ATOM_HTML_PARSER */
+      #if defined(XML_ATOM_HTML_ELEMENTS)
+      static const htmlElemDesc
+  - desc: "html-elements ends; html-parser begins at htmlParserFinishElementParsing .. htmlInitAutoClose"
+    find: |-
+      typedef struct {
+          const char *oldTag;
+    replace: |-
+      #endif /* XML_ATOM_HTML_ELEMENTS */
+      #if defined(XML_ATOM_HTML_PARSER)
+      typedef struct {
+          const char *oldTag;
+  - desc: "html-parser ends; html-elements begins at htmlCompareTags .. htmlTagLookup"
+    find: |-
+      static int
+      htmlCompareTags(const void *key, const void *member) {
+    replace: |-
+      #endif /* XML_ATOM_HTML_PARSER */
+      #if defined(XML_ATOM_HTML_ELEMENTS)
+      static int
+      htmlCompareTags(const void *key, const void *member) {
+  - desc: "html-elements ends; html-parser begins at htmlGetEndPriority .. htmlIsScriptAttribute"
+    find: |-
+      /**
+       * htmlGetEndPriority:
+    replace: |-
+      #endif /* XML_ATOM_HTML_ELEMENTS */
+      #if defined(XML_ATOM_HTML_PARSER)
+      /**
+       * htmlGetEndPriority:
+  - desc: "html-parser ends; html-entities begins at htmlEntityLookup .. htmlEncodeEntities"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tThe list of HTML predefined entities\t\t\t*"
+    replace: "#endif /* XML_ATOM_HTML_PARSER */\n#if defined(XML_ATOM_HTML_ENTITIES)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tThe list of HTML predefined entities\t\t\t*"
+  - desc: "html-entities ends; html-parser begins at areBlanks"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tCommodity functions, cleanup needed ?\t\t\t*"
+    replace: "#endif /* XML_ATOM_HTML_ENTITIES */\n#if defined(XML_ATOM_HTML_PARSER)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tCommodity functions, cleanup needed ?\t\t\t*"
+  - desc: "html-parser ends; html-doc begins at htmlNewDocNoDtD .. htmlNewDoc"
+    find: |-
+      /**
+       * htmlNewDocNoDtD:
+    replace: |-
+      #endif /* XML_ATOM_HTML_PARSER */
+      #if defined(XML_ATOM_HTML_DOC)
+      /**
+       * htmlNewDocNoDtD:
+  - desc: "html-doc ends; html-parser begins at htmlParseHTMLName .. htmlCodePointToUtf8"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tThe parser itself\t\t\t\t*\n *\tRelates to http://www.w3.org/TR/html40\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_HTML_DOC */\n#if defined(XML_ATOM_HTML_PARSER)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tThe parser itself\t\t\t\t*\n *\tRelates to http://www.w3.org/TR/html40\t\t\t\t*"
+  - desc: "html-parser ends"
+    find: "#include \"html5ent.inc\""
+    replace: |-
+      #endif /* XML_ATOM_HTML_PARSER */
+      #include "html5ent.inc"
+  - desc: "html-parser begins at htmlFindEntityPrefix .. htmlCtxtReadIO"
+    find: "#define ENT_F_SEMICOLON 0x80u"
+    replace: |-
+      #if defined(XML_ATOM_HTML_PARSER)
+      #define ENT_F_SEMICOLON 0x80u
+  - desc: "html-parser ends"
+    find: "#endif /* LIBXML_HTML_ENABLED */"
+    replace: |-
+      #endif /* XML_ATOM_HTML_PARSER */
+      #endif /* LIBXML_HTML_ENABLED */

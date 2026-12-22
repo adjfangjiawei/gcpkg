@@ -4,7 +4,7 @@ version: "2.3.0"
 version_range: "1.8.0..2.99.99"
 license: "ISC"
 homepage: "https://gitea.treehouse.systems/ariadne/pkgconf"
-description: "pkgconf 2.3.0 — Stage-0 external/OS-channel binding + 19-atom functional-point source build via plugins/systems/cc[bootstrap]"
+description: "pkgconf: compiler and linker flags of installed libraries"
 abi_surface: tool
 compat_ring: 0
 exports_link_artifacts: false
@@ -70,9 +70,13 @@ modes:
 features:
   cli:
     default: true
-    description: "Include atomic pkgconf / pkg-config CLI executable built via plugins/systems/cc[bootstrap]"
+    description: "Command-line tools pkgconf and pkg-config"
     runtime_requires: ["ports/pkgconf/cli"]
+  bomtool:
+    default: false
+    description: "Software bill of materials generator"
+    runtime_requires: ["ports/pkgconf/bomtool"]
   lib:
     default: true
-    description: "Include thin-assembled libpkgconf library"
+    description: "libpkgconf"
     consume_requires: ["ports/pkgconf/lib"]

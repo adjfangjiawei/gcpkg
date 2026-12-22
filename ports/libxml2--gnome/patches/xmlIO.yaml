@@ -1,0 +1,424 @@
+# §7.0.4 split of xmlIO.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "xmlIO.c"
+rules:
+  - desc: "xmlInputCallbackNr: one variable for all atoms, owned by globals"
+    find: "static int xmlInputCallbackNr;\n"
+    replace: "#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN int xmlInputCallbackNr;\n#else\nXML_HIDDEN extern int xmlInputCallbackNr;\n#endif\n"
+  - desc: "xmlInputCallbackTable: one variable for all atoms, owned by globals"
+    find: "static xmlInputCallback xmlInputCallbackTable[MAX_INPUT_CALLBACK];\n"
+    replace: "#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN xmlInputCallback xmlInputCallbackTable[MAX_INPUT_CALLBACK];\n#else\nXML_HIDDEN extern xmlInputCallback xmlInputCallbackTable[MAX_INPUT_CALLBACK];\n#endif\n"
+  - desc: "xmlOutputCallbackNr: one variable for all atoms, owned by globals"
+    find: "static int xmlOutputCallbackNr;\n"
+    replace: "#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN int xmlOutputCallbackNr;\n#else\nXML_HIDDEN extern int xmlOutputCallbackNr;\n#endif\n"
+  - desc: "xmlOutputCallbackTable: one variable for all atoms, owned by globals"
+    find: "static xmlOutputCallback xmlOutputCallbackTable[MAX_OUTPUT_CALLBACK];\n"
+    replace: "#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN xmlOutputCallback xmlOutputCallbackTable[MAX_OUTPUT_CALLBACK];\n#else\nXML_HIDDEN extern xmlOutputCallback xmlOutputCallbackTable[MAX_OUTPUT_CALLBACK];\n#endif\n"
+  - desc: "export xmlIOErr (file-io) to sibling atoms"
+    find: |-
+      static xmlParserErrors
+      xmlIOErr(
+    replace: |-
+      XML_HIDDEN xmlParserErrors
+      xmlIOErr(
+  - desc: "export __xmlIOWin32UTF8ToWChar (input-buffer) to sibling atoms"
+    find: |-
+      static wchar_t *
+      __xmlIOWin32UTF8ToWChar(
+    replace: |-
+      XML_HIDDEN wchar_t *
+      __xmlIOWin32UTF8ToWChar(
+  - desc: "export xmlConvertUriToPath (file-io) to sibling atoms"
+    find: |-
+      static int
+      xmlConvertUriToPath(
+    replace: |-
+      XML_HIDDEN int
+      xmlConvertUriToPath(
+  - desc: "export xmlFdOpen (file-io) to sibling atoms"
+    find: |-
+      static xmlParserErrors
+      xmlFdOpen(
+    replace: |-
+      XML_HIDDEN xmlParserErrors
+      xmlFdOpen(
+  - desc: "export xmlFdRead (file-io) to sibling atoms"
+    find: |-
+      static int
+      xmlFdRead(
+    replace: |-
+      XML_HIDDEN int
+      xmlFdRead(
+  - desc: "export xmlFdWrite (file-io) to sibling atoms"
+    find: |-
+      static int
+      xmlFdWrite(
+    replace: |-
+      XML_HIDDEN int
+      xmlFdWrite(
+  - desc: "export xmlFdFree (file-io) to sibling atoms"
+    find: |-
+      static int
+      xmlFdFree(
+    replace: |-
+      XML_HIDDEN int
+      xmlFdFree(
+  - desc: "export xmlFdClose (file-io) to sibling atoms"
+    find: |-
+      static int
+      xmlFdClose (
+    replace: |-
+      XML_HIDDEN int
+      xmlFdClose (
+  - desc: "export xmlFileWrite (file-io) to sibling atoms"
+    find: |-
+      static int
+      xmlFileWrite(
+    replace: |-
+      XML_HIDDEN int
+      xmlFileWrite(
+  - desc: "export xmlFileFlush (file-io) to sibling atoms"
+    find: |-
+      static int
+      xmlFileFlush (
+    replace: |-
+      XML_HIDDEN int
+      xmlFileFlush (
+  - desc: "export xmlGzfileWrite (input-buffer) to sibling atoms"
+    find: |-
+      static int
+      xmlGzfileWrite (
+    replace: |-
+      XML_HIDDEN int
+      xmlGzfileWrite (
+  - desc: "export xmlGzfileClose (input-buffer) to sibling atoms"
+    find: |-
+      static int
+      xmlGzfileClose (
+    replace: |-
+      XML_HIDDEN int
+      xmlGzfileClose (
+  - desc: "export xmlIODefaultMatch (globals) to sibling atoms"
+    find: |-
+      static int
+      xmlIODefaultMatch(
+    replace: |-
+      XML_HIDDEN int
+      xmlIODefaultMatch(
+    min_matches: 2
+    max_matches: 2
+  - desc: "file-io begins at xmlIOErr"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tError handling\t\t\t\t\t*"
+    replace: "#if defined(XML_ATOM_FILE_IO)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tError handling\t\t\t\t\t*"
+  - desc: "file-io ends; input-buffer begins at __xmlIOWin32UTF8ToWChar"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tStandard I/O for file accesses\t\t\t\t*"
+    replace: "#else  /* exported by file-io */\nxmlParserErrors xmlIOErr(int err);\n#endif /* XML_ATOM_FILE_IO */\n#if defined(XML_ATOM_INPUT_BUFFER)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tStandard I/O for file accesses\t\t\t\t*"
+  - desc: "input-buffer ends; file-io begins at xmlNormalizeWindowsPath .. xmlConvertUriToPath"
+    find: |-
+      /**
+       * xmlNormalizeWindowsPath:
+    replace: |-
+      #else  /* exported by input-buffer */
+      wchar_t * __xmlIOWin32UTF8ToWChar(const char *u8String);
+      #endif /* XML_ATOM_INPUT_BUFFER */
+      #if defined(XML_ATOM_FILE_IO)
+      /**
+       * xmlNormalizeWindowsPath:
+  - desc: "file-io ends"
+    find: |-
+      typedef struct {
+          int fd;
+    replace: |-
+      #else  /* exported by file-io */
+      int xmlConvertUriToPath(const char *uri, char **out);
+      #endif /* XML_ATOM_FILE_IO */
+      typedef struct {
+          int fd;
+  - desc: "file-io begins at xmlFdOpen .. xmlFileClose"
+    find: |-
+      /**
+       * xmlFdOpen:
+    replace: |-
+      #if defined(XML_ATOM_FILE_IO)
+      /**
+       * xmlFdOpen:
+  - desc: "file-io ends; output-buffer begins at xmlBufferWrite"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlBufferWrite:
+    replace: |-
+      #else  /* exported by file-io */
+      xmlParserErrors xmlFdOpen(const char *filename, int write, int *out);
+      int xmlFdRead(void *context, char *buffer, int len);
+      int xmlFdWrite(void *context, const char *buffer, int len);
+      int xmlFdFree(void *context);
+      int xmlFdClose (void * context);
+      int xmlFileWrite(void *context, const char *buffer, int len);
+      int xmlFileFlush (void * context);
+      #endif /* XML_ATOM_FILE_IO */
+      #if defined(XML_ATOM_OUTPUT_BUFFER)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlBufferWrite:
+  - desc: "output-buffer ends; input-buffer begins at xmlGzfileRead .. xmlGzfileClose"
+    find: |-
+      #ifdef LIBXML_ZLIB_ENABLED
+      /************************************************************************
+    replace: |-
+      #endif /* XML_ATOM_OUTPUT_BUFFER */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      #ifdef LIBXML_ZLIB_ENABLED
+      /************************************************************************
+  - desc: "input-buffer ends"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tI/O for compressed file accesses\t\t\t*\n *\t\t\t\t\t\t\t\t\t*\n ************************************************************************/\n\n#ifdef LIBXML_LZMA_ENABLED"
+    replace: "#else  /* exported by input-buffer */\nint xmlGzfileWrite (void * context, const char * buffer, int len);\nint xmlGzfileClose (void * context);\n#endif /* XML_ATOM_INPUT_BUFFER */\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tI/O for compressed file accesses\t\t\t*\n *\t\t\t\t\t\t\t\t\t*\n ************************************************************************/\n\n#ifdef LIBXML_LZMA_ENABLED"
+  - desc: "input-buffer begins at xmlXzfileRead .. xmlXzfileClose"
+    find: |-
+      /**
+       * xmlXzfileRead:
+    replace: |-
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      /**
+       * xmlXzfileRead:
+  - desc: "input-buffer ends"
+    find: "    return(0);\n}\n#endif /* LIBXML_LZMA_ENABLED */"
+    replace: "    return(0);\n}\n#endif /* XML_ATOM_INPUT_BUFFER */\n#endif /* LIBXML_LZMA_ENABLED */"
+  - desc: "input-buffer begins at xmlIOHTTPMatch .. xmlIOHTTPClose"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tI/O for HTTP file accesses\t\t\t*"
+    replace: "#if defined(XML_ATOM_INPUT_BUFFER)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tI/O for HTTP file accesses\t\t\t*"
+  - desc: "input-buffer ends; globals begins at xmlIODefaultMatch"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tInput/output buffers\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_INPUT_BUFFER */\n#if defined(XML_ATOM_GLOBALS)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tInput/output buffers\t\t\t\t*"
+  - desc: "globals ends; input-buffer begins at xmlInputFromFd .. xmlInputDefaultOpen"
+    find: |-
+      /**
+       * xmlInputFromFd:
+    replace: |-
+      #else  /* exported by globals */
+      int xmlIODefaultMatch(const char *filename ATTRIBUTE_UNUSED);
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      /**
+       * xmlInputFromFd:
+  - desc: "input-buffer ends; output-buffer begins at xmlOutputDefaultOpen"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlOutputDefaultOpen:
+    replace: |-
+      #endif /* XML_ATOM_INPUT_BUFFER */
+      #if defined(XML_ATOM_OUTPUT_BUFFER)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlOutputDefaultOpen:
+  - desc: "output-buffer ends; input-buffer begins at xmlAllocParserInputBuffer"
+    find: |-
+      /**
+       * xmlAllocParserInputBuffer:
+    replace: |-
+      #endif /* XML_ATOM_OUTPUT_BUFFER */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      /**
+       * xmlAllocParserInputBuffer:
+  - desc: "input-buffer ends; output-buffer begins at xmlAllocOutputBuffer"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlAllocOutputBuffer:
+    replace: |-
+      #endif /* XML_ATOM_INPUT_BUFFER */
+      #if defined(XML_ATOM_OUTPUT_BUFFER)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlAllocOutputBuffer:
+  - desc: "output-buffer ends; input-buffer begins at xmlFreeParserInputBuffer"
+    find: |-
+      /**
+       * xmlFreeParserInputBuffer:
+    replace: |-
+      #endif /* XML_ATOM_OUTPUT_BUFFER */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      /**
+       * xmlFreeParserInputBuffer:
+  - desc: "input-buffer ends; output-buffer begins at xmlOutputBufferClose"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlOutputBufferClose:
+    replace: |-
+      #endif /* XML_ATOM_INPUT_BUFFER */
+      #if defined(XML_ATOM_OUTPUT_BUFFER)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlOutputBufferClose:
+  - desc: "output-buffer ends; input-buffer begins at xmlParserInputBufferCreateUrl .. xmlParserInputBufferCreateFilename"
+    find: |-
+      /**
+       * xmlParserInputBufferCreateUrl:
+    replace: |-
+      #endif /* XML_ATOM_OUTPUT_BUFFER */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      /**
+       * xmlParserInputBufferCreateUrl:
+  - desc: "input-buffer ends; output-buffer begins at __xmlOutputBufferCreateFilename .. xmlOutputBufferCreateFilename"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      xmlOutputBufferPtr
+    replace: |-
+      #endif /* XML_ATOM_INPUT_BUFFER */
+      #if defined(XML_ATOM_OUTPUT_BUFFER)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      xmlOutputBufferPtr
+  - desc: "output-buffer ends; input-buffer begins at xmlParserInputBufferCreateFile"
+    find: |-
+      /**
+       * xmlParserInputBufferCreateFile:
+    replace: |-
+      #endif /* XML_ATOM_OUTPUT_BUFFER */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      /**
+       * xmlParserInputBufferCreateFile:
+  - desc: "input-buffer ends; output-buffer begins at xmlOutputBufferCreateFile .. xmlOutputBufferGetSize"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlOutputBufferCreateFile:
+    replace: |-
+      #endif /* XML_ATOM_INPUT_BUFFER */
+      #if defined(XML_ATOM_OUTPUT_BUFFER)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlOutputBufferCreateFile:
+  - desc: "output-buffer ends; input-buffer begins at xmlParserInputBufferCreateFd .. xmlNewInputBufferString"
+    find: |-
+      /**
+       * xmlParserInputBufferCreateFd:
+    replace: |-
+      #endif /* XML_ATOM_OUTPUT_BUFFER */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      /**
+       * xmlParserInputBufferCreateFd:
+  - desc: "input-buffer ends; output-buffer begins at xmlOutputBufferCreateFd"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlOutputBufferCreateFd:
+    replace: |-
+      #endif /* XML_ATOM_INPUT_BUFFER */
+      #if defined(XML_ATOM_OUTPUT_BUFFER)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlOutputBufferCreateFd:
+  - desc: "output-buffer ends; input-buffer begins at xmlParserInputBufferCreateIO"
+    find: |-
+      /**
+       * xmlParserInputBufferCreateIO:
+    replace: |-
+      #endif /* XML_ATOM_OUTPUT_BUFFER */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      /**
+       * xmlParserInputBufferCreateIO:
+  - desc: "input-buffer ends; output-buffer begins at xmlOutputBufferCreateIO"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlOutputBufferCreateIO:
+    replace: |-
+      #endif /* XML_ATOM_INPUT_BUFFER */
+      #if defined(XML_ATOM_OUTPUT_BUFFER)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlOutputBufferCreateIO:
+  - desc: "output-buffer ends; input-buffer begins at xmlParserInputBufferCreateFilenameDefault"
+    find: |-
+      /**
+       * xmlParserInputBufferCreateFilenameDefault:
+    replace: |-
+      #endif /* XML_ATOM_OUTPUT_BUFFER */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      /**
+       * xmlParserInputBufferCreateFilenameDefault:
+  - desc: "input-buffer ends; output-buffer begins at xmlOutputBufferCreateFilenameDefault"
+    find: |-
+      /**
+       * xmlOutputBufferCreateFilenameDefault:
+    replace: |-
+      #endif /* XML_ATOM_INPUT_BUFFER */
+      #if defined(XML_ATOM_OUTPUT_BUFFER)
+      /**
+       * xmlOutputBufferCreateFilenameDefault:
+  - desc: "output-buffer ends; input-buffer begins at xmlParserInputBufferPush .. xmlParserInputBufferRead"
+    find: |-
+      /**
+       * xmlParserInputBufferPush:
+    replace: |-
+      #endif /* XML_ATOM_OUTPUT_BUFFER */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      /**
+       * xmlParserInputBufferPush:
+  - desc: "input-buffer ends; output-buffer begins at xmlOutputBufferWrite .. xmlOutputBufferFlush"
+    find: |-
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlOutputBufferWrite:
+    replace: |-
+      #endif /* XML_ATOM_INPUT_BUFFER */
+      #if defined(XML_ATOM_OUTPUT_BUFFER)
+      #ifdef LIBXML_OUTPUT_ENABLED
+      /**
+       * xmlOutputBufferWrite:
+  - desc: "output-buffer ends; input-buffer begins at xmlParserGetDirectory .. xmlNoNetExists"
+    find: |-
+      /**
+       * xmlParserGetDirectory:
+    replace: |-
+      #endif /* XML_ATOM_OUTPUT_BUFFER */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      /**
+       * xmlParserGetDirectory:
+  - desc: "input-buffer ends; globals begins at xmlInitIOCallbacks"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tInput/output callbacks\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_INPUT_BUFFER */\n#if defined(XML_ATOM_GLOBALS)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tInput/output callbacks\t\t\t\t*"
+  - desc: "globals ends; input-buffer begins at xmlRegisterInputCallbacks .. xmlCleanupInputCallbacks"
+    find: |-
+      /**
+       * xmlRegisterInputCallbacks:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      /**
+       * xmlRegisterInputCallbacks:
+  - desc: "input-buffer ends"
+    find: "    xmlInputCallbackNr = 0;\n}\n"
+    replace: "    xmlInputCallbackNr = 0;\n}\n\n#endif /* XML_ATOM_INPUT_BUFFER */"
+  - desc: "output-buffer begins at xmlRegisterOutputCallbacks .. xmlCleanupOutputCallbacks"
+    find: |-
+      /**
+       * xmlRegisterOutputCallbacks:
+    replace: |-
+      #if defined(XML_ATOM_OUTPUT_BUFFER)
+      /**
+       * xmlRegisterOutputCallbacks:
+  - desc: "output-buffer ends; input-buffer begins at xmlRegisterHTTPPostCallbacks"
+    find: |-
+      #ifdef LIBXML_HTTP_ENABLED
+      /**
+       * xmlRegisterHTTPPostCallbacks:
+    replace: |-
+      #endif /* XML_ATOM_OUTPUT_BUFFER */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      #ifdef LIBXML_HTTP_ENABLED
+      /**
+       * xmlRegisterHTTPPostCallbacks:
+  - desc: "input-buffer ends"
+    find: |-
+      }
+      #endif
+      #endif /* LIBXML_OUTPUT_ENABLED */
+    replace: |-
+      }
+      #endif
+      #endif /* XML_ATOM_INPUT_BUFFER */
+      #endif /* LIBXML_OUTPUT_ENABLED */

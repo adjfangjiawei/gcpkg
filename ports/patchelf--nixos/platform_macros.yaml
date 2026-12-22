@@ -3,6 +3,8 @@ family: ports/patchelf--nixos
 version: "0.18.0"
 version_range: "0.14.0..1.99.99"
 languages: "CXX"
+version_min: "0.14.0"
+version_max: "1.99.99"
 source:
   url: "https://github.com/NixOS/patchelf/releases/download/0.18.0/patchelf-0.18.0.tar.gz"
   sha256: "64de10e4c6b8b8379db7e87f58030f336ea747c0515f381132e810dbf84a86e7"
@@ -13,6 +15,8 @@ deps:
   cc: "plugins/systems/cc"
   http_tar: "plugins/acquire/http-tar"
   external_channel: "plugins/channels/external"
+  headers: "ports/patchelf--nixos/headers"
+  cli: "ports/patchelf--nixos/cli"
 abi_defaults:
   default_os: "linux"
   default_arch: "x86_64"
@@ -30,13 +34,154 @@ artifacts:
   exe_ext_by_os:
     windows: ".exe"
     default: ""
+  static_lib_ext_by_os: { default: ".a" }
+  static_lib_prefix_by_os: { default: "lib" }
+  shared_lib_ext_by_os: { macos: ".dylib", default: ".so" }
+  formal_archive_header: "!<arch>\n"
+  formal_shared_marker: "FORMAL_SHARED_PATCHELF"
   formal_exe_marker: "ELF_VIRTUAL_PATCHELF_0_18_0"
 external:
   virtual_host_bin_dir: "/__gcpkg_sim__/host/patchelf/bin"
+defines:
+  base: ["_FILE_OFFSET_BITS=64"]
+cflags:
+  posix: ["-std=c++17"]
+headers:
+  files:
+    - { src: "src/patchelf.h", dst: "patchelf/patchelf.h", patch: "patches/patchelf_h.yaml" }
+    - { src: "src/elf.h", dst: "patchelf/elf.h" }
+  extra_include_subdirs: ["patchelf"]
+  license_src: "COPYING"
+  license_dst: "share/licenses/patchelf/COPYING"
+  cmake_package: "patchelfHeaders"
+  cmake_target: "patchelf::headers"
+  pc_name: "patchelf-headers"
+  pc_description: "patchelf.h"
+  formal_stub: "/* formal ports/patchelf--nixos 0.18.0 header */\n"
+atoms:
+  elf-file:
+    lib_name: "patchelf_elf_file"
+    cmake_package: "patchelfElfFile"
+    cmake_target: "patchelf::elf_file"
+    pc_name: "patchelf-elf-file"
+    pc_description: "Reader for the headers of an ELF file"
+    sources:
+      - { src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }
+    defines: ["PATCHELF_ATOM_ELF_FILE"]
+  elf-layout:
+    lib_name: "patchelf_elf_layout"
+    cmake_package: "patchelfElfLayout"
+    cmake_target: "patchelf::elf_layout"
+    pc_name: "patchelf-elf-layout"
+    pc_description: "Layout of an ELF file after its sections grew"
+    sources:
+      - { src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }
+    defines: ["PATCHELF_ATOM_ELF_LAYOUT"]
+    atom_deps: ["elf-file"]
+  interpreter:
+    lib_name: "patchelf_interpreter"
+    cmake_package: "patchelfInterpreter"
+    cmake_target: "patchelf::interpreter"
+    pc_name: "patchelf-interpreter"
+    pc_description: "Program interpreter of an executable"
+    sources:
+      - { src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }
+    defines: ["PATCHELF_ATOM_INTERPRETER"]
+    atom_deps: ["elf-file", "elf-layout"]
+  os-abi:
+    lib_name: "patchelf_os_abi"
+    cmake_package: "patchelfOsAbi"
+    cmake_target: "patchelf::os_abi"
+    pc_name: "patchelf-os-abi"
+    pc_description: "OS ABI field of the ELF header"
+    sources:
+      - { src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }
+    defines: ["PATCHELF_ATOM_OS_ABI"]
+    atom_deps: ["elf-file"]
+  soname:
+    lib_name: "patchelf_soname"
+    cmake_package: "patchelfSoname"
+    cmake_target: "patchelf::soname"
+    pc_name: "patchelf-soname"
+    pc_description: "DT_SONAME of a library"
+    sources:
+      - { src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }
+    defines: ["PATCHELF_ATOM_SONAME"]
+    atom_deps: ["elf-file", "elf-layout"]
+  rpath:
+    lib_name: "patchelf_rpath"
+    cmake_package: "patchelfRpath"
+    cmake_target: "patchelf::rpath"
+    pc_name: "patchelf-rpath"
+    pc_description: "Run-time library search path"
+    sources:
+      - { src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }
+    defines: ["PATCHELF_ATOM_RPATH"]
+    atom_deps: ["elf-file", "elf-layout"]
+  needed:
+    lib_name: "patchelf_needed"
+    cmake_package: "patchelfNeeded"
+    cmake_target: "patchelf::needed"
+    pc_name: "patchelf-needed"
+    pc_description: "DT_NEEDED entries"
+    sources:
+      - { src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }
+    defines: ["PATCHELF_ATOM_NEEDED"]
+    atom_deps: ["elf-file", "elf-layout"]
+  no-default-lib:
+    lib_name: "patchelf_no_default_lib"
+    cmake_package: "patchelfNoDefaultLib"
+    cmake_target: "patchelf::no_default_lib"
+    pc_name: "patchelf-no-default-lib"
+    pc_description: "Flag that skips the default library directories"
+    sources:
+      - { src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }
+    defines: ["PATCHELF_ATOM_NO_DEFAULT_LIB"]
+    atom_deps: ["elf-file", "elf-layout"]
+  debug-tag:
+    lib_name: "patchelf_debug_tag"
+    cmake_package: "patchelfDebugTag"
+    cmake_target: "patchelf::debug_tag"
+    pc_name: "patchelf-debug-tag"
+    pc_description: "Empty DT_DEBUG entry"
+    sources:
+      - { src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }
+    defines: ["PATCHELF_ATOM_DEBUG_TAG"]
+    atom_deps: ["elf-file", "elf-layout"]
+  symbol-rename:
+    lib_name: "patchelf_symbol_rename"
+    cmake_package: "patchelfSymbolRename"
+    cmake_target: "patchelf::symbol_rename"
+    pc_name: "patchelf-symbol-rename"
+    pc_description: "New names for dynamic symbols"
+    sources:
+      - { src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }
+    defines: ["PATCHELF_ATOM_SYMBOL_RENAME"]
+    atom_deps: ["elf-file", "elf-layout"]
+  symbol-versions:
+    lib_name: "patchelf_symbol_versions"
+    cmake_package: "patchelfSymbolVersions"
+    cmake_target: "patchelf::symbol_versions"
+    pc_name: "patchelf-symbol-versions"
+    pc_description: "Removal of symbol versions"
+    sources:
+      - { src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }
+    defines: ["PATCHELF_ATOM_SYMBOL_VERSIONS"]
+    atom_deps: ["elf-file", "elf-layout"]
+  execstack:
+    lib_name: "patchelf_execstack"
+    cmake_package: "patchelfExecstack"
+    cmake_target: "patchelf::execstack"
+    pc_name: "patchelf-execstack"
+    pc_description: "Executable-stack flag"
+    sources:
+      - { src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }
+    defines: ["PATCHELF_ATOM_EXECSTACK"]
+    atom_deps: ["elf-file", "elf-layout"]
 cli:
   exe_name: "patchelf"
   languages: "CXX"
-  sources: ["src/patchelf.cc"]
-  include_subdirs: ["src"]
-  defines: ['PACKAGE_STRING="patchelf 0.18.0"']
-  cflags: ["-std=c++17", "-D_FILE_OFFSET_BITS=64"]
+  sources: [{ src: "src/patchelf.cc", patch: "patches/patchelf.yaml" }]
+  defines: ['PACKAGE_STRING="patchelf 0.18.0"', "_FILE_OFFSET_BITS=64", "PATCHELF_ATOM_CLI"]
+  cflags: ["-std=c++17"]
+  link_deps: [{ atom: "elf-file" }, { atom: "elf-layout" }, { atom: "interpreter" }, { atom: "os-abi" }, { atom: "soname" }, { atom: "rpath" }, { atom: "needed" }, { atom: "no-default-lib" }, { atom: "debug-tag" }, { atom: "symbol-rename" }, { atom: "symbol-versions" }, { atom: "execstack" }]

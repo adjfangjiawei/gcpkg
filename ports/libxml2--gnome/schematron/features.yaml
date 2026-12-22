@@ -1,0 +1,58 @@
+schema: 2
+port: ports/libxml2--gnome/schematron
+version: "2.14.5"
+version_range: "2.9.0..7.99.99"
+license: "MIT"
+homepage: "https://gitlab.gnome.org/GNOME/libxml2"
+description: "Validation against Schematron"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.5.tar.xz"
+      sha256: "03d006f3537616833c16c53addcdc32a0eb20e55443cba4038307e3fa7d8d44b"
+      strip: 1
+      extract_paths: ["schematron.c", "config.h.cmake.in"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/libxml2--gnome/headers"
+      - port: "ports/libxml2--gnome/allocator"
+        visibility: public
+      - port: "ports/libxml2--gnome/string"
+        visibility: public
+      - port: "ports/libxml2--gnome/message"
+        visibility: public
+      - port: "ports/libxml2--gnome/globals"
+        visibility: public
+      - port: "ports/libxml2--gnome/dict"
+        visibility: public
+      - port: "ports/libxml2--gnome/error"
+        visibility: public
+      - port: "ports/libxml2--gnome/tree"
+        visibility: public
+      - port: "ports/libxml2--gnome/node-path"
+        visibility: public
+      - port: "ports/libxml2--gnome/pattern"
+        visibility: public
+      - port: "ports/libxml2--gnome/parse-document"
+        visibility: public
+      - port: "ports/libxml2--gnome/xpath"
+        visibility: public
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

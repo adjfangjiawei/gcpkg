@@ -1,0 +1,39 @@
+schema: 2
+port: ports/zstd--facebook/compress-sequences
+version: "1.5.7"
+version_range: "1.5.0..2.99.99"
+license: "BSD-3-Clause OR GPL-2.0-only"
+homepage: "https://github.com/facebook/zstd"
+description: "Encoder for the sequences section of a block"
+no_example_reason: "Stage of the block compressor that works on its private sequence and match-state structs; exercised through ports/zstd--facebook/compress-frame."
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
+      sha256: "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
+      strip: 1
+      extract_paths: ["lib/compress/zstd_compress_sequences.c"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/zstd--facebook/headers"
+      - port: "ports/zstd--facebook/fse-compress"
+        visibility: public
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

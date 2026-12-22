@@ -1,0 +1,23 @@
+# §7.0.4 split of CPP/7zip/UI/Common/HashCalc.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/UI/Common/HashCalc.cpp"
+rules:
+  - desc: "ui-hash-bundle begins"
+    find: "static const char * const k_DefaultHashMethod = \"CRC32\";"
+    replace: "#if defined(Z7_ATOM_UI_HASH_BUNDLE)\nstatic const char * const k_DefaultHashMethod = \"CRC32\";"
+  - desc: "ui-hash-bundle ends; ui-hash-handler begins"
+    find: "static void CSum_Name_OriginalToEscape(const AString &src, AString &dest)"
+    replace: "#endif  // Z7_ATOM_UI_HASH_BUNDLE\n#if defined(Z7_ATOM_UI_HASH_HANDLER)\nstatic void CSum_Name_OriginalToEscape(const AString &src, AString &dest)"
+  - desc: "ui-hash-handler ends; ui-hash-calc begins"
+    find: "HRESULT HashCalc("
+    replace: "#endif  // Z7_ATOM_UI_HASH_HANDLER\n#if defined(Z7_ATOM_UI_HASH_CALC)\nHRESULT HashCalc("
+  - desc: "ui-hash-calc ends; ui-hash-text begins"
+    find: "void HashHexToString(char *dest, const Byte *data, size_t size)"
+    replace: "#endif  // Z7_ATOM_UI_HASH_CALC\n#if defined(Z7_ATOM_UI_HASH_TEXT)\nvoid HashHexToString(char *dest, const Byte *data, size_t size)"
+  - desc: "ui-hash-text ends; ui-hash-handler begins"
+    find: "// ---------- Hash Handler ----------"
+    replace: "#endif  // Z7_ATOM_UI_HASH_TEXT\n#if defined(Z7_ATOM_UI_HASH_HANDLER)\n// ---------- Hash Handler ----------"
+  - desc: "ui-hash-handler ends"
+    find: "    codecs->Formats.Add(item);\n  }\n}\n"
+    replace: "    codecs->Formats.Add(item);\n  }\n}\n#endif  // Z7_ATOM_UI_HASH_HANDLER\n"

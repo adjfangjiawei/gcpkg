@@ -1,0 +1,65 @@
+# §7.0.4 split of lib/divsufsort.c (libdivsufsort 2.0.1) by function.
+# Every atom compiles the same patched copy; its DIVSUFSORT_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "lib/divsufsort.c"
+rules:
+  - desc: "sort_typeBstar() is called by sibling atoms: library prefix for the symbol, kept out of the exports of libdivsufsort.so"
+    find: "#include \"divsufsort_private.h\""
+    replace: |-
+      #include "divsufsort_private.h"
+      #define sort_typeBstar divsufsort_sort_typeBstar
+      #ifndef DIVSUFSORT_ATOM_LOCAL
+      #  define DIVSUFSORT_ATOM_LOCAL
+      #endif
+      DIVSUFSORT_ATOM_LOCAL saidx_t sort_typeBstar(const sauchar_t *T, saidx_t *SA, saidx_t *bucket_A, saidx_t *bucket_B, saidx_t n);
+  - desc: "export sort_typeBstar (bstar-sort) to sibling atoms"
+    find: |-
+      static
+      saidx_t
+      sort_typeBstar(
+    replace: |-
+      saidx_t
+      sort_typeBstar(
+  - desc: "bstar-sort begins at sort_typeBstar"
+    find: "/*- Private Functions -*/"
+    replace: |-
+      #if defined(DIVSUFSORT_ATOM_BSTAR_SORT)
+      /*- Private Functions -*/
+  - desc: "bstar-sort ends; divsufsort begins at construct_SA"
+    find: "/* Constructs the suffix array by using the sorted order of type B* suffixes. */"
+    replace: |-
+      #else  /* exported by bstar-sort */
+      saidx_t sort_typeBstar(const sauchar_t *T, saidx_t *SA, saidx_t *bucket_A, saidx_t *bucket_B, saidx_t n);
+      #endif /* DIVSUFSORT_ATOM_BSTAR_SORT */
+      #if defined(DIVSUFSORT_ATOM_DIVSUFSORT)
+      /* Constructs the suffix array by using the sorted order of type B* suffixes. */
+  - desc: "divsufsort ends; divbwt begins at construct_BWT"
+    find: "/* Constructs the burrows-wheeler transformed string directly"
+    replace: |-
+      #endif /* DIVSUFSORT_ATOM_DIVSUFSORT */
+      #if defined(DIVSUFSORT_ATOM_DIVBWT)
+      /* Constructs the burrows-wheeler transformed string directly
+  - desc: "divbwt ends; divsufsort begins at divsufsort"
+    find: "/*---------------------------------------------------------------------------*/"
+    replace: |-
+      #endif /* DIVSUFSORT_ATOM_DIVBWT */
+      #if defined(DIVSUFSORT_ATOM_DIVSUFSORT)
+      /*---------------------------------------------------------------------------*/
+  - desc: "divsufsort ends; divbwt begins at divbwt"
+    find: |-
+      saidx_t
+      divbwt(const sauchar_t *T, sauchar_t *U, saidx_t *A, saidx_t n) {
+    replace: |-
+      #endif /* DIVSUFSORT_ATOM_DIVSUFSORT */
+      #if defined(DIVSUFSORT_ATOM_DIVBWT)
+      saidx_t
+      divbwt(const sauchar_t *T, sauchar_t *U, saidx_t *A, saidx_t n) {
+  - desc: "divbwt ends; divsufsort begins at divsufsort_version"
+    find: "const char *"
+    replace: |-
+      #endif /* DIVSUFSORT_ATOM_DIVBWT */
+      #if defined(DIVSUFSORT_ATOM_DIVSUFSORT)
+      const char *
+  - desc: "divsufsort ends"
+    find: "  return PROJECT_VERSION_FULL;\n}\n"
+    replace: "  return PROJECT_VERSION_FULL;\n}\n\n#endif /* DIVSUFSORT_ATOM_DIVSUFSORT */"

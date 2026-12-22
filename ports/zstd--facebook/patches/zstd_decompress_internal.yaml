@@ -1,0 +1,12 @@
+# Atoms built with and without the legacy feature share one ZSTD_DCtx, so its layout must not depend on it.
+schema: 1
+source_file: "lib/decompress/zstd_decompress_internal.h"
+rules:
+  - desc: "legacy fields of ZSTD_DCtx_s exist in every build"
+    find: |-
+      #if defined(ZSTD_LEGACY_SUPPORT) && (ZSTD_LEGACY_SUPPORT>=1)
+          void* legacyContext;
+          U32 previousLegacyVersion;
+          U32 legacyVersion;
+      #endif
+    replace: "    void* legacyContext;\n    U32 previousLegacyVersion;\n    U32 legacyVersion;"

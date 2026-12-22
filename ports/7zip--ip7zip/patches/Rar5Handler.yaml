@@ -1,0 +1,17 @@
+# §7.0.4 split of CPP/7zip/Archive/Rar/Rar5Handler.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Archive/Rar/Rar5Handler.cpp"
+rules:
+  - desc: "archive-rar5 begins"
+    find: "static const unsigned kMarkerSize = 8;"
+    replace: "#if defined(Z7_ATOM_ARCHIVE_RAR5)\nstatic const unsigned kMarkerSize = 8;"
+  - desc: "archive-rar5 ends; shared code"
+    find: "}}\n\n"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_RAR5\n}}\n\n"
+  - desc: "hash-blake2sp begins"
+    find: "Z7_CLASS_IMP_COM_2("
+    replace: "#if defined(Z7_ATOM_HASH_BLAKE2SP)\nZ7_CLASS_IMP_COM_2("
+  - desc: "hash-blake2sp ends"
+    find: "static struct CBlake2sp_Prepare { CBlake2sp_Prepare() { z7_Black2sp_Prepare(); } } g_Blake2sp_Prepare;\n"
+    replace: "static struct CBlake2sp_Prepare { CBlake2sp_Prepare() { z7_Black2sp_Prepare(); } } g_Blake2sp_Prepare;\n#endif  // Z7_ATOM_HASH_BLAKE2SP\n"
