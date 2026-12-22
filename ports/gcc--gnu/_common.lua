@@ -136,7 +136,13 @@ function M.component()
                 cache_dir = ctx.cache_dir,
                 log = ctx.log,
             })
-            local rawSrcs = ctx.fs.glob(util.join(srcDir, cspec.subdir, "**", "*.cc")) or {}
+            local rawSrcs = {}
+            do
+                local root = util.join(srcDir, cspec.subdir)
+                for _, rel in ipairs((ctx.fs.walk_files and ctx.fs.walk_files(root)) or {}) do
+                    if rel:match("%.cc$") then rawSrcs[#rawSrcs + 1] = util.join(root, rel) end
+                end
+            end
             local srcs = strip_and_guard_vendored(ctx, srcDir, rawSrcs, src.exclude_paths)
             local bins, binMap = {}, {}
             if #(cspec.binaries or {}) > 0 then

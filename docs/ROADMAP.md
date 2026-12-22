@@ -148,7 +148,7 @@
 ### 4.2 明确延后 / 事后按需处理的事项（当前绝不投入大块时间）
 1. **其余全部 `ports/` 的代码行级原子化（未完成清单）**：
    - **已原子化**：`ports/curl`（119 个库原子 + 内聚 `cli` + `libcurl` + `config` + 伞包，真机 Clang+LLD 编译链接已验证；未补齐 `examples/`）；`ports/zstd--facebook`、`ports/libdivsufsort--y-256`、`ports/zlib--madler`、`ports/bzip2--sourceware`、`ports/xxhash--cyan4973`、`ports/libb2--blake2`、`ports/pkgconf`、`ports/attr--savannah`、`ports/libxml2--gnome`、`ports/ninja--ninja-build`、`ports/7zip--ip7zip`、`ports/patchelf--nixos`、`ports/tar--gnu`、`ports/fmt--fmtlib`、`ports/cli11--cliutils`、`ports/nlohmann-json--nlohmann`、`ports/skia--google`（264 原子；依赖双真源（`atom_deps` 全闭包含环 / `consume` 破反边 DAG）；与上游未拆分构建符号对照完全对账，`--formal-test` 9 项、`check --policy atomic` 0 错误）、`ports/zig--ziglang`（79 个发行版功能原子与官方发行树 19518 文件完美双射，逐原子 staging 并集逐字节一致，KAT 双口径实编通过，external 契约真装验证；真机 gcc/zig 在 x86_64 Linux 编译链接已验证，验收范围见 [PORTS.md](PORTS.md) §4；未补齐 `examples/`）。
-   - **尚未完成原子化（全部备注为“待按需原子化”）**：`ports/llvm-project`、`ports/gcc--gnu`、`ports/msvc--microsoft`、`ports/winsdk--microsoft` 等全仓其余 Port。
+   - **尚未完成原子化（全部备注为“待按需原子化”）**：`ports/llvm-project`、`ports/gcc--gnu`（编译器本体 `gcc/*` 虚拟分组待源码驱动重构；已完成 codeload 镜像源址切换、source 链路实通、libiberty/libdecnumber/libbacktrace 子项目真编 + demangler KAT、external 契约、fm 矩阵与 policy 0 错误的**部分验收**）、`ports/msvc--microsoft`、`ports/winsdk--microsoft` 等全仓其余 Port。
    - **触发条件**：仅在实际工作真正依赖到某个 Port/原子时，顺手按 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md) 规范拆解并实编验证。
 2. **所有 Port 的 `examples/` 编写**：
    - 当前仅留 `ports/curl/splay/examples/timescale-timer`（`gcpkg examples` 现已支持输出“功能 `func` / 使用场景 `scenarios` / 实现方式 `impl`”三要素）；
