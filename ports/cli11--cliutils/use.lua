@@ -1,4 +1,4 @@
--- Active dual-contract use.lua for header-only C++ port (Boundary #76: zero dev-var leak in activate!)
+-- Active dual-contract use.lua (Boundary #76: consume=dev/build, activate=runtime only; ZERO static values!)
 local util = require("gcpkg.util")
 return {
     consume = function(ctx, env, m)

@@ -133,7 +133,7 @@
 | :---: | :--- | :--- | :--- |
 | **P0（最高）** | **分布式软 OS 愿景、本地渲染插件与多机无缝体验** | **探索讨论阶段（未定型）** | 第一工作优先级；先与用户把产品边界、核心场景（如手机躺床控电脑）与分层架构讨论透，再制定分阶段 MVP 路线 |
 | **P1（底座保洁 + P0 地基）** | **微内核保洁与跨机通道基础** | 微内核 100% 纯净、核心契约已实证；余少量测试白名单清理与跨机通道深化 | 轻量卫生项可随时顺手清掉；跨机运行/发现/传输协议（原 `AC-087`/`AC-068` 方向）直接并入 P0 底座推进 |
-| **P2（按需顺手做）** | **存量 `ports/` 代码行级原子化** | **已按需完成 `ports/curl` 与另外 14 个家族（清单见 4.2；均未补全 example）；其余 Port 待按需原子化！** | **停止提前批量刷全仓 Port**；改为**按需原子化**——以后实际开发 P0 或任何业务时，每用到哪个 Port/原子，顺手按 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md) 完成其代码行级原子化 |
+| **P2（按需顺手做）** | **存量 `ports/` 代码行级原子化** | **已按需完成 `ports/curl` 与另外 15 个家族（清单见 4.2；均未补全 example）；其余 Port 待按需原子化！** | **停止提前批量刷全仓 Port**；改为**按需原子化**——以后实际开发 P0 或任何业务时，每用到哪个 Port/原子，顺手按 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md) 完成其代码行级原子化 |
 | **P3（最低 / 暂缓）** | **各原子独立软件 `examples/` 编写** | **已暂缓**；全仓仅保留 1 个已验证示例：[ports/curl/splay/examples/timescale-timer](../ports/curl/splay/examples/timescale-timer) | 明确暂缓，优先级最低；**未经明确同意严禁私自新建任何 example** |
 
 ---
@@ -147,8 +147,8 @@
 
 ### 4.2 明确延后 / 事后按需处理的事项（当前绝不投入大块时间）
 1. **其余全部 `ports/` 的代码行级原子化（未完成清单）**：
-   - **已原子化**：`ports/curl`（119 个库原子 + 内聚 `cli` + `libcurl` + `config` + 伞包，真机 Clang+LLD 编译链接已验证；未补齐 `examples/`）；`ports/zstd--facebook`、`ports/libdivsufsort--y-256`、`ports/zlib--madler`、`ports/bzip2--sourceware`、`ports/xxhash--cyan4973`、`ports/libb2--blake2`、`ports/pkgconf`、`ports/attr--savannah`、`ports/libxml2--gnome`、`ports/ninja--ninja-build`、`ports/7zip--ip7zip`、`ports/patchelf--nixos`、`ports/tar--gnu`、`ports/fmt--fmtlib`（真机 gcc 在 x86_64 Linux 编译链接已验证，验收范围见 [PORTS.md](PORTS.md) §4；未补齐 `examples/`）。
-   - **尚未完成原子化（全部备注为“待按需原子化”）**：`ports/skia--google`、`ports/llvm-project`、`ports/gcc--gnu`、`ports/zig--ziglang`、`ports/msvc--microsoft`、`ports/winsdk--microsoft` 等全仓其余 Port。
+   - **已原子化**：`ports/curl`（119 个库原子 + 内聚 `cli` + `libcurl` + `config` + 伞包，真机 Clang+LLD 编译链接已验证；未补齐 `examples/`）；`ports/zstd--facebook`、`ports/libdivsufsort--y-256`、`ports/zlib--madler`、`ports/bzip2--sourceware`、`ports/xxhash--cyan4973`、`ports/libb2--blake2`、`ports/pkgconf`、`ports/attr--savannah`、`ports/libxml2--gnome`、`ports/ninja--ninja-build`、`ports/7zip--ip7zip`、`ports/patchelf--nixos`、`ports/tar--gnu`、`ports/fmt--fmtlib`、`ports/cli11--cliutils`（真机 gcc 在 x86_64 Linux 编译链接已验证，验收范围见 [PORTS.md](PORTS.md) §4；未补齐 `examples/`）。
+   - **尚未完成原子化（全部备注为“待按需原子化”）**：`ports/nlohmann-json--nlohmann`、`ports/skia--google`、`ports/llvm-project`、`ports/gcc--gnu`、`ports/zig--ziglang`、`ports/msvc--microsoft`、`ports/winsdk--microsoft` 等全仓其余 Port。
    - **触发条件**：仅在实际工作真正依赖到某个 Port/原子时，顺手按 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md) 规范拆解并实编验证。
 2. **所有 Port 的 `examples/` 编写**：
    - 当前仅留 `ports/curl/splay/examples/timescale-timer`（`gcpkg examples` 现已支持输出“功能 `func` / 使用场景 `scenarios` / 实现方式 `impl`”三要素）；
