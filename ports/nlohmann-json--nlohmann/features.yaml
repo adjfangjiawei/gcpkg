@@ -1,17 +1,15 @@
 schema: 2
 port: ports/nlohmann-json--nlohmann
 version: "3.12.0"
-version_range: "3.0.0..8.99.99"
+version_range: "3.0.0..3.99.99"
 license: "MIT"
 homepage: "https://github.com/nlohmann/json"
-description: "JSON for Modern C++ (header-only multi-header & single-header distribution)"
-url_template: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v{version}"
+description: "Umbrella package consuming the full nlohmann-json surface (all atoms)"
+url_template: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/{version}"
 abi_surface: header
 compat_ring: 0
 exports_link_artifacts: false
-stdlib_support:
-  - libstdc++
-  - libc++
+stdlib_support: [libstdc++, libc++]
 default_mode: source
 modes:
   source:
@@ -20,10 +18,45 @@ modes:
       sha256: "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187"
       strip: 1
       extract_paths:
-        - "*/include/nlohmann/*"
+        - "*/include/nlohmann/json.hpp"
         - "*/LICENSE.MIT"
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/recipe"
+    consume_dependencies:
+      - "ports/nlohmann-json--nlohmann/headers"
+      - "ports/nlohmann-json--nlohmann/meta"
+      - "ports/nlohmann-json--nlohmann/type-traits"
+      - "ports/nlohmann-json--nlohmann/string-concat"
+      - "ports/nlohmann-json--nlohmann/string-escape"
+      - "ports/nlohmann-json--nlohmann/core-types"
+      - "ports/nlohmann-json--nlohmann/exceptions"
+      - "ports/nlohmann-json--nlohmann/hash"
+      - "ports/nlohmann-json--nlohmann/ordered-map"
+      - "ports/nlohmann-json--nlohmann/input-adapters"
+      - "ports/nlohmann-json--nlohmann/lexer"
+      - "ports/nlohmann-json--nlohmann/sax"
+      - "ports/nlohmann-json--nlohmann/parser"
+      - "ports/nlohmann-json--nlohmann/iterators"
+      - "ports/nlohmann-json--nlohmann/json-pointer-core"
+      - "ports/nlohmann-json--nlohmann/from-json"
+      - "ports/nlohmann-json--nlohmann/to-json"
+      - "ports/nlohmann-json--nlohmann/adl-serializer"
+      - "ports/nlohmann-json--nlohmann/float-chars"
+      - "ports/nlohmann-json--nlohmann/output-adapters"
+      - "ports/nlohmann-json--nlohmann/serializer"
+      - "ports/nlohmann-json--nlohmann/binary-reader-core"
+      - "ports/nlohmann-json--nlohmann/binary-dispatch"
+      - "ports/nlohmann-json--nlohmann/binary-writer-core"
+      - "ports/nlohmann-json--nlohmann/basic-json"
+      - "ports/nlohmann-json--nlohmann/binary-cbor"
+      - "ports/nlohmann-json--nlohmann/binary-msgpack"
+      - "ports/nlohmann-json--nlohmann/binary-ubjson"
+      - "ports/nlohmann-json--nlohmann/binary-bson"
+      - "ports/nlohmann-json--nlohmann/json-patch"
+      - "ports/nlohmann-json--nlohmann/json-diff"
+      - "ports/nlohmann-json--nlohmann/json-merge-patch"
+      - "ports/nlohmann-json--nlohmann/flatten"
     runtime_dependencies: []
+no_example_reason: "Umbrella convenience package: aggregates all atoms through consume_dependencies."
 features: {}

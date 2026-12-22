@@ -1,8 +1,11 @@
+# Static platform compilation facts & atomic specs for ports/nlohmann-json--nlohmann 3.12.0
+# ZERO static values hardcoded in Lua!
 schema: 1
 family: ports/nlohmann-json--nlohmann
 version: "3.12.0"
 version_min: "3.0.0"
-version_max: "8.99.99"
+version_max: "3.99.99"
+version_range: "3.0.0..3.99.99"
 license: "MIT"
 homepage: "https://github.com/nlohmann/json"
 
@@ -15,13 +18,551 @@ deps:
   recipe: "plugins/recipe"
   http_tar: "plugins/acquire/http-tar"
 
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  libc_by_os:
+    windows: "ucrt"
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    android: "bionic"
+    default: "glibc"
+
 headers:
-  trees:
-    - { src: "include/nlohmann", dst: "nlohmann", stub: "nlohmann/json.hpp" }
+  trees: []
+  files: []
+  extra_include_subdirs: ["nlohmann"]
   license_src: "LICENSE.MIT"
-  license_dst: "share/licenses/nlohmann-json/LICENSE.MIT"
-  cmake_package: "nlohmann_json"
-  cmake_target: "nlohmann_json::nlohmann_json"
-  pc_name: "nlohmann_json"
-  pc_description: "JSON for Modern C++ (nlohmann::json)"
-  formal_stub: "/* formal nlohmann/json 3.12.0 header */\n"
+  license_dst: "share/licenses/nlohmann-json/LICENSE"
+  cmake_package: "nlohmannJson"
+  cmake_target: "nlohmannJson::nlohmannJson"
+  pc_name: "nlohmannJson::nlohmannJson"
+  pc_description: "basic_json 核心类：构造、访问、比较、dump/parse/sax_parse 及 json_ref"
+  formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+
+atoms:
+  headers:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/abi_macros.hpp", dst: "nlohmann/detail/abi_macros.hpp" }
+      - { src: "include/nlohmann/detail/macro_scope.hpp", dst: "nlohmann/detail/macro_scope.hpp" }
+      - { src: "include/nlohmann/detail/macro_unscope.hpp", dst: "nlohmann/detail/macro_unscope.hpp" }
+      - { src: "include/nlohmann/detail/meta/detected.hpp", dst: "nlohmann/detail/meta/detected.hpp" }
+      - { src: "include/nlohmann/detail/meta/void_t.hpp", dst: "nlohmann/detail/meta/void_t.hpp" }
+      - { src: "include/nlohmann/json_fwd.hpp", dst: "nlohmann/json_fwd.hpp" }
+      - { src: "include/nlohmann/thirdparty/hedley/hedley.hpp", dst: "nlohmann/thirdparty/hedley/hedley.hpp" }
+      - { src: "include/nlohmann/thirdparty/hedley/hedley_undef.hpp", dst: "nlohmann/thirdparty/hedley/hedley_undef.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonHeaders"
+      cmake_target: "nlohmannJson::headers"
+      pc_name: "nlohmannJson::headers"
+      pc_description: "L0 配置/版本宏、Hedley 命名空间化宏垫片（内部共享头）与 json_fwd 前向声明"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  meta:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/meta/cpp_future.hpp", dst: "nlohmann/detail/meta/cpp_future.hpp" }
+      - { src: "include/nlohmann/detail/meta/identity_tag.hpp", dst: "nlohmann/detail/meta/identity_tag.hpp" }
+      - { src: "include/nlohmann/detail/meta/std_fs.hpp", dst: "nlohmann/detail/meta/std_fs.hpp" }
+      - { src: "include/nlohmann/detail/meta/call_std/begin.hpp", dst: "nlohmann/detail/meta/call_std/begin.hpp" }
+      - { src: "include/nlohmann/detail/meta/call_std/end.hpp", dst: "nlohmann/detail/meta/call_std/end.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonMeta"
+      cmake_target: "nlohmannJson::meta"
+      pc_name: "nlohmannJson::meta"
+      pc_description: "通用模板工具：detected/void_t/identity_tag、cpp_future、std_fs、call_std 辅助"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  type-traits:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/meta/type_traits.hpp", dst: "nlohmann/detail/meta/type_traits.hpp" }
+      - { src: "include/nlohmann/detail/meta/is_sax.hpp", dst: "nlohmann/detail/meta/is_sax.hpp" }
+      - { src: "include/nlohmann/detail/iterators/iterator_traits.hpp", dst: "nlohmann/detail/iterators/iterator_traits.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonType-Traits"
+      cmake_target: "nlohmannJson::type-traits"
+      pc_name: "nlohmannJson::type-traits"
+      pc_description: "JSON 类型萃取与检测（含 iterator_traits、is_sax SAX 检测）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  string-concat:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/string_concat.hpp", dst: "nlohmann/detail/string_concat.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonString-Concat"
+      cmake_target: "nlohmannJson::string-concat"
+      pc_name: "nlohmannJson::string-concat"
+      pc_description: "detail::concat 字符串拼接工具"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  string-escape:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/string_escape.hpp", dst: "nlohmann/detail/string_escape.hpp" }
+      gen_files:
+      - { src: "gen/string_escape.hpp", dst: "nlohmann/detail/string_escape.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonString-Escape"
+      cmake_target: "nlohmannJson::string-escape"
+      pc_name: "nlohmannJson::string-escape"
+      pc_description: "JSON 字符串转义工具"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  core-types:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/value_t.hpp", dst: "nlohmann/detail/value_t.hpp" }
+      - { src: "include/nlohmann/byte_container_with_subtype.hpp", dst: "nlohmann/byte_container_with_subtype.hpp" }
+      - { src: "include/nlohmann/detail/json_custom_base_class.hpp", dst: "nlohmann/detail/json_custom_base_class.hpp" }
+      - { src: "include/nlohmann/detail/input/position_t.hpp", dst: "nlohmann/detail/input/position_t.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonCore-Types"
+      cmake_target: "nlohmannJson::core-types"
+      pc_name: "nlohmannJson::core-types"
+      pc_description: "基础类型定义：value_t 枚举、byte_container_with_subtype、json_base_class、position_t"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  exceptions:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/exceptions.hpp", dst: "nlohmann/detail/exceptions.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonExceptions"
+      cmake_target: "nlohmannJson::exceptions"
+      pc_name: "nlohmannJson::exceptions"
+      pc_description: "异常层级（parse_error/type_error/out_of_range/other_error 等）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  hash:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/hash.hpp", dst: "nlohmann/detail/hash.hpp" }
+      gen_files:
+      - { src: "gen/hash.hpp", dst: "nlohmann/detail/hash.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonHash"
+      cmake_target: "nlohmannJson::hash"
+      pc_name: "nlohmannJson::hash"
+      pc_description: "JSON 值哈希（std::hash<basic_json> 支持）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  ordered-map:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/ordered_map.hpp", dst: "nlohmann/ordered_map.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonOrdered-Map"
+      cmake_target: "nlohmannJson::ordered-map"
+      pc_name: "nlohmannJson::ordered-map"
+      pc_description: "ordered_map 保序对象容器"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  input-adapters:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/input/input_adapters.hpp", dst: "nlohmann/detail/input/input_adapters.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonInput-Adapters"
+      cmake_target: "nlohmannJson::input-adapters"
+      pc_name: "nlohmannJson::input-adapters"
+      pc_description: "输入适配器（容器/迭代器/指针/文件/流输入）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  lexer:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/input/lexer.hpp", dst: "nlohmann/detail/input/lexer.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonLexer"
+      cmake_target: "nlohmannJson::lexer"
+      pc_name: "nlohmannJson::lexer"
+      pc_description: "JSON 文本词法分析器（数字/字符串/字面量扫描）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  sax:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/input/json_sax.hpp", dst: "nlohmann/detail/input/json_sax.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonSax"
+      cmake_target: "nlohmannJson::sax"
+      pc_name: "nlohmannJson::sax"
+      pc_description: "SAX 接口与 DOM/回调 SAX 适配器"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  parser:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/input/parser.hpp", dst: "nlohmann/detail/input/parser.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonParser"
+      cmake_target: "nlohmannJson::parser"
+      pc_name: "nlohmannJson::parser"
+      pc_description: "JSON 文本递归下降解析器（parse/accept）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  iterators:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/iterators/internal_iterator.hpp", dst: "nlohmann/detail/iterators/internal_iterator.hpp" }
+      - { src: "include/nlohmann/detail/iterators/primitive_iterator.hpp", dst: "nlohmann/detail/iterators/primitive_iterator.hpp" }
+      - { src: "include/nlohmann/detail/iterators/iter_impl.hpp", dst: "nlohmann/detail/iterators/iter_impl.hpp" }
+      - { src: "include/nlohmann/detail/iterators/json_reverse_iterator.hpp", dst: "nlohmann/detail/iterators/json_reverse_iterator.hpp" }
+      - { src: "include/nlohmann/detail/iterators/iteration_proxy.hpp", dst: "nlohmann/detail/iterators/iteration_proxy.hpp" }
+      - { src: "include/nlohmann/detail/string_utils.hpp", dst: "nlohmann/detail/string_utils.hpp" }
+      gen_files:
+      - { src: "gen/iteration_proxy.hpp", dst: "nlohmann/detail/iterators/iteration_proxy.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonIterators"
+      cmake_target: "nlohmannJson::iterators"
+      pc_name: "nlohmannJson::iterators"
+      pc_description: "迭代器体系：iter_impl、reverse、primitive、items() 迭代代理与 string_utils"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  json-pointer-core:
+    headers:
+      trees: []
+      files:
+      []
+      gen_files:
+      - { src: "gen/json_pointer.hpp", dst: "nlohmann/detail/json_pointer.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonJson-Pointer-Core"
+      cmake_target: "nlohmannJson::json-pointer-core"
+      pc_name: "nlohmannJson::json-pointer-core"
+      pc_description: "JSON Pointer（RFC 6901）寻址核心：解析、operator[]、at、contains、to_string"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  from-json:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/conversions/from_json.hpp", dst: "nlohmann/detail/conversions/from_json.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonFrom-Json"
+      cmake_target: "nlohmannJson::from-json"
+      pc_name: "nlohmannJson::from-json"
+      pc_description: "通用反序列化转换（from_json：JSON -> C++ 类型）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  to-json:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/conversions/to_json.hpp", dst: "nlohmann/detail/conversions/to_json.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonTo-Json"
+      cmake_target: "nlohmannJson::to-json"
+      pc_name: "nlohmannJson::to-json"
+      pc_description: "通用序列化转换（to_json：C++ 类型 -> JSON）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  adl-serializer:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/adl_serializer.hpp", dst: "nlohmann/adl_serializer.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonAdl-Serializer"
+      cmake_target: "nlohmannJson::adl-serializer"
+      pc_name: "nlohmannJson::adl-serializer"
+      pc_description: "adl_serializer 自定义化点（ADL 序列化钩子）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  float-chars:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/conversions/to_chars.hpp", dst: "nlohmann/detail/conversions/to_chars.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonFloat-Chars"
+      cmake_target: "nlohmannJson::float-chars"
+      pc_name: "nlohmannJson::float-chars"
+      pc_description: "浮点数到最短往返十进制字符串（Grisu）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  output-adapters:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/output/output_adapters.hpp", dst: "nlohmann/detail/output/output_adapters.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonOutput-Adapters"
+      cmake_target: "nlohmannJson::output-adapters"
+      pc_name: "nlohmannJson::output-adapters"
+      pc_description: "输出适配器（容器/ostream/指针输出）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  serializer:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/output/serializer.hpp", dst: "nlohmann/detail/output/serializer.hpp" }
+      gen_files:
+      []
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonSerializer"
+      cmake_target: "nlohmannJson::serializer"
+      pc_name: "nlohmannJson::serializer"
+      pc_description: "JSON 文本序列化器（dump 的字符串/转义/缩进机器）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  binary-reader-core:
+    headers:
+      trees: []
+      files:
+      []
+      gen_files:
+      - { src: "gen/binary_reader.hpp", dst: "nlohmann/detail/input/binary_reader.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonBinary-Reader-Core"
+      cmake_target: "nlohmannJson::binary-reader-core"
+      pc_name: "nlohmannJson::binary-reader-core"
+      pc_description: "二进制读取器核心（数值/字符串/二进制取值机器）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  binary-dispatch:
+    headers:
+      trees: []
+      files:
+      []
+      gen_files:
+      - { src: "gen/binary_reader_dispatch_inl.hpp", dst: "nlohmann/detail/input/binary_reader_dispatch_inl.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonBinary-Dispatch"
+      cmake_target: "nlohmannJson::binary-dispatch"
+      pc_name: "nlohmannJson::binary-dispatch"
+      pc_description: "二进制读取器入口与格式分发（parse/sax_parse 函数体；运行时分发在链接层耦合各格式体）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  binary-writer-core:
+    headers:
+      trees: []
+      files:
+      []
+      gen_files:
+      - { src: "gen/binary_writer.hpp", dst: "nlohmann/detail/output/binary_writer.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonBinary-Writer-Core"
+      cmake_target: "nlohmannJson::binary-writer-core"
+      pc_name: "nlohmannJson::binary-writer-core"
+      pc_description: "二进制写入器核心（数值编码、write_number、write_binary 等）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  basic-json:
+    headers:
+      trees: []
+      files:
+      - { src: "include/nlohmann/detail/json_ref.hpp", dst: "nlohmann/detail/json_ref.hpp" }
+      gen_files:
+      - { src: "gen/json.hpp", dst: "nlohmann/json.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonBasic-Json"
+      cmake_target: "nlohmannJson::basic-json"
+      pc_name: "nlohmannJson::basic-json"
+      pc_description: "basic_json 核心类：构造、访问、比较、dump/parse/sax_parse 及 json_ref"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  binary-cbor:
+    headers:
+      trees: []
+      files:
+      []
+      gen_files:
+      - { src: "gen/binary_reader_cbor_inl.hpp", dst: "nlohmann/detail/input/binary_reader_cbor_inl.hpp" }
+      - { src: "gen/binary_writer_cbor_inl.hpp", dst: "nlohmann/detail/output/binary_writer_cbor_inl.hpp" }
+      - { src: "gen/json_cbor_inl.hpp", dst: "nlohmann/json_cbor_inl.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonBinary-Cbor"
+      cmake_target: "nlohmannJson::binary-cbor"
+      pc_name: "nlohmannJson::binary-cbor"
+      pc_description: "CBOR（RFC 7049）读写与 from_cbor/to_cbor API"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  binary-msgpack:
+    headers:
+      trees: []
+      files:
+      []
+      gen_files:
+      - { src: "gen/binary_reader_msgpack_inl.hpp", dst: "nlohmann/detail/input/binary_reader_msgpack_inl.hpp" }
+      - { src: "gen/binary_writer_msgpack_inl.hpp", dst: "nlohmann/detail/output/binary_writer_msgpack_inl.hpp" }
+      - { src: "gen/json_msgpack_inl.hpp", dst: "nlohmann/json_msgpack_inl.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonBinary-Msgpack"
+      cmake_target: "nlohmannJson::binary-msgpack"
+      pc_name: "nlohmannJson::binary-msgpack"
+      pc_description: "MessagePack 读写与 from_msgpack/to_msgpack API"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  binary-ubjson:
+    headers:
+      trees: []
+      files:
+      []
+      gen_files:
+      - { src: "gen/binary_reader_ubjson_inl.hpp", dst: "nlohmann/detail/input/binary_reader_ubjson_inl.hpp" }
+      - { src: "gen/binary_writer_ubjson_inl.hpp", dst: "nlohmann/detail/output/binary_writer_ubjson_inl.hpp" }
+      - { src: "gen/json_ubjson_inl.hpp", dst: "nlohmann/json_ubjson_inl.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonBinary-Ubjson"
+      cmake_target: "nlohmannJson::binary-ubjson"
+      pc_name: "nlohmannJson::binary-ubjson"
+      pc_description: "UBJSON 与 BJData 读写（共享尺寸/类型编码机器）及 from_ubjson/to_ubjson/from_bjdata/to_bjdata API"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  binary-bson:
+    headers:
+      trees: []
+      files:
+      []
+      gen_files:
+      - { src: "gen/binary_reader_bson_inl.hpp", dst: "nlohmann/detail/input/binary_reader_bson_inl.hpp" }
+      - { src: "gen/binary_writer_bson_inl.hpp", dst: "nlohmann/detail/output/binary_writer_bson_inl.hpp" }
+      - { src: "gen/json_bson_inl.hpp", dst: "nlohmann/json_bson_inl.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonBinary-Bson"
+      cmake_target: "nlohmannJson::binary-bson"
+      pc_name: "nlohmannJson::binary-bson"
+      pc_description: "BSON 读写与 from_bson/to_bson API"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  json-patch:
+    headers:
+      trees: []
+      files:
+      []
+      gen_files:
+      - { src: "gen/json_patch_inl.hpp", dst: "nlohmann/json_patch_inl.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonJson-Patch"
+      cmake_target: "nlohmannJson::json-patch"
+      pc_name: "nlohmannJson::json-patch"
+      pc_description: "JSON Patch（RFC 6902）原地应用 patch_inplace/patch"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  json-diff:
+    headers:
+      trees: []
+      files:
+      []
+      gen_files:
+      - { src: "gen/json_diff_inl.hpp", dst: "nlohmann/json_diff_inl.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonJson-Diff"
+      cmake_target: "nlohmannJson::json-diff"
+      pc_name: "nlohmannJson::json-diff"
+      pc_description: "JSON Patch 差分（diff）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  json-merge-patch:
+    headers:
+      trees: []
+      files:
+      []
+      gen_files:
+      - { src: "gen/json_merge_patch_inl.hpp", dst: "nlohmann/json_merge_patch_inl.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonJson-Merge-Patch"
+      cmake_target: "nlohmannJson::json-merge-patch"
+      pc_name: "nlohmannJson::json-merge-patch"
+      pc_description: "JSON Merge Patch（RFC 7386）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"
+  flatten:
+    headers:
+      trees: []
+      files:
+      []
+      gen_files:
+      - { src: "gen/json_flatten_inl.hpp", dst: "nlohmann/json_flatten_inl.hpp" }
+      - { src: "gen/json_pointer_flatten_inl.hpp", dst: "nlohmann/detail/json_pointer_flatten_inl.hpp" }
+      extra_include_subdirs: ["nlohmann"]
+      license_src: "LICENSE.MIT"
+      license_dst: "share/licenses/nlohmann-json/LICENSE"
+      cmake_package: "nlohmannJsonFlatten"
+      cmake_target: "nlohmannJson::flatten"
+      pc_name: "nlohmannJson::flatten"
+      pc_description: "JSON 扁平化/反扁平化（flatten/unflatten）"
+      formal_stub: "/* formal nlohmann-json 3.12.0 header */\n"

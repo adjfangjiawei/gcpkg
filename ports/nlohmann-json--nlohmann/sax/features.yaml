@@ -1,0 +1,32 @@
+schema: 2
+port: ports/nlohmann-json--nlohmann/sax
+version: "3.12.0"
+version_range: "3.0.0..3.99.99"
+license: "MIT"
+homepage: "https://github.com/nlohmann/json"
+description: "SAX 接口与 DOM/回调 SAX 适配器"
+url_template: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/{version}"
+abi_surface: header
+compat_ring: 0
+exports_link_artifacts: false
+stdlib_support: [libstdc++, libc++]
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.12.0"
+      sha256: "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187"
+      strip: 1
+      extract_paths:
+        - "*/include/nlohmann/detail/input/json_sax.hpp"
+        - "*/LICENSE.MIT"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/nlohmann-json--nlohmann/exceptions"
+      - "ports/nlohmann-json--nlohmann/headers"
+      - "ports/nlohmann-json--nlohmann/lexer"
+      - "ports/nlohmann-json--nlohmann/string-concat"
+    runtime_dependencies: []
+features: {}
