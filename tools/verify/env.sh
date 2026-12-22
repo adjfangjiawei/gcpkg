@@ -6,7 +6,7 @@
 # with /usr/local/bin/{pkg-config,pkgconf} wrapper scripts (plain PATH entries
 # outside the store are rejected by E_OUTSIDE_STORE_ACCESS_FORBIDDEN).
 REPO=/home/user/gcpkg
-G=$REPO/build/gcpkg
+G=$REPO/build/bin/gcpkg
 export G
 export LD_LIBRARY_PATH=/home/user/work/deps/lib:${LD_LIBRARY_PATH:-}
 
