@@ -198,3 +198,12 @@ L0  极简 C++20 + Lua 5.4 微内核 (Source/Core/ 13 文件 + lua/ 25 文件)
 - **多构建系统依赖注入**：安装 `plugins/workspace` 后，`gcpkg inject` 与 `gcpkg workspace build` 在项目 `.gcpkg/inject/` 下生成同一依赖视图的多种原生格式（CMake、Meson、GN、Makefile、Shell env、pkg-config、JSON 与 Conan）。详见 [DEPENDENCY_INJECTION.md](DEPENDENCY_INJECTION.md)。
 - **统一编译数据库**：`plugins/toolchain/compdb` 汇总 CMake / Meson / GN / Ninja 与各依赖槽位的 `compdb/*.json`，归一化并合并输出项目根 `compile_commands.json` 供 `clangd` 使用。详见 [TOOLCHAIN.md](TOOLCHAIN.md)。
 - **Store 自包含插件运行时**：安装可执行 Port 时自动将行为脚本快照固化至 `<store>/pkg/<slot_key>/share/gcpkg/{run.lua,use.lua}`，`gcpkg run` 严格按 `runtime_dependencies` 闭包与全轴 ABI 门禁加载原生 `.so` 插件并编排 `service`/`task` 拓扑，脱离源码仓库亦可直接运行。详见 [PLUGINS_AND_RUNTIME.md](PLUGINS_AND_RUNTIME.md)。
+
+## 8. 聚合伞包的代码生成机制（`flattenable_registry` 与 glue 专有源）
+
+原子化家族中，上游若维护**全局静态注册表**（如 Skia 的 flattenable 工厂注册），按行级原子拆分后注册点会散落进各叶子原子，聚合库必须把注册信号重新收拢。`schema: 2` 为此提供两类声明机制（`ports/skia--google/atoms.yaml` 为首个完整实践）：
+
+- **`flattenable_registry:`（生成注册 TU）**：声明注册钩子（如 `SkFlattenable::InitializeFlattenablesIfNeeded`）与需要静态注册的原子集合，`_common.lua` 在聚合 `libskia` 的 staging 期生成一个注册翻译单元（`gcpkg_skia_global_init.o`，调用 `PrivateInitializer::InitEffects/InitImageFilters` 等初始化入口）编入聚合归档。该 TU 是聚合包的**声明产物**，不属任何叶子原子——与上游未拆分构建做符号对照时，差集中恰为这 2 个生成符号，属预期且可解释。
+- **`glue_sources:`（glue 专有源）**：只编入聚合、不属任何功能原子的粘合源（如 `SkPngEncoder::Encode`/`RegisterFlattenablesIfNeeded` 这类跨模块编排体）。符号对照中出现在"未拆分 − 原子并集"差集内的此类符号 = glue 专有，按声明闭包属正常机制。
+
+**依赖双真源约定**（含环家族强制）：`atoms.yaml` 的 `atom_deps` 记录**全推导闭包**（如实保留环，供边界审计）；`features.yaml` 的 `consume` 只放 DFS 破反边后的 DAG（planner 无环约束）。`tools/verify/nmcheck.py` 按此双真源口径审计（环只查 consume、边越界只查 atom_deps）。详见 [PORTS.md](PORTS.md) §4 与 [tools/verify/README.md](../tools/verify/README.md)。
