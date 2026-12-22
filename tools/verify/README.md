@@ -81,6 +81,28 @@ every payload file owned by exactly one atom, 0 overlap). Verification:
    / `--json` + 5 cross-family regressions).
 6. `check --policy atomic` clean.
 
+## gcc--gnu suite (in progress)
+
+Source-tree family (150 components). `gcc_catalog_fix.py` extends the
+component map to the runtimes (libgo/libdruntime/libphobos/libgrust-*/
+libgcobol/libgm2-*/libga68/...), the 51 CPU + 14 OS machine-description
+groups, and the support units (gcc-ginclude/gcc-doc/gcc-po/dist-build-infra/
+dist-meta), with `non_atomized` recording testsuites/contrib/maintainer-scripts
+(G4 required-lines policy) mirrored into `source.exclude_paths`. Verification:
+
+1. Coverage audit (`dist_partition_audit.py` semantics): non-excluded tree
+   21,965 files = 20,918 owned + 1,047 flat compiler-proper files pending the
+   skia-style SCC split; 0 overlaps, 0 orphans.
+2. Real builds (host gcc): libgcobol autotools full build (quadmath +
+   libxml2 2.14.5), libga68.a (53 exported syms), libsanitizer_backtrace.a,
+   libiberty/libdecnumber/libbacktrace (earlier milestone) + cplus_demangle KAT.
+   Documented boundaries: libgm2* prefixed registration bodies require a gm2
+   bootstrap; full-tree configure requires gmp/mpfr/mpc headers.
+3. gcpkg source-mode installs (sha-verified codeload fetch).
+4. fm matrix: baseline / --all-features (368 scenarios) / --json / --mode
+   external / --mode source (+ 5 cross-family regressions).
+5. `check --policy atomic` clean (2178 ports baseline).
+
 ## Stage-0 deps
 
 `gcpkg` itself is built with system cmake/ninja against a pinned deps prefix:

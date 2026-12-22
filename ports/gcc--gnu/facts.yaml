@@ -1,159 +1,2196 @@
 schema: 1
-version: "16.2.0"
-version_range: "10.0.0..19.99.99"
+version: 16.2.0
+version_range: 10.0.0..19.99.99
 source:
-  url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
-  sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+  url: https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0
+  sha256: efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc
   strip: 1
-  exclude_paths: ["zlib", "intl", "libffi"]
+  exclude_paths:
+  - zlib
+  - intl
+  - libffi
+  - gcc/testsuite
+  - libgo/testsuite
+  - libphobos/testsuite
+  - contrib
+  - maintainer-scripts
+  - libatomic/testsuite
+  - libffi/testsuite
+  - libgomp/testsuite
+  - libiberty/testsuite
+  - libitm/testsuite
+  - libstdc++-v3/testsuite
+  - libvtv/testsuite
 configure_isolation_flags:
-  - "--with-system-zlib"
-  - "--with-target-system-zlib"
-  - "--with-system-libffi"
-  - "--without-isl"
-  - "--without-zstd"
-  - "--disable-nls"
-  - "--without-libiconv-prefix"
-  - "--without-cuda-driver"
+- --with-system-zlib
+- --with-target-system-zlib
+- --with-system-libffi
+- --without-isl
+- --without-zstd
+- --disable-nls
+- --without-libiconv-prefix
+- --without-cuda-driver
 deps:
-  cc_bootstrap: "plugins/systems/cc"
-  http_tar: "plugins/acquire/http-tar"
-  external_channel: "plugins/channels/external"
-  meta_recipe: "plugins/recipe"
+  cc_bootstrap: plugins/systems/cc
+  http_tar: plugins/acquire/http-tar
+  external_channel: plugins/channels/external
+  meta_recipe: plugins/recipe
 artifacts:
-  meta_marker_rel: "share/gcpkg/gcc-gnu.meta"
-  formal_exe_marker: "ELF_VIRTUAL_GCC_16_2_0"
-  formal_lib_marker: "ELF_VIRTUAL_GCC_RUNTIME_16_2_0"
+  meta_marker_rel: share/gcpkg/gcc-gnu.meta
+  formal_exe_marker: ELF_VIRTUAL_GCC_16_2_0
+  formal_lib_marker: ELF_VIRTUAL_GCC_RUNTIME_16_2_0
   exe_ext_by_os:
-    windows: ".exe"
-    default: ""
+    windows: .exe
+    default: ''
   umbrella_subports:
     core:
-      - "ports/gcc--gnu/gcc-c"
-      - "ports/gcc--gnu/gcc-cp"
-      - "ports/gcc--gnu/libgcc"
-      - "ports/gcc--gnu/libstdc++"
+    - ports/gcc--gnu/gcc-c
+    - ports/gcc--gnu/gcc-cp
+    - ports/gcc--gnu/libgcc
+    - ports/gcc--gnu/libstdc++
     optional:
-      - "ports/gcc--gnu/config"
-      - "ports/gcc--gnu/libiberty"
-      - "ports/gcc--gnu/libcpp"
-      - "ports/gcc--gnu/libdecnumber"
-      - "ports/gcc--gnu/libbacktrace"
-      - "ports/gcc--gnu/libcody"
-      - "ports/gcc--gnu/libcc1"
-      - "ports/gcc--gnu/lto-plugin"
-      - "ports/gcc--gnu/fixincludes"
-      - "ports/gcc--gnu/cxxtools"
-      - "ports/gcc--gnu/gcc-common"
-      - "ports/gcc--gnu/gcc-diagnostics"
-      - "ports/gcc--gnu/gcc-text-art"
-      - "ports/gcc--gnu/gcc-c-family"
-      - "ports/gcc--gnu/gcc-fortran"
-      - "ports/gcc--gnu/gcc-objc"
-      - "ports/gcc--gnu/gcc-objcp"
-      - "ports/gcc--gnu/gcc-lto"
-      - "ports/gcc--gnu/gcc-jit"
-      - "ports/gcc--gnu/gcc-analyzer"
-      - "ports/gcc--gnu/gcc-rtl-ssa"
-      - "ports/gcc--gnu/gcc-sym-exec"
-      - "ports/gcc--gnu/gcc-ada"
-      - "ports/gcc--gnu/gcc-d"
-      - "ports/gcc--gnu/gcc-go"
-      - "ports/gcc--gnu/gcc-m2"
-      - "ports/gcc--gnu/gcc-rust"
-      - "ports/gcc--gnu/gcc-cobol"
-      - "ports/gcc--gnu/gcc-algol68"
-      - "ports/gcc--gnu/libstdc++-cxx98"
-      - "ports/gcc--gnu/libstdc++-cxx11"
-      - "ports/gcc--gnu/libstdc++-cxx17"
-      - "ports/gcc--gnu/libstdc++-cxx20"
-      - "ports/gcc--gnu/libstdc++-cxx23"
-      - "ports/gcc--gnu/libstdc++-cxx26"
-      - "ports/gcc--gnu/libstdc++-filesystem"
-      - "ports/gcc--gnu/libstdc++-experimental"
-      - "ports/gcc--gnu/libgomp"
-      - "ports/gcc--gnu/libatomic"
-      - "ports/gcc--gnu/libquadmath"
-      - "ports/gcc--gnu/libgfortran"
-      - "ports/gcc--gnu/libitm"
-      - "ports/gcc--gnu/libobjc"
-      - "ports/gcc--gnu/libssp"
-      - "ports/gcc--gnu/libvtv"
-      - "ports/gcc--gnu/sanitizer-common"
-      - "ports/gcc--gnu/sanitizer-interception"
-      - "ports/gcc--gnu/libasan"
-      - "ports/gcc--gnu/libubsan"
-      - "ports/gcc--gnu/libtsan"
-      - "ports/gcc--gnu/liblsan"
-      - "ports/gcc--gnu/libhwasan"
-  external_binaries: ["gcc", "g++", "cpp", "as", "ld.bfd", "ld", "ar", "ranlib", "nm", "strip", "objcopy", "objdump", "readelf"]
-  external_runtime_files: ["lib/libstdc++.so.6", "lib/libgcc_s.so.1"]
+    - ports/gcc--gnu/config
+    - ports/gcc--gnu/libiberty
+    - ports/gcc--gnu/libcpp
+    - ports/gcc--gnu/libdecnumber
+    - ports/gcc--gnu/libbacktrace
+    - ports/gcc--gnu/libcody
+    - ports/gcc--gnu/libcc1
+    - ports/gcc--gnu/lto-plugin
+    - ports/gcc--gnu/fixincludes
+    - ports/gcc--gnu/cxxtools
+    - ports/gcc--gnu/gcc-common
+    - ports/gcc--gnu/gcc-diagnostics
+    - ports/gcc--gnu/gcc-text-art
+    - ports/gcc--gnu/gcc-c-family
+    - ports/gcc--gnu/gcc-fortran
+    - ports/gcc--gnu/gcc-objc
+    - ports/gcc--gnu/gcc-objcp
+    - ports/gcc--gnu/gcc-lto
+    - ports/gcc--gnu/gcc-jit
+    - ports/gcc--gnu/gcc-analyzer
+    - ports/gcc--gnu/gcc-rtl-ssa
+    - ports/gcc--gnu/gcc-sym-exec
+    - ports/gcc--gnu/gcc-ada
+    - ports/gcc--gnu/gcc-d
+    - ports/gcc--gnu/gcc-go
+    - ports/gcc--gnu/gcc-m2
+    - ports/gcc--gnu/gcc-rust
+    - ports/gcc--gnu/gcc-cobol
+    - ports/gcc--gnu/gcc-algol68
+    - ports/gcc--gnu/libstdc++-cxx98
+    - ports/gcc--gnu/libstdc++-cxx11
+    - ports/gcc--gnu/libstdc++-cxx17
+    - ports/gcc--gnu/libstdc++-cxx20
+    - ports/gcc--gnu/libstdc++-cxx23
+    - ports/gcc--gnu/libstdc++-cxx26
+    - ports/gcc--gnu/libstdc++-filesystem
+    - ports/gcc--gnu/libstdc++-experimental
+    - ports/gcc--gnu/libgomp
+    - ports/gcc--gnu/libatomic
+    - ports/gcc--gnu/libquadmath
+    - ports/gcc--gnu/libgfortran
+    - ports/gcc--gnu/libitm
+    - ports/gcc--gnu/libobjc
+    - ports/gcc--gnu/libssp
+    - ports/gcc--gnu/libvtv
+    - ports/gcc--gnu/sanitizer-common
+    - ports/gcc--gnu/sanitizer-interception
+    - ports/gcc--gnu/libasan
+    - ports/gcc--gnu/libubsan
+    - ports/gcc--gnu/libtsan
+    - ports/gcc--gnu/liblsan
+    - ports/gcc--gnu/libhwasan
+  external_binaries:
+  - gcc
+  - g++
+  - cpp
+  - as
+  - ld.bfd
+  - ld
+  - ar
+  - ranlib
+  - nm
+  - strip
+  - objcopy
+  - objdump
+  - readelf
+  external_runtime_files:
+  - lib/libstdc++.so.6
+  - lib/libgcc_s.so.1
 components:
-  "config": { kind: "lib", subdir: "include", extract_paths: ["include"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: [], virtual_files: ["include/auto-host.h", "include/bconfig.h"] }
-  "libiberty": { kind: "lib", subdir: "libiberty", extract_paths: ["libiberty"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["iberty"], virtual_files: ["lib/libiberty.a"] }
-  "libcpp": { kind: "lib", subdir: "libcpp", extract_paths: ["libcpp"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["cpplib"], virtual_files: ["lib/libcpp.a"] }
-  "libdecnumber": { kind: "lib", subdir: "libdecnumber", extract_paths: ["libdecnumber"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["decnumber"], virtual_files: ["lib/libdecnumber.a"] }
-  "libbacktrace": { kind: "lib", subdir: "libbacktrace", extract_paths: ["libbacktrace"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["backtrace"], virtual_files: ["lib/libbacktrace.a"] }
-  "libcody": { kind: "lib", subdir: "libcody", extract_paths: ["libcody"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["cody"], virtual_files: ["lib/libcody.a"] }
-  "libcc1": { kind: "lib", subdir: "libcc1", extract_paths: ["libcc1"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["cc1"], virtual_files: ["lib/libcc1.so"] }
-  "lto-plugin": { kind: "lib", subdir: "lto-plugin", extract_paths: ["lto-plugin"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["lto_plugin"], virtual_files: ["lib/liblto_plugin.so"] }
-  "fixincludes": { kind: "tool", subdir: "fixincludes", extract_paths: ["fixincludes"], binaries: ["fixincl"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "cxxtools": { kind: "tool", subdir: "c++tools", extract_paths: ["c++tools"], binaries: ["g++-mapper-server"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-common": { kind: "lib", subdir: "gcc/common", extract_paths: ["gcc/common"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["gcc_common"], virtual_files: ["lib/libgcc_common.a"] }
-  "gcc-diagnostics": { kind: "lib", subdir: "gcc/diagnostics", extract_paths: ["gcc/diagnostics"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["gcc_diag"], virtual_files: ["lib/libgcc_diag.a"] }
-  "gcc-text-art": { kind: "lib", subdir: "gcc/text-art", extract_paths: ["gcc/text-art"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["gcc_art"], virtual_files: ["lib/libgcc_art.a"] }
-  "gcc-c-family": { kind: "lib", subdir: "gcc/c-family", extract_paths: ["gcc/c-family"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["gcc_cfam"], virtual_files: ["lib/libgcc_cfam.a"] }
-  "gcc-c": { kind: "tool", subdir: "gcc/c", extract_paths: ["gcc/c"], binaries: ["gcc", "cpp", "cc1", "gcc-ar", "gcc-nm", "gcc-ranlib"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-cp": { kind: "tool", subdir: "gcc/cp", extract_paths: ["gcc/cp"], binaries: ["g++", "cc1plus"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-fortran": { kind: "tool", subdir: "gcc/fortran", extract_paths: ["gcc/fortran"], binaries: ["gfortran", "f951"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-objc": { kind: "tool", subdir: "gcc/objc", extract_paths: ["gcc/objc"], binaries: ["cc1obj"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-objcp": { kind: "tool", subdir: "gcc/objcp", extract_paths: ["gcc/objcp"], binaries: ["cc1objplus"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-lto": { kind: "tool", subdir: "gcc/lto", extract_paths: ["gcc/lto"], binaries: ["lto1", "lto-wrapper"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-jit": { kind: "lib", subdir: "gcc/jit", extract_paths: ["gcc/jit"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["gccjit"], virtual_files: ["lib/libgccjit.so", "include/libgccjit.h"] }
-  "gcc-analyzer": { kind: "lib", subdir: "gcc/analyzer", extract_paths: ["gcc/analyzer"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["gcc_anlz"], virtual_files: ["lib/libgcc_anlz.a"] }
-  "gcc-rtl-ssa": { kind: "lib", subdir: "gcc/rtl-ssa", extract_paths: ["gcc/rtl-ssa"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["gcc_rtlssa"], virtual_files: ["lib/libgcc_rtlssa.a"] }
-  "gcc-sym-exec": { kind: "lib", subdir: "gcc/sym-exec", extract_paths: ["gcc/sym-exec"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["gcc_symex"], virtual_files: ["lib/libgcc_symex.a"] }
-  "gcc-ada": { kind: "tool", subdir: "gcc/ada", extract_paths: ["gcc/ada"], binaries: ["gnat1", "gnatmake"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-d": { kind: "tool", subdir: "gcc/d", extract_paths: ["gcc/d"], binaries: ["gdc", "d21"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-go": { kind: "tool", subdir: "gcc/go", extract_paths: ["gcc/go"], binaries: ["gccgo", "go1"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-m2": { kind: "tool", subdir: "gcc/m2", extract_paths: ["gcc/m2"], binaries: ["gm2", "cc1gm2"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-rust": { kind: "tool", subdir: "gcc/rust", extract_paths: ["gcc/rust"], binaries: ["gccrs", "crab1"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-cobol": { kind: "tool", subdir: "gcc/cobol", extract_paths: ["gcc/cobol"], binaries: ["gcobol", "cobol1"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "gcc-algol68": { kind: "tool", subdir: "gcc/algol68", extract_paths: ["gcc/algol68"], binaries: ["ga68", "a681"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
-  "libgcc": { kind: "lib", subdir: "libgcc", extract_paths: ["libgcc"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["gcc_s"], virtual_files: ["lib/libgcc_s.so.1", "lib/libgcc.a"] }
-  "libstdc++-cxx98": { kind: "lib", subdir: "libstdc++-v3/src/c++98", extract_paths: ["libstdc++-v3/src/c++98"], binaries: [], include_subdirs: ["include/c++/16.2.0"], lib_subdirs: ["lib"], libs: ["stdc++_98"], virtual_files: ["lib/libstdc++_98.a"] }
-  "libstdc++-cxx11": { kind: "lib", subdir: "libstdc++-v3/src/c++11", extract_paths: ["libstdc++-v3/src/c++11"], binaries: [], include_subdirs: ["include/c++/16.2.0"], lib_subdirs: ["lib"], libs: ["stdc++_11"], virtual_files: ["lib/libstdc++_11.a"] }
-  "libstdc++-cxx17": { kind: "lib", subdir: "libstdc++-v3/src/c++17", extract_paths: ["libstdc++-v3/src/c++17"], binaries: [], include_subdirs: ["include/c++/16.2.0"], lib_subdirs: ["lib"], libs: ["stdc++_17"], virtual_files: ["lib/libstdc++_17.a"] }
-  "libstdc++-cxx20": { kind: "lib", subdir: "libstdc++-v3/src/c++20", extract_paths: ["libstdc++-v3/src/c++20"], binaries: [], include_subdirs: ["include/c++/16.2.0"], lib_subdirs: ["lib"], libs: ["stdc++_20"], virtual_files: ["lib/libstdc++_20.a"] }
-  "libstdc++-cxx23": { kind: "lib", subdir: "libstdc++-v3/src/c++23", extract_paths: ["libstdc++-v3/src/c++23"], binaries: [], include_subdirs: ["include/c++/16.2.0"], lib_subdirs: ["lib"], libs: ["stdc++_23"], virtual_files: ["lib/libstdc++_23.a"] }
-  "libstdc++-cxx26": { kind: "lib", subdir: "libstdc++-v3/src/c++26", extract_paths: ["libstdc++-v3/src/c++26"], binaries: [], include_subdirs: ["include/c++/16.2.0"], lib_subdirs: ["lib"], libs: ["stdc++_26"], virtual_files: ["lib/libstdc++_26.a"] }
-  "libstdc++-filesystem": { kind: "lib", subdir: "libstdc++-v3/src/filesystem", extract_paths: ["libstdc++-v3/src/filesystem"], binaries: [], include_subdirs: ["include/c++/16.2.0"], lib_subdirs: ["lib"], libs: ["stdc++fs"], virtual_files: ["lib/libstdc++fs.a"] }
-  "libstdc++-experimental": { kind: "lib", subdir: "libstdc++-v3/src/experimental", extract_paths: ["libstdc++-v3/src/experimental"], binaries: [], include_subdirs: ["include/c++/16.2.0"], lib_subdirs: ["lib"], libs: ["stdc++exp"], virtual_files: ["lib/libstdc++exp.a"] }
-  "libstdc++": { kind: "lib", subdir: "libstdc++-v3", extract_paths: ["libstdc++-v3"], binaries: [], include_subdirs: ["include/c++/16.2.0"], lib_subdirs: ["lib"], libs: ["stdc++"], virtual_files: ["lib/libstdc++.so.6", "lib/libstdc++.a", "include/c++/16.2.0/version"] }
-  "libgomp": { kind: "lib", subdir: "libgomp", extract_paths: ["libgomp"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["gomp"], virtual_files: ["lib/libgomp.so.1", "include/omp.h"] }
-  "libatomic": { kind: "lib", subdir: "libatomic", extract_paths: ["libatomic"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["atomic"], virtual_files: ["lib/libatomic.so.1"] }
-  "libquadmath": { kind: "lib", subdir: "libquadmath", extract_paths: ["libquadmath"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["quadmath"], virtual_files: ["lib/libquadmath.so.0", "include/quadmath.h"] }
-  "libgfortran": { kind: "lib", subdir: "libgfortran", extract_paths: ["libgfortran"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["gfortran"], virtual_files: ["lib/libgfortran.so.5"] }
-  "libitm": { kind: "lib", subdir: "libitm", extract_paths: ["libitm"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["itm"], virtual_files: ["lib/libitm.so.1"] }
-  "libobjc": { kind: "lib", subdir: "libobjc", extract_paths: ["libobjc"], binaries: [], include_subdirs: ["include/objc"], lib_subdirs: ["lib"], libs: ["objc"], virtual_files: ["lib/libobjc.so.4"] }
-  "libssp": { kind: "lib", subdir: "libssp", extract_paths: ["libssp"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["ssp"], virtual_files: ["lib/libssp.so.0"] }
-  "libvtv": { kind: "lib", subdir: "libvtv", extract_paths: ["libvtv"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["vtv"], virtual_files: ["lib/libvtv.so.0"] }
-  "sanitizer-common": { kind: "lib", subdir: "libsanitizer/sanitizer_common", extract_paths: ["libsanitizer/sanitizer_common"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["san_common"], virtual_files: ["lib/libsanitizer_common.a"] }
-  "sanitizer-interception": { kind: "lib", subdir: "libsanitizer/interception", extract_paths: ["libsanitizer/interception"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["san_intc"], virtual_files: ["lib/libsanitizer_interception.a"] }
-  "libasan": { kind: "lib", subdir: "libsanitizer/asan", extract_paths: ["libsanitizer/asan"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["asan"], virtual_files: ["lib/libasan.so.8"] }
-  "libubsan": { kind: "lib", subdir: "libsanitizer/ubsan", extract_paths: ["libsanitizer/ubsan"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["ubsan"], virtual_files: ["lib/libubsan.so.1"] }
-  "libtsan": { kind: "lib", subdir: "libsanitizer/tsan", extract_paths: ["libsanitizer/tsan"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["tsan"], virtual_files: ["lib/libtsan.so.2"] }
-  "liblsan": { kind: "lib", subdir: "libsanitizer/lsan", extract_paths: ["libsanitizer/lsan"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["lsan"], virtual_files: ["lib/liblsan.so.0"] }
-  "libhwasan": { kind: "lib", subdir: "libsanitizer/hwasan", extract_paths: ["libsanitizer/hwasan"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["hwasan"], virtual_files: ["lib/libhwasan.so.0"] }
+  config:
+    kind: lib
+    subdir: include
+    extract_paths:
+    - include
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs: []
+    virtual_files:
+    - include/auto-host.h
+    - include/bconfig.h
+  libiberty:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty
+    virtual_files:
+    - lib/libiberty.a
+  libcpp:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpplib
+    virtual_files:
+    - lib/libcpp.a
+  libdecnumber:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber
+    virtual_files:
+    - lib/libdecnumber.a
+  libbacktrace:
+    kind: lib
+    subdir: libbacktrace
+    extract_paths:
+    - libbacktrace
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - backtrace
+    virtual_files:
+    - lib/libbacktrace.a
+  libcody:
+    kind: lib
+    subdir: libcody
+    extract_paths:
+    - libcody
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cody
+    virtual_files:
+    - lib/libcody.a
+  libcc1:
+    kind: lib
+    subdir: libcc1
+    extract_paths:
+    - libcc1
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cc1
+    virtual_files:
+    - lib/libcc1.so
+  lto-plugin:
+    kind: lib
+    subdir: lto-plugin
+    extract_paths:
+    - lto-plugin
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - lto_plugin
+    virtual_files:
+    - lib/liblto_plugin.so
+  fixincludes:
+    kind: tool
+    subdir: fixincludes
+    extract_paths:
+    - fixincludes
+    binaries:
+    - fixincl
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  cxxtools:
+    kind: tool
+    subdir: c++tools
+    extract_paths:
+    - c++tools
+    binaries:
+    - g++-mapper-server
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-common:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common
+    virtual_files:
+    - lib/libgcc_common.a
+  gcc-diagnostics:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics
+    - gcc/custom-sarif-properties
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag
+    virtual_files:
+    - lib/libgcc_diag.a
+  gcc-text-art:
+    kind: lib
+    subdir: gcc/text-art
+    extract_paths:
+    - gcc/text-art
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_art
+    virtual_files:
+    - lib/libgcc_art.a
+  gcc-c-family:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - gcc/c-family
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam
+    virtual_files:
+    - lib/libgcc_cfam.a
+  gcc-c:
+    kind: tool
+    subdir: gcc/c
+    extract_paths:
+    - gcc/c
+    binaries:
+    - gcc
+    - cpp
+    - cc1
+    - gcc-ar
+    - gcc-nm
+    - gcc-ranlib
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-cp:
+    kind: tool
+    subdir: gcc/cp
+    extract_paths:
+    - gcc/cp
+    binaries:
+    - g++
+    - cc1plus
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-fortran:
+    kind: tool
+    subdir: gcc/fortran
+    extract_paths:
+    - gcc/fortran
+    binaries:
+    - gfortran
+    - f951
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-objc:
+    kind: tool
+    subdir: gcc/objc
+    extract_paths:
+    - gcc/objc
+    binaries:
+    - cc1obj
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-objcp:
+    kind: tool
+    subdir: gcc/objcp
+    extract_paths:
+    - gcc/objcp
+    binaries:
+    - cc1objplus
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-lto:
+    kind: tool
+    subdir: gcc/lto
+    extract_paths:
+    - gcc/lto
+    binaries:
+    - lto1
+    - lto-wrapper
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-jit:
+    kind: lib
+    subdir: gcc/jit
+    extract_paths:
+    - gcc/jit
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gccjit
+    virtual_files:
+    - lib/libgccjit.so
+    - include/libgccjit.h
+  gcc-analyzer:
+    kind: lib
+    subdir: gcc/analyzer
+    extract_paths:
+    - gcc/analyzer
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_anlz
+    virtual_files:
+    - lib/libgcc_anlz.a
+  gcc-rtl-ssa:
+    kind: lib
+    subdir: gcc/rtl-ssa
+    extract_paths:
+    - gcc/rtl-ssa
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_rtlssa
+    virtual_files:
+    - lib/libgcc_rtlssa.a
+  gcc-sym-exec:
+    kind: lib
+    subdir: gcc/sym-exec
+    extract_paths:
+    - gcc/sym-exec
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_symex
+    virtual_files:
+    - lib/libgcc_symex.a
+  gcc-ada:
+    kind: tool
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada
+    binaries:
+    - gnat1
+    - gnatmake
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-d:
+    kind: tool
+    subdir: gcc/d
+    extract_paths:
+    - gcc/d
+    binaries:
+    - gdc
+    - d21
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-go:
+    kind: tool
+    subdir: gcc/go
+    extract_paths:
+    - gcc/go
+    binaries:
+    - gccgo
+    - go1
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-m2:
+    kind: tool
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2
+    binaries:
+    - gm2
+    - cc1gm2
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-rust:
+    kind: tool
+    subdir: gcc/rust
+    extract_paths:
+    - gcc/rust
+    binaries:
+    - gccrs
+    - crab1
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-cobol:
+    kind: tool
+    subdir: gcc/cobol
+    extract_paths:
+    - gcc/cobol
+    binaries:
+    - gcobol
+    - cobol1
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-algol68:
+    kind: tool
+    subdir: gcc/algol68
+    extract_paths:
+    - gcc/algol68
+    binaries:
+    - ga68
+    - a681
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  libgcc:
+    kind: lib
+    subdir: libgcc
+    extract_paths:
+    - libgcc
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_s
+    virtual_files:
+    - lib/libgcc_s.so.1
+    - lib/libgcc.a
+  libstdc++-cxx98:
+    kind: lib
+    subdir: libstdc++-v3/src/c++98
+    extract_paths:
+    - libstdc++-v3/src/c++98
+    binaries: []
+    include_subdirs:
+    - include/c++/16.2.0
+    lib_subdirs:
+    - lib
+    libs:
+    - stdc++_98
+    virtual_files:
+    - lib/libstdc++_98.a
+  libstdc++-cxx11:
+    kind: lib
+    subdir: libstdc++-v3/src/c++11
+    extract_paths:
+    - libstdc++-v3/src/c++11
+    binaries: []
+    include_subdirs:
+    - include/c++/16.2.0
+    lib_subdirs:
+    - lib
+    libs:
+    - stdc++_11
+    virtual_files:
+    - lib/libstdc++_11.a
+  libstdc++-cxx17:
+    kind: lib
+    subdir: libstdc++-v3/src/c++17
+    extract_paths:
+    - libstdc++-v3/src/c++17
+    binaries: []
+    include_subdirs:
+    - include/c++/16.2.0
+    lib_subdirs:
+    - lib
+    libs:
+    - stdc++_17
+    virtual_files:
+    - lib/libstdc++_17.a
+  libstdc++-cxx20:
+    kind: lib
+    subdir: libstdc++-v3/src/c++20
+    extract_paths:
+    - libstdc++-v3/src/c++20
+    binaries: []
+    include_subdirs:
+    - include/c++/16.2.0
+    lib_subdirs:
+    - lib
+    libs:
+    - stdc++_20
+    virtual_files:
+    - lib/libstdc++_20.a
+  libstdc++-cxx23:
+    kind: lib
+    subdir: libstdc++-v3/src/c++23
+    extract_paths:
+    - libstdc++-v3/src/c++23
+    binaries: []
+    include_subdirs:
+    - include/c++/16.2.0
+    lib_subdirs:
+    - lib
+    libs:
+    - stdc++_23
+    virtual_files:
+    - lib/libstdc++_23.a
+  libstdc++-cxx26:
+    kind: lib
+    subdir: libstdc++-v3/src/c++26
+    extract_paths:
+    - libstdc++-v3/src/c++26
+    binaries: []
+    include_subdirs:
+    - include/c++/16.2.0
+    lib_subdirs:
+    - lib
+    libs:
+    - stdc++_26
+    virtual_files:
+    - lib/libstdc++_26.a
+  libstdc++-filesystem:
+    kind: lib
+    subdir: libstdc++-v3/src/filesystem
+    extract_paths:
+    - libstdc++-v3/src/filesystem
+    binaries: []
+    include_subdirs:
+    - include/c++/16.2.0
+    lib_subdirs:
+    - lib
+    libs:
+    - stdc++fs
+    virtual_files:
+    - lib/libstdc++fs.a
+  libstdc++-experimental:
+    kind: lib
+    subdir: libstdc++-v3/src/experimental
+    extract_paths:
+    - libstdc++-v3/src/experimental
+    binaries: []
+    include_subdirs:
+    - include/c++/16.2.0
+    lib_subdirs:
+    - lib
+    libs:
+    - stdc++exp
+    virtual_files:
+    - lib/libstdc++exp.a
+  libstdc++:
+    kind: lib
+    subdir: libstdc++-v3
+    extract_paths:
+    - libstdc++-v3/.editorconfig
+    - libstdc++-v3/ChangeLog
+    - libstdc++-v3/ChangeLog-1998
+    - libstdc++-v3/ChangeLog-1999
+    - libstdc++-v3/ChangeLog-2000
+    - libstdc++-v3/ChangeLog-2001
+    - libstdc++-v3/ChangeLog-2002
+    - libstdc++-v3/ChangeLog-2003
+    - libstdc++-v3/ChangeLog-2004
+    - libstdc++-v3/ChangeLog-2005
+    - libstdc++-v3/ChangeLog-2006
+    - libstdc++-v3/ChangeLog-2007
+    - libstdc++-v3/ChangeLog-2008
+    - libstdc++-v3/ChangeLog-2009
+    - libstdc++-v3/ChangeLog-2010
+    - libstdc++-v3/ChangeLog-2011
+    - libstdc++-v3/ChangeLog-2012
+    - libstdc++-v3/ChangeLog-2013
+    - libstdc++-v3/ChangeLog-2014
+    - libstdc++-v3/ChangeLog-2015
+    - libstdc++-v3/ChangeLog-2016
+    - libstdc++-v3/ChangeLog-2017
+    - libstdc++-v3/ChangeLog-2018
+    - libstdc++-v3/ChangeLog-2019
+    - libstdc++-v3/ChangeLog-2020
+    - libstdc++-v3/ChangeLog-2021
+    - libstdc++-v3/ChangeLog-2022
+    - libstdc++-v3/ChangeLog-2023
+    - libstdc++-v3/ChangeLog-2024
+    - libstdc++-v3/ChangeLog-2025
+    - libstdc++-v3/Makefile.am
+    - libstdc++-v3/Makefile.in
+    - libstdc++-v3/README
+    - libstdc++-v3/acinclude.m4
+    - libstdc++-v3/aclocal.m4
+    - libstdc++-v3/config.h.in
+    - libstdc++-v3/configure
+    - libstdc++-v3/configure.ac
+    - libstdc++-v3/configure.host
+    - libstdc++-v3/crossconfig.m4
+    - libstdc++-v3/fragment.am
+    - libstdc++-v3/linkage.m4
+    - libstdc++-v3/config
+    - libstdc++-v3/doc
+    - libstdc++-v3/include
+    - libstdc++-v3/libsupc++
+    - libstdc++-v3/po
+    - libstdc++-v3/python
+    - libstdc++-v3/scripts
+    - libstdc++-v3/src/Makefile.am
+    - libstdc++-v3/src/Makefile.in
+    - libstdc++-v3/src/shared/hashtable-aux.cc
+    binaries: []
+    include_subdirs:
+    - include/c++/16.2.0
+    lib_subdirs:
+    - lib
+    libs:
+    - stdc++
+    virtual_files:
+    - lib/libstdc++.so.6
+    - lib/libstdc++.a
+    - include/c++/16.2.0/version
+  libgomp:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp
+    virtual_files:
+    - lib/libgomp.so.1
+    - include/omp.h
+  libatomic:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic
+    virtual_files:
+    - lib/libatomic.so.1
+  libquadmath:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath
+    virtual_files:
+    - lib/libquadmath.so.0
+    - include/quadmath.h
+  libgfortran:
+    kind: lib
+    subdir: libgfortran
+    extract_paths:
+    - libgfortran
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - gfortran
+    virtual_files:
+    - lib/libgfortran.so.5
+  libitm:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - itm
+    virtual_files:
+    - lib/libitm.so.1
+  libobjc:
+    kind: lib
+    subdir: libobjc
+    extract_paths:
+    - libobjc
+    binaries: []
+    include_subdirs:
+    - include/objc
+    lib_subdirs:
+    - lib
+    libs:
+    - objc
+    virtual_files:
+    - lib/libobjc.so.4
+  libssp:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp
+    virtual_files:
+    - lib/libssp.so.0
+  libvtv:
+    kind: lib
+    subdir: libvtv
+    extract_paths:
+    - libvtv
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - vtv
+    virtual_files:
+    - lib/libvtv.so.0
+  sanitizer-common:
+    kind: lib
+    subdir: libsanitizer/sanitizer_common
+    extract_paths:
+    - libsanitizer/sanitizer_common
+    - libsanitizer/include
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common
+    virtual_files:
+    - lib/libsanitizer_common.a
+  sanitizer-interception:
+    kind: lib
+    subdir: libsanitizer/interception
+    extract_paths:
+    - libsanitizer/interception
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - san_intc
+    virtual_files:
+    - lib/libsanitizer_interception.a
+  libasan:
+    kind: lib
+    subdir: libsanitizer/asan
+    extract_paths:
+    - libsanitizer/asan
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - asan
+    virtual_files:
+    - lib/libasan.so.8
+  libubsan:
+    kind: lib
+    subdir: libsanitizer/ubsan
+    extract_paths:
+    - libsanitizer/ubsan
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - ubsan
+    virtual_files:
+    - lib/libubsan.so.1
+  libtsan:
+    kind: lib
+    subdir: libsanitizer/tsan
+    extract_paths:
+    - libsanitizer/tsan
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan
+    virtual_files:
+    - lib/libtsan.so.2
+  liblsan:
+    kind: lib
+    subdir: libsanitizer/lsan
+    extract_paths:
+    - libsanitizer/lsan
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan
+    virtual_files:
+    - lib/liblsan.so.0
+  libhwasan:
+    kind: lib
+    subdir: libsanitizer/hwasan
+    extract_paths:
+    - libsanitizer/hwasan
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan
+    virtual_files:
+    - lib/libhwasan.so.0
+  libgo:
+    kind: lib
+    subdir: libgo
+    extract_paths:
+    - libgo
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - go
+    virtual_files:
+    - lib/libgo.so
+  libdruntime:
+    kind: lib
+    subdir: libphobos/libdruntime
+    extract_paths:
+    - libphobos/libdruntime
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gdruntime
+    virtual_files:
+    - lib/libgdruntime.so
+  libphobos:
+    kind: lib
+    subdir: libphobos/src
+    extract_paths:
+    - libphobos/src
+    - libphobos/m4
+    - libphobos/scripts
+    - libphobos/ChangeLog
+    - libphobos/Makefile.am
+    - libphobos/Makefile.in
+    - libphobos/README.gcc
+    - libphobos/acinclude.m4
+    - libphobos/aclocal.m4
+    - libphobos/config.h.in
+    - libphobos/configure
+    - libphobos/configure.ac
+    - libphobos/configure.tgt
+    - libphobos/d_rules.am
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gphobos
+    virtual_files:
+    - lib/libgphobos.so
+  libgrust-rustc-lib:
+    kind: lib
+    subdir: libgrust/rustc-lib
+    extract_paths:
+    - libgrust/rustc-lib
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - grust_rustc_lib
+    virtual_files:
+    - lib/libgrust_rustc_lib.a
+  libgrust-format-parser:
+    kind: lib
+    subdir: libgrust/libformat_parser
+    extract_paths:
+    - libgrust/libformat_parser
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - grust_format_parser
+    virtual_files:
+    - lib/libgrust_format_parser.a
+  libgrust-proc-macro:
+    kind: lib
+    subdir: libgrust/libproc_macro
+    extract_paths:
+    - libgrust/libproc_macro
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - grust_proc_macro
+    virtual_files:
+    - lib/libgrust_proc_macro.a
+  libgrust-proc-macro-internal:
+    kind: lib
+    subdir: libgrust/libproc_macro_internal
+    extract_paths:
+    - libgrust/libproc_macro_internal
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - grust_proc_macro_internal
+    virtual_files:
+    - lib/libgrust_proc_macro_internal.a
+  libgrust:
+    kind: data
+    subdir: libgrust
+    extract_paths:
+    - libgrust/ChangeLog
+    - libgrust/Makefile.am
+    - libgrust/Makefile.in
+    - libgrust/aclocal.m4
+    - libgrust/configure
+    - libgrust/configure.ac
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  libgcobol:
+    kind: lib
+    subdir: libgcobol
+    extract_paths:
+    - libgcobol
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcobol
+    virtual_files:
+    - lib/libgcobol.so
+  libgm2-pim:
+    kind: lib
+    subdir: libgm2/libm2pim
+    extract_paths:
+    - libgm2/libm2pim
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - m2pim
+    virtual_files:
+    - lib/libm2pim.a
+  libgm2-iso:
+    kind: lib
+    subdir: libgm2/libm2iso
+    extract_paths:
+    - libgm2/libm2iso
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - m2iso
+    virtual_files:
+    - lib/libm2iso.a
+  libgm2-cor:
+    kind: lib
+    subdir: libgm2/libm2cor
+    extract_paths:
+    - libgm2/libm2cor
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - m2cor
+    virtual_files:
+    - lib/libm2cor.a
+  libgm2-log:
+    kind: lib
+    subdir: libgm2/libm2log
+    extract_paths:
+    - libgm2/libm2log
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - m2log
+    virtual_files:
+    - lib/libm2log.a
+  libgm2-min:
+    kind: lib
+    subdir: libgm2/libm2min
+    extract_paths:
+    - libgm2/libm2min
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - m2min
+    virtual_files:
+    - lib/libm2min.a
+  libgm2:
+    kind: data
+    subdir: libgm2
+    extract_paths:
+    - libgm2/ChangeLog
+    - libgm2/Makefile.am
+    - libgm2/Makefile.in
+    - libgm2/acinclude.m4
+    - libgm2/aclocal.m4
+    - libgm2/config.h.in
+    - libgm2/configure
+    - libgm2/configure.ac
+    - libgm2/configure.host
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  libga68:
+    kind: lib
+    subdir: libga68
+    extract_paths:
+    - libga68
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - ga68
+    virtual_files:
+    - lib/libga68.a
+  libada:
+    kind: data
+    subdir: libada
+    extract_paths:
+    - libada
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gnattools:
+    kind: data
+    subdir: gnattools
+    extract_paths:
+    - gnattools
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gotools:
+    kind: data
+    subdir: gotools
+    extract_paths:
+    - gotools
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  libsanitizer-backtrace:
+    kind: lib
+    subdir: libsanitizer/libbacktrace
+    extract_paths:
+    - libsanitizer/libbacktrace
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - sanitizer_backtrace
+    virtual_files:
+    - lib/libsanitizer_backtrace.a
+  gcc-ginclude:
+    kind: data
+    subdir: gcc/ginclude
+    extract_paths:
+    - gcc/ginclude
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-doc:
+    kind: data
+    subdir: gcc/doc
+    extract_paths:
+    - gcc/doc
+    - gcc/topics
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-po:
+    kind: data
+    subdir: gcc/po
+    extract_paths:
+    - gcc/po
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  dist-build-infra:
+    kind: data
+    subdir: config
+    extract_paths:
+    - config
+    - configure
+    - configure.ac
+    - Makefile.def
+    - Makefile.in
+    - Makefile.tpl
+    - ar-lib
+    - compile
+    - config-ml.in
+    - config.guess
+    - config.rpath
+    - config.sub
+    - depcomp
+    - install-sh
+    - libtool.m4
+    - libtool-ldflags
+    - ltgcc.m4
+    - ltmain.sh
+    - ltoptions.m4
+    - ltsugar.m4
+    - ltversion.m4
+    - lt~obsolete.m4
+    - missing
+    - mkdep
+    - mkinstalldirs
+    - move-if-change
+    - multilib.am
+    - symlink-tree
+    - test-driver
+    - ylwrap
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  dist-meta:
+    kind: data
+    subdir: COPYING
+    extract_paths:
+    - COPYING
+    - COPYING.LIB
+    - COPYING.RUNTIME
+    - COPYING3
+    - COPYING3.LIB
+    - ChangeLog
+    - ChangeLog.jit
+    - ChangeLog.tree-ssa
+    - README
+    - MAINTAINERS
+    - SECURITY.txt
+    - ABOUT-NLS
+    - .b4-config
+    - .dir-locals.el
+    - .editorconfig
+    - .gitattributes
+    - .gitignore
+    - .github
+    - .forgejo
+    - INSTALL
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-aarch64:
+    kind: data
+    subdir: gcc/config/aarch64
+    extract_paths:
+    - gcc/config/aarch64
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-alpha:
+    kind: data
+    subdir: gcc/config/alpha
+    extract_paths:
+    - gcc/config/alpha
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-arc:
+    kind: data
+    subdir: gcc/config/arc
+    extract_paths:
+    - gcc/config/arc
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-arm:
+    kind: data
+    subdir: gcc/config/arm
+    extract_paths:
+    - gcc/config/arm
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-avr:
+    kind: data
+    subdir: gcc/config/avr
+    extract_paths:
+    - gcc/config/avr
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-bfin:
+    kind: data
+    subdir: gcc/config/bfin
+    extract_paths:
+    - gcc/config/bfin
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-bpf:
+    kind: data
+    subdir: gcc/config/bpf
+    extract_paths:
+    - gcc/config/bpf
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-c6x:
+    kind: data
+    subdir: gcc/config/c6x
+    extract_paths:
+    - gcc/config/c6x
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-cris:
+    kind: data
+    subdir: gcc/config/cris
+    extract_paths:
+    - gcc/config/cris
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-csky:
+    kind: data
+    subdir: gcc/config/csky
+    extract_paths:
+    - gcc/config/csky
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-epiphany:
+    kind: data
+    subdir: gcc/config/epiphany
+    extract_paths:
+    - gcc/config/epiphany
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-fr30:
+    kind: data
+    subdir: gcc/config/fr30
+    extract_paths:
+    - gcc/config/fr30
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-frv:
+    kind: data
+    subdir: gcc/config/frv
+    extract_paths:
+    - gcc/config/frv
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-ft32:
+    kind: data
+    subdir: gcc/config/ft32
+    extract_paths:
+    - gcc/config/ft32
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-gcn:
+    kind: data
+    subdir: gcc/config/gcn
+    extract_paths:
+    - gcc/config/gcn
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-h8300:
+    kind: data
+    subdir: gcc/config/h8300
+    extract_paths:
+    - gcc/config/h8300
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-i386:
+    kind: data
+    subdir: gcc/config/i386
+    extract_paths:
+    - gcc/config/i386
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-ia64:
+    kind: data
+    subdir: gcc/config/ia64
+    extract_paths:
+    - gcc/config/ia64
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-iq2000:
+    kind: data
+    subdir: gcc/config/iq2000
+    extract_paths:
+    - gcc/config/iq2000
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-lm32:
+    kind: data
+    subdir: gcc/config/lm32
+    extract_paths:
+    - gcc/config/lm32
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-loongarch:
+    kind: data
+    subdir: gcc/config/loongarch
+    extract_paths:
+    - gcc/config/loongarch
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-m32c:
+    kind: data
+    subdir: gcc/config/m32c
+    extract_paths:
+    - gcc/config/m32c
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-m32r:
+    kind: data
+    subdir: gcc/config/m32r
+    extract_paths:
+    - gcc/config/m32r
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-m68k:
+    kind: data
+    subdir: gcc/config/m68k
+    extract_paths:
+    - gcc/config/m68k
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-mcore:
+    kind: data
+    subdir: gcc/config/mcore
+    extract_paths:
+    - gcc/config/mcore
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-microblaze:
+    kind: data
+    subdir: gcc/config/microblaze
+    extract_paths:
+    - gcc/config/microblaze
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-mips:
+    kind: data
+    subdir: gcc/config/mips
+    extract_paths:
+    - gcc/config/mips
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-mmix:
+    kind: data
+    subdir: gcc/config/mmix
+    extract_paths:
+    - gcc/config/mmix
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-mn10300:
+    kind: data
+    subdir: gcc/config/mn10300
+    extract_paths:
+    - gcc/config/mn10300
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-moxie:
+    kind: data
+    subdir: gcc/config/moxie
+    extract_paths:
+    - gcc/config/moxie
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-msp430:
+    kind: data
+    subdir: gcc/config/msp430
+    extract_paths:
+    - gcc/config/msp430
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-nds32:
+    kind: data
+    subdir: gcc/config/nds32
+    extract_paths:
+    - gcc/config/nds32
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-nvptx:
+    kind: data
+    subdir: gcc/config/nvptx
+    extract_paths:
+    - gcc/config/nvptx
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-or1k:
+    kind: data
+    subdir: gcc/config/or1k
+    extract_paths:
+    - gcc/config/or1k
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-pa:
+    kind: data
+    subdir: gcc/config/pa
+    extract_paths:
+    - gcc/config/pa
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-pdp11:
+    kind: data
+    subdir: gcc/config/pdp11
+    extract_paths:
+    - gcc/config/pdp11
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-pru:
+    kind: data
+    subdir: gcc/config/pru
+    extract_paths:
+    - gcc/config/pru
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-riscv:
+    kind: data
+    subdir: gcc/config/riscv
+    extract_paths:
+    - gcc/config/riscv
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-rl78:
+    kind: data
+    subdir: gcc/config/rl78
+    extract_paths:
+    - gcc/config/rl78
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-rs6000:
+    kind: data
+    subdir: gcc/config/rs6000
+    extract_paths:
+    - gcc/config/rs6000
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-rx:
+    kind: data
+    subdir: gcc/config/rx
+    extract_paths:
+    - gcc/config/rx
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-s390:
+    kind: data
+    subdir: gcc/config/s390
+    extract_paths:
+    - gcc/config/s390
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-sh:
+    kind: data
+    subdir: gcc/config/sh
+    extract_paths:
+    - gcc/config/sh
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-sparc:
+    kind: data
+    subdir: gcc/config/sparc
+    extract_paths:
+    - gcc/config/sparc
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-stormy16:
+    kind: data
+    subdir: gcc/config/stormy16
+    extract_paths:
+    - gcc/config/stormy16
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-v850:
+    kind: data
+    subdir: gcc/config/v850
+    extract_paths:
+    - gcc/config/v850
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-vax:
+    kind: data
+    subdir: gcc/config/vax
+    extract_paths:
+    - gcc/config/vax
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-visium:
+    kind: data
+    subdir: gcc/config/visium
+    extract_paths:
+    - gcc/config/visium
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-xtensa:
+    kind: data
+    subdir: gcc/config/xtensa
+    extract_paths:
+    - gcc/config/xtensa
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-vxworks:
+    kind: data
+    subdir: gcc/config/vxworks
+    extract_paths:
+    - gcc/config/vxworks
+    - gcc/config/t-vxworks
+    - gcc/config/vx-common.h
+    - gcc/config/vxworks-c.cc
+    - gcc/config/vxworks-driver.cc
+    - gcc/config/vxworks-dummy.h
+    - gcc/config/vxworks-rust.cc
+    - gcc/config/vxworks-smp.opt
+    - gcc/config/vxworks-smp.opt.urls
+    - gcc/config/vxworks-stdint.h
+    - gcc/config/vxworks.cc
+    - gcc/config/vxworks.h
+    - gcc/config/vxworks.opt
+    - gcc/config/vxworks.opt.urls
+    - gcc/config/vxworksae.h
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-vms:
+    kind: data
+    subdir: gcc/config/vms
+    extract_paths:
+    - gcc/config/vms
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-mingw:
+    kind: data
+    subdir: gcc/config/mingw
+    extract_paths:
+    - gcc/config/mingw
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-darwin:
+    kind: data
+    subdir: gcc/config/darwin-c.cc
+    extract_paths:
+    - gcc/config/darwin-c.cc
+    - gcc/config/darwin-d.cc
+    - gcc/config/darwin-driver.cc
+    - gcc/config/darwin-f.cc
+    - gcc/config/darwin-ppc-ldouble-patch.def
+    - gcc/config/darwin-protos.h
+    - gcc/config/darwin-rust.cc
+    - gcc/config/darwin-sections.def
+    - gcc/config/darwin.cc
+    - gcc/config/darwin.h
+    - gcc/config/darwin.opt
+    - gcc/config/darwin.opt.urls
+    - gcc/config/host-darwin.cc
+    - gcc/config/host-darwin.h
+    - gcc/config/t-darwin
+    - gcc/config/x-darwin
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-freebsd:
+    kind: data
+    subdir: gcc/config/freebsd-d.cc
+    extract_paths:
+    - gcc/config/freebsd-d.cc
+    - gcc/config/freebsd-nthr.h
+    - gcc/config/freebsd-rust.cc
+    - gcc/config/freebsd-spec.h
+    - gcc/config/freebsd-stdint.h
+    - gcc/config/freebsd.h
+    - gcc/config/freebsd.opt
+    - gcc/config/freebsd.opt.urls
+    - gcc/config/host-freebsd.cc
+    - gcc/config/kfreebsd-d.cc
+    - gcc/config/kfreebsd-gnu.h
+    - gcc/config/t-freebsd
+    - gcc/config/x-freebsd
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-netbsd:
+    kind: data
+    subdir: gcc/config/host-netbsd.cc
+    extract_paths:
+    - gcc/config/host-netbsd.cc
+    - gcc/config/netbsd-d.cc
+    - gcc/config/netbsd-elf.h
+    - gcc/config/netbsd-elf.opt
+    - gcc/config/netbsd-elf.opt.urls
+    - gcc/config/netbsd-protos.h
+    - gcc/config/netbsd-rust.cc
+    - gcc/config/netbsd-stdint.h
+    - gcc/config/netbsd.cc
+    - gcc/config/netbsd.h
+    - gcc/config/netbsd.opt
+    - gcc/config/netbsd.opt.urls
+    - gcc/config/t-netbsd
+    - gcc/config/x-netbsd
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-openbsd:
+    kind: data
+    subdir: gcc/config/host-openbsd.cc
+    extract_paths:
+    - gcc/config/host-openbsd.cc
+    - gcc/config/openbsd-d.cc
+    - gcc/config/openbsd-libpthread.h
+    - gcc/config/openbsd-rust.cc
+    - gcc/config/openbsd-stdint.h
+    - gcc/config/openbsd.h
+    - gcc/config/openbsd.opt
+    - gcc/config/openbsd.opt.urls
+    - gcc/config/t-openbsd
+    - gcc/config/x-openbsd
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-dragonfly:
+    kind: data
+    subdir: gcc/config/dragonfly-d.cc
+    extract_paths:
+    - gcc/config/dragonfly-d.cc
+    - gcc/config/dragonfly-rust.cc
+    - gcc/config/dragonfly-stdint.h
+    - gcc/config/dragonfly.h
+    - gcc/config/dragonfly.opt
+    - gcc/config/dragonfly.opt.urls
+    - gcc/config/t-dragonfly
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-linux:
+    kind: data
+    subdir: gcc/config/glibc-c.cc
+    extract_paths:
+    - gcc/config/glibc-c.cc
+    - gcc/config/glibc-stdint.h
+    - gcc/config/host-linux.cc
+    - gcc/config/linux-android.h
+    - gcc/config/linux-android.opt
+    - gcc/config/linux-android.opt.urls
+    - gcc/config/linux-d.cc
+    - gcc/config/linux-protos.h
+    - gcc/config/linux-rust.cc
+    - gcc/config/linux.cc
+    - gcc/config/linux.h
+    - gcc/config/linux.opt
+    - gcc/config/linux.opt.urls
+    - gcc/config/t-glibc
+    - gcc/config/t-linux
+    - gcc/config/t-musl
+    - gcc/config/t-uclibc
+    - gcc/config/x-linux
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-gnu:
+    kind: data
+    subdir: gcc/config/gnu-d.cc
+    extract_paths:
+    - gcc/config/gnu-d.cc
+    - gcc/config/gnu-user.h
+    - gcc/config/gnu-user.opt
+    - gcc/config/gnu-user.opt.urls
+    - gcc/config/gnu.h
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-solaris:
+    kind: data
+    subdir: gcc/config/host-solaris.cc
+    extract_paths:
+    - gcc/config/host-solaris.cc
+    - gcc/config/kopensolaris-d.cc
+    - gcc/config/kopensolaris-gnu.h
+    - gcc/config/sol2-c.cc
+    - gcc/config/sol2-clearcap.map
+    - gcc/config/sol2-clearcapv2.map
+    - gcc/config/sol2-cxx.cc
+    - gcc/config/sol2-d.cc
+    - gcc/config/sol2-protos.h
+    - gcc/config/sol2-rust.cc
+    - gcc/config/sol2-stubs.cc
+    - gcc/config/sol2.cc
+    - gcc/config/sol2.h
+    - gcc/config/sol2.opt
+    - gcc/config/sol2.opt.urls
+    - gcc/config/t-sol2
+    - gcc/config/x-solaris
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-hpux:
+    kind: data
+    subdir: gcc/config/host-hpux.cc
+    extract_paths:
+    - gcc/config/host-hpux.cc
+    - gcc/config/hpux-stdint.h
+    - gcc/config/hpux11.opt
+    - gcc/config/hpux11.opt.urls
+    - gcc/config/x-hpux
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-winnt:
+    kind: data
+    subdir: gcc/config/t-winnt
+    extract_paths:
+    - gcc/config/t-winnt
+    - gcc/config/winnt-c.cc
+    - gcc/config/winnt-rust.cc
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-lynx:
+    kind: data
+    subdir: gcc/config/lynx.h
+    extract_paths:
+    - gcc/config/lynx.h
+    - gcc/config/lynx.opt
+    - gcc/config/lynx.opt.urls
+    - gcc/config/t-lynx
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-rtems:
+    kind: data
+    subdir: gcc/config/rtems.h
+    extract_paths:
+    - gcc/config/rtems.h
+    - gcc/config/rtems.opt
+    - gcc/config/rtems.opt.urls
+    - gcc/config/t-rtems
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-fuchsia:
+    kind: data
+    subdir: gcc/config/fuchsia-rust.cc
+    extract_paths:
+    - gcc/config/fuchsia-rust.cc
+    - gcc/config/fuchsia.h
+    - gcc/config/t-fuchsia
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-newlib:
+    kind: data
+    subdir: gcc/config/newlib-stdint.h
+    extract_paths:
+    - gcc/config/newlib-stdint.h
+    - gcc/config/picolibc-spec.h
+    - gcc/config/picolibc.opt
+    - gcc/config/picolibc.opt.urls
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-config-common:
+    kind: data
+    subdir: gcc/config/README
+    extract_paths:
+    - gcc/config/README
+    - gcc/config/default-c.cc
+    - gcc/config/default-d.cc
+    - gcc/config/default-jit.cc
+    - gcc/config/default-rust.cc
+    - gcc/config/elfos.h
+    - gcc/config/flat.h
+    - gcc/config/fused-madd.opt
+    - gcc/config/fused-madd.opt.urls
+    - gcc/config/g.opt
+    - gcc/config/g.opt.urls
+    - gcc/config/initfini-array.h
+    - gcc/config/phoenix.h
+    - gcc/config/print-sysroot-suffix.sh
+    - gcc/config/rpath.opt
+    - gcc/config/rpath.opt.urls
+    - gcc/config/t-libunwind
+    - gcc/config/t-pnt16-warn
+    - gcc/config/t-slibgcc
+    - gcc/config/t-sysroot-suffix
+    - gcc/config/tm-dwarf2.h
+    - gcc/config/x-cflags-O1
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  libsanitizer:
+    kind: data
+    subdir: libsanitizer
+    extract_paths:
+    - libsanitizer/ChangeLog
+    - libsanitizer/HOWTO_MERGE
+    - libsanitizer/LICENSE.TXT
+    - libsanitizer/LOCAL_PATCHES
+    - libsanitizer/MERGE
+    - libsanitizer/Makefile.am
+    - libsanitizer/Makefile.in
+    - libsanitizer/README.gcc
+    - libsanitizer/acinclude.m4
+    - libsanitizer/aclocal.m4
+    - libsanitizer/builtins
+    - libsanitizer/config.h.in
+    - libsanitizer/configure
+    - libsanitizer/configure.ac
+    - libsanitizer/configure.tgt
+    - libsanitizer/libsanitizer.spec.in
+    - libsanitizer/merge.sh
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  libstdc++-backtrace:
+    kind: lib
+    subdir: libstdc++-v3/src/libbacktrace
+    extract_paths:
+    - libstdc++-v3/src/libbacktrace
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - stdc++_backtrace
+    virtual_files:
+    - lib/libstdc++_backtrace.a
 external:
-  virtual_host_bin_dir: "/__gcpkg_sim__/host/gcc-16/bin"
+  virtual_host_bin_dir: /__gcpkg_sim__/host/gcc-16/bin
 channels:
-  apt:    { plugin: "plugins/channels/apt",    package: "g++",     virtual_host_bin_dir: "/__gcpkg_sim__/apt/bin" }
-  dnf:    { plugin: "plugins/channels/dnf",    package: "gcc-c++", virtual_host_bin_dir: "/__gcpkg_sim__/dnf/bin" }
-  pacman: { plugin: "plugins/channels/pacman", package: "gcc",     virtual_host_bin_dir: "/__gcpkg_sim__/pacman/bin" }
-  brew:   { plugin: "plugins/channels/brew",   package: "gcc",     virtual_host_bin_dir: "/__gcpkg_sim__/brew/bin" }
-  apk:    { plugin: "plugins/channels/apk",    package: "g++",     virtual_host_bin_dir: "/__gcpkg_sim__/apk/bin" }
-  zypper: { plugin: "plugins/channels/zypper", package: "gcc-c++", virtual_host_bin_dir: "/__gcpkg_sim__/zypper/bin" }
-  pkg:    { plugin: "plugins/channels/pkg",    package: "gcc16",   virtual_host_bin_dir: "/__gcpkg_sim__/pkg/bin" }
-  choco:  { plugin: "plugins/channels/choco",  package: "mingw",   virtual_host_bin_dir: "/__gcpkg_sim__/choco/mingw/bin" }
-  scoop:  { plugin: "plugins/channels/scoop",  package: "gcc",     virtual_host_bin_dir: "/__gcpkg_sim__/scoop/gcc/bin" }
+  apt:
+    plugin: plugins/channels/apt
+    package: g++
+    virtual_host_bin_dir: /__gcpkg_sim__/apt/bin
+  dnf:
+    plugin: plugins/channels/dnf
+    package: gcc-c++
+    virtual_host_bin_dir: /__gcpkg_sim__/dnf/bin
+  pacman:
+    plugin: plugins/channels/pacman
+    package: gcc
+    virtual_host_bin_dir: /__gcpkg_sim__/pacman/bin
+  brew:
+    plugin: plugins/channels/brew
+    package: gcc
+    virtual_host_bin_dir: /__gcpkg_sim__/brew/bin
+  apk:
+    plugin: plugins/channels/apk
+    package: g++
+    virtual_host_bin_dir: /__gcpkg_sim__/apk/bin
+  zypper:
+    plugin: plugins/channels/zypper
+    package: gcc-c++
+    virtual_host_bin_dir: /__gcpkg_sim__/zypper/bin
+  pkg:
+    plugin: plugins/channels/pkg
+    package: gcc16
+    virtual_host_bin_dir: /__gcpkg_sim__/pkg/bin
+  choco:
+    plugin: plugins/channels/choco
+    package: mingw
+    virtual_host_bin_dir: /__gcpkg_sim__/choco/mingw/bin
+  scoop:
+    plugin: plugins/channels/scoop
+    package: gcc
+    virtual_host_bin_dir: /__gcpkg_sim__/scoop/gcc/bin
+non_atomized:
+  gcc/testsuite: compiler test-suite (verification support, not required build/use lines)
+  libgo/testsuite: Go runtime test-suite
+  libphobos/testsuite: D runtime test-suite
+  contrib: GCC developer-support tooling (style checkers, result comparison, release scripts)
+  maintainer-scripts: GCC release/maintainer workflow scripts
