@@ -1,0 +1,24 @@
+schema: 2
+port: ports/gcc--gnu/gcc-genconditions
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: Machine condition generator (genconditions)"
+abi_surface: tool
+compat_ring: 0
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+    consume_dependencies: []
+    runtime_dependencies: []
+features: {}

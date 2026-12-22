@@ -72,3 +72,17 @@ gcc-mirror tree `releases/gcc-16.2.0`:
 * `gen*` per-tool atoms vs `gcc-gen` family atom (37 tools each independently
   runnable = per-tool G2-true; G5 says avoid 37 micro-nodes — decide at review)
 * collect2 (4 files + its own linker concept) — own atom vs support family
+
+---
+
+## Phase 2 结果（2026-12-22，gcc_flat_fix.py）
+
+**1,047/1,047 全归属，0 未归，OVERLAP 0**（审计见下方终值）。
+
+- **173 新原子**落地（facts.yaml 150→323 组件）：38 个 gen 生成器逐工具原子 + gcc-gen-support 内核（gensupport/genattr-common/read-md/conditions.h）；gcc-build-infra（含 genmultilib、configure 脚本）；gcc-gen-pass-instances（awk）；gcc-options（opts 全家 + .opt/.awk/.py/.urls）；gcc-driver；IR 核心（tree-ir/gimple-ir/gimplify/fold/ssa/cgraph）；**25 个 pass 原子**（ccp/dse/dce/sink/forwprop/fwprop/phiopt/pre/reassoc/sccvn/tailmerge/threadjump/uninit/strlen/alias/pta/math-opts/store-merging/strength-reduction/warn/paths/propagate/crc/hardening/bitint/array-bounds/isel/stdarg/coroutine/assume/call-cdce/emutls/dom/value-prof/tracer/trans-mem/parloops…）；loop 优化族（35 文件）；tree-vect（17 文件）；vrp（33 文件）；ipa 族 11 原子；RTL 核心 + 22 个 RTL pass 原子；df/ira/lra 分立；lto-streamer；builtins/optabs/expr/function/predict/varasm/dwarf2/coverage/omp/graphite；~50 个支撑容器原子（bitmap/vec/hash/wide-int/graph/pretty-print/json/xml…）；selftest（15 文件、ENABLE_CHECKING 门控）；diagnostics 扩展 38 文件并入现有 gcc-diagnostics 组件；rtl-ssa.h 并入 gcc-rtl-ssa。
+
+**归属规则（可复现）**：显式清单（子串/前缀精确）→ 同名兄弟 stem 归位 → 残余显式表 → 未归即中止（无兜底桶，符合 G2）。生成器 = `tools/verify/gcc_flat_fix.py`（`--audit` 出全量分组）。
+
+**终值审计**：expanded owned 24,789 / **OVERLAP 0** / **flat-root 1,047 uncovered 0**。
+
+**注意**：多核 canon 过滤在核太少时静默漏过滤——执行侧需分批核（"1" 与批量 2 核混跑）；单点核=非批量。
