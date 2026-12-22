@@ -58,8 +58,28 @@ Expected outcome per case: `DELTA: STATUS=PASS -> PASS_FAULT_HANDLED` and
 * Plugin ports under `--formal-test` require the installed `plugin.lua` entry
   contract (`E_FORMAL_PLUGIN_ENTRY_MISSING` for `plugins/policy/atomic`) —
   engine-side plugin-port semantics, out of scope for atomization.
+* `--all-modes` on a channel-bearing family correctly **FAIL**s for foreign-OS
+  channel modes (explicit-mode `E_FEATURE_UNSAT` = FAIL; only feature-expansion
+  branches record `SKIPPED_CONSTRAINT`). For such families the matrix substitutes
+  per-mode runs (`--mode external`, `--mode binary`) for the `--all-modes` case.
 * Legacy dangling catalog references are silenced by mounting the stub root
   (`make_stubs.py`); the stubs are verification scaffolding, never built.
+
+## zig--ziglang suite
+
+Binary-distribution family (79 atoms). `zig_catalog_fix.py` extends the
+component map to a perfect partition of the official distribution (audit:
+every payload file owned by exactly one atom, 0 overlap). Verification:
+
+1. Coverage audit against the PyPI `ziglang` wheel payload (19,518 files).
+2. Per-atom staging union byte-identical to the distribution tree.
+3. `tu_zig_kat.zig` real builds (base64/MD5/json/zon/leb128/uri/semver/
+   containers/thread) with both the stock lib and the staged-union lib.
+4. `gcpkg` external-mode install + probe contract (`/usr/local/bin/zig`
+   wrapper, as for pkgconf).
+5. fm matrix (baseline / `--mode external` / `--mode binary` / `--all-features`
+   / `--json` + 5 cross-family regressions).
+6. `check --policy atomic` clean.
 
 ## Stage-0 deps
 

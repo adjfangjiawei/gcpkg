@@ -88,6 +88,34 @@ components:
   std-zig: { kind: "data", extract_paths: ["lib/std/zig", "lib/std/zig.zig"] }
   std-zip: { kind: "data", extract_paths: ["lib/std/zip", "lib/std/zip.zig"] }
   std-zon: { kind: "data", extract_paths: ["lib/std/zon", "lib/std/zon.zig"] }
+  compiler-maker: { kind: "data", extract_paths: ["lib/compiler/Maker.zig", "lib/compiler/Maker"] }
+  compiler-aro: { kind: "data", extract_paths: ["lib/compiler/aro"] }
+  compiler-reduce: { kind: "data", extract_paths: ["lib/compiler/reduce.zig", "lib/compiler/reduce"] }
+  compiler-resinator: { kind: "data", extract_paths: ["lib/compiler/resinator"] }
+  compiler-translate-c: { kind: "data", extract_paths: ["lib/compiler/translate-c"] }
+  compiler-objcopy: { kind: "data", extract_paths: ["lib/compiler/objcopy.zig"] }
+  compiler-objdump: { kind: "data", extract_paths: ["lib/compiler/objdump.zig"] }
+  compiler-configurer: { kind: "data", extract_paths: ["lib/compiler/configurer.zig"] }
+  compiler-test-runner: { kind: "data", extract_paths: ["lib/compiler/test_runner.zig"] }
+  compiler-std-docs: { kind: "data", extract_paths: ["lib/compiler/std-docs.zig"] }
+  compiler-util: { kind: "data", extract_paths: ["lib/compiler/util.zig"] }
+  std-c: { kind: "data", extract_paths: ["lib/std/c.zig", "lib/std/c"] }
+  std-object-formats: { kind: "data", extract_paths: ["lib/std/elf.zig", "lib/std/coff.zig", "lib/std/macho.zig", "lib/std/pdb.zig", "lib/std/pie.zig", "lib/std/spirv.zig", "lib/std/wasm.zig"] }
+  std-containers: { kind: "data", extract_paths: ["lib/std/BitStack.zig", "lib/std/DoublyLinkedList.zig", "lib/std/SinglyLinkedList.zig", "lib/std/deque.zig", "lib/std/hash_map.zig", "lib/std/multi_array_list.zig", "lib/std/priority_dequeue.zig", "lib/std/priority_queue.zig", "lib/std/treap.zig", "lib/std/static_string_map.zig", "lib/std/buf_map.zig", "lib/std/buf_set.zig"] }
+  std-thread: { kind: "data", extract_paths: ["lib/std/Thread.zig"] }
+  std-start: { kind: "data", extract_paths: ["lib/std/start.zig"] }
+  std-valgrind: { kind: "data", extract_paths: ["lib/std/valgrind.zig", "lib/std/valgrind"] }
+  std-dynamic-library: { kind: "data", extract_paths: ["lib/std/dynamic_library.zig"] }
+  std-simd: { kind: "data", extract_paths: ["lib/std/simd.zig"] }
+  std-uri: { kind: "data", extract_paths: ["lib/std/Uri.zig"] }
+  std-log: { kind: "data", extract_paths: ["lib/std/log.zig"] }
+  std-leb128: { kind: "data", extract_paths: ["lib/std/leb128.zig"] }
+  std-semver: { kind: "data", extract_paths: ["lib/std/SemanticVersion.zig"] }
+  std-progress: { kind: "data", extract_paths: ["lib/std/Progress.zig"] }
+  std-assembly: { kind: "data", extract_paths: ["lib/std/lang.zig", "lib/std/lang"] }
+  docs: { kind: "data", extract_paths: ["lib/docs"] }
+  lldb: { kind: "data", extract_paths: ["lib/lldb"] }
+  dist-meta: { kind: "data", extract_paths: ["LICENSE", "README.md"] }
 external:
   virtual_host_bin_dir: "/__gcpkg_sim__/host/zig/bin"
 channels:

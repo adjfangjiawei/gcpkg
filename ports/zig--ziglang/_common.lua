@@ -100,6 +100,10 @@ function M.component()
                 local s = util.join(srcDir, relPath)
                 if ctx.fs.isdir(s) then
                     ctx.fs.copy_tree(s, util.join(ctx.prefix, relPath))
+                elseif ctx.fs.isfile(s) then
+                    local dst = util.join(ctx.prefix, relPath)
+                    ctx.fs.mkdirs(util.dirname(dst))
+                    ctx.fs.copy(s, dst)
                 end
             end
             return {

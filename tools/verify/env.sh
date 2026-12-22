@@ -21,9 +21,9 @@ ov() { rm -rf "$OPORTS"; mkdir -p "$OPORTS";
 # zero downloads). Use for leaf-atom rebuild verification.
 newstore() {
   local S=/home/user/work/s_$1
-  rm -rf "$S"; "$G" --store "$S" store init >/dev/null
+  rm -rf "$S"; "$G" --store "$S" store init >/dev/null 2>&1
   "$G" --store "$S" --ports "$OPORTS" install plugins/toolchain/drivers/gcc >/dev/null 2>&1
-  "$G" --store "$S" --ports "$OPORTS" config provider "@c-driver" plugins/toolchain/drivers/gcc >/dev/null
+  "$G" --store "$S" --ports "$OPORTS" config provider "@c-driver" plugins/toolchain/drivers/gcc >/dev/null 2>&1
   echo "$S"
 }
 
@@ -32,4 +32,5 @@ goi() { "$G" --store "$STORE" --ports "$OPORTS" install "$@"; }
 # formal helper: ALWAYS mount the stub root for the legacy dangling references.
 PR="$OPORTS:/home/user/work/stubs"
 export PR
-fm() { "$G" --store "$STORE" --ports "$PR" install "$1" --formal-test --fault-matrix "${@:2}"; }
+fm() { "$G" --store "$STORE" --ports "$PR" "$@" --formal-test; }
+fm_matrix() { "$G" --store "$STORE" --ports "$PR" install "$1" --formal-test --fault-matrix "${@:2}"; }
