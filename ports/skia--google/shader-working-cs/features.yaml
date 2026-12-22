@@ -23,5 +23,7 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-arena-alloc
+    - ports/skia--google/data-stream
     runtime_dependencies: []
 features: {}

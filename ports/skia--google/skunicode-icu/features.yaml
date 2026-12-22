@@ -28,6 +28,5 @@ modes:
     consume_dependencies:
     - ports/skia--google/config
     - ports/skia--google/skunicode-core
-    - ports/icu--unicode-org/icuuc
     runtime_dependencies: []
 features: {}

@@ -27,5 +27,17 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-malloc
+    - ports/skia--google/base-tdarray
+    - ports/skia--google/data-stream
+    - ports/skia--google/path-core
+    - ports/skia--google/picture-playback
+    - ports/skia--google/pixmap
+    - ports/skia--google/record-displaylist
+    - ports/skia--google/resource-cache
+    - ports/skia--google/string
+    - ports/skia--google/text-blob
+    - ports/skia--google/typeface
+    - ports/skia--google/vertices-mesh
     runtime_dependencies: []
 features: {}

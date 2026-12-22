@@ -23,6 +23,5 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
-    - ports/libwebp--webmproject/libwebp
     runtime_dependencies: []
 features: {}

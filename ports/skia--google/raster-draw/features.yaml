@@ -26,5 +26,25 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-arena-alloc
+    - ports/skia--google/base-malloc
+    - ports/skia--google/data-stream
+    - ports/skia--google/image-raster
+    - ports/skia--google/matrix
+    - ports/skia--google/path-core
+    - ports/skia--google/path-helpers
+    - ports/skia--google/pixmap
+    - ports/skia--google/point-rect
+    - ports/skia--google/region
+    - ports/skia--google/rrect
+    - ports/skia--google/scan-hairline
+    - ports/skia--google/scan-path
+    - ports/skia--google/shader-base
+    - ports/skia--google/shader-blend
+    - ports/skia--google/shader-coord
+    - ports/skia--google/shader-tricolor
+    - ports/skia--google/stroke
+    - ports/skia--google/surface
+    - ports/skia--google/vertices-mesh
     runtime_dependencies: []
 features: {}

@@ -27,6 +27,18 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/codec-hdr-agtm
+    - ports/skia--google/codec-swizzler
+    - ports/skia--google/color-space
+    - ports/skia--google/data-stream
+    - ports/skia--google/image-base
+    - ports/skia--google/image-info
+    - ports/skia--google/image-lazy
+    - ports/skia--google/image-raster
+    - ports/skia--google/matrix
+    - ports/skia--google/pixmap
+    - ports/skia--google/point-rect
     - ports/skia--google/skcms
+    - ports/skia--google/yuv
     runtime_dependencies: []
 features: {}

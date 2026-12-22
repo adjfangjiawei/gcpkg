@@ -24,5 +24,7 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/skcms-hsw
+    - ports/skia--google/skcms-skx
     runtime_dependencies: []
 features: {}

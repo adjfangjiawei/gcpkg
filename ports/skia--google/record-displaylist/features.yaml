@@ -27,5 +27,19 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-arena-alloc
+    - ports/skia--google/base-malloc
+    - ports/skia--google/base-tdarray
+    - ports/skia--google/data-stream
+    - ports/skia--google/graphics-init
+    - ports/skia--google/image-filter-core
+    - ports/skia--google/matrix
+    - ports/skia--google/path-core
+    - ports/skia--google/point-rect
+    - ports/skia--google/region
+    - ports/skia--google/shadow-tessellator
+    - ports/skia--google/string
+    - ports/skia--google/text-blob
+    - ports/skia--google/vertices-mesh
     runtime_dependencies: []
 features: {}

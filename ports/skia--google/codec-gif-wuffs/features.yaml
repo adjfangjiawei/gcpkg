@@ -24,6 +24,5 @@ modes:
     consume_dependencies:
     - ports/skia--google/config
     - ports/skia--google/skcms
-    - ports/wuffs--google
     runtime_dependencies: []
 features: {}

@@ -26,5 +26,15 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-log
+    - ports/skia--google/base-malloc
+    - ports/skia--google/checksum
+    - ports/skia--google/sksl-analysis-expr
+    - ports/skia--google/sksl-context
+    - ports/skia--google/sksl-driver
+    - ports/skia--google/sksl-ir-ctor-scalar
+    - ports/skia--google/sksl-ir-expr
+    - ports/skia--google/sksl-ir-vars
+    - ports/skia--google/sksl-parser
     runtime_dependencies: []
 features: {}

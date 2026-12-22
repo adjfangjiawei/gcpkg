@@ -27,8 +27,8 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
-    - ports/skia--google/sfnt
     - ports/skia--google/pdf-subset
     - ports/skia--google/pdf-types
+    - ports/skia--google/sfnt
     runtime_dependencies: []
 features: {}

@@ -26,5 +26,15 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/bitmap-sampler
+    - ports/skia--google/cpu
+    - ports/skia--google/image-filter-core
+    - ports/skia--google/opts-blit-mask
+    - ports/skia--google/opts-blit-row
+    - ports/skia--google/opts-memset
+    - ports/skia--google/opts-pipeline
+    - ports/skia--google/opts-swizzle
+    - ports/skia--google/resource-cache
+    - ports/skia--google/typeface
     runtime_dependencies: []
 features: {}

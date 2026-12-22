@@ -27,5 +27,10 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-arena-alloc
+    - ports/skia--google/base-log
+    - ports/skia--google/curve-geometry
+    - ports/skia--google/pathops-line-intersect
+    - ports/skia--google/pathops-types
     runtime_dependencies: []
 features: {}

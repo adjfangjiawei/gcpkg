@@ -26,5 +26,11 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/colorfilter-blend
+    - ports/skia--google/data-stream
+    - ports/skia--google/matrix
+    - ports/skia--google/shader-colorfilter
+    - ports/skia--google/shader-coord
+    - ports/skia--google/shader-working-cs
     runtime_dependencies: []
 features: {}

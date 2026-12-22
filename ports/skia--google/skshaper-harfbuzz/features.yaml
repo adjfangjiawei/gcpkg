@@ -25,6 +25,5 @@ modes:
     - ports/skia--google/config
     - ports/skia--google/skshaper-core
     - ports/skia--google/skunicode-core
-    - ports/harfbuzz--harfbuzz/libharfbuzz
     runtime_dependencies: []
 features: {}

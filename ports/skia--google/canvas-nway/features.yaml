@@ -4,7 +4,7 @@ version: 148.0.0
 version_range: 130.0.0..160.99.99
 license: BSD-3-Clause
 homepage: https://skia.org
-description: Skia fan-out multi-target SkNWayCanvas tee
+description: Skia SkNWayCanvas and SkOverdrawCanvas canvas multiplexers (base+subclass cohesive pair)
 abi_surface: cpp
 compat_ring: 1
 default_mode: source
@@ -17,11 +17,14 @@ modes:
       strip: 1
       extract_paths:
       - '*/src/utils/SkNWayCanvas.cpp'
+      - '*/src/core/SkOverdrawCanvas.cpp'
     build_dependencies:
     - plugins/acquire/http-tar
     - plugins/toolchain/c-toolchain
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-tdarray
+    - ports/skia--google/canvas
     runtime_dependencies: []
 features: {}

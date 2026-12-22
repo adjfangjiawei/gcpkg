@@ -24,6 +24,17 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-arena-alloc
+    - ports/skia--google/base-log
+    - ports/skia--google/base-malloc
+    - ports/skia--google/blitter
+    - ports/skia--google/mask
+    - ports/skia--google/matrix
+    - ports/skia--google/opts-memset
+    - ports/skia--google/opts-pipeline
+    - ports/skia--google/pixmap
+    - ports/skia--google/shader-base
     - ports/skia--google/skcms
+    - ports/skia--google/surface
     runtime_dependencies: []
 features: {}

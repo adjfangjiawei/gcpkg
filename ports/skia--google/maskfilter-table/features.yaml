@@ -23,5 +23,10 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/binary-buffer
+    - ports/skia--google/colorfilter-table
+    - ports/skia--google/flattenable
+    - ports/skia--google/imagefilter-colorfilter
+    - ports/skia--google/mask
     runtime_dependencies: []
 features: {}

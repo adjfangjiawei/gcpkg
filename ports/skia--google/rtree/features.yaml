@@ -24,5 +24,6 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/point-rect
     runtime_dependencies: []
 features: {}

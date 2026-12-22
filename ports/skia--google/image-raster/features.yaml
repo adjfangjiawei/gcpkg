@@ -25,5 +25,12 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/compressed-data
+    - ports/skia--google/data-stream
+    - ports/skia--google/image-filter-core
+    - ports/skia--google/pixmap
+    - ports/skia--google/shader-blend
+    - ports/skia--google/shader-image
+    - ports/skia--google/surface
     runtime_dependencies: []
 features: {}

@@ -23,5 +23,8 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/colorfilter-working-format
+    - ports/skia--google/data-stream
+    - ports/skia--google/runtime-effect
     runtime_dependencies: []
 features: {}

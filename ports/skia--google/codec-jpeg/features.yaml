@@ -26,8 +26,7 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
-    - ports/skia--google/skcms
     - ports/skia--google/codec-jpeg-metadata
-    - ports/libjpeg-turbo--libjpeg-turbo/libjpeg
+    - ports/skia--google/skcms
     runtime_dependencies: []
 features: {}

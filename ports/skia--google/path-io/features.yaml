@@ -24,5 +24,14 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-buffer
+    - ports/skia--google/base-log
+    - ports/skia--google/base-malloc
+    - ports/skia--google/base-math
+    - ports/skia--google/data-stream
+    - ports/skia--google/path-core
+    - ports/skia--google/path-helpers
+    - ports/skia--google/rrect
+    - ports/skia--google/string
     runtime_dependencies: []
 features: {}
