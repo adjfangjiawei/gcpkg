@@ -21,6 +21,7 @@ modes:
     build_dependencies:
       - "plugins/acquire/http-tar[gz]"
       - "plugins/systems/cc[bootstrap]"
+      - "plugins/recipe[meta]"
     consume_dependencies: ["ports/ninja--ninja-build/headers"]
     runtime_dependencies: []
 features: {}
