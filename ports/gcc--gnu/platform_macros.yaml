@@ -3645,3 +3645,1014 @@ component_build:
   libgo-sysinfo-gen:
     sources:
     - sysinfo.c
+  libgcc:
+    manifest: "libgcc/Makefile.in real construction (x86_64-linux, gcc 16.2.0): four artifacts - libgcc.a (298 objects: 72 libgcc2.c L_* variants + soft-fp quad/half/bf16 + config/libbid decimal/format-conversion + i386 asm + cpuinfo/eh_dummy/enable-execute-stack/hardcfr/strub/generic-morestack/bitintpow10/sfp-exceptions/divhc3/mulhc3/isinfd*), libgcc_eh.a (6: unwind-dw2/unwind-dw2-fde-dip/unwind-sjlj/unwind-c/heap-trampoline/emutls), libgcov.a (28 gcov runtime objects), libgcc_s.so.1 (146 _s -fpic variants); 9 crt objects (crtbegin[S|T]/crtend[S]/crtfastmath/crtprec32|64|80) installed to the gcc internal dir; L_* objects compile libgcc2.c with -DL_<fn> (on x86_64 the DI funcs become TI: __muldi3 -> __multi3); shared-variant objects (_s suffix) = same symbols different flags -> G6 compile modes not separate atoms (159 _s objects, all have base counterparts); asm TUs need the gen-hide-list generated .vis include (nm|awk over the _s object); build env needs gcc-generated headers (tconfig.h/tm.h/options.h/insn-constants.h/insn-modes.h/auto-target.h/libgcc_tm.h/version.h/cpuid.h) plus xgcc16 -fbuilding-libgcc predefined macros (__LIBGCC_DWARF_CIE_DATA_ALIGNMENT__=8, __LIBGCC_BITINT_LIMB_WIDTH__=64, __LIBGCC_BITINT_ORDER__=__ORDER_LITTLE_ENDIAN__, __BITINT_MAXWIDTH__=65535) - system gcc12.2 stand-in in proof; bf16 soft-fp TUs use the __bf16 ABI (2B SSE-class) - proof compiles them with an ABI-compatible _Float16 stand-in; 3 objects legitimately empty on x86_64-linux (__main: ELF init_array, _trampoline: no TRANSFER_FROM_TRAMPOLINE, unwind-sjlj: DWARF unwinding not SJLJ); intra-family edges = nm undefined-symbol oracle over 332 compiled objects (221 atoms, 315 edges, 2 cross-archive morestack->unwind); external undefined = libc only (abort/memset/mmap/pthread...), zero cross-family port edges; multi-compile sources (libgcc2.c x72, libgcov-{merge,profiler,interface,driver}.c) claim per-variant tokens <src>#<L_define> in the audit while extract_paths/sources carry the clean source path and per-atom defines carry the -DL_xxx face; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libgcc-<unit>
+  libgcc-absvdi2:
+    sources:
+    - libgcc2.c
+  libgcc-absvsi2:
+    sources:
+    - libgcc2.c
+  libgcc-addsub_dd:
+    sources:
+    - config/libbid/_addsub_dd.c
+  libgcc-addsub_sd:
+    sources:
+    - config/libbid/_addsub_sd.c
+  libgcc-addsub_td:
+    sources:
+    - config/libbid/_addsub_td.c
+  libgcc-addtf3:
+    sources:
+    - soft-fp/addtf3.c
+  libgcc-addvdi3:
+    sources:
+    - libgcc2.c
+  libgcc-addvsi3:
+    sources:
+    - libgcc2.c
+  libgcc-ashldi3:
+    sources:
+    - libgcc2.c
+  libgcc-ashrdi3:
+    sources:
+    - libgcc2.c
+  libgcc-avx_resms64:
+    sources:
+    - config/i386/avx_resms64.S
+  libgcc-avx_resms64f:
+    sources:
+    - config/i386/avx_resms64f.S
+  libgcc-avx_resms64fx:
+    sources:
+    - config/i386/avx_resms64fx.S
+  libgcc-avx_resms64x:
+    sources:
+    - config/i386/avx_resms64x.S
+  libgcc-avx_savms64:
+    sources:
+    - config/i386/avx_savms64.S
+  libgcc-avx_savms64f:
+    sources:
+    - config/i386/avx_savms64f.S
+  libgcc-bid128:
+    sources:
+    - config/libbid/bid128.c
+  libgcc-bid128_add:
+    sources:
+    - config/libbid/bid128_add.c
+  libgcc-bid128_compare:
+    sources:
+    - config/libbid/bid128_compare.c
+  libgcc-bid128_div:
+    sources:
+    - config/libbid/bid128_div.c
+  libgcc-bid128_fma:
+    sources:
+    - config/libbid/bid128_fma.c
+  libgcc-bid128_mul:
+    sources:
+    - config/libbid/bid128_mul.c
+  libgcc-bid128_noncomp:
+    sources:
+    - config/libbid/bid128_noncomp.c
+  libgcc-bid128_to_int32:
+    sources:
+    - config/libbid/bid128_to_int32.c
+  libgcc-bid128_to_int64:
+    sources:
+    - config/libbid/bid128_to_int64.c
+  libgcc-bid128_to_uint32:
+    sources:
+    - config/libbid/bid128_to_uint32.c
+  libgcc-bid128_to_uint64:
+    sources:
+    - config/libbid/bid128_to_uint64.c
+  libgcc-bid32_to_bid128:
+    sources:
+    - config/libbid/bid32_to_bid128.c
+  libgcc-bid32_to_bid64:
+    sources:
+    - config/libbid/bid32_to_bid64.c
+  libgcc-bid64_add:
+    sources:
+    - config/libbid/bid64_add.c
+  libgcc-bid64_compare:
+    sources:
+    - config/libbid/bid64_compare.c
+  libgcc-bid64_div:
+    sources:
+    - config/libbid/bid64_div.c
+  libgcc-bid64_mul:
+    sources:
+    - config/libbid/bid64_mul.c
+  libgcc-bid64_noncomp:
+    sources:
+    - config/libbid/bid64_noncomp.c
+  libgcc-bid64_to_bid128:
+    sources:
+    - config/libbid/bid64_to_bid128.c
+  libgcc-bid64_to_int32:
+    sources:
+    - config/libbid/bid64_to_int32.c
+  libgcc-bid64_to_int64:
+    sources:
+    - config/libbid/bid64_to_int64.c
+  libgcc-bid64_to_uint32:
+    sources:
+    - config/libbid/bid64_to_uint32.c
+  libgcc-bid64_to_uint64:
+    sources:
+    - config/libbid/bid64_to_uint64.c
+  libgcc-bid_binarydecimal:
+    sources:
+    - config/libbid/bid_binarydecimal.c
+  libgcc-bid_convert_data:
+    sources:
+    - config/libbid/bid_convert_data.c
+  libgcc-bid_decimal_data:
+    sources:
+    - config/libbid/bid_decimal_data.c
+  libgcc-bid_decimal_globals:
+    sources:
+    - config/libbid/bid_decimal_globals.c
+  libgcc-bid_from_int:
+    sources:
+    - config/libbid/bid_from_int.c
+  libgcc-bid_round:
+    sources:
+    - config/libbid/bid_round.c
+  libgcc-bitintpow10:
+    sources:
+    - soft-fp/bitintpow10.c
+  libgcc-bswapdi2:
+    sources:
+    - libgcc2.c
+  libgcc-bswapsi2:
+    sources:
+    - libgcc2.c
+  libgcc-clear_cache:
+    sources:
+    - libgcc2.c
+  libgcc-clrsbdi2:
+    sources:
+    - libgcc2.c
+  libgcc-clrsbsi2:
+    sources:
+    - libgcc2.c
+  libgcc-clz:
+    sources:
+    - libgcc2.c
+  libgcc-clzdi2:
+    sources:
+    - libgcc2.c
+  libgcc-clzsi2:
+    sources:
+    - libgcc2.c
+  libgcc-cmpdi2:
+    sources:
+    - libgcc2.c
+  libgcc-cpuinfo:
+    sources:
+    - config/i386/cpuinfo.c
+  libgcc-ctors:
+    sources:
+    - libgcc2.c
+  libgcc-ctzdi2:
+    sources:
+    - libgcc2.c
+  libgcc-ctzsi2:
+    sources:
+    - libgcc2.c
+  libgcc-dd_to_df:
+    sources:
+    - config/libbid/_dd_to_df.c
+  libgcc-dd_to_di:
+    sources:
+    - config/libbid/_dd_to_di.c
+  libgcc-dd_to_hf:
+    sources:
+    - config/libbid/_dd_to_hf.c
+  libgcc-dd_to_sd:
+    sources:
+    - config/libbid/_dd_to_sd.c
+  libgcc-dd_to_sf:
+    sources:
+    - config/libbid/_dd_to_sf.c
+  libgcc-dd_to_si:
+    sources:
+    - config/libbid/_dd_to_si.c
+  libgcc-dd_to_td:
+    sources:
+    - config/libbid/_dd_to_td.c
+  libgcc-dd_to_tf:
+    sources:
+    - config/libbid/_dd_to_tf.c
+  libgcc-dd_to_udi:
+    sources:
+    - config/libbid/_dd_to_udi.c
+  libgcc-dd_to_usi:
+    sources:
+    - config/libbid/_dd_to_usi.c
+  libgcc-dd_to_xf:
+    sources:
+    - config/libbid/_dd_to_xf.c
+  libgcc-df_to_dd:
+    sources:
+    - config/libbid/_df_to_dd.c
+  libgcc-df_to_sd:
+    sources:
+    - config/libbid/_df_to_sd.c
+  libgcc-df_to_td:
+    sources:
+    - config/libbid/_df_to_td.c
+  libgcc-di_to_dd:
+    sources:
+    - config/libbid/_di_to_dd.c
+  libgcc-di_to_sd:
+    sources:
+    - config/libbid/_di_to_sd.c
+  libgcc-di_to_td:
+    sources:
+    - config/libbid/_di_to_td.c
+  libgcc-div_dd:
+    sources:
+    - config/libbid/_div_dd.c
+  libgcc-div_sd:
+    sources:
+    - config/libbid/_div_sd.c
+  libgcc-div_td:
+    sources:
+    - config/libbid/_div_td.c
+  libgcc-divdc3:
+    sources:
+    - libgcc2.c
+  libgcc-divdi3:
+    sources:
+    - libgcc2.c
+  libgcc-divhc3:
+    sources:
+    - config/i386/_divhc3.c
+  libgcc-divmodbitint4:
+    sources:
+    - libgcc2.c
+  libgcc-divmoddi4:
+    sources:
+    - libgcc2.c
+  libgcc-divsc3:
+    sources:
+    - libgcc2.c
+  libgcc-divtc3:
+    sources:
+    - config/i386/64/_divtc3.c
+  libgcc-divtf3:
+    sources:
+    - soft-fp/divtf3.c
+  libgcc-divxc3:
+    sources:
+    - libgcc2.c
+  libgcc-emutls:
+    sources:
+    - emutls.c
+  libgcc-enable-execute-stack:
+    sources:
+    - enable-execute-stack-empty.c
+  libgcc-eprintf:
+    sources:
+    - libgcc2.c
+  libgcc-eq_dd:
+    sources:
+    - config/libbid/_eq_dd.c
+  libgcc-eq_sd:
+    sources:
+    - config/libbid/_eq_sd.c
+  libgcc-eq_td:
+    sources:
+    - config/libbid/_eq_td.c
+  libgcc-eqhf2:
+    sources:
+    - soft-fp/eqhf2.c
+  libgcc-eqtf2:
+    sources:
+    - config/i386/64/eqtf2.c
+  libgcc-extendbfsf2:
+    sources:
+    - soft-fp/extendbfsf2.c
+  libgcc-extenddftf2:
+    sources:
+    - soft-fp/extenddftf2.c
+  libgcc-extendhfdf2:
+    sources:
+    - soft-fp/extendhfdf2.c
+  libgcc-extendhfsf2:
+    sources:
+    - soft-fp/extendhfsf2.c
+  libgcc-extendhftf2:
+    sources:
+    - soft-fp/extendhftf2.c
+  libgcc-extendhfxf2:
+    sources:
+    - soft-fp/extendhfxf2.c
+  libgcc-extendsfdf2:
+    sources:
+    - soft-fp/extendsfdf2.c
+  libgcc-extendsftf2:
+    sources:
+    - soft-fp/extendsftf2.c
+  libgcc-extendxftf2:
+    sources:
+    - soft-fp/extendxftf2.c
+  libgcc-ffsdi2:
+    sources:
+    - libgcc2.c
+  libgcc-ffssi2:
+    sources:
+    - libgcc2.c
+  libgcc-fixddbitint:
+    sources:
+    - soft-fp/fixddbitint.c
+  libgcc-fixddti:
+    sources:
+    - soft-fp/fixddti.c
+  libgcc-fixdfbitint:
+    sources:
+    - soft-fp/fixdfbitint.c
+  libgcc-fixdfdi:
+    sources:
+    - libgcc2.c
+  libgcc-fixhfti:
+    sources:
+    - soft-fp/fixhfti.c
+  libgcc-fixsdbitint:
+    sources:
+    - soft-fp/fixsdbitint.c
+  libgcc-fixsdti:
+    sources:
+    - soft-fp/fixsdti.c
+  libgcc-fixsfbitint:
+    sources:
+    - soft-fp/fixsfbitint.c
+  libgcc-fixsfdi:
+    sources:
+    - libgcc2.c
+  libgcc-fixtdbitint:
+    sources:
+    - soft-fp/fixtdbitint.c
+  libgcc-fixtdti:
+    sources:
+    - soft-fp/fixtdti.c
+  libgcc-fixtfbitint:
+    sources:
+    - soft-fp/fixtfbitint.c
+  libgcc-fixtfdi:
+    sources:
+    - soft-fp/fixtfdi.c
+  libgcc-fixtfsi:
+    sources:
+    - soft-fp/fixtfsi.c
+  libgcc-fixtfti:
+    sources:
+    - soft-fp/fixtfti.c
+  libgcc-fixunsddti:
+    sources:
+    - soft-fp/fixunsddti.c
+  libgcc-fixunsdfdi:
+    sources:
+    - libgcc2.c
+  libgcc-fixunsdfsi:
+    sources:
+    - libgcc2.c
+  libgcc-fixunshfti:
+    sources:
+    - soft-fp/fixunshfti.c
+  libgcc-fixunssdti:
+    sources:
+    - soft-fp/fixunssdti.c
+  libgcc-fixunssfdi:
+    sources:
+    - libgcc2.c
+  libgcc-fixunssfsi:
+    sources:
+    - libgcc2.c
+  libgcc-fixunstdti:
+    sources:
+    - soft-fp/fixunstdti.c
+  libgcc-fixunstfdi:
+    sources:
+    - soft-fp/fixunstfdi.c
+  libgcc-fixunstfsi:
+    sources:
+    - soft-fp/fixunstfsi.c
+  libgcc-fixunstfti:
+    sources:
+    - soft-fp/fixunstfti.c
+  libgcc-fixunsxfdi:
+    sources:
+    - libgcc2.c
+  libgcc-fixunsxfsi:
+    sources:
+    - libgcc2.c
+  libgcc-fixxfbitint:
+    sources:
+    - soft-fp/fixxfbitint.c
+  libgcc-fixxfdi:
+    sources:
+    - libgcc2.c
+  libgcc-floatbitintbf:
+    sources:
+    - soft-fp/floatbitintbf.c
+  libgcc-floatbitintdd:
+    sources:
+    - soft-fp/floatbitintdd.c
+  libgcc-floatbitintdf:
+    sources:
+    - soft-fp/floatbitintdf.c
+  libgcc-floatbitinthf:
+    sources:
+    - soft-fp/floatbitinthf.c
+  libgcc-floatbitintsd:
+    sources:
+    - soft-fp/floatbitintsd.c
+  libgcc-floatbitintsf:
+    sources:
+    - soft-fp/floatbitintsf.c
+  libgcc-floatbitinttd:
+    sources:
+    - soft-fp/floatbitinttd.c
+  libgcc-floatbitinttf:
+    sources:
+    - soft-fp/floatbitinttf.c
+  libgcc-floatbitintxf:
+    sources:
+    - soft-fp/floatbitintxf.c
+  libgcc-floatdidf:
+    sources:
+    - libgcc2.c
+  libgcc-floatdisf:
+    sources:
+    - libgcc2.c
+  libgcc-floatditf:
+    sources:
+    - soft-fp/floatditf.c
+  libgcc-floatdixf:
+    sources:
+    - libgcc2.c
+  libgcc-floatsitf:
+    sources:
+    - soft-fp/floatsitf.c
+  libgcc-floattibf:
+    sources:
+    - soft-fp/floattibf.c
+  libgcc-floattidd:
+    sources:
+    - soft-fp/floattidd.c
+  libgcc-floattihf:
+    sources:
+    - soft-fp/floattihf.c
+  libgcc-floattisd:
+    sources:
+    - soft-fp/floattisd.c
+  libgcc-floattitd:
+    sources:
+    - soft-fp/floattitd.c
+  libgcc-floattitf:
+    sources:
+    - soft-fp/floattitf.c
+  libgcc-floatundidf:
+    sources:
+    - libgcc2.c
+  libgcc-floatundisf:
+    sources:
+    - libgcc2.c
+  libgcc-floatunditf:
+    sources:
+    - soft-fp/floatunditf.c
+  libgcc-floatundixf:
+    sources:
+    - libgcc2.c
+  libgcc-floatunsitf:
+    sources:
+    - soft-fp/floatunsitf.c
+  libgcc-floatuntibf:
+    sources:
+    - soft-fp/floatuntibf.c
+  libgcc-floatuntidd:
+    sources:
+    - soft-fp/floatuntidd.c
+  libgcc-floatuntihf:
+    sources:
+    - soft-fp/floatuntihf.c
+  libgcc-floatuntisd:
+    sources:
+    - soft-fp/floatuntisd.c
+  libgcc-floatuntitd:
+    sources:
+    - soft-fp/floatuntitd.c
+  libgcc-floatuntitf:
+    sources:
+    - soft-fp/floatuntitf.c
+  libgcc-gcc_bcmp:
+    sources:
+    - libgcc2.c
+  libgcc-gcov:
+    sources:
+    - libgcov-driver.c
+  libgcc-gcov_average_profiler:
+    sources:
+    - libgcov-profiler.c
+  libgcc-gcov_average_profiler_atomic:
+    sources:
+    - libgcov-profiler.c
+  libgcc-gcov_dump:
+    sources:
+    - libgcov-interface.c
+  libgcc-gcov_execl:
+    sources:
+    - libgcov-interface.c
+  libgcc-gcov_execle:
+    sources:
+    - libgcov-interface.c
+  libgcc-gcov_execlp:
+    sources:
+    - libgcov-interface.c
+  libgcc-gcov_execv:
+    sources:
+    - libgcov-interface.c
+  libgcc-gcov_execve:
+    sources:
+    - libgcov-interface.c
+  libgcc-gcov_execvp:
+    sources:
+    - libgcov-interface.c
+  libgcc-gcov_fork:
+    sources:
+    - libgcov-interface.c
+  libgcc-gcov_indirect_call_profiler_v4:
+    sources:
+    - libgcov-profiler.c
+  libgcc-gcov_info_to_gcda:
+    sources:
+    - libgcov-driver.c
+  libgcc-gcov_interval_profiler:
+    sources:
+    - libgcov-profiler.c
+  libgcc-gcov_interval_profiler_atomic:
+    sources:
+    - libgcov-profiler.c
+  libgcc-gcov_ior_profiler:
+    sources:
+    - libgcov-profiler.c
+  libgcc-gcov_ior_profiler_atomic:
+    sources:
+    - libgcov-profiler.c
+  libgcc-gcov_lock_unlock:
+    sources:
+    - libgcov-interface.c
+  libgcc-gcov_merge_add:
+    sources:
+    - libgcov-merge.c
+  libgcc-gcov_merge_ior:
+    sources:
+    - libgcov-merge.c
+  libgcc-gcov_merge_time_profile:
+    sources:
+    - libgcov-merge.c
+  libgcc-gcov_merge_topn:
+    sources:
+    - libgcov-merge.c
+  libgcc-gcov_pow2_profiler:
+    sources:
+    - libgcov-profiler.c
+  libgcc-gcov_pow2_profiler_atomic:
+    sources:
+    - libgcov-profiler.c
+  libgcc-gcov_reset:
+    sources:
+    - libgcov-interface.c
+  libgcc-gcov_time_profiler:
+    sources:
+    - libgcov-profiler.c
+  libgcc-gcov_topn_values_profiler:
+    sources:
+    - libgcov-profiler.c
+  libgcc-gcov_topn_values_profiler_atomic:
+    sources:
+    - libgcov-profiler.c
+  libgcc-ge_dd:
+    sources:
+    - config/libbid/_ge_dd.c
+  libgcc-ge_sd:
+    sources:
+    - config/libbid/_ge_sd.c
+  libgcc-ge_td:
+    sources:
+    - config/libbid/_ge_td.c
+  libgcc-generic-morestack:
+    sources:
+    - generic-morestack.c
+  libgcc-generic-morestack-thread:
+    sources:
+    - generic-morestack-thread.c
+  libgcc-getf2:
+    sources:
+    - config/i386/64/getf2.c
+  libgcc-gt_dd:
+    sources:
+    - config/libbid/_gt_dd.c
+  libgcc-gt_sd:
+    sources:
+    - config/libbid/_gt_sd.c
+  libgcc-gt_td:
+    sources:
+    - config/libbid/_gt_td.c
+  libgcc-hardcfr:
+    sources:
+    - hardcfr.c
+  libgcc-heap-trampoline:
+    sources:
+    - config/i386/heap-trampoline.c
+  libgcc-hf_to_dd:
+    sources:
+    - config/libbid/_hf_to_dd.c
+  libgcc-hf_to_sd:
+    sources:
+    - config/libbid/_hf_to_sd.c
+  libgcc-hf_to_td:
+    sources:
+    - config/libbid/_hf_to_td.c
+  libgcc-isinfd128:
+    sources:
+    - config/libbid/_isinfd128.c
+  libgcc-isinfd32:
+    sources:
+    - config/libbid/_isinfd32.c
+  libgcc-isinfd64:
+    sources:
+    - config/libbid/_isinfd64.c
+  libgcc-le_dd:
+    sources:
+    - config/libbid/_le_dd.c
+  libgcc-le_sd:
+    sources:
+    - config/libbid/_le_sd.c
+  libgcc-le_td:
+    sources:
+    - config/libbid/_le_td.c
+  libgcc-letf2:
+    sources:
+    - config/i386/64/letf2.c
+  libgcc-lshrdi3:
+    sources:
+    - libgcc2.c
+  libgcc-lt_dd:
+    sources:
+    - config/libbid/_lt_dd.c
+  libgcc-lt_sd:
+    sources:
+    - config/libbid/_lt_sd.c
+  libgcc-lt_td:
+    sources:
+    - config/libbid/_lt_td.c
+  libgcc-main:
+    sources:
+    - libgcc2.c
+  libgcc-moddi3:
+    sources:
+    - libgcc2.c
+  libgcc-morestack:
+    sources:
+    - config/i386/morestack.S
+  libgcc-mul_dd:
+    sources:
+    - config/libbid/_mul_dd.c
+  libgcc-mul_sd:
+    sources:
+    - config/libbid/_mul_sd.c
+  libgcc-mul_td:
+    sources:
+    - config/libbid/_mul_td.c
+  libgcc-mulbitint3:
+    sources:
+    - libgcc2.c
+  libgcc-muldc3:
+    sources:
+    - libgcc2.c
+  libgcc-muldi3:
+    sources:
+    - libgcc2.c
+  libgcc-mulhc3:
+    sources:
+    - config/i386/_mulhc3.c
+  libgcc-mulsc3:
+    sources:
+    - libgcc2.c
+  libgcc-multc3:
+    sources:
+    - config/i386/64/_multc3.c
+  libgcc-multf3:
+    sources:
+    - soft-fp/multf3.c
+  libgcc-mulvdi3:
+    sources:
+    - libgcc2.c
+  libgcc-mulvsi3:
+    sources:
+    - libgcc2.c
+  libgcc-mulxc3:
+    sources:
+    - libgcc2.c
+  libgcc-ne_dd:
+    sources:
+    - config/libbid/_ne_dd.c
+  libgcc-ne_sd:
+    sources:
+    - config/libbid/_ne_sd.c
+  libgcc-ne_td:
+    sources:
+    - config/libbid/_ne_td.c
+  libgcc-negdi2:
+    sources:
+    - libgcc2.c
+  libgcc-negtf2:
+    sources:
+    - soft-fp/negtf2.c
+  libgcc-negvdi2:
+    sources:
+    - libgcc2.c
+  libgcc-negvsi2:
+    sources:
+    - libgcc2.c
+  libgcc-paritydi2:
+    sources:
+    - libgcc2.c
+  libgcc-paritysi2:
+    sources:
+    - libgcc2.c
+  libgcc-popcount_tab:
+    sources:
+    - libgcc2.c
+  libgcc-popcountdi2:
+    sources:
+    - libgcc2.c
+  libgcc-popcountsi2:
+    sources:
+    - libgcc2.c
+  libgcc-powidf2:
+    sources:
+    - libgcc2.c
+  libgcc-powisf2:
+    sources:
+    - libgcc2.c
+  libgcc-powitf2:
+    sources:
+    - config/i386/64/_powitf2.c
+  libgcc-powixf2:
+    sources:
+    - libgcc2.c
+  libgcc-sd_to_dd:
+    sources:
+    - config/libbid/_sd_to_dd.c
+  libgcc-sd_to_df:
+    sources:
+    - config/libbid/_sd_to_df.c
+  libgcc-sd_to_di:
+    sources:
+    - config/libbid/_sd_to_di.c
+  libgcc-sd_to_hf:
+    sources:
+    - config/libbid/_sd_to_hf.c
+  libgcc-sd_to_sf:
+    sources:
+    - config/libbid/_sd_to_sf.c
+  libgcc-sd_to_si:
+    sources:
+    - config/libbid/_sd_to_si.c
+  libgcc-sd_to_td:
+    sources:
+    - config/libbid/_sd_to_td.c
+  libgcc-sd_to_tf:
+    sources:
+    - config/libbid/_sd_to_tf.c
+  libgcc-sd_to_udi:
+    sources:
+    - config/libbid/_sd_to_udi.c
+  libgcc-sd_to_usi:
+    sources:
+    - config/libbid/_sd_to_usi.c
+  libgcc-sd_to_xf:
+    sources:
+    - config/libbid/_sd_to_xf.c
+  libgcc-sf_to_dd:
+    sources:
+    - config/libbid/_sf_to_dd.c
+  libgcc-sf_to_sd:
+    sources:
+    - config/libbid/_sf_to_sd.c
+  libgcc-sf_to_td:
+    sources:
+    - config/libbid/_sf_to_td.c
+  libgcc-sfp-exceptions:
+    sources:
+    - config/i386/sfp-exceptions.c
+  libgcc-si_to_dd:
+    sources:
+    - config/libbid/_si_to_dd.c
+  libgcc-si_to_sd:
+    sources:
+    - config/libbid/_si_to_sd.c
+  libgcc-si_to_td:
+    sources:
+    - config/libbid/_si_to_td.c
+  libgcc-sse_resms64:
+    sources:
+    - config/i386/sse_resms64.S
+  libgcc-sse_resms64f:
+    sources:
+    - config/i386/sse_resms64f.S
+  libgcc-sse_resms64fx:
+    sources:
+    - config/i386/sse_resms64fx.S
+  libgcc-sse_resms64x:
+    sources:
+    - config/i386/sse_resms64x.S
+  libgcc-sse_savms64:
+    sources:
+    - config/i386/sse_savms64.S
+  libgcc-sse_savms64f:
+    sources:
+    - config/i386/sse_savms64f.S
+  libgcc-strub:
+    sources:
+    - strub.c
+  libgcc-subtf3:
+    sources:
+    - soft-fp/subtf3.c
+  libgcc-subvdi3:
+    sources:
+    - libgcc2.c
+  libgcc-subvsi3:
+    sources:
+    - libgcc2.c
+  libgcc-td_to_dd:
+    sources:
+    - config/libbid/_td_to_dd.c
+  libgcc-td_to_df:
+    sources:
+    - config/libbid/_td_to_df.c
+  libgcc-td_to_di:
+    sources:
+    - config/libbid/_td_to_di.c
+  libgcc-td_to_hf:
+    sources:
+    - config/libbid/_td_to_hf.c
+  libgcc-td_to_sd:
+    sources:
+    - config/libbid/_td_to_sd.c
+  libgcc-td_to_sf:
+    sources:
+    - config/libbid/_td_to_sf.c
+  libgcc-td_to_si:
+    sources:
+    - config/libbid/_td_to_si.c
+  libgcc-td_to_tf:
+    sources:
+    - config/libbid/_td_to_tf.c
+  libgcc-td_to_udi:
+    sources:
+    - config/libbid/_td_to_udi.c
+  libgcc-td_to_usi:
+    sources:
+    - config/libbid/_td_to_usi.c
+  libgcc-td_to_xf:
+    sources:
+    - config/libbid/_td_to_xf.c
+  libgcc-tf_to_dd:
+    sources:
+    - config/libbid/_tf_to_dd.c
+  libgcc-tf_to_sd:
+    sources:
+    - config/libbid/_tf_to_sd.c
+  libgcc-tf_to_td:
+    sources:
+    - config/libbid/_tf_to_td.c
+  libgcc-trampoline:
+    sources:
+    - libgcc2.c
+  libgcc-truncdfbf2:
+    sources:
+    - soft-fp/truncdfbf2.c
+  libgcc-truncdfhf2:
+    sources:
+    - soft-fp/truncdfhf2.c
+  libgcc-truncdfsf2:
+    sources:
+    - soft-fp/truncdfsf2.c
+  libgcc-trunchfbf2:
+    sources:
+    - soft-fp/trunchfbf2.c
+  libgcc-truncsfbf2:
+    sources:
+    - soft-fp/truncsfbf2.c
+  libgcc-truncsfhf2:
+    sources:
+    - soft-fp/truncsfhf2.c
+  libgcc-trunctfbf2:
+    sources:
+    - soft-fp/trunctfbf2.c
+  libgcc-trunctfdf2:
+    sources:
+    - soft-fp/trunctfdf2.c
+  libgcc-trunctfhf2:
+    sources:
+    - soft-fp/trunctfhf2.c
+  libgcc-trunctfsf2:
+    sources:
+    - soft-fp/trunctfsf2.c
+  libgcc-trunctfxf2:
+    sources:
+    - soft-fp/trunctfxf2.c
+  libgcc-truncxfbf2:
+    sources:
+    - soft-fp/truncxfbf2.c
+  libgcc-truncxfhf2:
+    sources:
+    - soft-fp/truncxfhf2.c
+  libgcc-ucmpdi2:
+    sources:
+    - libgcc2.c
+  libgcc-udi_to_dd:
+    sources:
+    - config/libbid/_udi_to_dd.c
+  libgcc-udi_to_sd:
+    sources:
+    - config/libbid/_udi_to_sd.c
+  libgcc-udi_to_td:
+    sources:
+    - config/libbid/_udi_to_td.c
+  libgcc-udiv_w_sdiv:
+    sources:
+    - libgcc2.c
+  libgcc-udivdi3:
+    sources:
+    - libgcc2.c
+  libgcc-udivmoddi4:
+    sources:
+    - libgcc2.c
+  libgcc-umoddi3:
+    sources:
+    - libgcc2.c
+  libgcc-unord_dd:
+    sources:
+    - config/libbid/_unord_dd.c
+  libgcc-unord_sd:
+    sources:
+    - config/libbid/_unord_sd.c
+  libgcc-unord_td:
+    sources:
+    - config/libbid/_unord_td.c
+  libgcc-unordtf2:
+    sources:
+    - soft-fp/unordtf2.c
+  libgcc-unwind-c:
+    sources:
+    - unwind-c.c
+  libgcc-unwind-dw2:
+    sources:
+    - unwind-dw2.c
+  libgcc-unwind-dw2-fde-dip:
+    sources:
+    - unwind-dw2-fde-dip.c
+  libgcc-unwind-sjlj:
+    sources:
+    - unwind-sjlj.c
+  libgcc-usi_to_dd:
+    sources:
+    - config/libbid/_usi_to_dd.c
+  libgcc-usi_to_sd:
+    sources:
+    - config/libbid/_usi_to_sd.c
+  libgcc-usi_to_td:
+    sources:
+    - config/libbid/_usi_to_td.c
+  libgcc-xf_to_dd:
+    sources:
+    - config/libbid/_xf_to_dd.c
+  libgcc-xf_to_sd:
+    sources:
+    - config/libbid/_xf_to_sd.c
+  libgcc-xf_to_td:
+    sources:
+    - config/libbid/_xf_to_td.c
+  libgcc-crtbegin:
+    sources:
+    - crtstuff.c
+  libgcc-crtend:
+    sources:
+    - crtstuff.c
+  libgcc-crtfastmath:
+    sources:
+    - config/i386/crtfastmath.c
+  libgcc-crtprec:
+    sources:
+    - config/i386/crtprec.c

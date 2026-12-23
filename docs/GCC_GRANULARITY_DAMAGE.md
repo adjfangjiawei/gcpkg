@@ -92,7 +92,7 @@ makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具
 cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。
 
 ## 4. 运行时库族损伤（tarball 实数，排除 testsuite）
-libstdc++-v3（src 138+libsupc++ 64+config 49）、libgcc/soft-fp 134、libgfortran（generated 621+intrinsics 59+
+libstdc++-v3（src 138+libsupc++ 64+config 49）、libgfortran（generated 621+intrinsics 59+
 runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+运行时约 40）、libsanitizer
 （sanitizer_common 85+tsan 43+asan 38+hwasan 23 等）、libgo（misc 49+go 45+runtime 35）、libatomic、libitm、
 **libvtv ✅（5 原子，PROOF OK）**、**libobjc ✅（24 原子：16 实证+8 边界，PROOF OK）**、
@@ -101,6 +101,7 @@ runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+�
 **libsanitizer 族八库全 ✅（187 原子：common 63+interception 4+lsan 12+asan 31+ubsan 10+tsan 35+
 hwasan 21+backtrace 11，PROOF OK）**+伞件 libsanitizer（kind:data 17 抽取件，无多 TU 伤面，不动）、
 **libssp ✅（16 原子，PROOF OK）**、**libgo ✅（277 原子：47 C/asm 实证+229 Go 包边界+1 生成器 data，PROOF OK）**、
+**libgcc ✅（336 原子：332 基件+4 crt，PROOF OK）**、
 libdruntime/libphobos、libgrust 四件、libgcobol、
 libgm2 五件、libga68。处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
 
@@ -360,6 +361,49 @@ PROOF OK（tools/verify/libssp_split_proof.py）：16 单元编/装/链/跑，�
 `__chk_fail`/`__stack_chk_fail` 子进程死亡径实证（fork+waitpid 断言死亡）+nonshared 入口锚。
 契约面：`libs:[ssp]`+`lib/libssp.so.0` 保形；ssp.h=configure 生成件（ssp.h.in 单替换
 `@ssp_have_usable_vsnprintf@`→define，proof 内代真），构建面另需 HAVE_HIDDEN_VISIBILITY。
+
+### libgcc（✅ 已拆 336 原子：332 基件+4 crt，PROOF OK）
+真构精账（x86_64-linux，Makefile 真编）：all=501 对象=332 基件+159 `_s` 变体+9 crt 件；产物=
+**libgcc.a 298+libgcc_eh.a 6（unwind-dw2/unwind-dw2-fde-dip/unwind-sjlj/unwind-c/heap-trampoline/
+emutls）+libgcov.a 28+libgcc_s.so.1（146 全 `_s` 对偶）+crt 9 件**。**336 原子=332 基件原子+4 crt
+原子**（crtbegin×3 同符号 `__dso_handle` 异旗→G6 并 1 原子；crtend×2 并 1；crtfastmath.c=
+`set_fast_math` .init_array→1；crtprec32/64/80 同符号 `set_precision` 异 `__PREC` 旗→G6 并 1）。
+裁定沿用：异符号=异原子（`L_*` 每宏产不同符号各立原子）；同符号异旗=变体（`_s.o` 全部有对偶不
+计原子）。
+**3 空件终判（双证：真构亦空+系统 libgcc.a 同证）**：`__main.o`（OBJECT_FORMAT_ELF+elfos.h:88
+无条件空体、HAS_INIT_SECTION 仅 djgpp.h:109）/`_trampoline.o`（TRANSFER_FROM_TRAMPOLINE 未定义）/
+`unwind-sjlj.o`（`__USING_SJLJ_EXCEPTIONS__` 未定义）→编过即空、编译 100% 忠真，各保 1 原子（空
+目标文件=该平台上的合法编译产物）。
+**平台解法记档**：bf16 件 9 个（extendbfsf2/trunc*bf2/float*bf）——gcc12 无 `__bf16`/mode(BF)，
+brain.h 改 `typedef _Float16 BFtype`（2B、SSE 类、xmm0 传参）+soft-fp 头 14 件本地 cp（引号
+include 先查 includer 目录）；bitint 31 件须 `-D__BITINT_MAXWIDTH__=65535`（gcc12 无预定义，
+`#ifdef` 守卫致空符号）；`__LIBGCC_*` 四宏定案（DWARF_CIE_DATA_ALIGNMENT=8/BITINT_LIMB_WIDTH=64/
+BITINT_ORDER=__ORDER_LITTLE_ENDIAN__/BITINT_MAXWIDTH=65535）；cpuinfo 需 cpuid.h（EXTRA_HEADERS
+拷贝件，cp srcdir 即解）。
+**nm 边 oracle（v2）**：790 定义符全唯一、221 对象 315 内边、跨档仅 2（morestack→unwind-c/
+unwind-dw2）、外部未定义=纯 libc→LG_EXTERNAL 空。多源共编 5 源 100 原子（libgcc2.c×72、
+libgcov-driver×2、libgcov-interface×10、libgcov-merge×4、libgcov-profiler×12）`L_` 键全唯一
+→manifest token=`<src>#<L_define>`，facts extract_paths 与 pm sources 剥 `#` 得净真路径（引擎
+collect_tus 真路径硬规）。根=kind:lib-assembled、libs ['gcc_s'] 双 vf（lib/libgcc_s.so.1+
+lib/libgcc.a）保形、assembles 304（a+eh，排除 gcov*+crt*）；每原子 kind:lib、libs ['gcc-<name>']、
+vf ['lib/libgcc-<name>.a']、defines=真编 -D 全集含 `L_*`（facts defines win）。
+**PROOF OK（tools/verify/libgcc_split_proof.py，自含）**：gcc configure+生成头链（options.h/
+insn-constants.h/insn-modes.h/insn-modes-inline.h/tconfig.h/tm.h/version.h/auto-target.h/
+libgcc_tm.h/cpuid.h，ansidecl.h fallback 至 src/include、sfp-machine.h 同文件守卫）→**332 基+9
+crt TU 全编（341 ok 0 failed）**→3 空件如实判→341 原子档+libgcc.a 298/libgcc_eh.a 6/libgcov.a 28
+装配→**33 检冒烟 "LIBGCC SMOKE OK 33"**——128 位整型全谱（__multi3/__divti3/__ashlti3/__negti2/
+__bswapdi2/__cmpti2×3/__clzti2/__ctzti2/__popcountti2/__parityti2×2/__powidf2）+quad 全谱
+（addtf3/subtf3/multf3/divtf3/negtf2/eqtf2/extenddftf2/trunctfdf2/floatsitf/fixtfsi/floatunsitf/
+fixunstfsi）+复数 __muldc3/__divdc3+BID 十进制（__bid64_from_int64+__bid64_add+
+__bid64_to_int64_rnint，15+27→42）+__cpu_indicator_init()==0/__cpu_model.__cpu_vendor≠0/
+__cpu_features2[0]≠0+__gcov_reset 空表安全+emutls register/get_address 双检（模板回读+地址稳定）
++crtfastmath .init_array 启动自跑（MXCSR FTZ|DAZ 0x8040 已置）。
+**ABI 源核修正记档**：__bswapdi2/__powidf2 为源硬编码名（__bswapti2/__powiti2 不存在于任何对象）、
+__powidf2=DFtype（double×int）非 DItype、__bid64_to_int64 不存在（真名 __bid64_to_int64_rnint/
+_int/_floor/_ceil 四形）、set_fast_math 为 static 由 .init_array 自动跑（不可直调，冒烟改验
+MXCSR 初态）。
+审计：二十一包全绿——"libgcc OK: 336 manifest TUs -> 336 atoms, 221 oracle edges exact,
+0 unclaimed 0 multi-claim"。
 
 ## 5. 证据位与判据
 nm oracle 实编位=/tmp/subpkgnm（易失，结论冻结本文）。真 TU/内含件判据：libdecnumber Makefile.in
