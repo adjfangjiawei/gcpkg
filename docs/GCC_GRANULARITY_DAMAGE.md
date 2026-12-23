@@ -8,7 +8,7 @@
 
 | 组件 | kind | TU 数 | 伤情 | 处置 |
 |---|---|---|---|---|
-| **libcpp** | lib | 16（14 真 TU+2 生成器） | 单原子打包 16 TU | **拆 14+2**（生成器=tool） |
+| **libcpp** | lib | 16（14 真 TU+2 生成器） | 单原子打包 16 TU | **✅ 已拆 14+2**（生成器=kind data，PROOF OK） |
 | **libdecnumber** | lib | 9 真 TU（decBasic/decCommon 为内含文本） | 单原子打包 | **✅ 已拆 12 原子**（5 核+3×2 变体+4 bid 垫，PROOF OK） |
 | **libcody** | lib | 8 | 单原子打包 | **✅ 已拆 8 原子**（PROOF OK） |
 | **libcc1** | lib | 11 | 单原子打包 | **拆 7**（proto 核心簇+双 plugin 入口） |
@@ -24,12 +24,17 @@
 
 ## 2. 子包单元定案（nm oracle 边已实证，样本位 /tmp/subpkgnm）
 
-### libcpp（14 真 TU 到 14 原子 + 2 生成器工具）
+### libcpp（✅ 已拆 14 lib + 2 data，PROOF OK）
 charset / directives / errors / expr / files / identifiers / init / lex / line-map / macro /
 mkdeps / pch / symtab / traditional 各为可独立功能点（cpplib.h 逐段公共 API）；
-**makeucnid.cc / makeuname2c.cc = 构建期生成器**（产出 ucnid.h/uname2c.h）各自 kind:tool。
-构建面缺口（现族亦坏，拆分时修）：cpplib.h 在 **libcpp/include/**（include_subdirs 须含 libcpp/include）；
-macro.cc 需 HAVE_TIME_H/time.h；lex.cc 需 gcc/config/i386/cpuid.h。
+**makeucnid.cc / makeuname2c.cc = 构建期生成器**（产出 ucnid.h/uname2c.h）→ **kind:data**（gcc-genattr 判例）。
+nm 13 边冻结+跨包 14/14 边（libcpp→libiberty 单元，经 features consume_dependencies 记账）。
+构建面修复：引擎 `cspec_incdirs` 认 cspec.include_subdirs（libcpp/include/ 进 include 面）；
+rendered_headers also_as 增 localedir.h；SIZEOF_*/HAVE_DECL_*/HAVE_FCNTL_H=族 config 原有。
+**嵌入方契约**（冒烟桩实证）：`fancy_abort`+`linemap_client_expand_location_to_spelling_point`
+（线性映射客户端钩子）+`m_round_alloc_size`（linemap_init 置 reallocator 但 round 留空=必置）+
+`cpp_get_deps` 惰建条件 `deps.style != DEPS_NONE`（默认 DEPS_NONE 返回 NULL）。
+冒烟 include 序= config→system→internal（ENUM_BITFIELD/location_t 链）。
 
 ### libdecnumber（✅ 已拆 12 原子，PROOF OK）
 Makefile 真实对象（`libdecnumber_a_OBJS`+bid `ADDITIONAL_OBJS`）为 decNumber/decContext/decimal32/decimal64/

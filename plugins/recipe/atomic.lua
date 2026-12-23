@@ -3060,6 +3060,16 @@ endif()
         return out
     end
 
+    -- Behavior glue: component-level include face. cspec.include_subdirs (paths
+    -- relative to the source root) wins; default stays the classic {include}.
+    local function cspec_incdirs(srcDir, cspec, privDir)
+        local dirs = { privDir, util.join(srcDir, cspec.subdir) }
+        local subs = cspec.include_subdirs
+        if subs == nil then subs = { "include" } end
+        for _, sub in ipairs(subs) do dirs[#dirs + 1] = util.join(srcDir, sub) end
+        return dirs
+    end
+
     -- Behavior glue: render the configure-substitute host config (data: platform_macros.yaml
     -- rendered_headers) plus a version-derived bversion.h into a private include dir.
     local function render_private_headers(ctx, macros, facts, privDir)
@@ -3214,7 +3224,7 @@ endif()
                 sources = tus,
                 defines = build_defines(cspec, macros, true),
                 cflags = build_cflags(macros, osName),
-                include_dirs = { privDir, util.join(srcDir, cspec.subdir), util.join(srcDir, "include") },
+                include_dirs = cspec_incdirs(srcDir, cspec, privDir),
                 languages = "CXX C",
                 work_subdir = cname,
             })
@@ -3237,7 +3247,7 @@ endif()
                         sources = tus,
                         defines = build_defines(cspec, macros, false),
                         cflags = build_cflags(macros, osName),
-                        include_dirs = { privDir, util.join(srcDir, cspec.subdir), util.join(srcDir, "include") },
+                        include_dirs = cspec_incdirs(srcDir, cspec, privDir),
                         languages = "CXX C",
                         work_subdir = cname,
                         prefix = ctx.prefix,

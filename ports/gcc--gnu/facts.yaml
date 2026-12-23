@@ -1031,19 +1031,457 @@ components:
     - ports/gcc--gnu/libiberty-timeval-utils
     - ports/gcc--gnu/libiberty-unlink-if-ordinary
   libcpp:
-    kind: lib
+    kind: lib-assembled
     subdir: libcpp
     extract_paths:
     - libcpp
     binaries: []
     include_subdirs:
     - include
+    - libcpp/include
     lib_subdirs:
     - lib
     libs:
     - cpplib
     virtual_files:
     - lib/libcpp.a
+    assembles:
+    - ports/gcc--gnu/libcpp-charset
+    - ports/gcc--gnu/libcpp-directives
+    - ports/gcc--gnu/libcpp-errors
+    - ports/gcc--gnu/libcpp-expr
+    - ports/gcc--gnu/libcpp-files
+    - ports/gcc--gnu/libcpp-identifiers
+    - ports/gcc--gnu/libcpp-init
+    - ports/gcc--gnu/libcpp-lex
+    - ports/gcc--gnu/libcpp-line-map
+    - ports/gcc--gnu/libcpp-macro
+    - ports/gcc--gnu/libcpp-mkdeps
+    - ports/gcc--gnu/libcpp-pch
+    - ports/gcc--gnu/libcpp-symtab
+    - ports/gcc--gnu/libcpp-traditional
+  libcpp-charset:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/charset.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-charset
+    virtual_files:
+    - lib/libcpp-charset.a
+  libcpp-directives:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/directives.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-directives
+    virtual_files:
+    - lib/libcpp-directives.a
+  libcpp-errors:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/errors.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-errors
+    virtual_files:
+    - lib/libcpp-errors.a
+  libcpp-expr:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/expr.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-expr
+    virtual_files:
+    - lib/libcpp-expr.a
+  libcpp-files:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/files.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-files
+    virtual_files:
+    - lib/libcpp-files.a
+  libcpp-identifiers:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/identifiers.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-identifiers
+    virtual_files:
+    - lib/libcpp-identifiers.a
+  libcpp-init:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/init.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-init
+    virtual_files:
+    - lib/libcpp-init.a
+  libcpp-lex:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/lex.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-lex
+    virtual_files:
+    - lib/libcpp-lex.a
+  libcpp-line-map:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/line-map.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-line-map
+    virtual_files:
+    - lib/libcpp-line-map.a
+  libcpp-macro:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/macro.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-macro
+    virtual_files:
+    - lib/libcpp-macro.a
+  libcpp-mkdeps:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/mkdeps.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-mkdeps
+    virtual_files:
+    - lib/libcpp-mkdeps.a
+  libcpp-pch:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/pch.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-pch
+    virtual_files:
+    - lib/libcpp-pch.a
+  libcpp-symtab:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/symtab.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-symtab
+    virtual_files:
+    - lib/libcpp-symtab.a
+  libcpp-traditional:
+    kind: lib
+    subdir: libcpp
+    extract_paths:
+    - libcpp/traditional.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    - include
+    - libcpp/include
+    lib_subdirs:
+    - lib
+    libs:
+    - cpp-traditional
+    virtual_files:
+    - lib/libcpp-traditional.a
+  libcpp-makeucnid:
+    kind: data
+    subdir: libcpp
+    extract_paths:
+    - libcpp/makeucnid.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  libcpp-makeuname2c:
+    kind: data
+    subdir: libcpp
+    extract_paths:
+    - libcpp/makeuname2c.cc
+    - libcpp/internal.h
+    - libcpp/system.h
+    - libcpp/ucnid.h
+    - libcpp/uname2c.h
+    - libcpp/generated_cpp_wcwidth.h
+    - libcpp/include/cpplib.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/mkdeps.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
   libdecnumber:
     kind: lib-assembled
     subdir: libdecnumber

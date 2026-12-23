@@ -108,6 +108,85 @@ CODY_EDGES = {
 
 CODY_HEADERS = ["libcody/cody.hh", "libcody/internal.hh"]
 
+# --------------------------------------------------------------------- libcpp
+
+CPP_MANIFEST = [
+    "charset.cc", "directives.cc", "errors.cc", "expr.cc", "files.cc",
+    "identifiers.cc", "init.cc", "lex.cc", "line-map.cc", "macro.cc",
+    "mkdeps.cc", "pch.cc", "symtab.cc", "traditional.cc",
+    "makeucnid.cc", "makeuname2c.cc",
+]
+
+CPP_UNITS = [
+    ("charset", "character-set/encoding handling (cpp_charset conversion tables)", ["errors", "line-map", "symtab"], ["charset.cc"]),
+    ("directives", "preprocessing directive handling (#include/#if dispatch)", ["charset", "errors", "expr", "files", "identifiers", "init", "lex", "line-map", "macro", "mkdeps", "symtab", "traditional"], ["directives.cc"]),
+    ("errors", "diagnostic reporting with source location (cpp_error/cpp_warning)", ["line-map"], ["errors.cc"]),
+    ("expr", "#if expression evaluation (cpp_classify_number/_cpp_parse_expr)", ["charset", "directives", "errors", "lex", "macro"], ["expr.cc"]),
+    ("files", "include file lookup and file stack (_cpp_find_file/cpp_included_from)", ["charset", "directives", "errors", "lex", "line-map", "macro", "mkdeps"], ["files.cc"]),
+    ("identifiers", "identifier interning/hash tables (cpp_lookup/_cpp_init_hashtable)", ["directives", "symtab"], ["identifiers.cc"]),
+    ("init", "cpp reader lifecycle (cpp_create_reader/cpp_read_main_file)", ["charset", "directives", "expr", "files", "identifiers", "lex", "macro", "mkdeps"], ["init.cc"]),
+    ("lex", "tokenizer (_cpp_lex_token/cpp_lex_direct)", ["charset", "directives", "errors", "expr", "identifiers", "init", "line-map", "macro", "symtab"], ["lex.cc"]),
+    ("line-map", "source location mapping (linemap_add/linemap_line_num)", ["macro"], ["line-map.cc"]),
+    ("macro", "macro expansion (cpp_macro_expand/cpplib token expansion)", ["directives", "errors", "expr", "files", "lex", "line-map", "traditional"], ["macro.cc"]),
+    ("mkdeps", "dependency-file generation (mkdeps.c deps_add_dep)", ["charset", "files"], ["mkdeps.cc"]),
+    ("pch", "precompiled header support (cpp_read_pch/cpp_write_pch)", ["directives", "errors", "files", "identifiers", "lex", "line-map", "macro", "mkdeps"], ["pch.cc"]),
+    ("symtab", "symbol-table primitives shared by the cpp engine", [], ["symtab.cc"]),
+    ("traditional", "K&R traditional preprocessor mode (cpp_scan_nooutput traditional lexing)", ["directives", "errors", "lex", "line-map", "macro", "symtab"], ["traditional.cc"]),
+]
+
+# generator tools: build-time table producers (kind data payload, gcc-genattr precedent);
+# their generated headers (ucnid.h/uname2c.h) ship in the source tree.
+CPP_DATA = [
+    ("makeucnid", "unicode id table generator (build-time; produces ucnid.h)", ["makeucnid.cc"]),
+    ("makeuname2c", "unicode name-to-c table generator (build-time; produces uname2c.h)", ["makeuname2c.cc"]),
+]
+
+# frozen nm-oracle edges (mangled-name oracle, vague-linkage filtered)
+CPP_EDGES = {
+    "charset": {"errors", "line-map", "symtab"},
+    "directives": {"charset", "errors", "expr", "files", "identifiers", "init", "lex", "line-map", "macro", "mkdeps", "symtab", "traditional"},
+    "errors": {"line-map"},
+    "expr": {"charset", "directives", "errors", "lex", "macro"},
+    "files": {"charset", "directives", "errors", "lex", "line-map", "macro", "mkdeps"},
+    "identifiers": {"directives", "symtab"},
+    "init": {"charset", "directives", "expr", "files", "identifiers", "lex", "macro", "mkdeps"},
+    "lex": {"charset", "directives", "errors", "expr", "identifiers", "init", "line-map", "macro", "symtab"},
+    "line-map": {"macro"},
+    "macro": {"directives", "errors", "expr", "files", "lex", "line-map", "traditional"},
+    "mkdeps": {"charset", "files"},
+    "pch": {"directives", "errors", "files", "identifiers", "lex", "line-map", "macro", "mkdeps"},
+    "traditional": {"directives", "errors", "lex", "line-map", "macro", "symtab"},
+}
+
+CPP_HEADERS = [
+    "libcpp/internal.h", "libcpp/system.h", "libcpp/ucnid.h", "libcpp/uname2c.h",
+    "libcpp/generated_cpp_wcwidth.h",
+    "libcpp/include/cpplib.h", "libcpp/include/label-text.h",
+    "libcpp/include/line-map.h", "libcpp/include/mkdeps.h",
+    "libcpp/include/rich-location.h", "libcpp/include/symtab.h",
+    "gcc/config/i386/cpuid.h",
+]
+
+# cross-package nm-oracle edges (libcpp units -> libiberty units providing their undefineds;
+# frozen from the mangled-name oracle over compiled objects). Rendered into
+# features.yaml consume_dependencies as ports/gcc--gnu/libiberty-<unit>.
+CPP_EXTERNAL = {
+    "charset": ["hex", "safe-ctype", "xmalloc"],
+    "directives": ["filename-cmp", "obstack", "safe-ctype", "xmalloc", "xmemdup", "xstrdup", "xvasprintf"],
+    "errors": ["xstrerror"],
+    "expr": ["hex", "safe-ctype", "xmalloc"],
+    "files": ["filename-cmp", "fopen-unlocked", "hashtab", "lbasename", "lrealpath", "md5", "obstack", "safe-ctype", "xmalloc", "xstrdup"],
+    "identifiers": ["obstack", "xmalloc"],
+    "init": ["obstack", "xmalloc"],
+    "lex": ["safe-ctype", "xmalloc"],
+    "line-map": ["filename-cmp", "hashtab", "xmalloc", "xstrdup"],
+    "macro": ["lbasename", "safe-ctype", "xmalloc"],
+    "mkdeps": ["filename-cmp", "lbasename", "safe-ctype", "xmalloc", "xstrdup"],
+    "pch": ["hashtab", "xmalloc", "xmemdup"],
+    "symtab": ["obstack", "xmalloc"],
+    "traditional": ["safe-ctype", "xmalloc"],
+}
+
 PACKAGES = {
     "libdecnumber": {
         "units": DECN_UNITS,
@@ -130,6 +209,21 @@ PACKAGES = {
         "manifest_note": "libcody/Makefile.in objects (buffer/client/fatal/netclient/netserver/packet/resolver/server), split per G1 unit by tools/verify/gen_subpkg_split.py",
         "cspec_defines": ["HAVE_CONFIG_H", "IN_GCC", "SRCDIR=\"libcody\""],  # fatal.cc SRCDIR source-location string
     },
+    "libcpp": {
+        "units": CPP_UNITS,
+        "data_units": CPP_DATA,
+        "manifest": CPP_MANIFEST,
+        "edges": CPP_EDGES,
+        "assembly": [n for n, _d, _dep, _t in CPP_UNITS],
+        "contract_lib": "cpp",
+        "assembly_libs": ["cpplib"],   # consumer contract: libs:[cpplib] + lib/libcpp.a preserved
+        "headers": CPP_HEADERS,
+        "include_subdirs": ["include", "libcpp/include"],  # cpplib.h lives in libcpp/include/
+        "external": CPP_EXTERNAL,       # cross-package nm-oracle edges -> libiberty units
+        "external_family": "libiberty",
+        "desc": "GNU C preprocessor library (cpplib)",
+        "manifest_note": "libcpp/Makefile.in objects (14 engine TUs) + 2 build-time generators (makeucnid/makeuname2c, kind data), split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
 }
 
 
@@ -146,6 +240,8 @@ def unit_tus(pkg, name):
 
 def emit_facts_block(pkg):
     P = PACKAGES[pkg]
+    subs = P.get("include_subdirs", ["include"])
+    asm_libs = P.get("assembly_libs", [P["contract_lib"]])
     out = []
     # assembly key FIRST so the block always starts with "  <pkg>:" (stable anchor)
     out.append("  %s:" % pkg)
@@ -155,11 +251,13 @@ def emit_facts_block(pkg):
     out.append("    - %s" % pkg)
     out.append("    binaries: []")
     out.append("    include_subdirs:")
-    out.append("    - include")
+    for s in subs:
+        out.append("    - %s" % s)
     out.append("    lib_subdirs:")
     out.append("    - lib")
     out.append("    libs:")
-    out.append("    - %s" % P["contract_lib"])
+    for l in asm_libs:
+        out.append("    - %s" % l)
     out.append("    virtual_files:")
     out.append("    - lib/lib%s.a" % P["contract_lib"])
     out.append("    assembles:")
@@ -180,13 +278,28 @@ def emit_facts_block(pkg):
             for d in P["cspec_defines"]:
                 out.append("    - %s" % d)
         out.append("    include_subdirs:")
-        out.append("    - include")
+        for s in subs:
+            out.append("    - %s" % s)
         out.append("    lib_subdirs:")
         out.append("    - lib")
         out.append("    libs:")
         out.append("    - %s-%s" % (P["contract_lib"], name))
         out.append("    virtual_files:")
         out.append("    - lib/lib%s-%s.a" % (P["contract_lib"], name))
+    for name, _desc, tus in P.get("data_units", []):
+        out.append("  %s-%s:" % (pkg, name))
+        out.append("    kind: data")
+        out.append("    subdir: %s" % pkg)
+        out.append("    extract_paths:")
+        for t in tus:
+            out.append("    - %s/%s" % (pkg, t))
+        for h in P["headers"]:
+            out.append("    - %s" % h)
+        out.append("    binaries: []")
+        out.append("    include_subdirs: []")
+        out.append("    lib_subdirs: []")
+        out.append("    libs: []")
+        out.append("    virtual_files: []")
     return "\n".join(out) + "\n"
 
 
@@ -201,6 +314,11 @@ def emit_component_build_entries(pkg):
         out.append("    sources:")
         for t in tus:
             out.append("    - %s" % t)
+    for name, _desc, tus in P.get("data_units", []):
+        out.append("  %s-%s:" % (pkg, name))
+        out.append("    sources:")
+        for t in tus:
+            out.append("    - %s" % t)
     return "\n".join(out) + "\n"
 
 
@@ -209,6 +327,8 @@ def emit_unit_features(pkg, name, desc, deps):
     cons = ['      - "ports/gcc--gnu/config"']
     for d in deps:
         cons.append('      - "ports/gcc--gnu/%s-%s"' % (pkg, d))
+    for d in P.get("external", {}).get(name, []):
+        cons.append('      - "ports/gcc--gnu/%s-%s"' % (P["external_family"], d))
     return """\
 schema: 2
 port: ports/gcc--gnu/%(pkg)s-%(name)s
@@ -245,6 +365,11 @@ def emit_assembly_features(pkg):
     cons = ['      - "ports/gcc--gnu/config"']
     for name in P["assembly"]:
         cons.append('      - "ports/gcc--gnu/%s-%s"' % (pkg, name))
+    ext = set()
+    for v in P.get("external", {}).values():
+        ext.update(v)
+    for d in sorted(ext):
+        cons.append('      - "ports/gcc--gnu/%s-%s"' % (P["external_family"], d))
     return """\
 schema: 2
 port: ports/gcc--gnu/%(pkg)s
@@ -274,6 +399,37 @@ modes:
 features: {}
 """ % {"pkg": pkg, "lib": P["contract_lib"], "url": GCC_URL, "sha": GCC_SHA,
        "cons": "\n".join(cons)}
+
+
+def emit_data_features(pkg, name, desc):
+    return """\
+schema: 2
+port: ports/gcc--gnu/%(pkg)s-%(name)s
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: %(pkg)s %(desc)s"
+abi_surface: tool
+compat_ring: 0
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "%(url)s"
+      sha256: "%(sha)s"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies: []
+    runtime_dependencies: []
+features: {}
+""" % {"pkg": pkg, "name": name, "desc": yaml_escape(desc), "url": GCC_URL, "sha": GCC_SHA}
 
 
 BUILD_LUA = "return load_local(\"../_common.lua\").component()\n"
@@ -332,7 +488,7 @@ def emit():
         P = PACKAGES[pkg]
         facts = open(FACTS).read()
         # package block sits between its own key and the next known sibling key
-        nxt = {"libdecnumber": "  libcody:", "libcody": "  libcc1:"}[pkg]
+        nxt = {"libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
         open(FACTS, "w").write(facts)
 
@@ -347,12 +503,20 @@ def emit():
             open(os.path.join(d, "features.yaml"), "w").write(emit_unit_features(pkg, name, desc, deps))
             open(os.path.join(d, "use.lua"), "w").write(USE_LUA)
 
+        for name, desc, _tus in P.get("data_units", []):
+            d = os.path.join(FAMILY, "%s-%s" % (pkg, name))
+            os.makedirs(d, exist_ok=True)
+            open(os.path.join(d, "build.lua"), "w").write(BUILD_LUA)
+            open(os.path.join(d, "features.yaml"), "w").write(emit_data_features(pkg, name, desc))
+            open(os.path.join(d, "use.lua"), "w").write(USE_LUA)
+
         d = os.path.join(FAMILY, pkg)
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, "build.lua"), "w").write(BUILD_LUA)
         open(os.path.join(d, "features.yaml"), "w").write(emit_assembly_features(pkg))
         open(os.path.join(d, "use.lua"), "w").write(USE_LUA)
-        print("emitted %s: %d unit atoms + assembly -> %s" % (pkg, len(P["units"]), FAMILY))
+        print("emitted %s: %d unit atoms + %d data + assembly -> %s"
+              % (pkg, len(P["units"]), len(P.get("data_units", [])), FAMILY))
 
 
 def audit():
@@ -360,6 +524,8 @@ def audit():
     for pkg, P in PACKAGES.items():
         claimed = []
         for name, _d, _deps, tus in P["units"]:
+            claimed.extend(tus)
+        for name, _d, tus in P.get("data_units", []):
             claimed.extend(tus)
         dup = sorted({t for t in claimed if claimed.count(t) > 1})
         missing = sorted(set(P["manifest"]) - set(claimed))
@@ -386,6 +552,11 @@ def audit():
                     print("FAIL %s unknown dep: %s -> %s" % (pkg, caller, c))
                     ok = False
         for name, _, _, _ in P["units"]:
+            for fn in ("build.lua", "features.yaml", "use.lua"):
+                if not os.path.isfile(os.path.join(FAMILY, "%s-%s" % (pkg, name), fn)):
+                    print("FAIL %s missing port file: %s-%s/%s" % (pkg, pkg, name, fn))
+                    ok = False
+        for name, _, _ in P.get("data_units", []):
             for fn in ("build.lua", "features.yaml", "use.lua"):
                 if not os.path.isfile(os.path.join(FAMILY, "%s-%s" % (pkg, name), fn)):
                     print("FAIL %s missing port file: %s-%s/%s" % (pkg, pkg, name, fn))

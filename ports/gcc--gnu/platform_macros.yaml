@@ -168,6 +168,7 @@ rendered_headers:
       SIZEOF_LONG: 8
       SIZEOF_LONG_LONG: 8
       SIZEOF_VOID_P: 8
+      LOCALEDIR: '"/usr/share/locale"'
       HAVE_CC_INHIBIT_LOOP_TO_LIBCALL: 1
       HAVE_GCC_INTTYPES_H: 1
       DEFAULT_USE_CANONICAL_PATHS: 0
@@ -185,7 +186,7 @@ rendered_headers:
       UNSIGNED_64BIT_TYPE: "unsigned long"
       SIGNED_64BIT_TYPE: "long"
   also_as: ["config.h", "bconfig.h"]
-  also_as: ["config.h", "gstdint.h", "cc1plugin-config.h"]   # gstdint.h: libdecnumber; cc1plugin-config.h: libcc1 (generated-header stand-ins)
+  also_as: ["config.h", "gstdint.h", "cc1plugin-config.h", "localedir.h"]   # generated-header stand-ins: gstdint.h libdecnumber, cc1plugin-config.h libcc1, localedir.h libcpp init.cc
   config_h_includes:
     - stdio.h
     - sys/types.h
@@ -459,3 +460,54 @@ component_build:
   libcody-server:
     sources:
     - server.cc
+  libcpp:
+    manifest: "libcpp/Makefile.in objects (14 engine TUs) + 2 build-time generators (makeucnid/makeuname2c, kind data), split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libcpp-<unit>
+  libcpp-charset:
+    sources:
+    - charset.cc
+  libcpp-directives:
+    sources:
+    - directives.cc
+  libcpp-errors:
+    sources:
+    - errors.cc
+  libcpp-expr:
+    sources:
+    - expr.cc
+  libcpp-files:
+    sources:
+    - files.cc
+  libcpp-identifiers:
+    sources:
+    - identifiers.cc
+  libcpp-init:
+    sources:
+    - init.cc
+  libcpp-lex:
+    sources:
+    - lex.cc
+  libcpp-line-map:
+    sources:
+    - line-map.cc
+  libcpp-macro:
+    sources:
+    - macro.cc
+  libcpp-mkdeps:
+    sources:
+    - mkdeps.cc
+  libcpp-pch:
+    sources:
+    - pch.cc
+  libcpp-symtab:
+    sources:
+    - symtab.cc
+  libcpp-traditional:
+    sources:
+    - traditional.cc
+  libcpp-makeucnid:
+    sources:
+    - makeucnid.cc
+  libcpp-makeuname2c:
+    sources:
+    - makeuname2c.cc
