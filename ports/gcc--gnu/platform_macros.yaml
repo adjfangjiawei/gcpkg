@@ -612,3 +612,78 @@ component_build:
   libvtv-end:
     sources:
     - vtv_end.c
+  libobjc:
+    manifest: "libobjc/Makefile.in real construction (hand-written): OBJC_SOURCE_FILES (5 .m) + C_SOURCE_FILES (19 .c); OBJS_GC = same TUs with -DGC (G6 config variant = mode); 16 C TUs proven (-DUSED_FOR_TARGET + unwind-pe.h); 8 boundary TUs catalogued, compile-deferred (tm.h chain / runtime-info.h cc1obj query / cc1obj for .m), split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libobjc-<unit>
+  libobjc-NXConstStr:
+    sources:
+    - NXConstStr.m
+  libobjc-Object:
+    sources:
+    - Object.m
+  libobjc-Protocol:
+    sources:
+    - Protocol.m
+  libobjc-accessors:
+    sources:
+    - accessors.m
+  libobjc-linking:
+    sources:
+    - linking.m
+  libobjc-class:
+    sources:
+    - class.c
+  libobjc-encoding:
+    sources:
+    - encoding.c
+  libobjc-error:
+    sources:
+    - error.c
+  libobjc-gc:
+    sources:
+    - gc.c
+  libobjc-hash:
+    sources:
+    - hash.c
+  libobjc-init:
+    sources:
+    - init.c
+  libobjc-ivars:
+    sources:
+    - ivars.c
+  libobjc-memory:
+    sources:
+    - memory.c
+  libobjc-methods:
+    sources:
+    - methods.c
+  libobjc-nil_method:
+    sources:
+    - nil_method.c
+  libobjc-objc-foreach:
+    sources:
+    - objc-foreach.c
+  libobjc-objc-sync:
+    sources:
+    - objc-sync.c
+  libobjc-objects:
+    sources:
+    - objects.c
+  libobjc-protocols:
+    sources:
+    - protocols.c
+  libobjc-sarray:
+    sources:
+    - sarray.c
+  libobjc-selector:
+    sources:
+    - selector.c
+  libobjc-sendmsg:
+    sources:
+    - sendmsg.c
+  libobjc-thr:
+    sources:
+    - thr.c
+  libobjc-exception:
+    sources:
+    - exception.c

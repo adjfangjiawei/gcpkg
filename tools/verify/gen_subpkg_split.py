@@ -333,6 +333,89 @@ VTV_HEADERS = [
     "libgcc/vtv_start.c", "libgcc/vtv_end.c",
 ]
 
+# --------------------------------------------------------------------- libobjc
+# Oracle = Makefile.in real construction (hand-written, no Makefile.am):
+# OBJC_SOURCE_FILES (5 .m) + C_SOURCE_FILES (19 .c); OBJS_GC = same TUs with
+# -DGC (G6 configuration variant = mode, not atoms). The 16 C TUs compile clean
+# with -DUSED_FOR_TARGET (coretypes.h:495 guards the generated chain) +
+# libgcc/unwind-pe.h (exception.c). Boundary TU cluster (8): encoding/sendmsg/thr
+# reach the GENERATED tm.h chain + runtime-info.h (cc1obj -print-objc-runtime-info
+# query); the 5 .m need the ObjC frontend cc1obj itself. nm-frozen edges (16 clean
+# TUs, boundary members attributed by definition site): class->{init,error,memory,
+# sarray,thr}; init->{class,selector,protocols,objc-sync,error,memory,hash,
+# accessors,sendmsg,thr,linking}; selector->{init,memory,hash,sarray,sendmsg,
+# encoding,thr}; etc. All remaining undefineds are libc/pthread.
+OBJC_MANIFEST = [
+    "NXConstStr.m", "Object.m", "Protocol.m", "accessors.m", "linking.m",
+    "class.c", "encoding.c", "error.c", "gc.c", "hash.c", "init.c", "ivars.c",
+    "memory.c", "methods.c", "nil_method.c", "objc-foreach.c", "objc-sync.c",
+    "objects.c", "protocols.c", "sarray.c", "selector.c", "sendmsg.c", "thr.c",
+    "exception.c",
+]
+
+OBJC_UNITS = [
+    ("NXConstStr", "NXConstantString class (NXConstStr.m) - boundary TU (cc1obj)", [], ["NXConstStr.m"]),
+    ("Object", "Object root class (Object.m) - boundary TU (cc1obj)", [], ["Object.m"]),
+    ("Protocol", "Protocol class (Protocol.m) - boundary TU (cc1obj)", [], ["Protocol.m"]),
+    ("accessors", "property accessor synthesis (accessors.m) - boundary TU (cc1obj)", [], ["accessors.m"]),
+    ("linking", "module linking hook (linking.m) - boundary TU (cc1obj)", [], ["linking.m"]),
+    ("class", "class layout/registration (class.c)", ["init", "error", "memory", "sarray", "thr"], ["class.c"]),
+    ("encoding", "type-encoding parser (encoding.c) - boundary TU (tm.h chain)", [], ["encoding.c"]),
+    ("error", "error reporting (error.c)", [], ["error.c"]),
+    ("gc", "Boehm GC hooks (gc.c)", [], ["gc.c"]),
+    ("hash", "pointer hash tables (hash.c)", ["memory"], ["hash.c"]),
+    ("init", "runtime bootstrap (init.c)",
+     ["class", "selector", "protocols", "objc-sync", "error", "memory", "hash",
+      "accessors", "sendmsg", "thr", "linking"], ["init.c"]),
+    ("ivars", "instance-variable layout (ivars.c)", ["class", "memory"], ["ivars.c"]),
+    ("memory", "allocator wrappers (memory.c)", ["error"], ["memory.c"]),
+    ("methods", "method list management (methods.c)", ["init", "class", "thr"], ["methods.c"]),
+    ("nil_method", "nil receiver stub (nil_method.c)", [], ["nil_method.c"]),
+    ("objc-foreach", "object enumeration (objc-foreach.c)", ["error"], ["objc-foreach.c"]),
+    ("objc-sync", "@synchronized support (objc-sync.c)", ["memory", "thr"], ["objc-sync.c"]),
+    ("objects", "object helpers (objects.c)", ["memory"], ["objects.c"]),
+    ("protocols", "protocol registry (protocols.c)", ["init", "hash", "class", "selector", "thr"], ["protocols.c"]),
+    ("sarray", "sparse array dispatch tables (sarray.c)", ["init", "memory", "thr"], ["sarray.c"]),
+    ("selector", "selector registry (selector.c)",
+     ["init", "memory", "hash", "sarray", "sendmsg", "encoding", "thr"], ["selector.c"]),
+    ("sendmsg", "message dispatch core (sendmsg.c) - boundary TU (runtime-info.h)", [], ["sendmsg.c"]),
+    ("thr", "thread system (thr.c) - boundary TU (tm.h chain)", [], ["thr.c"]),
+    ("exception", "ObjC exception personality (exception.c)", ["class"], ["exception.c"]),
+]
+
+OBJC_EDGES = {
+    "class": {"init", "error", "memory", "sarray", "thr"},
+    "hash": {"memory"},
+    "init": {"class", "selector", "protocols", "objc-sync", "error", "memory", "hash",
+             "accessors", "sendmsg", "thr", "linking"},
+    "ivars": {"class", "memory"},
+    "memory": {"error"},
+    "methods": {"init", "class", "thr"},
+    "objc-foreach": {"error"},
+    "objc-sync": {"memory", "thr"},
+    "objects": {"memory"},
+    "protocols": {"init", "hash", "class", "selector", "thr"},
+    "sarray": {"init", "memory", "thr"},
+    "selector": {"init", "memory", "hash", "sarray", "sendmsg", "encoding", "thr"},
+    "exception": {"class"},
+}
+
+OBJC_EXTERNAL = {}   # remaining undefineds = libc/pthread
+
+OBJC_HEADERS = [
+    "libobjc/objc/NXConstStr.h", "libobjc/objc/Object.h", "libobjc/objc/Protocol.h",
+    "libobjc/objc/message.h", "libobjc/objc/objc-decls.h", "libobjc/objc/objc-exception.h",
+    "libobjc/objc/objc-sync.h", "libobjc/objc/objc.h", "libobjc/objc/runtime.h",
+    "libobjc/objc/thr.h",
+    "libobjc/objc-private/accessors.h", "libobjc/objc-private/common.h",
+    "libobjc/objc-private/error.h", "libobjc/objc-private/hash.h",
+    "libobjc/objc-private/module-abi-8.h", "libobjc/objc-private/objc-list.h",
+    "libobjc/objc-private/objc-sync.h", "libobjc/objc-private/protocols.h",
+    "libobjc/objc-private/runtime.h", "libobjc/objc-private/sarray.h",
+    "libobjc/objc-private/selector.h",
+    "libgcc/unwind-pe.h", "libgcc/unwind-dw2-fde.h", "libgcc/unwind-generic.h",
+]
+
 PACKAGES = {
     "libdecnumber": {
         "units": DECN_UNITS,
@@ -414,6 +497,23 @@ PACKAGES = {
         "external_family": "libiberty",
         "desc": "GNU virtual table verification runtime (libvtv)",
         "manifest_note": "libvtv/Makefile.am real construction: vtv_sources = vtv_start.c+vtv_malloc.cc+vtv_rts.cc+vtv_utils.cc+vtv_end.c (start/end symlinked from libgcc/); vtv_fail.cc in tree but not compiled (vtv_fail lives in vtv_rts.cc); obstack.c only under VTV_NO_OBSTACK (default off: cross edge to libiberty-obstack); vtv_stubs/libvtv_stubs.la only under VTV_CYGMIN, split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "libobjc": {
+        "units": OBJC_UNITS,
+        "manifest": OBJC_MANIFEST,
+        "edges": OBJC_EDGES,
+        "assembly": [n for n, _d, _dep, _t in OBJC_UNITS
+                     if n not in ("NXConstStr", "Object", "Protocol", "accessors", "linking",
+                                  "encoding", "sendmsg", "thr")],
+        "contract_lib": "objc",
+        "assembly_libs": ["objc"],
+        "assembly_virtual_files": ["lib/libobjc.so.4"],   # preserved consumer contract
+        "headers": OBJC_HEADERS,
+        "include_subdirs": ["include/objc"],
+        "external": OBJC_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU Objective-C runtime library (libobjc)",
+        "manifest_note": "libobjc/Makefile.in real construction (hand-written): OBJC_SOURCE_FILES (5 .m) + C_SOURCE_FILES (19 .c); OBJS_GC = same TUs with -DGC (G6 config variant = mode); 16 C TUs proven (-DUSED_FOR_TARGET + unwind-pe.h); 8 boundary TUs catalogued, compile-deferred (tm.h chain / runtime-info.h cc1obj query / cc1obj for .m), split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
 }
 
@@ -687,7 +787,8 @@ def emit():
         facts = open(FACTS).read()
         # package block sits between its own key and the next known sibling key
         nxt = {"libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
-               "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:"}[pkg]
+               "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:",
+               "libobjc": "  libssp:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
         open(FACTS, "w").write(facts)
 

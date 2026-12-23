@@ -95,7 +95,8 @@ cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kin
 libstdc++-v3（src 138+libsupc++ 64+config 49）、libgcc/soft-fp 134、libgfortran（generated 621+intrinsics 59+
 runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+运行时约 40）、libsanitizer
 （sanitizer_common 85+tsan 43+asan 38+hwasan 23 等）、libgo（misc 49+go 45+runtime 35）、libatomic、libitm、
-libvtv、libobjc、**libssp ✅（16 原子，PROOF OK）**、libdruntime/libphobos、libgrust 四件、libgcobol、
+**libvtv ✅（5 原子，PROOF OK）**、**libobjc ✅（24 原子：16 实证+8 边界，PROOF OK）**、
+**libssp ✅（16 原子，PROOF OK）**、libdruntime/libphobos、libgrust 四件、libgcobol、
 libgm2 五件、libga68。处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
 
 ### libvtv（✅ 已拆 5 原子，PROOF OK）
@@ -110,6 +111,25 @@ RegisterPair/VerifyVtablePointer 回环+验证失败径 fork 死亡实证。
 `__VLTprotect` 对卫启动即只读；一切对保护区变量（vtv_obstack 元数据/注册映射）的写必须在显式
 `__VLTunprotect()/__VLTprotect()` 窗内；`__VLTRegisterPair(set_handle_ptr, set_symbol_key,
 size_hint, vtable_ptr)`（集键≠vtbl）；`__vtv_add_to_log(fd, ...)` 第一参=fd；日志径=VTV_LOGS_DIR 环境。
+
+### libobjc（✅ 已拆 24 原子，PROOF OK）
+Makefile.in 真构（手写，无 .am）：OBJC_SOURCE_FILES（5 .m）+C_SOURCE_FILES（19 .c）=24 原子；
+OBJS_GC=同源 -DGC 变体（G6 配置变体=模式非原子）。16 个 C TU 实证（`-DUSED_FOR_TARGET`——
+coretypes.h:495 USED_FOR_TARGET 门整段跳过生成链+exception.c 需 libgcc/unwind-pe.h）。
+**边界簇 8 TU（同 genoptions/genconditions 类，编证延后、目录完整）**：encoding/sendmsg/thr 触
+生成链 tm.h（ROUND_TYPE_ALIGN 目标配置层）+runtime-info.h（cc1obj `-print-objc-runtime-info`
+生成查询）；5 个 .m（NXConstStr/Object/Protocol/accessors/linking）需 ObjC 前端 cc1obj 本体。
+nm 边冻结（16 清洁 TU，边界成员按定义位归属）：class→{init,error,memory,sarray,thr}；
+init→{class,selector,protocols,objc-sync,error,memory,hash,accessors,sendmsg,thr,linking}；
+selector→{init,memory,hash,sarray,sendmsg,encoding,thr}；protocols→{init,hash,class,selector,thr}；
+sarray→{init,memory,thr}；methods→{init,class,thr}；其余单件小边；剩余未定义全 libc/pthread。
+PROOF OK（tools/verify/libobjc_split_proof.py）：16 单元编/装/链/跑；冒烟=hash 表回环+sarray
+分派数组回环+分配器+`_objc_abort` 子进程死亡径，边界链接符（objc_mutex_*/__objc_init_thread_system/
+dispatch 表/accessors/linking 等）由冒烟显式桩代（文档化嵌入方契约）。
+**嵌入方契约（实证）**：`objc_hash_new(size, hash_func, compare_func)`——hash_func 返**桶索引**
+非指针值、compare_func 为**相等谓词**（非0=相等）；sarray 的 sidx 是**位域打包索引**
+（PRECOMPUTE_SELECTORS 生效，decode(裸1)=32 非 1）——公共面必须 `soffset_encode(offset)`；
+真 API 名：`objc_hash_value_for_key`/`sarray_at_put`/`objc_malloc`/`objc_free`/`nil_method`/`_objc_abort`。
 
 ### libssp（✅ 已拆 16 原子，PROOF OK）
 Makefile.am 真构 2 产物：libssp.la=ssp.c+14 件 `*-chk.c` 加固包装（逐 TU 原子）；libssp_nonshared.la=
