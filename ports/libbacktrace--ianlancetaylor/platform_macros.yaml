@@ -98,7 +98,7 @@ atoms:
     cmake_package: "backtrace_alloc"
     cmake_target: "Backtrace::alloc"
     pc_name: "libbacktrace-alloc"
-    pc_description: "Atomic libbacktrace unit: state memory allocation (malloc-based variant)"
+    pc_description: "Atomic libbacktrace unit: state memory allocation (malloc-based variant, upstream alloc.c "without mmap")"
     sources: ["alloc.c"]
     include_subdirs: ["."]
     atom_deps:
@@ -109,7 +109,7 @@ atoms:
     cmake_package: "backtrace_alloc_mmap"
     cmake_target: "Backtrace::alloc_mmap"
     pc_name: "libbacktrace-alloc-mmap"
-    pc_description: "Atomic libbacktrace unit: state memory allocation (mmap-based variant)"
+    pc_description: "Atomic libbacktrace unit: state memory allocation (mmap-based variant, upstream mmap.c)"
     sources: ["mmap.c"]
     include_subdirs: ["."]
     atom_deps:
@@ -120,7 +120,7 @@ atoms:
     cmake_package: "backtrace_alloc_instrumented"
     cmake_target: "Backtrace::alloc_instrumented"
     pc_name: "libbacktrace-alloc-instrumented"
-    pc_description: "Atomic libbacktrace unit: state memory allocation (leak-instrumented build variant)"
+    pc_description: "Atomic libbacktrace unit: state memory allocation (instrumented variant: wraps alloc.c with malloc/realloc redefinition)"
     sources: ["instrumented_alloc.c"]
     include_subdirs: ["."]
     atom_deps:
@@ -131,7 +131,7 @@ atoms:
     cmake_package: "backtrace_view"
     cmake_target: "Backtrace::view"
     pc_name: "libbacktrace-view"
-    pc_description: "Atomic libbacktrace unit: file byte-range views (read()-based variant)"
+    pc_description: "Atomic libbacktrace unit: file byte-range views (read()-based variant, upstream read.c "without mmap")"
     sources: ["read.c"]
     include_subdirs: ["."]
     atom_deps:
@@ -143,7 +143,7 @@ atoms:
     cmake_package: "backtrace_view_mmapio"
     cmake_target: "Backtrace::view_mmapio"
     pc_name: "libbacktrace-view-mmapio"
-    pc_description: "Atomic libbacktrace unit: file byte-range views (mmap-based variant)"
+    pc_description: "Atomic libbacktrace unit: file byte-range views (mmap-based variant, upstream mmapio.c)"
     sources: ["mmapio.c"]
     include_subdirs: ["."]
     atom_deps:
