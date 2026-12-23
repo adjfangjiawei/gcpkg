@@ -246,6 +246,53 @@ CC1_HEADERS = [
     "include/gcc-c-fe.def", "include/gcc-cp-fe.def",
 ]
 
+# --------------------------------------------------------------------- libssp
+# Oracle = Makefile.am real construction (2 products): libssp.la = ssp.c + 14
+# *-chk.c fortify wrappers; libssp_nonshared.la = ssp-local.c (HAVE_HIDDEN_VISIBILITY
+# guard). nm-frozen edges (all 16 TUs compile clean): the __chk_fail wrappers and
+# ssp-local depend on ssp (__chk_fail/__stack_chk_fail); all other undefineds are
+# libc (ZERO cross-family edges). ssp.h is configure-generated from ssp/ssp.h.in
+# (single substitution @ssp_have_usable_vsnprintf@ -> define) - staged as a
+# documented generated-header stand-in in the proof.
+SSP_MANIFEST = [
+    "ssp.c", "gets-chk.c", "memcpy-chk.c", "memmove-chk.c", "mempcpy-chk.c",
+    "memset-chk.c", "snprintf-chk.c", "sprintf-chk.c", "stpcpy-chk.c",
+    "strcat-chk.c", "strcpy-chk.c", "strncat-chk.c", "strncpy-chk.c",
+    "vsnprintf-chk.c", "vsprintf-chk.c", "ssp-local.c",
+]
+
+SSP_UNITS = [
+    ("ssp", "stack-protector failure handling (__stack_chk_fail/__chk_fail/guard setup)", [], ["ssp.c"]),
+    ("gets-chk", "fortified gets wrapper (__gets_chk)", ["ssp"], ["gets-chk.c"]),
+    ("memcpy-chk", "fortified memcpy wrapper (__memcpy_chk)", ["ssp"], ["memcpy-chk.c"]),
+    ("memmove-chk", "fortified memmove wrapper (__memmove_chk)", [], ["memmove-chk.c"]),
+    ("mempcpy-chk", "fortified mempcpy wrapper (__mempcpy_chk)", [], ["mempcpy-chk.c"]),
+    ("memset-chk", "fortified memset wrapper (__memset_chk)", ["ssp"], ["memset-chk.c"]),
+    ("snprintf-chk", "fortified snprintf wrapper (__snprintf_chk)", [], ["snprintf-chk.c"]),
+    ("sprintf-chk", "fortified sprintf wrapper (__sprintf_chk)", [], ["sprintf-chk.c"]),
+    ("stpcpy-chk", "fortified stpcpy wrapper (__stpcpy_chk)", ["ssp"], ["stpcpy-chk.c"]),
+    ("strcat-chk", "fortified strcat wrapper (__strcat_chk)", ["ssp"], ["strcat-chk.c"]),
+    ("strcpy-chk", "fortified strcpy wrapper (__strcpy_chk)", ["ssp"], ["strcpy-chk.c"]),
+    ("strncat-chk", "fortified strncat wrapper (__strncat_chk)", [], ["strncat-chk.c"]),
+    ("strncpy-chk", "fortified strncpy wrapper (__strncpy_chk)", [], ["strncpy-chk.c"]),
+    ("vsnprintf-chk", "fortified vsnprintf wrapper (__vsnprintf_chk)", [], ["vsnprintf-chk.c"]),
+    ("vsprintf-chk", "fortified vsprintf wrapper (__vsprintf_chk)", [], ["vsprintf-chk.c"]),
+    ("ssp-local", "hidden-visibility __stack_chk_fail_local entry (libssp_nonshared.la product)", ["ssp"], ["ssp-local.c"]),
+]
+
+SSP_EDGES = {
+    "gets-chk": {"ssp"}, "memcpy-chk": {"ssp"}, "memset-chk": {"ssp"},
+    "stpcpy-chk": {"ssp"}, "strcat-chk": {"ssp"}, "strcpy-chk": {"ssp"},
+    "ssp-local": {"ssp"},
+}
+
+SSP_EXTERNAL = {}   # every remaining undefined is libc
+
+SSP_HEADERS = [
+    "libssp/ssp/ssp.h.in", "libssp/ssp/stdio.h", "libssp/ssp/string.h", "libssp/ssp/unistd.h",
+    "libssp/libtool-version",
+]
+
 PACKAGES = {
     "libdecnumber": {
         "units": DECN_UNITS,
@@ -297,6 +344,21 @@ PACKAGES = {
         "external_family": "libiberty",
         "desc": "cc1 client runtime library (libcc1.la core shared by libcc1plugin.la/libcp1plugin.la)",
         "manifest_note": "libcc1/Makefile.am real construction: shared_source (callbacks+connection+marshall -> atom proto) + libcc1.la objects (findcomp+libcc1+libcp1+compiler+names), 3 plugin-side TUs (context/libcc1plugin/libcp1plugin) boundary catalogued, split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "libssp": {
+        "units": SSP_UNITS,
+        "manifest": SSP_MANIFEST,
+        "edges": SSP_EDGES,
+        "assembly": [n for n, _d, _dep, _t in SSP_UNITS if n != "ssp-local"],
+        "contract_lib": "ssp",
+        "assembly_libs": ["ssp"],
+        "assembly_virtual_files": ["lib/libssp.so.0"],   # preserved consumer contract
+        "headers": SSP_HEADERS,
+        "include_subdirs": [],
+        "external": SSP_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU stack-protector and _FORTIFY_SOURCE runtime (libssp)",
+        "manifest_note": "libssp/Makefile.am real construction: libssp.la = ssp.c + 14 *-chk.c fortify wrappers (atom per wrapper); libssp_nonshared.la = ssp-local.c (unit archive doubles as the nonshared product), split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
 }
 
@@ -570,7 +632,7 @@ def emit():
         facts = open(FACTS).read()
         # package block sits between its own key and the next known sibling key
         nxt = {"libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
-               "libcc1": "  lto-plugin:"}[pkg]
+               "libcc1": "  lto-plugin:", "libssp": "  libvtv:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
         open(FACTS, "w").write(facts)
 

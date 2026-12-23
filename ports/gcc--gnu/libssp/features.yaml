@@ -3,7 +3,7 @@ port: ports/gcc--gnu/libssp
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: GCC Stack-Smashing Protector runtime"
+description: "GNU GCC 16.2.0 functional atom: libssp thin assembly (libssp.a over the default-variant unit atoms)"
 abi_surface: c
 compat_ring: 0
 default_mode: source
@@ -22,5 +22,20 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libssp-ssp"
+      - "ports/gcc--gnu/libssp-gets-chk"
+      - "ports/gcc--gnu/libssp-memcpy-chk"
+      - "ports/gcc--gnu/libssp-memmove-chk"
+      - "ports/gcc--gnu/libssp-mempcpy-chk"
+      - "ports/gcc--gnu/libssp-memset-chk"
+      - "ports/gcc--gnu/libssp-snprintf-chk"
+      - "ports/gcc--gnu/libssp-sprintf-chk"
+      - "ports/gcc--gnu/libssp-stpcpy-chk"
+      - "ports/gcc--gnu/libssp-strcat-chk"
+      - "ports/gcc--gnu/libssp-strcpy-chk"
+      - "ports/gcc--gnu/libssp-strncat-chk"
+      - "ports/gcc--gnu/libssp-strncpy-chk"
+      - "ports/gcc--gnu/libssp-vsnprintf-chk"
+      - "ports/gcc--gnu/libssp-vsprintf-chk"
     runtime_dependencies: []
 features: {}

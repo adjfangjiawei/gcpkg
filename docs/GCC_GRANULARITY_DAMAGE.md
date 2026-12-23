@@ -95,8 +95,17 @@ cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kin
 libstdc++-v3（src 138+libsupc++ 64+config 49）、libgcc/soft-fp 134、libgfortran（generated 621+intrinsics 59+
 runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+运行时约 40）、libsanitizer
 （sanitizer_common 85+tsan 43+asan 38+hwasan 23 等）、libgo（misc 49+go 45+runtime 35）、libatomic、libitm、
-libvtv、libobjc、libssp、libdruntime/libphobos、libgrust 四件、libgcobol、libgm2 五件、libga68。
-处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
+libvtv、libobjc、**libssp ✅（16 原子，PROOF OK）**、libdruntime/libphobos、libgrust 四件、libgcobol、
+libgm2 五件、libga68。处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
+
+### libssp（✅ 已拆 16 原子，PROOF OK）
+Makefile.am 真构 2 产物：libssp.la=ssp.c+14 件 `*-chk.c` 加固包装（逐 TU 原子）；libssp_nonshared.la=
+ssp-local.c（HAVE_HIDDEN_VISIBILITY 守卫，单元归档即 nonshared 产物）。nm 边冻结（16/16 全编）：
+__chk_fail 系 6 件+ssp-local 到 **ssp**；其余未定义全 libc（**零跨族边**）。
+PROOF OK（tools/verify/libssp_split_proof.py）：16 单元编/装/链/跑，冒烟=14 包装安全径全覆盖+
+`__chk_fail`/`__stack_chk_fail` 子进程死亡径实证（fork+waitpid 断言死亡）+nonshared 入口锚。
+契约面：`libs:[ssp]`+`lib/libssp.so.0` 保形；ssp.h=configure 生成件（ssp.h.in 单替换
+`@ssp_have_usable_vsnprintf@`→define，proof 内代真），构建面另需 HAVE_HIDDEN_VISIBILITY。
 
 ## 5. 证据位与判据
 nm oracle 实编位=/tmp/subpkgnm（易失，结论冻结本文）。真 TU/内含件判据：libdecnumber Makefile.in

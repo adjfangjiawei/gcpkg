@@ -3035,18 +3035,322 @@ components:
     virtual_files:
     - lib/libobjc.so.4
   libssp:
-    kind: lib
+    kind: lib-assembled
     subdir: libssp
     extract_paths:
     - libssp
     binaries: []
-    include_subdirs: []
+    include_subdirs:
     lib_subdirs:
     - lib
     libs:
     - ssp
     virtual_files:
     - lib/libssp.so.0
+    assembles:
+    - ports/gcc--gnu/libssp-ssp
+    - ports/gcc--gnu/libssp-gets-chk
+    - ports/gcc--gnu/libssp-memcpy-chk
+    - ports/gcc--gnu/libssp-memmove-chk
+    - ports/gcc--gnu/libssp-mempcpy-chk
+    - ports/gcc--gnu/libssp-memset-chk
+    - ports/gcc--gnu/libssp-snprintf-chk
+    - ports/gcc--gnu/libssp-sprintf-chk
+    - ports/gcc--gnu/libssp-stpcpy-chk
+    - ports/gcc--gnu/libssp-strcat-chk
+    - ports/gcc--gnu/libssp-strcpy-chk
+    - ports/gcc--gnu/libssp-strncat-chk
+    - ports/gcc--gnu/libssp-strncpy-chk
+    - ports/gcc--gnu/libssp-vsnprintf-chk
+    - ports/gcc--gnu/libssp-vsprintf-chk
+  libssp-ssp:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/ssp.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-ssp
+    virtual_files:
+    - lib/libssp-ssp.a
+  libssp-gets-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/gets-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-gets-chk
+    virtual_files:
+    - lib/libssp-gets-chk.a
+  libssp-memcpy-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/memcpy-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-memcpy-chk
+    virtual_files:
+    - lib/libssp-memcpy-chk.a
+  libssp-memmove-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/memmove-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-memmove-chk
+    virtual_files:
+    - lib/libssp-memmove-chk.a
+  libssp-mempcpy-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/mempcpy-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-mempcpy-chk
+    virtual_files:
+    - lib/libssp-mempcpy-chk.a
+  libssp-memset-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/memset-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-memset-chk
+    virtual_files:
+    - lib/libssp-memset-chk.a
+  libssp-snprintf-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/snprintf-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-snprintf-chk
+    virtual_files:
+    - lib/libssp-snprintf-chk.a
+  libssp-sprintf-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/sprintf-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-sprintf-chk
+    virtual_files:
+    - lib/libssp-sprintf-chk.a
+  libssp-stpcpy-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/stpcpy-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-stpcpy-chk
+    virtual_files:
+    - lib/libssp-stpcpy-chk.a
+  libssp-strcat-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/strcat-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-strcat-chk
+    virtual_files:
+    - lib/libssp-strcat-chk.a
+  libssp-strcpy-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/strcpy-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-strcpy-chk
+    virtual_files:
+    - lib/libssp-strcpy-chk.a
+  libssp-strncat-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/strncat-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-strncat-chk
+    virtual_files:
+    - lib/libssp-strncat-chk.a
+  libssp-strncpy-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/strncpy-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-strncpy-chk
+    virtual_files:
+    - lib/libssp-strncpy-chk.a
+  libssp-vsnprintf-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/vsnprintf-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-vsnprintf-chk
+    virtual_files:
+    - lib/libssp-vsnprintf-chk.a
+  libssp-vsprintf-chk:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/vsprintf-chk.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-vsprintf-chk
+    virtual_files:
+    - lib/libssp-vsprintf-chk.a
+  libssp-ssp-local:
+    kind: lib
+    subdir: libssp
+    extract_paths:
+    - libssp/ssp-local.c
+    - libssp/ssp/ssp.h.in
+    - libssp/ssp/stdio.h
+    - libssp/ssp/string.h
+    - libssp/ssp/unistd.h
+    - libssp/libtool-version
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ssp-ssp-local
+    virtual_files:
+    - lib/libssp-ssp-local.a
   libvtv:
     kind: lib
     subdir: libvtv

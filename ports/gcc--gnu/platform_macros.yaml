@@ -543,3 +543,54 @@ component_build:
   libcc1-libcp1plugin:
     sources:
     - libcp1plugin.cc
+  libssp:
+    manifest: "libssp/Makefile.am real construction: libssp.la = ssp.c + 14 *-chk.c fortify wrappers (atom per wrapper); libssp_nonshared.la = ssp-local.c (unit archive doubles as the nonshared product), split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libssp-<unit>
+  libssp-ssp:
+    sources:
+    - ssp.c
+  libssp-gets-chk:
+    sources:
+    - gets-chk.c
+  libssp-memcpy-chk:
+    sources:
+    - memcpy-chk.c
+  libssp-memmove-chk:
+    sources:
+    - memmove-chk.c
+  libssp-mempcpy-chk:
+    sources:
+    - mempcpy-chk.c
+  libssp-memset-chk:
+    sources:
+    - memset-chk.c
+  libssp-snprintf-chk:
+    sources:
+    - snprintf-chk.c
+  libssp-sprintf-chk:
+    sources:
+    - sprintf-chk.c
+  libssp-stpcpy-chk:
+    sources:
+    - stpcpy-chk.c
+  libssp-strcat-chk:
+    sources:
+    - strcat-chk.c
+  libssp-strcpy-chk:
+    sources:
+    - strcpy-chk.c
+  libssp-strncat-chk:
+    sources:
+    - strncat-chk.c
+  libssp-strncpy-chk:
+    sources:
+    - strncpy-chk.c
+  libssp-vsnprintf-chk:
+    sources:
+    - vsnprintf-chk.c
+  libssp-vsprintf-chk:
+    sources:
+    - vsprintf-chk.c
+  libssp-ssp-local:
+    sources:
+    - ssp-local.c
