@@ -18,7 +18,7 @@ modes:
     artifact_profile: host
     portable: false
     mutates_host: false
-    build_dependencies: ["plugins/channels/external"]
+    build_dependencies: ["plugins/channels/external", "plugins/recipe[meta]"]
     runtime_dependencies: []
     probe:
       env: ["GCC_HOME"]
@@ -42,7 +42,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/apt", package: "g++" }
   dnf:
@@ -50,7 +50,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/dnf", package: "gcc-c++" }
   pacman:
@@ -58,7 +58,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/pacman", package: "gcc" }
   brew:
@@ -66,7 +66,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/brew", package: "gcc" }
   apk:
@@ -74,7 +74,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apk"]
+    build_dependencies: ["plugins/channels/apk", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/apk", package: "g++" }
   zypper:
@@ -82,7 +82,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/zypper"]
+    build_dependencies: ["plugins/channels/zypper", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/zypper", package: "gcc-c++" }
   pkg:
