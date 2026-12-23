@@ -594,3 +594,21 @@ component_build:
   libssp-ssp-local:
     sources:
     - ssp-local.c
+  libvtv:
+    manifest: "libvtv/Makefile.am real construction: vtv_sources = vtv_start.c+vtv_malloc.cc+vtv_rts.cc+vtv_utils.cc+vtv_end.c (start/end symlinked from libgcc/); vtv_fail.cc in tree but not compiled (vtv_fail lives in vtv_rts.cc); obstack.c only under VTV_NO_OBSTACK (default off: cross edge to libiberty-obstack); vtv_stubs/libvtv_stubs.la only under VTV_CYGMIN, split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libvtv-<unit>
+  libvtv-start:
+    sources:
+    - vtv_start.c
+  libvtv-malloc:
+    sources:
+    - vtv_malloc.cc
+  libvtv-rts:
+    sources:
+    - vtv_rts.cc
+  libvtv-utils:
+    sources:
+    - vtv_utils.cc
+  libvtv-end:
+    sources:
+    - vtv_end.c

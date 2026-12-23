@@ -3352,18 +3352,129 @@ components:
     virtual_files:
     - lib/libssp-ssp-local.a
   libvtv:
-    kind: lib
+    kind: lib-assembled
     subdir: libvtv
     extract_paths:
     - libvtv
     binaries: []
-    include_subdirs: []
+    include_subdirs:
     lib_subdirs:
     - lib
     libs:
     - vtv
     virtual_files:
     - lib/libvtv.so.0
+    assembles:
+    - ports/gcc--gnu/libvtv-start
+    - ports/gcc--gnu/libvtv-malloc
+    - ports/gcc--gnu/libvtv-rts
+    - ports/gcc--gnu/libvtv-utils
+    - ports/gcc--gnu/libvtv-end
+  libvtv-start:
+    kind: lib
+    subdir: libvtv
+    extract_paths:
+    - libvtv/vtv_start.c
+    - libvtv/vtv_map.h
+    - libvtv/vtv_malloc.h
+    - libvtv/vtv_fail.h
+    - libvtv/vtv_set.h
+    - libvtv/vtv_utils.h
+    - libvtv/vtv_rts.h
+    - libgcc/vtv_start.c
+    - libgcc/vtv_end.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - vtv-start
+    virtual_files:
+    - lib/libvtv-start.a
+  libvtv-malloc:
+    kind: lib
+    subdir: libvtv
+    extract_paths:
+    - libvtv/vtv_malloc.cc
+    - libvtv/vtv_map.h
+    - libvtv/vtv_malloc.h
+    - libvtv/vtv_fail.h
+    - libvtv/vtv_set.h
+    - libvtv/vtv_utils.h
+    - libvtv/vtv_rts.h
+    - libgcc/vtv_start.c
+    - libgcc/vtv_end.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - vtv-malloc
+    virtual_files:
+    - lib/libvtv-malloc.a
+  libvtv-rts:
+    kind: lib
+    subdir: libvtv
+    extract_paths:
+    - libvtv/vtv_rts.cc
+    - libvtv/vtv_map.h
+    - libvtv/vtv_malloc.h
+    - libvtv/vtv_fail.h
+    - libvtv/vtv_set.h
+    - libvtv/vtv_utils.h
+    - libvtv/vtv_rts.h
+    - libgcc/vtv_start.c
+    - libgcc/vtv_end.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - vtv-rts
+    virtual_files:
+    - lib/libvtv-rts.a
+  libvtv-utils:
+    kind: lib
+    subdir: libvtv
+    extract_paths:
+    - libvtv/vtv_utils.cc
+    - libvtv/vtv_map.h
+    - libvtv/vtv_malloc.h
+    - libvtv/vtv_fail.h
+    - libvtv/vtv_set.h
+    - libvtv/vtv_utils.h
+    - libvtv/vtv_rts.h
+    - libgcc/vtv_start.c
+    - libgcc/vtv_end.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - vtv-utils
+    virtual_files:
+    - lib/libvtv-utils.a
+  libvtv-end:
+    kind: lib
+    subdir: libvtv
+    extract_paths:
+    - libvtv/vtv_end.c
+    - libvtv/vtv_map.h
+    - libvtv/vtv_malloc.h
+    - libvtv/vtv_fail.h
+    - libvtv/vtv_set.h
+    - libvtv/vtv_utils.h
+    - libvtv/vtv_rts.h
+    - libgcc/vtv_start.c
+    - libgcc/vtv_end.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - vtv-end
+    virtual_files:
+    - lib/libvtv-end.a
   sanitizer-common:
     kind: lib
     subdir: libsanitizer/sanitizer_common

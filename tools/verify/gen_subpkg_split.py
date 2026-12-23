@@ -293,6 +293,46 @@ SSP_HEADERS = [
     "libssp/libtool-version",
 ]
 
+# --------------------------------------------------------------------- libvtv
+# Oracle = Makefile.am real construction: vtv_sources = vtv_start.c + vtv_malloc.cc
+# + vtv_rts.cc + vtv_utils.cc + vtv_end.c (vtv_start.c/vtv_end.c symlinked from
+# libgcc/ at build; vtv_fail.cc ships in tree but is NOT compiled - its vtv_fail
+# lives in vtv_rts.cc). Conditionals: obstack.c into libvtv only under
+# VTV_NO_OBSTACK (default off -> the obstack cross edge to libiberty-obstack);
+# vtv_stubs.cc + libvtv_stubs.la only under VTV_CYGMIN. nm-frozen edges (5/5
+# compile clean): vtv_start/vtv_end->vtv-rts (__VLTChangePermission);
+# vtv-malloc->vtv-utils (log API); vtv-rts->{vtv-malloc,vtv-utils} (alloc API,
+# counters, failure log). vtv-malloc EXT -> libiberty obstack (_obstack_begin/
+# _obstack_newchunk/obstack_alloc_failed_handler); rest = libc/pthread/dl.
+VTV_MANIFEST = [
+    "vtv_start.c", "vtv_malloc.cc", "vtv_rts.cc", "vtv_utils.cc", "vtv_end.c",
+]
+
+VTV_UNITS = [
+    ("start", "vtable-map section start marker (vtv_start.c, symlinked from libgcc/)", ["rts"], ["vtv_start.c"]),
+    ("malloc", "vtv mmap allocator with obstack arenas (vtv_malloc.cc)", ["utils"], ["vtv_malloc.cc"]),
+    ("rts", "vtable verification runtime core (vtv_rts.cc)", ["malloc", "utils"], ["vtv_rts.cc"]),
+    ("utils", "verification failure logging (vtv_utils.cc)", [], ["vtv_utils.cc"]),
+    ("end", "vtable-map section end marker (vtv_end.c, symlinked from libgcc/)", ["rts"], ["vtv_end.c"]),
+]
+
+VTV_EDGES = {
+    "start": {"rts"},
+    "end": {"rts"},
+    "malloc": {"utils"},
+    "rts": {"malloc", "utils"},
+}
+
+VTV_EXTERNAL = {
+    "malloc": ["obstack"],   # libiberty obstack (VTV_NO_OBSTACK conditional compiles it in-tree)
+}
+
+VTV_HEADERS = [
+    "libvtv/vtv_map.h", "libvtv/vtv_malloc.h", "libvtv/vtv_fail.h",
+    "libvtv/vtv_set.h", "libvtv/vtv_utils.h", "libvtv/vtv_rts.h",
+    "libgcc/vtv_start.c", "libgcc/vtv_end.c",
+]
+
 PACKAGES = {
     "libdecnumber": {
         "units": DECN_UNITS,
@@ -359,6 +399,21 @@ PACKAGES = {
         "external_family": "libiberty",
         "desc": "GNU stack-protector and _FORTIFY_SOURCE runtime (libssp)",
         "manifest_note": "libssp/Makefile.am real construction: libssp.la = ssp.c + 14 *-chk.c fortify wrappers (atom per wrapper); libssp_nonshared.la = ssp-local.c (unit archive doubles as the nonshared product), split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "libvtv": {
+        "units": VTV_UNITS,
+        "manifest": VTV_MANIFEST,
+        "edges": VTV_EDGES,
+        "assembly": [n for n, _d, _dep, _t in VTV_UNITS],
+        "contract_lib": "vtv",
+        "assembly_libs": ["vtv"],
+        "assembly_virtual_files": ["lib/libvtv.so.0"],   # preserved consumer contract
+        "headers": VTV_HEADERS,
+        "include_subdirs": [],
+        "external": VTV_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU virtual table verification runtime (libvtv)",
+        "manifest_note": "libvtv/Makefile.am real construction: vtv_sources = vtv_start.c+vtv_malloc.cc+vtv_rts.cc+vtv_utils.cc+vtv_end.c (start/end symlinked from libgcc/); vtv_fail.cc in tree but not compiled (vtv_fail lives in vtv_rts.cc); obstack.c only under VTV_NO_OBSTACK (default off: cross edge to libiberty-obstack); vtv_stubs/libvtv_stubs.la only under VTV_CYGMIN, split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
 }
 
@@ -632,7 +687,7 @@ def emit():
         facts = open(FACTS).read()
         # package block sits between its own key and the next known sibling key
         nxt = {"libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
-               "libcc1": "  lto-plugin:", "libssp": "  libvtv:"}[pkg]
+               "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
         open(FACTS, "w").write(facts)
 

@@ -98,6 +98,19 @@ runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+�
 libvtv、libobjc、**libssp ✅（16 原子，PROOF OK）**、libdruntime/libphobos、libgrust 四件、libgcobol、
 libgm2 五件、libga68。处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
 
+### libvtv（✅ 已拆 5 原子，PROOF OK）
+Makefile.am 真构：vtv_sources=vtv_start.c+vtv_malloc.cc+vtv_rts.cc+vtv_utils.cc+vtv_end.c
+（start/end=libgcc 软链件；vtv_fail.cc 树内非编件——vtv_fail 真身在 vtv_rts.cc；obstack.c 仅
+VTV_NO_OBSTACK 条件编入，默认关=跨边 libiberty-obstack；vtv_stubs/libvtv_stubs.la 仅 VTV_CYGMIN）。
+nm 边冻结（5/5 全编）：start/end 到 rts（__VLTChangePermission）；malloc 到 utils（日志 API）；
+rts 到 malloc+utils（分配/计数/失败日志）；malloc EXT 到 **libiberty obstack**。
+PROOF OK（tools/verify/libvtv_split_proof.py）：5 单元编/装/链/跑，冒烟=分配器回环+失败日志+
+RegisterPair/VerifyVtablePointer 回环+验证失败径 fork 死亡实证。
+**嵌入方契约（重要）**：`.vtable_map_vars` 保护区由 ctor(98) `__VLTunprotect`+ctor(100)
+`__VLTprotect` 对卫启动即只读；一切对保护区变量（vtv_obstack 元数据/注册映射）的写必须在显式
+`__VLTunprotect()/__VLTprotect()` 窗内；`__VLTRegisterPair(set_handle_ptr, set_symbol_key,
+size_hint, vtable_ptr)`（集键≠vtbl）；`__vtv_add_to_log(fd, ...)` 第一参=fd；日志径=VTV_LOGS_DIR 环境。
+
 ### libssp（✅ 已拆 16 原子，PROOF OK）
 Makefile.am 真构 2 产物：libssp.la=ssp.c+14 件 `*-chk.c` 加固包装（逐 TU 原子）；libssp_nonshared.la=
 ssp-local.c（HAVE_HIDDEN_VISIBILITY 守卫，单元归档即 nonshared 产物）。nm 边冻结（16/16 全编）：
