@@ -14009,18 +14009,217 @@ components:
     libs: []
     virtual_files: []
   libsanitizer-backtrace:
-    kind: lib
-    subdir: libsanitizer/libbacktrace
+    kind: lib-assembled
+    subdir: libsanitizer-backtrace
     extract_paths:
-    - libsanitizer/libbacktrace
+    - libsanitizer-backtrace
     binaries: []
-    include_subdirs: []
+    include_subdirs:
     lib_subdirs:
     - lib
     libs:
     - sanitizer_backtrace
     virtual_files:
     - lib/libsanitizer_backtrace.a
+    assembles:
+    - ports/gcc--gnu/libsanitizer-backtrace-atomic
+    - ports/gcc--gnu/libsanitizer-backtrace-dwarf
+    - ports/gcc--gnu/libsanitizer-backtrace-fileline
+    - ports/gcc--gnu/libsanitizer-backtrace-posix
+    - ports/gcc--gnu/libsanitizer-backtrace-sort
+    - ports/gcc--gnu/libsanitizer-backtrace-state
+    - ports/gcc--gnu/libsanitizer-backtrace-elf
+    - ports/gcc--gnu/libsanitizer-backtrace-mmapio
+    - ports/gcc--gnu/libsanitizer-backtrace-mmap
+    - ports/gcc--gnu/libsanitizer-backtrace-cp-demangle
+    - ports/gcc--gnu/libsanitizer-backtrace-bridge
+  libsanitizer-backtrace-atomic:
+    kind: lib
+    subdir: libsanitizer-backtrace
+    extract_paths:
+    - libsanitizer-backtrace/atomic.c
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libbacktrace/backtrace.h
+    - libsanitizer/libbacktrace/bridge.cc
+    - libbacktrace/internal.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - sanitizer_backtrace-atomic
+    virtual_files:
+    - lib/libsanitizer_backtrace-atomic.a
+  libsanitizer-backtrace-dwarf:
+    kind: lib
+    subdir: libsanitizer-backtrace
+    extract_paths:
+    - libsanitizer-backtrace/dwarf.c
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libbacktrace/backtrace.h
+    - libsanitizer/libbacktrace/bridge.cc
+    - libbacktrace/internal.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - sanitizer_backtrace-dwarf
+    virtual_files:
+    - lib/libsanitizer_backtrace-dwarf.a
+  libsanitizer-backtrace-fileline:
+    kind: lib
+    subdir: libsanitizer-backtrace
+    extract_paths:
+    - libsanitizer-backtrace/fileline.c
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libbacktrace/backtrace.h
+    - libsanitizer/libbacktrace/bridge.cc
+    - libbacktrace/internal.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - sanitizer_backtrace-fileline
+    virtual_files:
+    - lib/libsanitizer_backtrace-fileline.a
+  libsanitizer-backtrace-posix:
+    kind: lib
+    subdir: libsanitizer-backtrace
+    extract_paths:
+    - libsanitizer-backtrace/posix.c
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libbacktrace/backtrace.h
+    - libsanitizer/libbacktrace/bridge.cc
+    - libbacktrace/internal.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - sanitizer_backtrace-posix
+    virtual_files:
+    - lib/libsanitizer_backtrace-posix.a
+  libsanitizer-backtrace-sort:
+    kind: lib
+    subdir: libsanitizer-backtrace
+    extract_paths:
+    - libsanitizer-backtrace/sort.c
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libbacktrace/backtrace.h
+    - libsanitizer/libbacktrace/bridge.cc
+    - libbacktrace/internal.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - sanitizer_backtrace-sort
+    virtual_files:
+    - lib/libsanitizer_backtrace-sort.a
+  libsanitizer-backtrace-state:
+    kind: lib
+    subdir: libsanitizer-backtrace
+    extract_paths:
+    - libsanitizer-backtrace/state.c
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libbacktrace/backtrace.h
+    - libsanitizer/libbacktrace/bridge.cc
+    - libbacktrace/internal.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - sanitizer_backtrace-state
+    virtual_files:
+    - lib/libsanitizer_backtrace-state.a
+  libsanitizer-backtrace-elf:
+    kind: lib
+    subdir: libsanitizer-backtrace
+    extract_paths:
+    - libsanitizer-backtrace/elf.c
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libbacktrace/backtrace.h
+    - libsanitizer/libbacktrace/bridge.cc
+    - libbacktrace/internal.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - sanitizer_backtrace-elf
+    virtual_files:
+    - lib/libsanitizer_backtrace-elf.a
+  libsanitizer-backtrace-mmapio:
+    kind: lib
+    subdir: libsanitizer-backtrace
+    extract_paths:
+    - libsanitizer-backtrace/mmapio.c
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libbacktrace/backtrace.h
+    - libsanitizer/libbacktrace/bridge.cc
+    - libbacktrace/internal.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - sanitizer_backtrace-mmapio
+    virtual_files:
+    - lib/libsanitizer_backtrace-mmapio.a
+  libsanitizer-backtrace-mmap:
+    kind: lib
+    subdir: libsanitizer-backtrace
+    extract_paths:
+    - libsanitizer-backtrace/mmap.c
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libbacktrace/backtrace.h
+    - libsanitizer/libbacktrace/bridge.cc
+    - libbacktrace/internal.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - sanitizer_backtrace-mmap
+    virtual_files:
+    - lib/libsanitizer_backtrace-mmap.a
+  libsanitizer-backtrace-cp-demangle:
+    kind: lib
+    subdir: libsanitizer-backtrace
+    extract_paths:
+    - libsanitizer-backtrace/cp-demangle.c
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libbacktrace/backtrace.h
+    - libsanitizer/libbacktrace/bridge.cc
+    - libbacktrace/internal.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - sanitizer_backtrace-cp-demangle
+    virtual_files:
+    - lib/libsanitizer_backtrace-cp-demangle.a
+  libsanitizer-backtrace-bridge:
+    kind: lib
+    subdir: libsanitizer-backtrace
+    extract_paths:
+    - libsanitizer-backtrace/bridge.cc
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libbacktrace/backtrace.h
+    - libsanitizer/libbacktrace/bridge.cc
+    - libbacktrace/internal.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - sanitizer_backtrace-bridge
+    virtual_files:
+    - lib/libsanitizer_backtrace-bridge.a
   gcc-ginclude:
     kind: data
     subdir: gcc/ginclude

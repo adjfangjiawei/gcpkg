@@ -1860,6 +1860,65 @@ HWASAN_HEADERS = [
     "libsanitizer/hwasan/hwasan_thread.h", "libsanitizer/include/sanitizer/hwasan_interface.h",
 ]
 
+
+# -------------------------------------------------------- libsanitizer-backtrace
+# Oracle = libsanitizer/libbacktrace/Makefile.am (x86_64-linux): noinst_LTLIBRARIES
+# = libsanitizer_libbacktrace.la = ../../libbacktrace/{backtrace.h,atomic.c,
+# dwarf.c,fileline.c,internal.h,posix.c,sort.c,state.c} + ../../libiberty/
+# cp-demangle.c + bridge.cc + configure-selected FORMAT_FILE=elf.c /
+# VIEW_FILE=mmapio.c / ALLOC_FILE=mmap.c = 11 TUs (backtrace.h/internal.h are
+# headers). Every source is compiled with -include libbacktrace/backtrace-
+# rename.h: 44 defines renaming the whole surface to __asan_* (__asan_backtrace_
+# create_state, __asan_cplus_demangle_*, ...) - the sanitizer's PRIVATE rebuild,
+# distinct from the public libbacktrace.a port. bridge.cc adds __asan_internal_*
+# forwarding to __sanitizer::internal_* (cross-family edge -> sanitizer-common-
+# sanitizer_libc). nm-frozen edges (6/11 intra): elf hub 7; residual libc only.
+SANBACK_MANIFEST = [
+    "atomic.c",
+    "dwarf.c",
+    "fileline.c",
+    "posix.c",
+    "sort.c",
+    "state.c",
+    "elf.c",
+    "mmapio.c",
+    "mmap.c",
+    "cp-demangle.c",
+    "bridge.cc",
+]
+
+SANBACK_UNITS = [
+    ("atomic", "atomic ops (libbacktrace/atomic.c, renamed __asan_*)", [], ["atomic.c"]),
+    ("dwarf", "DWARF reader (libbacktrace/dwarf.c, renamed __asan_*)", ['bridge', 'mmap', 'sort'], ["dwarf.c"]),
+    ("fileline", "file/line lookup (libbacktrace/fileline.c, renamed __asan_*)", ['elf', 'posix'], ["fileline.c"]),
+    ("posix", "posix file ops (libbacktrace/posix.c, renamed __asan_*)", [], ["posix.c"]),
+    ("sort", "qsort wrapper (libbacktrace/sort.c, renamed __asan_*)", [], ["sort.c"]),
+    ("state", "backtrace state (libbacktrace/state.c, renamed __asan_backtrace_create_state)", ['bridge', 'mmap'], ["state.c"]),
+    ("elf", "ELF reader FORMAT_FILE=elf.c (renamed __asan_*)", ['bridge', 'dwarf', 'fileline', 'mmap', 'mmapio', 'posix', 'sort'], ["elf.c"]),
+    ("mmapio", "mmap view VIEW_FILE=mmapio.c (renamed __asan_*)", [], ["mmapio.c"]),
+    ("mmap", "mmap allocator ALLOC_FILE=mmap.c (renamed __asan_*)", ['bridge'], ["mmap.c"]),
+    ("cp-demangle", "libiberty demangler (libiberty/cp-demangle.c, renamed __asan_cplus_demangle_*)", ['bridge'], ["cp-demangle.c"]),
+    ("bridge", "extern C bridge (bridge.cc: __asan_internal_* -> __sanitizer::internal_*)", [], ["bridge.cc"]),
+]
+
+SANBACK_EDGES = {
+    "cp-demangle": {"bridge"},
+    "dwarf": {"bridge", "mmap", "sort"},
+    "elf": {"bridge", "dwarf", "fileline", "mmap", "mmapio", "posix", "sort"},
+    "fileline": {"elf", "posix"},
+    "mmap": {"bridge"},
+    "state": {"bridge", "mmap"},
+}
+
+SANBACK_EXTERNAL = {
+    "bridge": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc"],
+}
+
+SANBACK_HEADERS = [
+    "libsanitizer/libbacktrace/backtrace-rename.h", "libbacktrace/backtrace.h",
+    "libsanitizer/libbacktrace/bridge.cc", "libbacktrace/internal.h",
+]
+
 PACKAGES = {
     "libdecnumber": {
         "units": DECN_UNITS,
@@ -2123,6 +2182,21 @@ PACKAGES = {
         "external_family": "libiberty",
         "desc": "GNU hardware-assisted address sanitizer runtime library (libhwasan)",
         "manifest_note": "libsanitizer/hwasan/Makefile.am real construction (x86_64-linux, HWASAN_SUPPORTED=yes - gcc 16.2 builds it on x86_64): 16 .cpp + 4 .S (all arch files listed; aarch64 ones guard out) + hwasan_preinit.cpp = 21 TUs; hwasan_flags.inc = include fragment; LIBADD = sanitizer_common.la + lsan common + interception.la + libbacktrace.la; cross-family deps = exact whole-port edges; __hwasan_default_options = documented embedder hook; split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "libsanitizer-backtrace": {
+        "units": SANBACK_UNITS,
+        "manifest": SANBACK_MANIFEST,
+        "edges": SANBACK_EDGES,
+        "assembly": [n for n, _d, _dep, _t in SANBACK_UNITS],
+        "contract_lib": "sanitizer_backtrace",
+        "assembly_libs": ["sanitizer_backtrace"],
+        "assembly_virtual_files": ["lib/libsanitizer_backtrace.a"],   # preserved consumer contract
+        "headers": SANBACK_HEADERS,
+        "include_subdirs": [],
+        "external": SANBACK_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "sanitizer private backtrace library (libbacktrace rebuilt with __asan_* renamed symbols)",
+        "manifest_note": "libsanitizer/libbacktrace/Makefile.am real construction (x86_64-linux): 8 libbacktrace .c sources + libiberty cp-demangle.c + bridge.cc + configure-selected elf.c/mmapio.c/mmap.c = 11 TUs, ALL compiled -include backtrace-rename.h (44 defines -> __asan_* private namespace); bridge.cc __asan_internal_* forwards to __sanitizer::internal_* = exact whole-port cross-family edge -> sanitizer-common-sanitizer_libc; private rebuild distinct from public libbacktrace.a; split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
 }
 
@@ -2397,7 +2471,7 @@ def emit():
         # package block sits between its own key and the next known sibling key
         nxt = {"libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
                "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:",
-               "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:", "libgomp": "  libatomic:", "sanitizer-common": "  sanitizer-interception:", "sanitizer-interception": "  libasan:", "liblsan": "  libhwasan:", "libasan": "  libubsan:", "libubsan": "  libtsan:", "libtsan": "  liblsan:", "libhwasan": "  libgo:"}[pkg]
+               "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:", "libgomp": "  libatomic:", "sanitizer-common": "  sanitizer-interception:", "sanitizer-interception": "  libasan:", "liblsan": "  libhwasan:", "libasan": "  libubsan:", "libubsan": "  libtsan:", "libtsan": "  liblsan:", "libhwasan": "  libgo:", "libsanitizer-backtrace": "  gcc-ginclude:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
         open(FACTS, "w").write(facts)
 

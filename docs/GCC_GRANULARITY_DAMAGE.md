@@ -98,8 +98,8 @@ runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+�
 **libvtv ✅（5 原子，PROOF OK）**、**libobjc ✅（24 原子：16 实证+8 边界，PROOF OK）**、
 **libatomic ✅（21 原子：10 基+11 模板，PROOF OK）**、**libitm ✅（22 原子，PROOF OK）**、
 **libquadmath ✅（114 原子，PROOF OK）**、**libgomp ✅（48 原子，PROOF OK）**、
-**libsanitizer 族七库全 ✅（176 原子：common 63+interception 4+lsan 12+asan 31+ubsan 10+tsan 35+
-hwasan 21，PROOF OK）**、
+**libsanitizer 族八库全 ✅（187 原子：common 63+interception 4+lsan 12+asan 31+ubsan 10+tsan 35+
+hwasan 21+backtrace 11，PROOF OK）**+伞件 libsanitizer（kind:data 17 抽取件，无多 TU 伤面，不动）、
 **libssp ✅（16 原子，PROOF OK）**、libdruntime/libphobos、libgrust 四件、libgcobol、
 libgm2 五件、libga68。处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
 
@@ -202,7 +202,7 @@ reduction/parallel-for 全动+omp_* 直调；nm 证 GOMP_parallel 定义于冒�
 block"，编译器硬错——改旗位出块再判）；内部锁型≠公面锁型（config/linux/omp-lock.h int=4 vs omp.h 40B，
 Fortran 桥按内部型替）。契约面：`libs:[gomp]`+`lib/libgomp.so.1` 保形。
 
-### libsanitizer 族（8 组件分治；sanitizer-common+interception ✅，余五进行中）
+### libsanitizer 族（9 组件分治：八库 ✅ 187 原子全 PROOF OK + 伞件 data 不动——族全收官）
 gcc 16.2 libsanitizer/Makefile.am SUBDIRS 序（configure.tgt x86_64-linux）：**sanitizer_common→
 interception→libbacktrace→lsan→asan→ubsan→tsan→hwasan**（TSAN/LSAN/HWASAN 全 SUPPORTED=yes，
 TSAN_TARGET_DEPENDENT_OBJECTS=tsan_rtl_amd64.lo；SANITIZER_COMMON_TARGET_DEPENDENT 空）。371 清单已分列
@@ -286,6 +286,30 @@ InitializeOsSupport→MaybeDieIfNoTaggingAbi 打出文档化拒启 "HWAddressSan
 kernel with tagged address ABI."，且嵌入钩 exitcode=0 被 Die() 尊重（rc=0，main 未达——断言
 三者齐证）**。坑（静态库构造器语义）：archive 成员内构造器须有真实符号引用方被拉入——冒烟
 必须真调一个 hwasan API 方触发 init 链。契约面：`libs:[hwasan]`+`lib/libhwasan.so.0` 保形。
+
+**libsanitizer-backtrace——11 原子，PROOF OK**（libsanitizer 族第八战，族收官）：
+libsanitizer/libbacktrace/Makefile.am 真构（x86_64-linux）：libsanitizer_libbacktrace.la=
+8 件 libbacktrace .c 源（atomic/dwarf/fileline/posix/sort/state）+libiberty cp-demangle.c+
+bridge.cc+configure 选型 FORMAT_FILE=elf.c/VIEW_FILE=mmapio.c/ALLOC_FILE=mmap.c=11 TU；
+backtrace.h/internal.h=头非 TU。**全部源以 `-include libbacktrace/backtrace-rename.h`
+编译**：44 个 define 把整个公面改名为 __asan_* 私命名空间（__asan_backtrace_create_state/
+pcinfo/syminfo/cplus_demangle_*…），且 C 源内 memcpy/memset/memcmp/strcmp/strncmp/strlen
+六宏重定义为 __asan_internal_*（无 libc 直调约定）——这是与公版 libbacktrace.a（__* 原名）
+截然不同的私重建，故独立成组件非复用。bridge.cc 定义 __asan_internal_* 转调
+__sanitizer::internal_*（C/C++ 双链）=跨族整端口边→sanitizer-common-sanitizer_libc。
+nm 冻结：6/11 有内边（elf 枢 7）；残余=libc。**PROOF OK：11 单元（11 TU）实编→装配→真自符号化
+冒烟——`__asan_backtrace_create_state` 建态+`__asan_backtrace_syminfo` 解析我方 main 符号名
+"main"+`__asan_backtrace_pcinfo` 解出文件 "smoke.cc"（冒烟 -g 编）+bridge `__asan_internal_
+strlen/memcpy` 经 sanitizer-common 转发全过**。大坑双实证：①桩 config.h 必含
+HAVE_DL_ITERATE_PHDR=1 且禁设 HAVE_SYS_LINK_H（本机无 sys/link.h；缺前者则 elf.c 编入哑元
+dl_iterate_phdr→PIE 主程序 phdr 永被跳过→"no symbol table in ELF executable"——真 configure
+AC_DEFINE 实证）；②backtrace_full 不在此构建源列（backtrace.c 不在 SOURCES）——公面以 nm 实册
+为准（syminfo/pcinfo 在，full 不在）。契约面：`libs:[sanitizer_backtrace]`+
+`lib/libsanitizer_backtrace.a` 保形。
+
+**伞件 libsanitizer 判词（不动）**：facts kind=data，libs/binaries/virtual_files 全空，
+17 抽取件=构建粘合（ChangeLog/HOWTO_MERGE/LICENSE/LOCAL_PATCHES/MERGE/Makefile 系）文档面，
+无多 TU 伤面——按 ⑥ 清查口径属 251 data 件类，不动。族九件至此全部处置完毕。
 
 **libsanitizer 族收官**：七库 176 原子全 PROOF OK——common 63（"SANCOMMON SMOKE OK 8"）+
 interception 4（"SANINTC SMOKE OK 6"）+lsan 12（"LIBLSAN SMOKE OK 9 leaks=0"）+asan 31

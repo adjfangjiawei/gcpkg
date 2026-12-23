@@ -1863,3 +1863,39 @@ component_build:
   libhwasan-hwasan_tag_mismatch_aarch64:
     sources:
     - hwasan_tag_mismatch_aarch64.S
+  libsanitizer-backtrace:
+    manifest: "libsanitizer/libbacktrace/Makefile.am real construction (x86_64-linux): 8 libbacktrace .c sources + libiberty cp-demangle.c + bridge.cc + configure-selected elf.c/mmapio.c/mmap.c = 11 TUs, ALL compiled -include backtrace-rename.h (44 defines -> __asan_* private namespace); bridge.cc __asan_internal_* forwards to __sanitizer::internal_* = exact whole-port cross-family edge -> sanitizer-common-sanitizer_libc; private rebuild distinct from public libbacktrace.a; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libsanitizer-backtrace-<unit>
+  libsanitizer-backtrace-atomic:
+    sources:
+    - atomic.c
+  libsanitizer-backtrace-dwarf:
+    sources:
+    - dwarf.c
+  libsanitizer-backtrace-fileline:
+    sources:
+    - fileline.c
+  libsanitizer-backtrace-posix:
+    sources:
+    - posix.c
+  libsanitizer-backtrace-sort:
+    sources:
+    - sort.c
+  libsanitizer-backtrace-state:
+    sources:
+    - state.c
+  libsanitizer-backtrace-elf:
+    sources:
+    - elf.c
+  libsanitizer-backtrace-mmapio:
+    sources:
+    - mmapio.c
+  libsanitizer-backtrace-mmap:
+    sources:
+    - mmap.c
+  libsanitizer-backtrace-cp-demangle:
+    sources:
+    - cp-demangle.c
+  libsanitizer-backtrace-bridge:
+    sources:
+    - bridge.cc
