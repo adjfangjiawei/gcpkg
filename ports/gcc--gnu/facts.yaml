@@ -1,3 +1,7 @@
+# ports/gcc--gnu component facts: per-component ownership (extract_paths),
+# dependency edges, artifact slots. Compile-face constants and the ATOMIC §2.1
+# third-party boundary rulings (zlib/intl/libffi excluded; libiberty/libdecnumber
+# dual-repo; libbacktrace pending extraction) live in platform_macros.yaml.
 schema: 1
 version: 16.2.0
 version_range: 10.0.0..19.99.99
