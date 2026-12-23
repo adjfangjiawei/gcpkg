@@ -34,87 +34,61 @@ local function resolve_atom_spec(ctx)
     return macros, leaf, spec
 end
 
-function M.headers()
-    return {
-        resolve_inputs = function(ctx)
-            local m = load_macros(ctx)
-            local src = m.source or {}
-            return { version = ctx.version or m.version, url = src.url, sha256 = src.sha256 }
-        end,
-        build = function(ctx)
-            local m = load_macros(ctx)
-            local a = atomic_of(ctx, m)
-            a.check_version_range(ctx.name, tostring(ctx.version or m.version), m.version_min, m.version_max)
-            return a.build_headers(ctx, m)
-        end,
-        formal_install = function(ctx)
-            local m = load_macros(ctx)
-            return atomic_of(ctx, m).formal_headers(ctx, m)
-        end,
-    }
+local function check_range(ctx, m)
+    atomic_of(ctx, m).check_version_range(ctx.name, tostring(ctx.version or m.version), m.version_min, m.version_max)
 end
 
-function M.atom()
+-- One generic pipeline triple; resolve output shapes stay exactly per kind.
+local function pipeline(kind, cfgKey)
     return {
         resolve_inputs = function(ctx)
-            local m, atomName, spec = resolve_atom_spec(ctx)
-            local src = m.source or {}
-            return { version = ctx.version or m.version, url = src.url, sha256 = src.sha256, atom = atomName, sources = spec.sources }
-        end,
-        build = function(ctx)
-            local m, atomName, spec = resolve_atom_spec(ctx)
-            return atomic_of(ctx, m).build_atom(ctx, m, atomName, spec)
-        end,
-        formal_install = function(ctx)
-            local m, atomName, spec = resolve_atom_spec(ctx)
-            return atomic_of(ctx, m).formal_atom(ctx, m, atomName, spec)
-        end,
-    }
-end
-
-function M.assembled(cfgKey)
-    return {
-        resolve_inputs = function(ctx)
-            local m = load_macros(ctx)
-            return { mode = ctx.mode or "source", version = ctx.version or m.version }
-        end,
-        build = function(ctx)
-            local m = load_macros(ctx)
-            local a = atomic_of(ctx, m)
-            local k = cfgKey or leaf_of(ctx)
-            a.check_version_range(ctx.name, tostring(ctx.version or m.version), m.version_min, m.version_max)
-            if ctx.mode and ctx.mode ~= "source" then return a.dispatch_channel_build(ctx, m) end
-            return a.build_assembled_lib(ctx, m, k)
-        end,
-        formal_install = function(ctx)
-            local m = load_macros(ctx)
-            local a = atomic_of(ctx, m)
-            local k = cfgKey or leaf_of(ctx)
-            if ctx.mode and ctx.mode ~= "source" then
-                return a.dispatch_channel_formal(ctx, m, (m[k] or {}).lib_name, nil)
+            if kind == "atom" then
+                local m, atomName, spec = resolve_atom_spec(ctx)
+                local src = m.source or {}
+                return { version = ctx.version or m.version, url = src.url, sha256 = src.sha256, atom = atomName, sources = spec.sources }
             end
-            return a.formal_assembled_lib(ctx, m, k)
-        end,
-    }
-end
-
-function M.meta()
-    return {
-        resolve_inputs = function(ctx)
             local m = load_macros(ctx)
+            local src = m.source or {}
+            if kind == "headers" then
+                return { version = ctx.version or m.version, url = src.url, sha256 = src.sha256 }
+            end
             return { mode = ctx.mode or "source", version = ctx.version or m.version }
         end,
         build = function(ctx)
-            local m = load_macros(ctx)
-            local a = atomic_of(ctx, m)
-            a.check_version_range(ctx.name, tostring(ctx.version or m.version), m.version_min, m.version_max)
+            local m, a, atomName, spec
+            if kind == "atom" then
+                m, atomName, spec = resolve_atom_spec(ctx)
+                return atomic_of(ctx, m).build_atom(ctx, m, atomName, spec)
+            end
+            m = load_macros(ctx); a = atomic_of(ctx, m)
+            local k = cfgKey or leaf_of(ctx)
+            check_range(ctx, m)
+            if kind == "assembled" and ctx.mode and ctx.mode ~= "source" then return a.dispatch_channel_build(ctx, m) end
+            if kind == "assembled" then return a.build_assembled_lib(ctx, m, k) end
+            if kind == "headers" then return a.build_headers(ctx, m) end
             return a.build_meta(ctx, m)
         end,
         formal_install = function(ctx)
+            if kind == "atom" then
+                local m, atomName, spec = resolve_atom_spec(ctx)
+                return atomic_of(ctx, m).formal_atom(ctx, m, atomName, spec)
+            end
             local m = load_macros(ctx)
-            return atomic_of(ctx, m).formal_meta(ctx, m)
+            local a = atomic_of(ctx, m)
+            local k = cfgKey or leaf_of(ctx)
+            if kind == "assembled" and ctx.mode and ctx.mode ~= "source" then
+                return a.dispatch_channel_formal(ctx, m, (m[k] or {}).lib_name, nil)
+            end
+            if kind == "assembled" then return a.formal_assembled_lib(ctx, m, k) end
+            if kind == "headers" then return a.formal_headers(ctx, m) end
+            return a.formal_meta(ctx, m)
         end,
     }
 end
+
+function M.headers() return pipeline("headers") end
+function M.atom() return pipeline("atom") end
+function M.assembled(cfgKey) return pipeline("assembled", cfgKey) end
+function M.meta() return pipeline("meta") end
 
 return M
