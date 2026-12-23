@@ -1,0 +1,35 @@
+schema: 2
+port: ports/gcc--gnu/libgfortran-supervisor
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: libgfortran (caf/shmem/supervisor.c -> ensure_shmem_initialization, local, supervisor_main_loop, this_image; libcaf_shmem.la member)"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libgfortran-alloc"
+      - "ports/gcc--gnu/libgfortran-allocator"
+      - "ports/gcc--gnu/libgfortran-caf_error"
+      - "ports/gcc--gnu/libgfortran-collective_subroutine"
+      - "ports/gcc--gnu/libgfortran-counter_barrier"
+      - "ports/gcc--gnu/libgfortran-shared_memory"
+      - "ports/gcc--gnu/libgfortran-shmem"
+      - "ports/gcc--gnu/libgfortran-sync"
+      - "ports/gcc--gnu/libgfortran-teams_mgmt"
+    runtime_dependencies: []
+features: {}

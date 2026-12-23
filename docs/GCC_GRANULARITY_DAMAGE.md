@@ -20,7 +20,7 @@
 | gcc-c-family | lib | 6 | 单原子打包 | 拆 6 |
 | gcc-{c,cp,fortran,objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离 |
 | gcc-{jit,analyzer,rtl-ssa,sym-exec} | lib | 数十/件 | 单原子打包 | 逐 TU 拆 |
-| 运行时库族（见 §4） | lib | 35-621/件 | 单原子打包 | 逐 TU 拆（长战役） |
+| 运行时库族（见 §4） | lib | 35-621/件 | 单原子打包 | **✅ libgcc 336+libgfortran 906 已拆 PROOF OK**（余 libstdc++-v3 族等续拆） |
 
 ## 2. 子包单元定案（nm oracle 边已实证，样本位 /tmp/subpkgnm）
 
@@ -403,6 +403,63 @@ __powidf2=DFtype（double×int）非 DItype、__bid64_to_int64 不存在（真�
 _int/_floor/_ceil 四形）、set_fast_math 为 static 由 .init_array 自动跑（不可直调，冒烟改验
 MXCSR 初态）。
 审计：二十一包全绿——"libgcc OK: 336 manifest TUs -> 336 atoms, 221 oracle edges exact,
+0 unclaimed 0 multi-claim"。
+
+### libgfortran（✅ 已拆 906 原子：904 建+2 边界+3 data 分账，PROOF OK）
+真构精账（x86_64-linux，gcc 16.2.0，configure --disable-multilib + stub gfortran rc=0）：905 TU=
+**729 C 真编（728 唯一源——caf/caf_error.c 同旗双编进 libcaf_single.la+libcaf_shmem.la=1 原子 2 装配）
++176 F90（621 generated 阵列/matmul/bessel 实例化件）compile-deferred**（apt 白名单无 gfortran、
+无 f951）；产物三档=**libgfortran.la 891+libcaf_single.la 2+libcaf_shmem.la 12**（共享面
+libgfortran.so.5 保形）。**906 原子=904 建源+2 边界**（caf/mpi.c ENABLE_CAF_MPI 关、
+runtime/minimal.c LIBGFOR_MINIMAL 关——编证延后目录完整）**+3 内含文本不入 manifest**
+（intrinsics/erfc_scaled_inc.c/string_intrinsics_inc.c/runtime/select_inc.c——decBasic/decCommon
+判例、随 extract_paths 携带）**+3 生成器 kind:data**（mk-kinds-h.sh→kinds.h 面、mk-sik-inc.sh/
+mk-srk-inc.sh→selected_*_kind.inc——libcpp makeucnid 判例）。
+**55 空件终判（双证：nm 实证+HAVE_GFC_REAL_17 守卫）**：54 件 r17/c17 实例化（REAL(17) 系
+powerpc64le 独有、x86_64 守卫空体）+intrinsics/c99_functions.c（系统齐 C99 全函数）——编过即空、
+编译 100% 忠真，各保 1 原子。
+**CAF 双供体判词**：caf/single.c 与 caf/shmem.c 各导同 45 个 `_gfortran_caf_*` API 符（独立档内互斥
+后端、真构建每程序链一档）——G1 各立原子、族内零引用该 API（CAF API 由编译器生成代码调用）故双供
+零边歧义；冒烟按 -fcoarray=single 取 single 后端（真构建同形）。
+**F90 面判词**：176 件 Fortran TU compile-deferred 带源扫符号（interface 块=声明须剥后再扫——142 TU
+真定义 169 符零 dup；ieee_arithmetic/exceptions/features.F90 纯模块过程零 C 可调用定义）；
+`_gfortran_ieee_*` 系前端内联（gcc/fortran/trans-intrinsic.cc gfc_conv_ieee_arithmetic_function）
+非可链符非真边。C/F90 跨面零双定义；C→F90 唯一 `_gfortran_random_init`（caf/single.c→
+intrinsics/random_init.f90）。
+**nm 边 oracle**：906 名零碰撞、527 原子带内边共 **1998 条**（hub=error 460/memory 458/
+compile_options 416/bounds 331——io 层高互联属实；error→async 边源码对质为真：thread_unit TLS 共享符
+runtime/error.c:662←io/async.c:52）；379 零依赖生成件原子；C→C 365 解+C→F90 1+F90→C 仅 ieee 两件
+（ieee_arithmetic.F90→{fpu,ieee_helper}、ieee_exceptions.F90→{fpu}）。
+**外部边 131 条终类**：libc/libm/pthread 不列（系统）外跨族整口=libgcc 16 原子 18 符（__addtf3/
+__multf3/__divtf3/__subtf3/__eqtf2+__netf2（strong_alias 同体）/__getf2+__gttf2/__letf2+__lttf2/
+__unordtf2/__floatsitf/__floatditf/__floatunditf/__fixtfsi/__modti3/__udivti3/__udivmodti4/
+__cpu_model）+libbacktrace--ianlancetaylor/{state,fileline,simple} 3 口；`_GLOBAL_OFFSET_TABLE_` 滤、
+`__builtin_issignaling` 记桩（gcc13+ builtin、gcc12 成外部符、真 gcc16.2 内联）。
+**include 闭包穷举定谳**：32 项源树头（libgfortran.h 704 用户+io/{io,fbuf,format,unix,async}.h+
+write_float.def+caf/{libcaf,caf_error}.h+caf/shmem/*.h×10+intrinsics/{time_1.h,trigd_lib.inc,
+trigd.inc,erfc_scaled_inc.c,string_intrinsics_inc.c}+runtime/select_inc.c+config/fpu-387.h+
+ISO_Fortran_binding.h+c99_protos.h+kinds-override.h+gcc/fortran/libgfortran.h+libgcc/gthr.h+
+libbacktrace/backtrace.h——跨树手工定案）；引擎 include_subdirs=["."，"io"，"caf"，"caf/shmem"，"config"]
+（"."=src 根本身使 "libgfortran.h" 可解；io.h 18 用户经 -I src/io 可达）；生成头 stand-in 6 件
+（config.h/gstdint.h 由 configure、kinds.h 手工值精确（x86_64-linux int 1/2/4/8/16、real 4/8/10/16、
+REAL_16=_Float128 IEC-60559）、fpu-target.h=cp config/fpu-387.h 直抄规则、gthr-default.h=gthr-posix.h、
+backtrace-supported.h=libbacktrace configure 面 4 宏全 1）。
+**PROOF OK（tools/verify/libgfortran_split_proof.py，自含）**：**729 C TU 全编（0 failed）**→55 空件
+如实判→906 原子档+libgfortran.a 715/libcaf_single.a 2/libcaf_shmem.a 11 装配→**31 检冒烟
+"LIBGFORTRAN SMOKE OK 31/31"**——xmalloc/xcalloc/xrealloc/cf_strcpy 五检+cpu_time（真 getrusage）/
+system_clock（真 clock_gettime）/getcwd（真 getcwd）/getenv（真 getenv，Fortran 空格填充 ABI）四检+
+描述符 ABI 数组算六检（sum/maxval/minval/iparity/count/all，2D→1D 列主序真调用约定；matmul 2×2
+[[1,2],[3,4]]*[[5,6],[7,8]]=[[19,22],[43,50]] 列主序精确）+CFI 四检（establish/contiguous/address/
+section [1:3]）+fpu 状态+舍入模式回环+CAF single 后端四检（this_image=1/num_images=1/register
+分配/finalize）+**真 Fortran I/O 文件回环六检**（st_open NEWUNIT+FILE=replace unformatted→
+st_write→transfer_integer_write(424242)→st_write_done→st_close→重开→st_read→transfer_integer
+==424242→st_close）。
+**ABI 源核记档**：rank-0 标量结果 SUM 被前端内联（trans-intrinsic.cc gfc_conv_intrinsic_arith）——库
+sum_i4 真调用面=rank>0 结果，冒烟走 2D→1D 真约定；st_* 面=编译器生成调用者 ABI（trans-io.cc），
+data_transfer_init 库内自零私有段可 C 直调；iostat 库仅错路写（成功路=调用者置 0）；CFI_cdesc_t 柔性
+数组成员（dim[]）须 CFI_CDESC_T(r) 声明；matmul_i4 六参含 try_blas/gemm 回调、__builtin_cpu_supports
+AVX 分派；GFC_LOGICAL 真值=1/0；get_fpu_rounding_mode 返回 int。
+审计：二十二包全绿——"libgfortran OK: 909 manifest TUs -> 906 atoms, 527 oracle edges exact,
 0 unclaimed 0 multi-claim"。
 
 ## 5. 证据位与判据

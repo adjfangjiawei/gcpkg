@@ -4656,3 +4656,2733 @@ component_build:
   libgcc-crtprec:
     sources:
     - config/i386/crtprec.c
+  libgfortran:
+    manifest: "libgfortran/Makefile.am real construction (x86_64-linux, gcc 16.2.0): three artifacts - libgfortran.la (891 objects: 728 C + 163 Fortran TUs; generated 621 array/matmul/bessel instantiations + io 17 + runtime 19 + intrinsics 62 + ieee 4), libcaf_single.la (caf/single.c + caf/caf_error.c), libcaf_shmem.la (11 shmem .c + caf_error.c); shared libgfortran.so.5 is the preserved consumer contract (libs:[gfortran] + lib/libgfortran.so.5); 906 atom units = 904 built sources + 2 boundary atoms not built on x86_64-linux (caf/mpi.c ENABLE_CAF_MPI off, runtime/minimal.c LIBGFOR_MINIMAL off); 3 included-text fragments are NOT units (intrinsics/erfc_scaled_inc.c, intrinsics/string_intrinsics_inc.c, runtime/select_inc.c - decBasic/decCommon precedent, carried in extract_paths); 3 generator scripts are kind:data atoms (mk-kinds-h.sh -> kinds.h face, mk-sik-inc.sh/mk-srk-inc.sh -> selected_*_kind.inc - libcpp makeucnid precedent); 55 C objects legitimately empty on x86_64-linux (54 HAVE_GFC_REAL_17 guard: r17/c17 instantiations - REAL(17) is powerpc64le-only; + intrinsics/c99_functions.c system provides every C99 function); caf/single.c and caf/shmem.c export the same 45 _gfortran_caf_* API symbols as alternative coarray backends in separate archives (G1 separate units, zero intra-family refs to the API so no dual-provider edge ambiguity); 176 Fortran TUs are compile-deferred (gfortran unavailable - apt whitelist, no f951) with source-scanned symbols (169 C-callable _gfortran_* definitions, interface-block declarations excluded, _gfortran_ieee_* are frontend-inlined per gcc/fortran/trans-intrinsic.cc gfc_conv_ieee_arithmetic_function - never linkable); intra-family edges = nm undefined-symbol oracle over 729 real-compiled C objects (728 unique sources, caf_error.c compiled twice with identical flags = 1 atom 2 assemblies) + 1 C->F90 edge (_gfortran_random_init caf/single.c -> intrinsics/random_init.f90) + F90->C edges (ieee_arithmetic.F90 -> runtime/fpu.c + ieee/ieee_helper.c; ieee_exceptions.F90 -> runtime/fpu.c); external undefined = libc/libm/pthread only (system, not port edges) except cross-family whole-port edges to libgcc support atoms (17 symbols: __addtf3/__multf3/__divtf3/__subtf3/__eqtf2+__netf2(strong_alias)/__getf2+__gttf2/__letf2+__lttf2/__unordtf2/__floatsitf/__floatditf/__floatunditf/__fixtfsi/__modti3/__udivti3/__udivmodti4/__cpu_model) and libbacktrace--ianlancetaylor/{state,fileline,simple} (backtrace_create_state/backtrace_full/backtrace_simple); proof stand-ins (generated headers, documented): config.h+gstdint.h by configure, kinds.h hand-generated value-exact for x86_64-linux (REAL_16=_Float128 IEC-60559, HUGE/TINY/DIGITS/RADIX exact), fpu-target.h = cp config/fpu-387.h (direct make rule), gthr-default.h = gthr-posix.h symlink, backtrace-supported.h configure face; gcc12 stand-in artifacts: __builtin_issignaling (gcc13+ builtin, real gcc 16.2 inlines it) - not a real edge; _GLOBAL_OFFSET_TABLE_ = linker artifact filtered; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libgfortran-<unit>
+  libgfortran-ISO_Fortran_binding:
+    sources:
+    - runtime/ISO_Fortran_binding.c
+  libgfortran-abort:
+    sources:
+    - intrinsics/abort.c
+  libgfortran-abs_c10:
+    sources:
+    - generated/_abs_c10.F90
+  libgfortran-abs_c16:
+    sources:
+    - generated/_abs_c16.F90
+  libgfortran-abs_c17:
+    sources:
+    - generated/_abs_c17.F90
+  libgfortran-abs_c4:
+    sources:
+    - generated/_abs_c4.F90
+  libgfortran-abs_c8:
+    sources:
+    - generated/_abs_c8.F90
+  libgfortran-abs_i16:
+    sources:
+    - generated/_abs_i16.F90
+  libgfortran-abs_i4:
+    sources:
+    - generated/_abs_i4.F90
+  libgfortran-abs_i8:
+    sources:
+    - generated/_abs_i8.F90
+  libgfortran-abs_r10:
+    sources:
+    - generated/_abs_r10.F90
+  libgfortran-abs_r16:
+    sources:
+    - generated/_abs_r16.F90
+  libgfortran-abs_r17:
+    sources:
+    - generated/_abs_r17.F90
+  libgfortran-abs_r4:
+    sources:
+    - generated/_abs_r4.F90
+  libgfortran-abs_r8:
+    sources:
+    - generated/_abs_r8.F90
+  libgfortran-access:
+    sources:
+    - intrinsics/access.c
+  libgfortran-acos_r10:
+    sources:
+    - generated/_acos_r10.F90
+  libgfortran-acos_r16:
+    sources:
+    - generated/_acos_r16.F90
+  libgfortran-acos_r17:
+    sources:
+    - generated/_acos_r17.F90
+  libgfortran-acos_r4:
+    sources:
+    - generated/_acos_r4.F90
+  libgfortran-acos_r8:
+    sources:
+    - generated/_acos_r8.F90
+  libgfortran-acosh_r10:
+    sources:
+    - generated/_acosh_r10.F90
+  libgfortran-acosh_r16:
+    sources:
+    - generated/_acosh_r16.F90
+  libgfortran-acosh_r17:
+    sources:
+    - generated/_acosh_r17.F90
+  libgfortran-acosh_r4:
+    sources:
+    - generated/_acosh_r4.F90
+  libgfortran-acosh_r8:
+    sources:
+    - generated/_acosh_r8.F90
+  libgfortran-aimag_c10:
+    sources:
+    - generated/_aimag_c10.F90
+  libgfortran-aimag_c16:
+    sources:
+    - generated/_aimag_c16.F90
+  libgfortran-aimag_c17:
+    sources:
+    - generated/_aimag_c17.F90
+  libgfortran-aimag_c4:
+    sources:
+    - generated/_aimag_c4.F90
+  libgfortran-aimag_c8:
+    sources:
+    - generated/_aimag_c8.F90
+  libgfortran-aint_r10:
+    sources:
+    - generated/_aint_r10.F90
+  libgfortran-aint_r16:
+    sources:
+    - generated/_aint_r16.F90
+  libgfortran-aint_r17:
+    sources:
+    - generated/_aint_r17.F90
+  libgfortran-aint_r4:
+    sources:
+    - generated/_aint_r4.F90
+  libgfortran-aint_r8:
+    sources:
+    - generated/_aint_r8.F90
+  libgfortran-all_l1:
+    sources:
+    - generated/all_l1.c
+  libgfortran-all_l16:
+    sources:
+    - generated/all_l16.c
+  libgfortran-all_l2:
+    sources:
+    - generated/all_l2.c
+  libgfortran-all_l4:
+    sources:
+    - generated/all_l4.c
+  libgfortran-all_l8:
+    sources:
+    - generated/all_l8.c
+  libgfortran-alloc:
+    sources:
+    - caf/shmem/alloc.c
+  libgfortran-allocator:
+    sources:
+    - caf/shmem/allocator.c
+  libgfortran-anint_r10:
+    sources:
+    - generated/_anint_r10.F90
+  libgfortran-anint_r16:
+    sources:
+    - generated/_anint_r16.F90
+  libgfortran-anint_r17:
+    sources:
+    - generated/_anint_r17.F90
+  libgfortran-anint_r4:
+    sources:
+    - generated/_anint_r4.F90
+  libgfortran-anint_r8:
+    sources:
+    - generated/_anint_r8.F90
+  libgfortran-any_l1:
+    sources:
+    - generated/any_l1.c
+  libgfortran-any_l16:
+    sources:
+    - generated/any_l16.c
+  libgfortran-any_l2:
+    sources:
+    - generated/any_l2.c
+  libgfortran-any_l4:
+    sources:
+    - generated/any_l4.c
+  libgfortran-any_l8:
+    sources:
+    - generated/any_l8.c
+  libgfortran-args:
+    sources:
+    - intrinsics/args.c
+  libgfortran-asin_r10:
+    sources:
+    - generated/_asin_r10.F90
+  libgfortran-asin_r16:
+    sources:
+    - generated/_asin_r16.F90
+  libgfortran-asin_r17:
+    sources:
+    - generated/_asin_r17.F90
+  libgfortran-asin_r4:
+    sources:
+    - generated/_asin_r4.F90
+  libgfortran-asin_r8:
+    sources:
+    - generated/_asin_r8.F90
+  libgfortran-asinh_r10:
+    sources:
+    - generated/_asinh_r10.F90
+  libgfortran-asinh_r16:
+    sources:
+    - generated/_asinh_r16.F90
+  libgfortran-asinh_r17:
+    sources:
+    - generated/_asinh_r17.F90
+  libgfortran-asinh_r4:
+    sources:
+    - generated/_asinh_r4.F90
+  libgfortran-asinh_r8:
+    sources:
+    - generated/_asinh_r8.F90
+  libgfortran-associated:
+    sources:
+    - intrinsics/associated.c
+  libgfortran-async:
+    sources:
+    - io/async.c
+  libgfortran-atan2_r10:
+    sources:
+    - generated/_atan2_r10.F90
+  libgfortran-atan2_r16:
+    sources:
+    - generated/_atan2_r16.F90
+  libgfortran-atan2_r17:
+    sources:
+    - generated/_atan2_r17.F90
+  libgfortran-atan2_r4:
+    sources:
+    - generated/_atan2_r4.F90
+  libgfortran-atan2_r8:
+    sources:
+    - generated/_atan2_r8.F90
+  libgfortran-atan_r10:
+    sources:
+    - generated/_atan_r10.F90
+  libgfortran-atan_r16:
+    sources:
+    - generated/_atan_r16.F90
+  libgfortran-atan_r17:
+    sources:
+    - generated/_atan_r17.F90
+  libgfortran-atan_r4:
+    sources:
+    - generated/_atan_r4.F90
+  libgfortran-atan_r8:
+    sources:
+    - generated/_atan_r8.F90
+  libgfortran-atanh_r10:
+    sources:
+    - generated/_atanh_r10.F90
+  libgfortran-atanh_r16:
+    sources:
+    - generated/_atanh_r16.F90
+  libgfortran-atanh_r17:
+    sources:
+    - generated/_atanh_r17.F90
+  libgfortran-atanh_r4:
+    sources:
+    - generated/_atanh_r4.F90
+  libgfortran-atanh_r8:
+    sources:
+    - generated/_atanh_r8.F90
+  libgfortran-backtrace:
+    sources:
+    - runtime/backtrace.c
+  libgfortran-bessel_r10:
+    sources:
+    - generated/bessel_r10.c
+  libgfortran-bessel_r16:
+    sources:
+    - generated/bessel_r16.c
+  libgfortran-bessel_r17:
+    sources:
+    - generated/bessel_r17.c
+  libgfortran-bessel_r4:
+    sources:
+    - generated/bessel_r4.c
+  libgfortran-bessel_r8:
+    sources:
+    - generated/bessel_r8.c
+  libgfortran-bounds:
+    sources:
+    - runtime/bounds.c
+  libgfortran-c99_functions:
+    sources:
+    - intrinsics/c99_functions.c
+  libgfortran-caf_error:
+    sources:
+    - caf/caf_error.c
+  libgfortran-chdir:
+    sources:
+    - intrinsics/chdir.c
+  libgfortran-chmod:
+    sources:
+    - intrinsics/chmod.c
+  libgfortran-clock:
+    sources:
+    - intrinsics/clock.c
+  libgfortran-close:
+    sources:
+    - io/close.c
+  libgfortran-collective_subroutine:
+    sources:
+    - caf/shmem/collective_subroutine.c
+  libgfortran-compile_options:
+    sources:
+    - runtime/compile_options.c
+  libgfortran-conjg_c10:
+    sources:
+    - generated/_conjg_c10.F90
+  libgfortran-conjg_c16:
+    sources:
+    - generated/_conjg_c16.F90
+  libgfortran-conjg_c17:
+    sources:
+    - generated/_conjg_c17.F90
+  libgfortran-conjg_c4:
+    sources:
+    - generated/_conjg_c4.F90
+  libgfortran-conjg_c8:
+    sources:
+    - generated/_conjg_c8.F90
+  libgfortran-convert_char:
+    sources:
+    - runtime/convert_char.c
+  libgfortran-cos_c10:
+    sources:
+    - generated/_cos_c10.F90
+  libgfortran-cos_c16:
+    sources:
+    - generated/_cos_c16.F90
+  libgfortran-cos_c17:
+    sources:
+    - generated/_cos_c17.F90
+  libgfortran-cos_c4:
+    sources:
+    - generated/_cos_c4.F90
+  libgfortran-cos_c8:
+    sources:
+    - generated/_cos_c8.F90
+  libgfortran-cos_r10:
+    sources:
+    - generated/_cos_r10.F90
+  libgfortran-cos_r16:
+    sources:
+    - generated/_cos_r16.F90
+  libgfortran-cos_r17:
+    sources:
+    - generated/_cos_r17.F90
+  libgfortran-cos_r4:
+    sources:
+    - generated/_cos_r4.F90
+  libgfortran-cos_r8:
+    sources:
+    - generated/_cos_r8.F90
+  libgfortran-cosh_r10:
+    sources:
+    - generated/_cosh_r10.F90
+  libgfortran-cosh_r16:
+    sources:
+    - generated/_cosh_r16.F90
+  libgfortran-cosh_r17:
+    sources:
+    - generated/_cosh_r17.F90
+  libgfortran-cosh_r4:
+    sources:
+    - generated/_cosh_r4.F90
+  libgfortran-cosh_r8:
+    sources:
+    - generated/_cosh_r8.F90
+  libgfortran-count_16_l:
+    sources:
+    - generated/count_16_l.c
+  libgfortran-count_1_l:
+    sources:
+    - generated/count_1_l.c
+  libgfortran-count_2_l:
+    sources:
+    - generated/count_2_l.c
+  libgfortran-count_4_l:
+    sources:
+    - generated/count_4_l.c
+  libgfortran-count_8_l:
+    sources:
+    - generated/count_8_l.c
+  libgfortran-counter_barrier:
+    sources:
+    - caf/shmem/counter_barrier.c
+  libgfortran-cpu_time:
+    sources:
+    - intrinsics/cpu_time.c
+  libgfortran-cshift0:
+    sources:
+    - intrinsics/cshift0.c
+  libgfortran-cshift0_c10:
+    sources:
+    - generated/cshift0_c10.c
+  libgfortran-cshift0_c16:
+    sources:
+    - generated/cshift0_c16.c
+  libgfortran-cshift0_c17:
+    sources:
+    - generated/cshift0_c17.c
+  libgfortran-cshift0_c4:
+    sources:
+    - generated/cshift0_c4.c
+  libgfortran-cshift0_c8:
+    sources:
+    - generated/cshift0_c8.c
+  libgfortran-cshift0_i1:
+    sources:
+    - generated/cshift0_i1.c
+  libgfortran-cshift0_i16:
+    sources:
+    - generated/cshift0_i16.c
+  libgfortran-cshift0_i2:
+    sources:
+    - generated/cshift0_i2.c
+  libgfortran-cshift0_i4:
+    sources:
+    - generated/cshift0_i4.c
+  libgfortran-cshift0_i8:
+    sources:
+    - generated/cshift0_i8.c
+  libgfortran-cshift0_r10:
+    sources:
+    - generated/cshift0_r10.c
+  libgfortran-cshift0_r16:
+    sources:
+    - generated/cshift0_r16.c
+  libgfortran-cshift0_r17:
+    sources:
+    - generated/cshift0_r17.c
+  libgfortran-cshift0_r4:
+    sources:
+    - generated/cshift0_r4.c
+  libgfortran-cshift0_r8:
+    sources:
+    - generated/cshift0_r8.c
+  libgfortran-cshift1_16:
+    sources:
+    - generated/cshift1_16.c
+  libgfortran-cshift1_16_c10:
+    sources:
+    - generated/cshift1_16_c10.c
+  libgfortran-cshift1_16_c16:
+    sources:
+    - generated/cshift1_16_c16.c
+  libgfortran-cshift1_16_c17:
+    sources:
+    - generated/cshift1_16_c17.c
+  libgfortran-cshift1_16_c4:
+    sources:
+    - generated/cshift1_16_c4.c
+  libgfortran-cshift1_16_c8:
+    sources:
+    - generated/cshift1_16_c8.c
+  libgfortran-cshift1_16_i1:
+    sources:
+    - generated/cshift1_16_i1.c
+  libgfortran-cshift1_16_i16:
+    sources:
+    - generated/cshift1_16_i16.c
+  libgfortran-cshift1_16_i2:
+    sources:
+    - generated/cshift1_16_i2.c
+  libgfortran-cshift1_16_i4:
+    sources:
+    - generated/cshift1_16_i4.c
+  libgfortran-cshift1_16_i8:
+    sources:
+    - generated/cshift1_16_i8.c
+  libgfortran-cshift1_16_r10:
+    sources:
+    - generated/cshift1_16_r10.c
+  libgfortran-cshift1_16_r16:
+    sources:
+    - generated/cshift1_16_r16.c
+  libgfortran-cshift1_16_r17:
+    sources:
+    - generated/cshift1_16_r17.c
+  libgfortran-cshift1_16_r4:
+    sources:
+    - generated/cshift1_16_r4.c
+  libgfortran-cshift1_16_r8:
+    sources:
+    - generated/cshift1_16_r8.c
+  libgfortran-cshift1_4:
+    sources:
+    - generated/cshift1_4.c
+  libgfortran-cshift1_4_c10:
+    sources:
+    - generated/cshift1_4_c10.c
+  libgfortran-cshift1_4_c16:
+    sources:
+    - generated/cshift1_4_c16.c
+  libgfortran-cshift1_4_c17:
+    sources:
+    - generated/cshift1_4_c17.c
+  libgfortran-cshift1_4_c4:
+    sources:
+    - generated/cshift1_4_c4.c
+  libgfortran-cshift1_4_c8:
+    sources:
+    - generated/cshift1_4_c8.c
+  libgfortran-cshift1_4_i1:
+    sources:
+    - generated/cshift1_4_i1.c
+  libgfortran-cshift1_4_i16:
+    sources:
+    - generated/cshift1_4_i16.c
+  libgfortran-cshift1_4_i2:
+    sources:
+    - generated/cshift1_4_i2.c
+  libgfortran-cshift1_4_i4:
+    sources:
+    - generated/cshift1_4_i4.c
+  libgfortran-cshift1_4_i8:
+    sources:
+    - generated/cshift1_4_i8.c
+  libgfortran-cshift1_4_r10:
+    sources:
+    - generated/cshift1_4_r10.c
+  libgfortran-cshift1_4_r16:
+    sources:
+    - generated/cshift1_4_r16.c
+  libgfortran-cshift1_4_r17:
+    sources:
+    - generated/cshift1_4_r17.c
+  libgfortran-cshift1_4_r4:
+    sources:
+    - generated/cshift1_4_r4.c
+  libgfortran-cshift1_4_r8:
+    sources:
+    - generated/cshift1_4_r8.c
+  libgfortran-cshift1_8:
+    sources:
+    - generated/cshift1_8.c
+  libgfortran-cshift1_8_c10:
+    sources:
+    - generated/cshift1_8_c10.c
+  libgfortran-cshift1_8_c16:
+    sources:
+    - generated/cshift1_8_c16.c
+  libgfortran-cshift1_8_c17:
+    sources:
+    - generated/cshift1_8_c17.c
+  libgfortran-cshift1_8_c4:
+    sources:
+    - generated/cshift1_8_c4.c
+  libgfortran-cshift1_8_c8:
+    sources:
+    - generated/cshift1_8_c8.c
+  libgfortran-cshift1_8_i1:
+    sources:
+    - generated/cshift1_8_i1.c
+  libgfortran-cshift1_8_i16:
+    sources:
+    - generated/cshift1_8_i16.c
+  libgfortran-cshift1_8_i2:
+    sources:
+    - generated/cshift1_8_i2.c
+  libgfortran-cshift1_8_i4:
+    sources:
+    - generated/cshift1_8_i4.c
+  libgfortran-cshift1_8_i8:
+    sources:
+    - generated/cshift1_8_i8.c
+  libgfortran-cshift1_8_r10:
+    sources:
+    - generated/cshift1_8_r10.c
+  libgfortran-cshift1_8_r16:
+    sources:
+    - generated/cshift1_8_r16.c
+  libgfortran-cshift1_8_r17:
+    sources:
+    - generated/cshift1_8_r17.c
+  libgfortran-cshift1_8_r4:
+    sources:
+    - generated/cshift1_8_r4.c
+  libgfortran-cshift1_8_r8:
+    sources:
+    - generated/cshift1_8_r8.c
+  libgfortran-ctime:
+    sources:
+    - intrinsics/ctime.c
+  libgfortran-date_and_time:
+    sources:
+    - intrinsics/date_and_time.c
+  libgfortran-deep_copy:
+    sources:
+    - runtime/deep_copy.c
+  libgfortran-dim_i16:
+    sources:
+    - generated/_dim_i16.F90
+  libgfortran-dim_i4:
+    sources:
+    - generated/_dim_i4.F90
+  libgfortran-dim_i8:
+    sources:
+    - generated/_dim_i8.F90
+  libgfortran-dim_r10:
+    sources:
+    - generated/_dim_r10.F90
+  libgfortran-dim_r16:
+    sources:
+    - generated/_dim_r16.F90
+  libgfortran-dim_r17:
+    sources:
+    - generated/_dim_r17.F90
+  libgfortran-dim_r4:
+    sources:
+    - generated/_dim_r4.F90
+  libgfortran-dim_r8:
+    sources:
+    - generated/_dim_r8.F90
+  libgfortran-dprod_r8:
+    sources:
+    - intrinsics/dprod_r8.f90
+  libgfortran-dtime:
+    sources:
+    - intrinsics/dtime.c
+  libgfortran-env:
+    sources:
+    - intrinsics/env.c
+  libgfortran-environ:
+    sources:
+    - runtime/environ.c
+  libgfortran-eoshift0:
+    sources:
+    - intrinsics/eoshift0.c
+  libgfortran-eoshift1_16:
+    sources:
+    - generated/eoshift1_16.c
+  libgfortran-eoshift1_4:
+    sources:
+    - generated/eoshift1_4.c
+  libgfortran-eoshift1_8:
+    sources:
+    - generated/eoshift1_8.c
+  libgfortran-eoshift2:
+    sources:
+    - intrinsics/eoshift2.c
+  libgfortran-eoshift3_16:
+    sources:
+    - generated/eoshift3_16.c
+  libgfortran-eoshift3_4:
+    sources:
+    - generated/eoshift3_4.c
+  libgfortran-eoshift3_8:
+    sources:
+    - generated/eoshift3_8.c
+  libgfortran-erfc_scaled:
+    sources:
+    - intrinsics/erfc_scaled.c
+  libgfortran-error:
+    sources:
+    - runtime/error.c
+  libgfortran-etime:
+    sources:
+    - intrinsics/etime.c
+  libgfortran-execute_command_line:
+    sources:
+    - intrinsics/execute_command_line.c
+  libgfortran-exit:
+    sources:
+    - intrinsics/exit.c
+  libgfortran-exp_c10:
+    sources:
+    - generated/_exp_c10.F90
+  libgfortran-exp_c16:
+    sources:
+    - generated/_exp_c16.F90
+  libgfortran-exp_c17:
+    sources:
+    - generated/_exp_c17.F90
+  libgfortran-exp_c4:
+    sources:
+    - generated/_exp_c4.F90
+  libgfortran-exp_c8:
+    sources:
+    - generated/_exp_c8.F90
+  libgfortran-exp_r10:
+    sources:
+    - generated/_exp_r10.F90
+  libgfortran-exp_r16:
+    sources:
+    - generated/_exp_r16.F90
+  libgfortran-exp_r17:
+    sources:
+    - generated/_exp_r17.F90
+  libgfortran-exp_r4:
+    sources:
+    - generated/_exp_r4.F90
+  libgfortran-exp_r8:
+    sources:
+    - generated/_exp_r8.F90
+  libgfortran-extends_type_of:
+    sources:
+    - intrinsics/extends_type_of.c
+  libgfortran-f2c_specifics:
+    sources:
+    - intrinsics/f2c_specifics.F90
+  libgfortran-fbuf:
+    sources:
+    - io/fbuf.c
+  libgfortran-file_pos:
+    sources:
+    - io/file_pos.c
+  libgfortran-findloc0_c10:
+    sources:
+    - generated/findloc0_c10.c
+  libgfortran-findloc0_c16:
+    sources:
+    - generated/findloc0_c16.c
+  libgfortran-findloc0_c17:
+    sources:
+    - generated/findloc0_c17.c
+  libgfortran-findloc0_c4:
+    sources:
+    - generated/findloc0_c4.c
+  libgfortran-findloc0_c8:
+    sources:
+    - generated/findloc0_c8.c
+  libgfortran-findloc0_i1:
+    sources:
+    - generated/findloc0_i1.c
+  libgfortran-findloc0_i16:
+    sources:
+    - generated/findloc0_i16.c
+  libgfortran-findloc0_i2:
+    sources:
+    - generated/findloc0_i2.c
+  libgfortran-findloc0_i4:
+    sources:
+    - generated/findloc0_i4.c
+  libgfortran-findloc0_i8:
+    sources:
+    - generated/findloc0_i8.c
+  libgfortran-findloc0_r10:
+    sources:
+    - generated/findloc0_r10.c
+  libgfortran-findloc0_r16:
+    sources:
+    - generated/findloc0_r16.c
+  libgfortran-findloc0_r17:
+    sources:
+    - generated/findloc0_r17.c
+  libgfortran-findloc0_r4:
+    sources:
+    - generated/findloc0_r4.c
+  libgfortran-findloc0_r8:
+    sources:
+    - generated/findloc0_r8.c
+  libgfortran-findloc0_s1:
+    sources:
+    - generated/findloc0_s1.c
+  libgfortran-findloc0_s4:
+    sources:
+    - generated/findloc0_s4.c
+  libgfortran-findloc1_c10:
+    sources:
+    - generated/findloc1_c10.c
+  libgfortran-findloc1_c16:
+    sources:
+    - generated/findloc1_c16.c
+  libgfortran-findloc1_c17:
+    sources:
+    - generated/findloc1_c17.c
+  libgfortran-findloc1_c4:
+    sources:
+    - generated/findloc1_c4.c
+  libgfortran-findloc1_c8:
+    sources:
+    - generated/findloc1_c8.c
+  libgfortran-findloc1_i1:
+    sources:
+    - generated/findloc1_i1.c
+  libgfortran-findloc1_i16:
+    sources:
+    - generated/findloc1_i16.c
+  libgfortran-findloc1_i2:
+    sources:
+    - generated/findloc1_i2.c
+  libgfortran-findloc1_i4:
+    sources:
+    - generated/findloc1_i4.c
+  libgfortran-findloc1_i8:
+    sources:
+    - generated/findloc1_i8.c
+  libgfortran-findloc1_r10:
+    sources:
+    - generated/findloc1_r10.c
+  libgfortran-findloc1_r16:
+    sources:
+    - generated/findloc1_r16.c
+  libgfortran-findloc1_r17:
+    sources:
+    - generated/findloc1_r17.c
+  libgfortran-findloc1_r4:
+    sources:
+    - generated/findloc1_r4.c
+  libgfortran-findloc1_r8:
+    sources:
+    - generated/findloc1_r8.c
+  libgfortran-findloc1_s1:
+    sources:
+    - generated/findloc1_s1.c
+  libgfortran-findloc1_s4:
+    sources:
+    - generated/findloc1_s4.c
+  libgfortran-findloc2_s1:
+    sources:
+    - generated/findloc2_s1.c
+  libgfortran-findloc2_s4:
+    sources:
+    - generated/findloc2_s4.c
+  libgfortran-fnum:
+    sources:
+    - intrinsics/fnum.c
+  libgfortran-format:
+    sources:
+    - io/format.c
+  libgfortran-fpu:
+    sources:
+    - runtime/fpu.c
+  libgfortran-gerror:
+    sources:
+    - intrinsics/gerror.c
+  libgfortran-getXid:
+    sources:
+    - intrinsics/getXid.c
+  libgfortran-getcwd:
+    sources:
+    - intrinsics/getcwd.c
+  libgfortran-getlog:
+    sources:
+    - intrinsics/getlog.c
+  libgfortran-hashmap:
+    sources:
+    - caf/shmem/hashmap.c
+  libgfortran-hostnm:
+    sources:
+    - intrinsics/hostnm.c
+  libgfortran-iall_i1:
+    sources:
+    - generated/iall_i1.c
+  libgfortran-iall_i16:
+    sources:
+    - generated/iall_i16.c
+  libgfortran-iall_i2:
+    sources:
+    - generated/iall_i2.c
+  libgfortran-iall_i4:
+    sources:
+    - generated/iall_i4.c
+  libgfortran-iall_i8:
+    sources:
+    - generated/iall_i8.c
+  libgfortran-iany_i1:
+    sources:
+    - generated/iany_i1.c
+  libgfortran-iany_i16:
+    sources:
+    - generated/iany_i16.c
+  libgfortran-iany_i2:
+    sources:
+    - generated/iany_i2.c
+  libgfortran-iany_i4:
+    sources:
+    - generated/iany_i4.c
+  libgfortran-iany_i8:
+    sources:
+    - generated/iany_i8.c
+  libgfortran-ieee_arithmetic:
+    sources:
+    - ieee/ieee_arithmetic.F90
+  libgfortran-ieee_exceptions:
+    sources:
+    - ieee/ieee_exceptions.F90
+  libgfortran-ieee_features:
+    sources:
+    - ieee/ieee_features.F90
+  libgfortran-ieee_helper:
+    sources:
+    - ieee/ieee_helper.c
+  libgfortran-ierrno:
+    sources:
+    - intrinsics/ierrno.c
+  libgfortran-in_pack_c10:
+    sources:
+    - generated/in_pack_c10.c
+  libgfortran-in_pack_c16:
+    sources:
+    - generated/in_pack_c16.c
+  libgfortran-in_pack_c17:
+    sources:
+    - generated/in_pack_c17.c
+  libgfortran-in_pack_c4:
+    sources:
+    - generated/in_pack_c4.c
+  libgfortran-in_pack_c8:
+    sources:
+    - generated/in_pack_c8.c
+  libgfortran-in_pack_class:
+    sources:
+    - runtime/in_pack_class.c
+  libgfortran-in_pack_generic:
+    sources:
+    - runtime/in_pack_generic.c
+  libgfortran-in_pack_i1:
+    sources:
+    - generated/in_pack_i1.c
+  libgfortran-in_pack_i16:
+    sources:
+    - generated/in_pack_i16.c
+  libgfortran-in_pack_i2:
+    sources:
+    - generated/in_pack_i2.c
+  libgfortran-in_pack_i4:
+    sources:
+    - generated/in_pack_i4.c
+  libgfortran-in_pack_i8:
+    sources:
+    - generated/in_pack_i8.c
+  libgfortran-in_pack_r10:
+    sources:
+    - generated/in_pack_r10.c
+  libgfortran-in_pack_r16:
+    sources:
+    - generated/in_pack_r16.c
+  libgfortran-in_pack_r17:
+    sources:
+    - generated/in_pack_r17.c
+  libgfortran-in_pack_r4:
+    sources:
+    - generated/in_pack_r4.c
+  libgfortran-in_pack_r8:
+    sources:
+    - generated/in_pack_r8.c
+  libgfortran-in_unpack_c10:
+    sources:
+    - generated/in_unpack_c10.c
+  libgfortran-in_unpack_c16:
+    sources:
+    - generated/in_unpack_c16.c
+  libgfortran-in_unpack_c17:
+    sources:
+    - generated/in_unpack_c17.c
+  libgfortran-in_unpack_c4:
+    sources:
+    - generated/in_unpack_c4.c
+  libgfortran-in_unpack_c8:
+    sources:
+    - generated/in_unpack_c8.c
+  libgfortran-in_unpack_class:
+    sources:
+    - runtime/in_unpack_class.c
+  libgfortran-in_unpack_generic:
+    sources:
+    - runtime/in_unpack_generic.c
+  libgfortran-in_unpack_i1:
+    sources:
+    - generated/in_unpack_i1.c
+  libgfortran-in_unpack_i16:
+    sources:
+    - generated/in_unpack_i16.c
+  libgfortran-in_unpack_i2:
+    sources:
+    - generated/in_unpack_i2.c
+  libgfortran-in_unpack_i4:
+    sources:
+    - generated/in_unpack_i4.c
+  libgfortran-in_unpack_i8:
+    sources:
+    - generated/in_unpack_i8.c
+  libgfortran-in_unpack_r10:
+    sources:
+    - generated/in_unpack_r10.c
+  libgfortran-in_unpack_r16:
+    sources:
+    - generated/in_unpack_r16.c
+  libgfortran-in_unpack_r17:
+    sources:
+    - generated/in_unpack_r17.c
+  libgfortran-in_unpack_r4:
+    sources:
+    - generated/in_unpack_r4.c
+  libgfortran-in_unpack_r8:
+    sources:
+    - generated/in_unpack_r8.c
+  libgfortran-inquire:
+    sources:
+    - io/inquire.c
+  libgfortran-intrinsics:
+    sources:
+    - io/intrinsics.c
+  libgfortran-iparity_i1:
+    sources:
+    - generated/iparity_i1.c
+  libgfortran-iparity_i16:
+    sources:
+    - generated/iparity_i16.c
+  libgfortran-iparity_i2:
+    sources:
+    - generated/iparity_i2.c
+  libgfortran-iparity_i4:
+    sources:
+    - generated/iparity_i4.c
+  libgfortran-iparity_i8:
+    sources:
+    - generated/iparity_i8.c
+  libgfortran-is_contiguous:
+    sources:
+    - intrinsics/is_contiguous.c
+  libgfortran-ishftc:
+    sources:
+    - intrinsics/ishftc.c
+  libgfortran-kill:
+    sources:
+    - intrinsics/kill.c
+  libgfortran-link:
+    sources:
+    - intrinsics/link.c
+  libgfortran-list_read:
+    sources:
+    - io/list_read.c
+  libgfortran-lock:
+    sources:
+    - io/lock.c
+  libgfortran-log10_r10:
+    sources:
+    - generated/_log10_r10.F90
+  libgfortran-log10_r16:
+    sources:
+    - generated/_log10_r16.F90
+  libgfortran-log10_r17:
+    sources:
+    - generated/_log10_r17.F90
+  libgfortran-log10_r4:
+    sources:
+    - generated/_log10_r4.F90
+  libgfortran-log10_r8:
+    sources:
+    - generated/_log10_r8.F90
+  libgfortran-log_c10:
+    sources:
+    - generated/_log_c10.F90
+  libgfortran-log_c16:
+    sources:
+    - generated/_log_c16.F90
+  libgfortran-log_c17:
+    sources:
+    - generated/_log_c17.F90
+  libgfortran-log_c4:
+    sources:
+    - generated/_log_c4.F90
+  libgfortran-log_c8:
+    sources:
+    - generated/_log_c8.F90
+  libgfortran-log_r10:
+    sources:
+    - generated/_log_r10.F90
+  libgfortran-log_r16:
+    sources:
+    - generated/_log_r16.F90
+  libgfortran-log_r17:
+    sources:
+    - generated/_log_r17.F90
+  libgfortran-log_r4:
+    sources:
+    - generated/_log_r4.F90
+  libgfortran-log_r8:
+    sources:
+    - generated/_log_r8.F90
+  libgfortran-main:
+    sources:
+    - runtime/main.c
+  libgfortran-matmul_c10:
+    sources:
+    - generated/matmul_c10.c
+  libgfortran-matmul_c16:
+    sources:
+    - generated/matmul_c16.c
+  libgfortran-matmul_c17:
+    sources:
+    - generated/matmul_c17.c
+  libgfortran-matmul_c4:
+    sources:
+    - generated/matmul_c4.c
+  libgfortran-matmul_c8:
+    sources:
+    - generated/matmul_c8.c
+  libgfortran-matmul_i1:
+    sources:
+    - generated/matmul_i1.c
+  libgfortran-matmul_i16:
+    sources:
+    - generated/matmul_i16.c
+  libgfortran-matmul_i2:
+    sources:
+    - generated/matmul_i2.c
+  libgfortran-matmul_i4:
+    sources:
+    - generated/matmul_i4.c
+  libgfortran-matmul_i8:
+    sources:
+    - generated/matmul_i8.c
+  libgfortran-matmul_l16:
+    sources:
+    - generated/matmul_l16.c
+  libgfortran-matmul_l4:
+    sources:
+    - generated/matmul_l4.c
+  libgfortran-matmul_l8:
+    sources:
+    - generated/matmul_l8.c
+  libgfortran-matmul_r10:
+    sources:
+    - generated/matmul_r10.c
+  libgfortran-matmul_r16:
+    sources:
+    - generated/matmul_r16.c
+  libgfortran-matmul_r17:
+    sources:
+    - generated/matmul_r17.c
+  libgfortran-matmul_r4:
+    sources:
+    - generated/matmul_r4.c
+  libgfortran-matmul_r8:
+    sources:
+    - generated/matmul_r8.c
+  libgfortran-matmulavx128_c10:
+    sources:
+    - generated/matmulavx128_c10.c
+  libgfortran-matmulavx128_c16:
+    sources:
+    - generated/matmulavx128_c16.c
+  libgfortran-matmulavx128_c17:
+    sources:
+    - generated/matmulavx128_c17.c
+  libgfortran-matmulavx128_c4:
+    sources:
+    - generated/matmulavx128_c4.c
+  libgfortran-matmulavx128_c8:
+    sources:
+    - generated/matmulavx128_c8.c
+  libgfortran-matmulavx128_i1:
+    sources:
+    - generated/matmulavx128_i1.c
+  libgfortran-matmulavx128_i16:
+    sources:
+    - generated/matmulavx128_i16.c
+  libgfortran-matmulavx128_i2:
+    sources:
+    - generated/matmulavx128_i2.c
+  libgfortran-matmulavx128_i4:
+    sources:
+    - generated/matmulavx128_i4.c
+  libgfortran-matmulavx128_i8:
+    sources:
+    - generated/matmulavx128_i8.c
+  libgfortran-matmulavx128_r10:
+    sources:
+    - generated/matmulavx128_r10.c
+  libgfortran-matmulavx128_r16:
+    sources:
+    - generated/matmulavx128_r16.c
+  libgfortran-matmulavx128_r17:
+    sources:
+    - generated/matmulavx128_r17.c
+  libgfortran-matmulavx128_r4:
+    sources:
+    - generated/matmulavx128_r4.c
+  libgfortran-matmulavx128_r8:
+    sources:
+    - generated/matmulavx128_r8.c
+  libgfortran-maxloc0_16_i1:
+    sources:
+    - generated/maxloc0_16_i1.c
+  libgfortran-maxloc0_16_i16:
+    sources:
+    - generated/maxloc0_16_i16.c
+  libgfortran-maxloc0_16_i2:
+    sources:
+    - generated/maxloc0_16_i2.c
+  libgfortran-maxloc0_16_i4:
+    sources:
+    - generated/maxloc0_16_i4.c
+  libgfortran-maxloc0_16_i8:
+    sources:
+    - generated/maxloc0_16_i8.c
+  libgfortran-maxloc0_16_m1:
+    sources:
+    - generated/maxloc0_16_m1.c
+  libgfortran-maxloc0_16_m16:
+    sources:
+    - generated/maxloc0_16_m16.c
+  libgfortran-maxloc0_16_m2:
+    sources:
+    - generated/maxloc0_16_m2.c
+  libgfortran-maxloc0_16_m4:
+    sources:
+    - generated/maxloc0_16_m4.c
+  libgfortran-maxloc0_16_m8:
+    sources:
+    - generated/maxloc0_16_m8.c
+  libgfortran-maxloc0_16_r10:
+    sources:
+    - generated/maxloc0_16_r10.c
+  libgfortran-maxloc0_16_r16:
+    sources:
+    - generated/maxloc0_16_r16.c
+  libgfortran-maxloc0_16_r17:
+    sources:
+    - generated/maxloc0_16_r17.c
+  libgfortran-maxloc0_16_r4:
+    sources:
+    - generated/maxloc0_16_r4.c
+  libgfortran-maxloc0_16_r8:
+    sources:
+    - generated/maxloc0_16_r8.c
+  libgfortran-maxloc0_16_s1:
+    sources:
+    - generated/maxloc0_16_s1.c
+  libgfortran-maxloc0_16_s4:
+    sources:
+    - generated/maxloc0_16_s4.c
+  libgfortran-maxloc0_4_i1:
+    sources:
+    - generated/maxloc0_4_i1.c
+  libgfortran-maxloc0_4_i16:
+    sources:
+    - generated/maxloc0_4_i16.c
+  libgfortran-maxloc0_4_i2:
+    sources:
+    - generated/maxloc0_4_i2.c
+  libgfortran-maxloc0_4_i4:
+    sources:
+    - generated/maxloc0_4_i4.c
+  libgfortran-maxloc0_4_i8:
+    sources:
+    - generated/maxloc0_4_i8.c
+  libgfortran-maxloc0_4_m1:
+    sources:
+    - generated/maxloc0_4_m1.c
+  libgfortran-maxloc0_4_m16:
+    sources:
+    - generated/maxloc0_4_m16.c
+  libgfortran-maxloc0_4_m2:
+    sources:
+    - generated/maxloc0_4_m2.c
+  libgfortran-maxloc0_4_m4:
+    sources:
+    - generated/maxloc0_4_m4.c
+  libgfortran-maxloc0_4_m8:
+    sources:
+    - generated/maxloc0_4_m8.c
+  libgfortran-maxloc0_4_r10:
+    sources:
+    - generated/maxloc0_4_r10.c
+  libgfortran-maxloc0_4_r16:
+    sources:
+    - generated/maxloc0_4_r16.c
+  libgfortran-maxloc0_4_r17:
+    sources:
+    - generated/maxloc0_4_r17.c
+  libgfortran-maxloc0_4_r4:
+    sources:
+    - generated/maxloc0_4_r4.c
+  libgfortran-maxloc0_4_r8:
+    sources:
+    - generated/maxloc0_4_r8.c
+  libgfortran-maxloc0_4_s1:
+    sources:
+    - generated/maxloc0_4_s1.c
+  libgfortran-maxloc0_4_s4:
+    sources:
+    - generated/maxloc0_4_s4.c
+  libgfortran-maxloc0_8_i1:
+    sources:
+    - generated/maxloc0_8_i1.c
+  libgfortran-maxloc0_8_i16:
+    sources:
+    - generated/maxloc0_8_i16.c
+  libgfortran-maxloc0_8_i2:
+    sources:
+    - generated/maxloc0_8_i2.c
+  libgfortran-maxloc0_8_i4:
+    sources:
+    - generated/maxloc0_8_i4.c
+  libgfortran-maxloc0_8_i8:
+    sources:
+    - generated/maxloc0_8_i8.c
+  libgfortran-maxloc0_8_m1:
+    sources:
+    - generated/maxloc0_8_m1.c
+  libgfortran-maxloc0_8_m16:
+    sources:
+    - generated/maxloc0_8_m16.c
+  libgfortran-maxloc0_8_m2:
+    sources:
+    - generated/maxloc0_8_m2.c
+  libgfortran-maxloc0_8_m4:
+    sources:
+    - generated/maxloc0_8_m4.c
+  libgfortran-maxloc0_8_m8:
+    sources:
+    - generated/maxloc0_8_m8.c
+  libgfortran-maxloc0_8_r10:
+    sources:
+    - generated/maxloc0_8_r10.c
+  libgfortran-maxloc0_8_r16:
+    sources:
+    - generated/maxloc0_8_r16.c
+  libgfortran-maxloc0_8_r17:
+    sources:
+    - generated/maxloc0_8_r17.c
+  libgfortran-maxloc0_8_r4:
+    sources:
+    - generated/maxloc0_8_r4.c
+  libgfortran-maxloc0_8_r8:
+    sources:
+    - generated/maxloc0_8_r8.c
+  libgfortran-maxloc0_8_s1:
+    sources:
+    - generated/maxloc0_8_s1.c
+  libgfortran-maxloc0_8_s4:
+    sources:
+    - generated/maxloc0_8_s4.c
+  libgfortran-maxloc1_16_i1:
+    sources:
+    - generated/maxloc1_16_i1.c
+  libgfortran-maxloc1_16_i16:
+    sources:
+    - generated/maxloc1_16_i16.c
+  libgfortran-maxloc1_16_i2:
+    sources:
+    - generated/maxloc1_16_i2.c
+  libgfortran-maxloc1_16_i4:
+    sources:
+    - generated/maxloc1_16_i4.c
+  libgfortran-maxloc1_16_i8:
+    sources:
+    - generated/maxloc1_16_i8.c
+  libgfortran-maxloc1_16_m1:
+    sources:
+    - generated/maxloc1_16_m1.c
+  libgfortran-maxloc1_16_m16:
+    sources:
+    - generated/maxloc1_16_m16.c
+  libgfortran-maxloc1_16_m2:
+    sources:
+    - generated/maxloc1_16_m2.c
+  libgfortran-maxloc1_16_m4:
+    sources:
+    - generated/maxloc1_16_m4.c
+  libgfortran-maxloc1_16_m8:
+    sources:
+    - generated/maxloc1_16_m8.c
+  libgfortran-maxloc1_16_r10:
+    sources:
+    - generated/maxloc1_16_r10.c
+  libgfortran-maxloc1_16_r16:
+    sources:
+    - generated/maxloc1_16_r16.c
+  libgfortran-maxloc1_16_r17:
+    sources:
+    - generated/maxloc1_16_r17.c
+  libgfortran-maxloc1_16_r4:
+    sources:
+    - generated/maxloc1_16_r4.c
+  libgfortran-maxloc1_16_r8:
+    sources:
+    - generated/maxloc1_16_r8.c
+  libgfortran-maxloc1_16_s1:
+    sources:
+    - generated/maxloc1_16_s1.c
+  libgfortran-maxloc1_16_s4:
+    sources:
+    - generated/maxloc1_16_s4.c
+  libgfortran-maxloc1_4_i1:
+    sources:
+    - generated/maxloc1_4_i1.c
+  libgfortran-maxloc1_4_i16:
+    sources:
+    - generated/maxloc1_4_i16.c
+  libgfortran-maxloc1_4_i2:
+    sources:
+    - generated/maxloc1_4_i2.c
+  libgfortran-maxloc1_4_i4:
+    sources:
+    - generated/maxloc1_4_i4.c
+  libgfortran-maxloc1_4_i8:
+    sources:
+    - generated/maxloc1_4_i8.c
+  libgfortran-maxloc1_4_m1:
+    sources:
+    - generated/maxloc1_4_m1.c
+  libgfortran-maxloc1_4_m16:
+    sources:
+    - generated/maxloc1_4_m16.c
+  libgfortran-maxloc1_4_m2:
+    sources:
+    - generated/maxloc1_4_m2.c
+  libgfortran-maxloc1_4_m4:
+    sources:
+    - generated/maxloc1_4_m4.c
+  libgfortran-maxloc1_4_m8:
+    sources:
+    - generated/maxloc1_4_m8.c
+  libgfortran-maxloc1_4_r10:
+    sources:
+    - generated/maxloc1_4_r10.c
+  libgfortran-maxloc1_4_r16:
+    sources:
+    - generated/maxloc1_4_r16.c
+  libgfortran-maxloc1_4_r17:
+    sources:
+    - generated/maxloc1_4_r17.c
+  libgfortran-maxloc1_4_r4:
+    sources:
+    - generated/maxloc1_4_r4.c
+  libgfortran-maxloc1_4_r8:
+    sources:
+    - generated/maxloc1_4_r8.c
+  libgfortran-maxloc1_4_s1:
+    sources:
+    - generated/maxloc1_4_s1.c
+  libgfortran-maxloc1_4_s4:
+    sources:
+    - generated/maxloc1_4_s4.c
+  libgfortran-maxloc1_8_i1:
+    sources:
+    - generated/maxloc1_8_i1.c
+  libgfortran-maxloc1_8_i16:
+    sources:
+    - generated/maxloc1_8_i16.c
+  libgfortran-maxloc1_8_i2:
+    sources:
+    - generated/maxloc1_8_i2.c
+  libgfortran-maxloc1_8_i4:
+    sources:
+    - generated/maxloc1_8_i4.c
+  libgfortran-maxloc1_8_i8:
+    sources:
+    - generated/maxloc1_8_i8.c
+  libgfortran-maxloc1_8_m1:
+    sources:
+    - generated/maxloc1_8_m1.c
+  libgfortran-maxloc1_8_m16:
+    sources:
+    - generated/maxloc1_8_m16.c
+  libgfortran-maxloc1_8_m2:
+    sources:
+    - generated/maxloc1_8_m2.c
+  libgfortran-maxloc1_8_m4:
+    sources:
+    - generated/maxloc1_8_m4.c
+  libgfortran-maxloc1_8_m8:
+    sources:
+    - generated/maxloc1_8_m8.c
+  libgfortran-maxloc1_8_r10:
+    sources:
+    - generated/maxloc1_8_r10.c
+  libgfortran-maxloc1_8_r16:
+    sources:
+    - generated/maxloc1_8_r16.c
+  libgfortran-maxloc1_8_r17:
+    sources:
+    - generated/maxloc1_8_r17.c
+  libgfortran-maxloc1_8_r4:
+    sources:
+    - generated/maxloc1_8_r4.c
+  libgfortran-maxloc1_8_r8:
+    sources:
+    - generated/maxloc1_8_r8.c
+  libgfortran-maxloc1_8_s1:
+    sources:
+    - generated/maxloc1_8_s1.c
+  libgfortran-maxloc1_8_s4:
+    sources:
+    - generated/maxloc1_8_s4.c
+  libgfortran-maxloc2_16_s1:
+    sources:
+    - generated/maxloc2_16_s1.c
+  libgfortran-maxloc2_16_s4:
+    sources:
+    - generated/maxloc2_16_s4.c
+  libgfortran-maxloc2_4_s1:
+    sources:
+    - generated/maxloc2_4_s1.c
+  libgfortran-maxloc2_4_s4:
+    sources:
+    - generated/maxloc2_4_s4.c
+  libgfortran-maxloc2_8_s1:
+    sources:
+    - generated/maxloc2_8_s1.c
+  libgfortran-maxloc2_8_s4:
+    sources:
+    - generated/maxloc2_8_s4.c
+  libgfortran-maxval0_s1:
+    sources:
+    - generated/maxval0_s1.c
+  libgfortran-maxval0_s4:
+    sources:
+    - generated/maxval0_s4.c
+  libgfortran-maxval1_s1:
+    sources:
+    - generated/maxval1_s1.c
+  libgfortran-maxval1_s4:
+    sources:
+    - generated/maxval1_s4.c
+  libgfortran-maxval_i1:
+    sources:
+    - generated/maxval_i1.c
+  libgfortran-maxval_i16:
+    sources:
+    - generated/maxval_i16.c
+  libgfortran-maxval_i2:
+    sources:
+    - generated/maxval_i2.c
+  libgfortran-maxval_i4:
+    sources:
+    - generated/maxval_i4.c
+  libgfortran-maxval_i8:
+    sources:
+    - generated/maxval_i8.c
+  libgfortran-maxval_m1:
+    sources:
+    - generated/maxval_m1.c
+  libgfortran-maxval_m16:
+    sources:
+    - generated/maxval_m16.c
+  libgfortran-maxval_m2:
+    sources:
+    - generated/maxval_m2.c
+  libgfortran-maxval_m4:
+    sources:
+    - generated/maxval_m4.c
+  libgfortran-maxval_m8:
+    sources:
+    - generated/maxval_m8.c
+  libgfortran-maxval_r10:
+    sources:
+    - generated/maxval_r10.c
+  libgfortran-maxval_r16:
+    sources:
+    - generated/maxval_r16.c
+  libgfortran-maxval_r17:
+    sources:
+    - generated/maxval_r17.c
+  libgfortran-maxval_r4:
+    sources:
+    - generated/maxval_r4.c
+  libgfortran-maxval_r8:
+    sources:
+    - generated/maxval_r8.c
+  libgfortran-memory:
+    sources:
+    - runtime/memory.c
+  libgfortran-minimal:
+    sources:
+    - runtime/minimal.c
+  libgfortran-minloc0_16_i1:
+    sources:
+    - generated/minloc0_16_i1.c
+  libgfortran-minloc0_16_i16:
+    sources:
+    - generated/minloc0_16_i16.c
+  libgfortran-minloc0_16_i2:
+    sources:
+    - generated/minloc0_16_i2.c
+  libgfortran-minloc0_16_i4:
+    sources:
+    - generated/minloc0_16_i4.c
+  libgfortran-minloc0_16_i8:
+    sources:
+    - generated/minloc0_16_i8.c
+  libgfortran-minloc0_16_m1:
+    sources:
+    - generated/minloc0_16_m1.c
+  libgfortran-minloc0_16_m16:
+    sources:
+    - generated/minloc0_16_m16.c
+  libgfortran-minloc0_16_m2:
+    sources:
+    - generated/minloc0_16_m2.c
+  libgfortran-minloc0_16_m4:
+    sources:
+    - generated/minloc0_16_m4.c
+  libgfortran-minloc0_16_m8:
+    sources:
+    - generated/minloc0_16_m8.c
+  libgfortran-minloc0_16_r10:
+    sources:
+    - generated/minloc0_16_r10.c
+  libgfortran-minloc0_16_r16:
+    sources:
+    - generated/minloc0_16_r16.c
+  libgfortran-minloc0_16_r17:
+    sources:
+    - generated/minloc0_16_r17.c
+  libgfortran-minloc0_16_r4:
+    sources:
+    - generated/minloc0_16_r4.c
+  libgfortran-minloc0_16_r8:
+    sources:
+    - generated/minloc0_16_r8.c
+  libgfortran-minloc0_16_s1:
+    sources:
+    - generated/minloc0_16_s1.c
+  libgfortran-minloc0_16_s4:
+    sources:
+    - generated/minloc0_16_s4.c
+  libgfortran-minloc0_4_i1:
+    sources:
+    - generated/minloc0_4_i1.c
+  libgfortran-minloc0_4_i16:
+    sources:
+    - generated/minloc0_4_i16.c
+  libgfortran-minloc0_4_i2:
+    sources:
+    - generated/minloc0_4_i2.c
+  libgfortran-minloc0_4_i4:
+    sources:
+    - generated/minloc0_4_i4.c
+  libgfortran-minloc0_4_i8:
+    sources:
+    - generated/minloc0_4_i8.c
+  libgfortran-minloc0_4_m1:
+    sources:
+    - generated/minloc0_4_m1.c
+  libgfortran-minloc0_4_m16:
+    sources:
+    - generated/minloc0_4_m16.c
+  libgfortran-minloc0_4_m2:
+    sources:
+    - generated/minloc0_4_m2.c
+  libgfortran-minloc0_4_m4:
+    sources:
+    - generated/minloc0_4_m4.c
+  libgfortran-minloc0_4_m8:
+    sources:
+    - generated/minloc0_4_m8.c
+  libgfortran-minloc0_4_r10:
+    sources:
+    - generated/minloc0_4_r10.c
+  libgfortran-minloc0_4_r16:
+    sources:
+    - generated/minloc0_4_r16.c
+  libgfortran-minloc0_4_r17:
+    sources:
+    - generated/minloc0_4_r17.c
+  libgfortran-minloc0_4_r4:
+    sources:
+    - generated/minloc0_4_r4.c
+  libgfortran-minloc0_4_r8:
+    sources:
+    - generated/minloc0_4_r8.c
+  libgfortran-minloc0_4_s1:
+    sources:
+    - generated/minloc0_4_s1.c
+  libgfortran-minloc0_4_s4:
+    sources:
+    - generated/minloc0_4_s4.c
+  libgfortran-minloc0_8_i1:
+    sources:
+    - generated/minloc0_8_i1.c
+  libgfortran-minloc0_8_i16:
+    sources:
+    - generated/minloc0_8_i16.c
+  libgfortran-minloc0_8_i2:
+    sources:
+    - generated/minloc0_8_i2.c
+  libgfortran-minloc0_8_i4:
+    sources:
+    - generated/minloc0_8_i4.c
+  libgfortran-minloc0_8_i8:
+    sources:
+    - generated/minloc0_8_i8.c
+  libgfortran-minloc0_8_m1:
+    sources:
+    - generated/minloc0_8_m1.c
+  libgfortran-minloc0_8_m16:
+    sources:
+    - generated/minloc0_8_m16.c
+  libgfortran-minloc0_8_m2:
+    sources:
+    - generated/minloc0_8_m2.c
+  libgfortran-minloc0_8_m4:
+    sources:
+    - generated/minloc0_8_m4.c
+  libgfortran-minloc0_8_m8:
+    sources:
+    - generated/minloc0_8_m8.c
+  libgfortran-minloc0_8_r10:
+    sources:
+    - generated/minloc0_8_r10.c
+  libgfortran-minloc0_8_r16:
+    sources:
+    - generated/minloc0_8_r16.c
+  libgfortran-minloc0_8_r17:
+    sources:
+    - generated/minloc0_8_r17.c
+  libgfortran-minloc0_8_r4:
+    sources:
+    - generated/minloc0_8_r4.c
+  libgfortran-minloc0_8_r8:
+    sources:
+    - generated/minloc0_8_r8.c
+  libgfortran-minloc0_8_s1:
+    sources:
+    - generated/minloc0_8_s1.c
+  libgfortran-minloc0_8_s4:
+    sources:
+    - generated/minloc0_8_s4.c
+  libgfortran-minloc1_16_i1:
+    sources:
+    - generated/minloc1_16_i1.c
+  libgfortran-minloc1_16_i16:
+    sources:
+    - generated/minloc1_16_i16.c
+  libgfortran-minloc1_16_i2:
+    sources:
+    - generated/minloc1_16_i2.c
+  libgfortran-minloc1_16_i4:
+    sources:
+    - generated/minloc1_16_i4.c
+  libgfortran-minloc1_16_i8:
+    sources:
+    - generated/minloc1_16_i8.c
+  libgfortran-minloc1_16_m1:
+    sources:
+    - generated/minloc1_16_m1.c
+  libgfortran-minloc1_16_m16:
+    sources:
+    - generated/minloc1_16_m16.c
+  libgfortran-minloc1_16_m2:
+    sources:
+    - generated/minloc1_16_m2.c
+  libgfortran-minloc1_16_m4:
+    sources:
+    - generated/minloc1_16_m4.c
+  libgfortran-minloc1_16_m8:
+    sources:
+    - generated/minloc1_16_m8.c
+  libgfortran-minloc1_16_r10:
+    sources:
+    - generated/minloc1_16_r10.c
+  libgfortran-minloc1_16_r16:
+    sources:
+    - generated/minloc1_16_r16.c
+  libgfortran-minloc1_16_r17:
+    sources:
+    - generated/minloc1_16_r17.c
+  libgfortran-minloc1_16_r4:
+    sources:
+    - generated/minloc1_16_r4.c
+  libgfortran-minloc1_16_r8:
+    sources:
+    - generated/minloc1_16_r8.c
+  libgfortran-minloc1_16_s1:
+    sources:
+    - generated/minloc1_16_s1.c
+  libgfortran-minloc1_16_s4:
+    sources:
+    - generated/minloc1_16_s4.c
+  libgfortran-minloc1_4_i1:
+    sources:
+    - generated/minloc1_4_i1.c
+  libgfortran-minloc1_4_i16:
+    sources:
+    - generated/minloc1_4_i16.c
+  libgfortran-minloc1_4_i2:
+    sources:
+    - generated/minloc1_4_i2.c
+  libgfortran-minloc1_4_i4:
+    sources:
+    - generated/minloc1_4_i4.c
+  libgfortran-minloc1_4_i8:
+    sources:
+    - generated/minloc1_4_i8.c
+  libgfortran-minloc1_4_m1:
+    sources:
+    - generated/minloc1_4_m1.c
+  libgfortran-minloc1_4_m16:
+    sources:
+    - generated/minloc1_4_m16.c
+  libgfortran-minloc1_4_m2:
+    sources:
+    - generated/minloc1_4_m2.c
+  libgfortran-minloc1_4_m4:
+    sources:
+    - generated/minloc1_4_m4.c
+  libgfortran-minloc1_4_m8:
+    sources:
+    - generated/minloc1_4_m8.c
+  libgfortran-minloc1_4_r10:
+    sources:
+    - generated/minloc1_4_r10.c
+  libgfortran-minloc1_4_r16:
+    sources:
+    - generated/minloc1_4_r16.c
+  libgfortran-minloc1_4_r17:
+    sources:
+    - generated/minloc1_4_r17.c
+  libgfortran-minloc1_4_r4:
+    sources:
+    - generated/minloc1_4_r4.c
+  libgfortran-minloc1_4_r8:
+    sources:
+    - generated/minloc1_4_r8.c
+  libgfortran-minloc1_4_s1:
+    sources:
+    - generated/minloc1_4_s1.c
+  libgfortran-minloc1_4_s4:
+    sources:
+    - generated/minloc1_4_s4.c
+  libgfortran-minloc1_8_i1:
+    sources:
+    - generated/minloc1_8_i1.c
+  libgfortran-minloc1_8_i16:
+    sources:
+    - generated/minloc1_8_i16.c
+  libgfortran-minloc1_8_i2:
+    sources:
+    - generated/minloc1_8_i2.c
+  libgfortran-minloc1_8_i4:
+    sources:
+    - generated/minloc1_8_i4.c
+  libgfortran-minloc1_8_i8:
+    sources:
+    - generated/minloc1_8_i8.c
+  libgfortran-minloc1_8_m1:
+    sources:
+    - generated/minloc1_8_m1.c
+  libgfortran-minloc1_8_m16:
+    sources:
+    - generated/minloc1_8_m16.c
+  libgfortran-minloc1_8_m2:
+    sources:
+    - generated/minloc1_8_m2.c
+  libgfortran-minloc1_8_m4:
+    sources:
+    - generated/minloc1_8_m4.c
+  libgfortran-minloc1_8_m8:
+    sources:
+    - generated/minloc1_8_m8.c
+  libgfortran-minloc1_8_r10:
+    sources:
+    - generated/minloc1_8_r10.c
+  libgfortran-minloc1_8_r16:
+    sources:
+    - generated/minloc1_8_r16.c
+  libgfortran-minloc1_8_r17:
+    sources:
+    - generated/minloc1_8_r17.c
+  libgfortran-minloc1_8_r4:
+    sources:
+    - generated/minloc1_8_r4.c
+  libgfortran-minloc1_8_r8:
+    sources:
+    - generated/minloc1_8_r8.c
+  libgfortran-minloc1_8_s1:
+    sources:
+    - generated/minloc1_8_s1.c
+  libgfortran-minloc1_8_s4:
+    sources:
+    - generated/minloc1_8_s4.c
+  libgfortran-minloc2_16_s1:
+    sources:
+    - generated/minloc2_16_s1.c
+  libgfortran-minloc2_16_s4:
+    sources:
+    - generated/minloc2_16_s4.c
+  libgfortran-minloc2_4_s1:
+    sources:
+    - generated/minloc2_4_s1.c
+  libgfortran-minloc2_4_s4:
+    sources:
+    - generated/minloc2_4_s4.c
+  libgfortran-minloc2_8_s1:
+    sources:
+    - generated/minloc2_8_s1.c
+  libgfortran-minloc2_8_s4:
+    sources:
+    - generated/minloc2_8_s4.c
+  libgfortran-minval0_s1:
+    sources:
+    - generated/minval0_s1.c
+  libgfortran-minval0_s4:
+    sources:
+    - generated/minval0_s4.c
+  libgfortran-minval1_s1:
+    sources:
+    - generated/minval1_s1.c
+  libgfortran-minval1_s4:
+    sources:
+    - generated/minval1_s4.c
+  libgfortran-minval_i1:
+    sources:
+    - generated/minval_i1.c
+  libgfortran-minval_i16:
+    sources:
+    - generated/minval_i16.c
+  libgfortran-minval_i2:
+    sources:
+    - generated/minval_i2.c
+  libgfortran-minval_i4:
+    sources:
+    - generated/minval_i4.c
+  libgfortran-minval_i8:
+    sources:
+    - generated/minval_i8.c
+  libgfortran-minval_m1:
+    sources:
+    - generated/minval_m1.c
+  libgfortran-minval_m16:
+    sources:
+    - generated/minval_m16.c
+  libgfortran-minval_m2:
+    sources:
+    - generated/minval_m2.c
+  libgfortran-minval_m4:
+    sources:
+    - generated/minval_m4.c
+  libgfortran-minval_m8:
+    sources:
+    - generated/minval_m8.c
+  libgfortran-minval_r10:
+    sources:
+    - generated/minval_r10.c
+  libgfortran-minval_r16:
+    sources:
+    - generated/minval_r16.c
+  libgfortran-minval_r17:
+    sources:
+    - generated/minval_r17.c
+  libgfortran-minval_r4:
+    sources:
+    - generated/minval_r4.c
+  libgfortran-minval_r8:
+    sources:
+    - generated/minval_r8.c
+  libgfortran-misc_specifics:
+    sources:
+    - generated/misc_specifics.F90
+  libgfortran-mod_i16:
+    sources:
+    - generated/_mod_i16.F90
+  libgfortran-mod_i4:
+    sources:
+    - generated/_mod_i4.F90
+  libgfortran-mod_i8:
+    sources:
+    - generated/_mod_i8.F90
+  libgfortran-mod_r10:
+    sources:
+    - generated/_mod_r10.F90
+  libgfortran-mod_r16:
+    sources:
+    - generated/_mod_r16.F90
+  libgfortran-mod_r17:
+    sources:
+    - generated/_mod_r17.F90
+  libgfortran-mod_r4:
+    sources:
+    - generated/_mod_r4.F90
+  libgfortran-mod_r8:
+    sources:
+    - generated/_mod_r8.F90
+  libgfortran-move_alloc:
+    sources:
+    - intrinsics/move_alloc.c
+  libgfortran-mpi:
+    sources:
+    - caf/mpi.c
+  libgfortran-mvbits:
+    sources:
+    - intrinsics/mvbits.c
+  libgfortran-norm2_r10:
+    sources:
+    - generated/norm2_r10.c
+  libgfortran-norm2_r16:
+    sources:
+    - generated/norm2_r16.c
+  libgfortran-norm2_r17:
+    sources:
+    - generated/norm2_r17.c
+  libgfortran-norm2_r4:
+    sources:
+    - generated/norm2_r4.c
+  libgfortran-norm2_r8:
+    sources:
+    - generated/norm2_r8.c
+  libgfortran-open:
+    sources:
+    - io/open.c
+  libgfortran-pack_c10:
+    sources:
+    - generated/pack_c10.c
+  libgfortran-pack_c16:
+    sources:
+    - generated/pack_c16.c
+  libgfortran-pack_c17:
+    sources:
+    - generated/pack_c17.c
+  libgfortran-pack_c4:
+    sources:
+    - generated/pack_c4.c
+  libgfortran-pack_c8:
+    sources:
+    - generated/pack_c8.c
+  libgfortran-pack_generic:
+    sources:
+    - intrinsics/pack_generic.c
+  libgfortran-pack_i1:
+    sources:
+    - generated/pack_i1.c
+  libgfortran-pack_i16:
+    sources:
+    - generated/pack_i16.c
+  libgfortran-pack_i2:
+    sources:
+    - generated/pack_i2.c
+  libgfortran-pack_i4:
+    sources:
+    - generated/pack_i4.c
+  libgfortran-pack_i8:
+    sources:
+    - generated/pack_i8.c
+  libgfortran-pack_r10:
+    sources:
+    - generated/pack_r10.c
+  libgfortran-pack_r16:
+    sources:
+    - generated/pack_r16.c
+  libgfortran-pack_r17:
+    sources:
+    - generated/pack_r17.c
+  libgfortran-pack_r4:
+    sources:
+    - generated/pack_r4.c
+  libgfortran-pack_r8:
+    sources:
+    - generated/pack_r8.c
+  libgfortran-parity_l1:
+    sources:
+    - generated/parity_l1.c
+  libgfortran-parity_l16:
+    sources:
+    - generated/parity_l16.c
+  libgfortran-parity_l2:
+    sources:
+    - generated/parity_l2.c
+  libgfortran-parity_l4:
+    sources:
+    - generated/parity_l4.c
+  libgfortran-parity_l8:
+    sources:
+    - generated/parity_l8.c
+  libgfortran-pause:
+    sources:
+    - runtime/pause.c
+  libgfortran-perror:
+    sources:
+    - intrinsics/perror.c
+  libgfortran-pow_c10_i16:
+    sources:
+    - generated/pow_c10_i16.c
+  libgfortran-pow_c10_i4:
+    sources:
+    - generated/pow_c10_i4.c
+  libgfortran-pow_c10_i8:
+    sources:
+    - generated/pow_c10_i8.c
+  libgfortran-pow_c16_i16:
+    sources:
+    - generated/pow_c16_i16.c
+  libgfortran-pow_c16_i4:
+    sources:
+    - generated/pow_c16_i4.c
+  libgfortran-pow_c16_i8:
+    sources:
+    - generated/pow_c16_i8.c
+  libgfortran-pow_c17_i16:
+    sources:
+    - generated/pow_c17_i16.c
+  libgfortran-pow_c17_i4:
+    sources:
+    - generated/pow_c17_i4.c
+  libgfortran-pow_c17_i8:
+    sources:
+    - generated/pow_c17_i8.c
+  libgfortran-pow_c4_i16:
+    sources:
+    - generated/pow_c4_i16.c
+  libgfortran-pow_c4_i4:
+    sources:
+    - generated/pow_c4_i4.c
+  libgfortran-pow_c4_i8:
+    sources:
+    - generated/pow_c4_i8.c
+  libgfortran-pow_c8_i16:
+    sources:
+    - generated/pow_c8_i16.c
+  libgfortran-pow_c8_i4:
+    sources:
+    - generated/pow_c8_i4.c
+  libgfortran-pow_c8_i8:
+    sources:
+    - generated/pow_c8_i8.c
+  libgfortran-pow_i16_i16:
+    sources:
+    - generated/pow_i16_i16.c
+  libgfortran-pow_i16_i4:
+    sources:
+    - generated/pow_i16_i4.c
+  libgfortran-pow_i16_i8:
+    sources:
+    - generated/pow_i16_i8.c
+  libgfortran-pow_i4_i16:
+    sources:
+    - generated/pow_i4_i16.c
+  libgfortran-pow_i4_i4:
+    sources:
+    - generated/pow_i4_i4.c
+  libgfortran-pow_i4_i8:
+    sources:
+    - generated/pow_i4_i8.c
+  libgfortran-pow_i8_i16:
+    sources:
+    - generated/pow_i8_i16.c
+  libgfortran-pow_i8_i4:
+    sources:
+    - generated/pow_i8_i4.c
+  libgfortran-pow_i8_i8:
+    sources:
+    - generated/pow_i8_i8.c
+  libgfortran-pow_m16_m1:
+    sources:
+    - generated/pow_m16_m1.c
+  libgfortran-pow_m16_m16:
+    sources:
+    - generated/pow_m16_m16.c
+  libgfortran-pow_m16_m2:
+    sources:
+    - generated/pow_m16_m2.c
+  libgfortran-pow_m16_m4:
+    sources:
+    - generated/pow_m16_m4.c
+  libgfortran-pow_m16_m8:
+    sources:
+    - generated/pow_m16_m8.c
+  libgfortran-pow_m1_m1:
+    sources:
+    - generated/pow_m1_m1.c
+  libgfortran-pow_m1_m16:
+    sources:
+    - generated/pow_m1_m16.c
+  libgfortran-pow_m1_m2:
+    sources:
+    - generated/pow_m1_m2.c
+  libgfortran-pow_m1_m4:
+    sources:
+    - generated/pow_m1_m4.c
+  libgfortran-pow_m1_m8:
+    sources:
+    - generated/pow_m1_m8.c
+  libgfortran-pow_m2_m1:
+    sources:
+    - generated/pow_m2_m1.c
+  libgfortran-pow_m2_m16:
+    sources:
+    - generated/pow_m2_m16.c
+  libgfortran-pow_m2_m2:
+    sources:
+    - generated/pow_m2_m2.c
+  libgfortran-pow_m2_m4:
+    sources:
+    - generated/pow_m2_m4.c
+  libgfortran-pow_m2_m8:
+    sources:
+    - generated/pow_m2_m8.c
+  libgfortran-pow_m4_m1:
+    sources:
+    - generated/pow_m4_m1.c
+  libgfortran-pow_m4_m16:
+    sources:
+    - generated/pow_m4_m16.c
+  libgfortran-pow_m4_m2:
+    sources:
+    - generated/pow_m4_m2.c
+  libgfortran-pow_m4_m4:
+    sources:
+    - generated/pow_m4_m4.c
+  libgfortran-pow_m4_m8:
+    sources:
+    - generated/pow_m4_m8.c
+  libgfortran-pow_m8_m1:
+    sources:
+    - generated/pow_m8_m1.c
+  libgfortran-pow_m8_m16:
+    sources:
+    - generated/pow_m8_m16.c
+  libgfortran-pow_m8_m2:
+    sources:
+    - generated/pow_m8_m2.c
+  libgfortran-pow_m8_m4:
+    sources:
+    - generated/pow_m8_m4.c
+  libgfortran-pow_m8_m8:
+    sources:
+    - generated/pow_m8_m8.c
+  libgfortran-pow_r10_i16:
+    sources:
+    - generated/pow_r10_i16.c
+  libgfortran-pow_r10_i8:
+    sources:
+    - generated/pow_r10_i8.c
+  libgfortran-pow_r16_i16:
+    sources:
+    - generated/pow_r16_i16.c
+  libgfortran-pow_r16_i4:
+    sources:
+    - generated/pow_r16_i4.c
+  libgfortran-pow_r16_i8:
+    sources:
+    - generated/pow_r16_i8.c
+  libgfortran-pow_r17_i16:
+    sources:
+    - generated/pow_r17_i16.c
+  libgfortran-pow_r17_i4:
+    sources:
+    - generated/pow_r17_i4.c
+  libgfortran-pow_r17_i8:
+    sources:
+    - generated/pow_r17_i8.c
+  libgfortran-pow_r4_i16:
+    sources:
+    - generated/pow_r4_i16.c
+  libgfortran-pow_r4_i8:
+    sources:
+    - generated/pow_r4_i8.c
+  libgfortran-pow_r8_i16:
+    sources:
+    - generated/pow_r8_i16.c
+  libgfortran-pow_r8_i8:
+    sources:
+    - generated/pow_r8_i8.c
+  libgfortran-product_c10:
+    sources:
+    - generated/product_c10.c
+  libgfortran-product_c16:
+    sources:
+    - generated/product_c16.c
+  libgfortran-product_c17:
+    sources:
+    - generated/product_c17.c
+  libgfortran-product_c4:
+    sources:
+    - generated/product_c4.c
+  libgfortran-product_c8:
+    sources:
+    - generated/product_c8.c
+  libgfortran-product_i1:
+    sources:
+    - generated/product_i1.c
+  libgfortran-product_i16:
+    sources:
+    - generated/product_i16.c
+  libgfortran-product_i2:
+    sources:
+    - generated/product_i2.c
+  libgfortran-product_i4:
+    sources:
+    - generated/product_i4.c
+  libgfortran-product_i8:
+    sources:
+    - generated/product_i8.c
+  libgfortran-product_r10:
+    sources:
+    - generated/product_r10.c
+  libgfortran-product_r16:
+    sources:
+    - generated/product_r16.c
+  libgfortran-product_r17:
+    sources:
+    - generated/product_r17.c
+  libgfortran-product_r4:
+    sources:
+    - generated/product_r4.c
+  libgfortran-product_r8:
+    sources:
+    - generated/product_r8.c
+  libgfortran-rand:
+    sources:
+    - intrinsics/rand.c
+  libgfortran-random:
+    sources:
+    - intrinsics/random.c
+  libgfortran-random_init:
+    sources:
+    - intrinsics/random_init.f90
+  libgfortran-read:
+    sources:
+    - io/read.c
+  libgfortran-reduce:
+    sources:
+    - intrinsics/reduce.c
+  libgfortran-rename:
+    sources:
+    - intrinsics/rename.c
+  libgfortran-reshape_c10:
+    sources:
+    - generated/reshape_c10.c
+  libgfortran-reshape_c16:
+    sources:
+    - generated/reshape_c16.c
+  libgfortran-reshape_c17:
+    sources:
+    - generated/reshape_c17.c
+  libgfortran-reshape_c4:
+    sources:
+    - generated/reshape_c4.c
+  libgfortran-reshape_c8:
+    sources:
+    - generated/reshape_c8.c
+  libgfortran-reshape_generic:
+    sources:
+    - intrinsics/reshape_generic.c
+  libgfortran-reshape_i16:
+    sources:
+    - generated/reshape_i16.c
+  libgfortran-reshape_i4:
+    sources:
+    - generated/reshape_i4.c
+  libgfortran-reshape_i8:
+    sources:
+    - generated/reshape_i8.c
+  libgfortran-reshape_packed:
+    sources:
+    - intrinsics/reshape_packed.c
+  libgfortran-reshape_r10:
+    sources:
+    - generated/reshape_r10.c
+  libgfortran-reshape_r16:
+    sources:
+    - generated/reshape_r16.c
+  libgfortran-reshape_r17:
+    sources:
+    - generated/reshape_r17.c
+  libgfortran-reshape_r4:
+    sources:
+    - generated/reshape_r4.c
+  libgfortran-reshape_r8:
+    sources:
+    - generated/reshape_r8.c
+  libgfortran-select:
+    sources:
+    - runtime/select.c
+  libgfortran-selected_char_kind:
+    sources:
+    - intrinsics/selected_char_kind.c
+  libgfortran-selected_int_kind:
+    sources:
+    - intrinsics/selected_int_kind.f90
+  libgfortran-selected_real_kind:
+    sources:
+    - intrinsics/selected_real_kind.f90
+  libgfortran-shape_i1:
+    sources:
+    - generated/shape_i1.c
+  libgfortran-shape_i16:
+    sources:
+    - generated/shape_i16.c
+  libgfortran-shape_i2:
+    sources:
+    - generated/shape_i2.c
+  libgfortran-shape_i4:
+    sources:
+    - generated/shape_i4.c
+  libgfortran-shape_i8:
+    sources:
+    - generated/shape_i8.c
+  libgfortran-shared_memory:
+    sources:
+    - caf/shmem/shared_memory.c
+  libgfortran-shmem:
+    sources:
+    - caf/shmem.c
+  libgfortran-sign_i16:
+    sources:
+    - generated/_sign_i16.F90
+  libgfortran-sign_i4:
+    sources:
+    - generated/_sign_i4.F90
+  libgfortran-sign_i8:
+    sources:
+    - generated/_sign_i8.F90
+  libgfortran-sign_r10:
+    sources:
+    - generated/_sign_r10.F90
+  libgfortran-sign_r16:
+    sources:
+    - generated/_sign_r16.F90
+  libgfortran-sign_r17:
+    sources:
+    - generated/_sign_r17.F90
+  libgfortran-sign_r4:
+    sources:
+    - generated/_sign_r4.F90
+  libgfortran-sign_r8:
+    sources:
+    - generated/_sign_r8.F90
+  libgfortran-signal:
+    sources:
+    - intrinsics/signal.c
+  libgfortran-sin_c10:
+    sources:
+    - generated/_sin_c10.F90
+  libgfortran-sin_c16:
+    sources:
+    - generated/_sin_c16.F90
+  libgfortran-sin_c17:
+    sources:
+    - generated/_sin_c17.F90
+  libgfortran-sin_c4:
+    sources:
+    - generated/_sin_c4.F90
+  libgfortran-sin_c8:
+    sources:
+    - generated/_sin_c8.F90
+  libgfortran-sin_r10:
+    sources:
+    - generated/_sin_r10.F90
+  libgfortran-sin_r16:
+    sources:
+    - generated/_sin_r16.F90
+  libgfortran-sin_r17:
+    sources:
+    - generated/_sin_r17.F90
+  libgfortran-sin_r4:
+    sources:
+    - generated/_sin_r4.F90
+  libgfortran-sin_r8:
+    sources:
+    - generated/_sin_r8.F90
+  libgfortran-single:
+    sources:
+    - caf/single.c
+  libgfortran-sinh_r10:
+    sources:
+    - generated/_sinh_r10.F90
+  libgfortran-sinh_r16:
+    sources:
+    - generated/_sinh_r16.F90
+  libgfortran-sinh_r17:
+    sources:
+    - generated/_sinh_r17.F90
+  libgfortran-sinh_r4:
+    sources:
+    - generated/_sinh_r4.F90
+  libgfortran-sinh_r8:
+    sources:
+    - generated/_sinh_r8.F90
+  libgfortran-size:
+    sources:
+    - intrinsics/size.c
+  libgfortran-size_from_kind:
+    sources:
+    - io/size_from_kind.c
+  libgfortran-sleep:
+    sources:
+    - intrinsics/sleep.c
+  libgfortran-spread_c10:
+    sources:
+    - generated/spread_c10.c
+  libgfortran-spread_c16:
+    sources:
+    - generated/spread_c16.c
+  libgfortran-spread_c17:
+    sources:
+    - generated/spread_c17.c
+  libgfortran-spread_c4:
+    sources:
+    - generated/spread_c4.c
+  libgfortran-spread_c8:
+    sources:
+    - generated/spread_c8.c
+  libgfortran-spread_generic:
+    sources:
+    - intrinsics/spread_generic.c
+  libgfortran-spread_i1:
+    sources:
+    - generated/spread_i1.c
+  libgfortran-spread_i16:
+    sources:
+    - generated/spread_i16.c
+  libgfortran-spread_i2:
+    sources:
+    - generated/spread_i2.c
+  libgfortran-spread_i4:
+    sources:
+    - generated/spread_i4.c
+  libgfortran-spread_i8:
+    sources:
+    - generated/spread_i8.c
+  libgfortran-spread_r10:
+    sources:
+    - generated/spread_r10.c
+  libgfortran-spread_r16:
+    sources:
+    - generated/spread_r16.c
+  libgfortran-spread_r17:
+    sources:
+    - generated/spread_r17.c
+  libgfortran-spread_r4:
+    sources:
+    - generated/spread_r4.c
+  libgfortran-spread_r8:
+    sources:
+    - generated/spread_r8.c
+  libgfortran-sqrt_c10:
+    sources:
+    - generated/_sqrt_c10.F90
+  libgfortran-sqrt_c16:
+    sources:
+    - generated/_sqrt_c16.F90
+  libgfortran-sqrt_c17:
+    sources:
+    - generated/_sqrt_c17.F90
+  libgfortran-sqrt_c4:
+    sources:
+    - generated/_sqrt_c4.F90
+  libgfortran-sqrt_c8:
+    sources:
+    - generated/_sqrt_c8.F90
+  libgfortran-sqrt_r10:
+    sources:
+    - generated/_sqrt_r10.F90
+  libgfortran-sqrt_r16:
+    sources:
+    - generated/_sqrt_r16.F90
+  libgfortran-sqrt_r17:
+    sources:
+    - generated/_sqrt_r17.F90
+  libgfortran-sqrt_r4:
+    sources:
+    - generated/_sqrt_r4.F90
+  libgfortran-sqrt_r8:
+    sources:
+    - generated/_sqrt_r8.F90
+  libgfortran-stat:
+    sources:
+    - intrinsics/stat.c
+  libgfortran-stop:
+    sources:
+    - runtime/stop.c
+  libgfortran-string:
+    sources:
+    - runtime/string.c
+  libgfortran-string_intrinsics:
+    sources:
+    - intrinsics/string_intrinsics.c
+  libgfortran-sum_c10:
+    sources:
+    - generated/sum_c10.c
+  libgfortran-sum_c16:
+    sources:
+    - generated/sum_c16.c
+  libgfortran-sum_c17:
+    sources:
+    - generated/sum_c17.c
+  libgfortran-sum_c4:
+    sources:
+    - generated/sum_c4.c
+  libgfortran-sum_c8:
+    sources:
+    - generated/sum_c8.c
+  libgfortran-sum_i1:
+    sources:
+    - generated/sum_i1.c
+  libgfortran-sum_i16:
+    sources:
+    - generated/sum_i16.c
+  libgfortran-sum_i2:
+    sources:
+    - generated/sum_i2.c
+  libgfortran-sum_i4:
+    sources:
+    - generated/sum_i4.c
+  libgfortran-sum_i8:
+    sources:
+    - generated/sum_i8.c
+  libgfortran-sum_r10:
+    sources:
+    - generated/sum_r10.c
+  libgfortran-sum_r16:
+    sources:
+    - generated/sum_r16.c
+  libgfortran-sum_r17:
+    sources:
+    - generated/sum_r17.c
+  libgfortran-sum_r4:
+    sources:
+    - generated/sum_r4.c
+  libgfortran-sum_r8:
+    sources:
+    - generated/sum_r8.c
+  libgfortran-supervisor:
+    sources:
+    - caf/shmem/supervisor.c
+  libgfortran-symlnk:
+    sources:
+    - intrinsics/symlnk.c
+  libgfortran-sync:
+    sources:
+    - caf/shmem/sync.c
+  libgfortran-system:
+    sources:
+    - intrinsics/system.c
+  libgfortran-system_clock:
+    sources:
+    - intrinsics/system_clock.c
+  libgfortran-tan_r10:
+    sources:
+    - generated/_tan_r10.F90
+  libgfortran-tan_r16:
+    sources:
+    - generated/_tan_r16.F90
+  libgfortran-tan_r17:
+    sources:
+    - generated/_tan_r17.F90
+  libgfortran-tan_r4:
+    sources:
+    - generated/_tan_r4.F90
+  libgfortran-tan_r8:
+    sources:
+    - generated/_tan_r8.F90
+  libgfortran-tanh_r10:
+    sources:
+    - generated/_tanh_r10.F90
+  libgfortran-tanh_r16:
+    sources:
+    - generated/_tanh_r16.F90
+  libgfortran-tanh_r17:
+    sources:
+    - generated/_tanh_r17.F90
+  libgfortran-tanh_r4:
+    sources:
+    - generated/_tanh_r4.F90
+  libgfortran-tanh_r8:
+    sources:
+    - generated/_tanh_r8.F90
+  libgfortran-teams_mgmt:
+    sources:
+    - caf/shmem/teams_mgmt.c
+  libgfortran-thread_support:
+    sources:
+    - caf/shmem/thread_support.c
+  libgfortran-time:
+    sources:
+    - intrinsics/time.c
+  libgfortran-transfer:
+    sources:
+    - io/transfer.c
+  libgfortran-transfer128:
+    sources:
+    - io/transfer128.c
+  libgfortran-trigd:
+    sources:
+    - intrinsics/trigd.c
+  libgfortran-umask:
+    sources:
+    - intrinsics/umask.c
+  libgfortran-unit:
+    sources:
+    - io/unit.c
+  libgfortran-unix:
+    sources:
+    - io/unix.c
+  libgfortran-unlink:
+    sources:
+    - intrinsics/unlink.c
+  libgfortran-unpack_c10:
+    sources:
+    - generated/unpack_c10.c
+  libgfortran-unpack_c16:
+    sources:
+    - generated/unpack_c16.c
+  libgfortran-unpack_c17:
+    sources:
+    - generated/unpack_c17.c
+  libgfortran-unpack_c4:
+    sources:
+    - generated/unpack_c4.c
+  libgfortran-unpack_c8:
+    sources:
+    - generated/unpack_c8.c
+  libgfortran-unpack_generic:
+    sources:
+    - intrinsics/unpack_generic.c
+  libgfortran-unpack_i1:
+    sources:
+    - generated/unpack_i1.c
+  libgfortran-unpack_i16:
+    sources:
+    - generated/unpack_i16.c
+  libgfortran-unpack_i2:
+    sources:
+    - generated/unpack_i2.c
+  libgfortran-unpack_i4:
+    sources:
+    - generated/unpack_i4.c
+  libgfortran-unpack_i8:
+    sources:
+    - generated/unpack_i8.c
+  libgfortran-unpack_r10:
+    sources:
+    - generated/unpack_r10.c
+  libgfortran-unpack_r16:
+    sources:
+    - generated/unpack_r16.c
+  libgfortran-unpack_r17:
+    sources:
+    - generated/unpack_r17.c
+  libgfortran-unpack_r4:
+    sources:
+    - generated/unpack_r4.c
+  libgfortran-unpack_r8:
+    sources:
+    - generated/unpack_r8.c
+  libgfortran-write:
+    sources:
+    - io/write.c
+  libgfortran-mk-kinds-h:
+    sources:
+    - mk-kinds-h.sh
+  libgfortran-mk-sik-inc:
+    sources:
+    - mk-sik-inc.sh
+  libgfortran-mk-srk-inc:
+    sources:
+    - mk-srk-inc.sh
