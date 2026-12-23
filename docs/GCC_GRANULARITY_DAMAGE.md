@@ -96,7 +96,7 @@ libstdc++-v3（src 138+libsupc++ 64+config 49）、libgcc/soft-fp 134、libgfort
 runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+运行时约 40）、libsanitizer
 （sanitizer_common 85+tsan 43+asan 38+hwasan 23 等）、libgo（misc 49+go 45+runtime 35）、libatomic、libitm、
 **libvtv ✅（5 原子，PROOF OK）**、**libobjc ✅（24 原子：16 实证+8 边界，PROOF OK）**、
-**libatomic ✅（21 原子：10 基+11 模板，PROOF OK）**、
+**libatomic ✅（21 原子：10 基+11 模板，PROOF OK）**、**libitm ✅（22 原子，PROOF OK）**、
 **libssp ✅（16 原子，PROOF OK）**、libdruntime/libphobos、libgrust 四件、libgcobol、
 libgm2 五件、libga68。处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
 
@@ -150,6 +150,23 @@ gcc/config/i386/cpuid.h（signature_*_ecx 族）。PROOF OK（tools/verify/libat
 tas/is_lock_free/thread_fence/feraiseexcept。**嵌入方契约（实证）**：`__atomic_compare_exchange_N`
 真签=**6 参**（ptr, expected_ptr, desired **按值**, weak, success_model, failure_model）——5 参直觉写法
 ABI 错位写脏。契约面：`libs:[atomic]`+`lib/libatomic.so.1` 保形。
+
+### libitm（✅ 已拆 22 原子，PROOF OK）
+Makefile.am 真构（x86_64-linux，config_path=linux/x86 linux x86 posix generic）：基 19 TU 经 vpath 选型定真身
+——**rwlock.cc→config/linux/rwlock.cc**（linux 先于 posix 胜出）、tls.cc→config/generic/tls.cc、
+x86_sse/x86_avx(-msse/-mavx)/sjlj.S→config/x86/*、futex.cc→config/linux/futex.cc；ARCH_X86 加
+x86_sse/x86_avx、ARCH_FUTEX 加 futex，共 **22 TU**（sjlj.S 走汇编器输入）。编译面=AM_CXXFLAGS
+`-std=gnu++0x -funwind-tables -fno-exceptions -fno-rtti -fabi-version=4`；**config.h 必须 define HAVE_AS_AVX**
+（否则 config/x86/x86_avx.cc 走伪分支与 libitm.h 声明冲突）。nm 边冻结（22/22 干净）：beginend=分发枢纽
+（→aatree/alloc/eh_cpp/local/method-serial/retry/rwlock/sjlj/useraction/util 十件）；retry→
+{beginend,method-gl,method-ml,method-serial,rwlock,util}；rwlock→{beginend,futex}；x86_sse/x86_avx→{local}；
+sjlj→{beginend}；aatree/query/tls 叶。剩余未定义=libc/pthread/C++ 运行时。PROOF OK
+（tools/verify/libitm_split_proof.py）：22 单元编/装/链/跑，冒烟="LIBITM SMOKE OK 16"——真 GNU TM 事务
+（`-fgnu-tm` `__transaction_atomic` 块 4 径+显式 `_ITM_beginTransaction/_ITM_commitTransaction`/
+`_ITM_malloc/_ITM_free/_ITM_getTransactionId` 直调，nm 证 smoke.o 带 `U _ITM_RfWU4/_ITM_WU4/_ITM_WaWU4/
+_ITM_beginTransaction/_ITM_commitTransaction`）。**嵌入方契约（实证）**：事务内禁 volatile 左值
+（"invalid use of volatile lvalue inside transaction"，编译器硬错）；`_ITM_beginTransaction(uint32_t, ...)`
+变参；事务块内 C++ 赋值经 `_ITM_R*/_ITM_W*` 变体分发。契约面：`libs:[itm]`+`lib/libitm.so.1` 保形。
 
 ### libssp（✅ 已拆 16 原子，PROOF OK）
 Makefile.am 真构 2 产物：libssp.la=ssp.c+14 件 `*-chk.c` 加固包装（逐 TU 原子）；libssp_nonshared.la=

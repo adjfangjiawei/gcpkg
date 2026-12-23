@@ -3450,18 +3450,613 @@ components:
     virtual_files:
     - lib/libgfortran.so.5
   libitm:
-    kind: lib
+    kind: lib-assembled
     subdir: libitm
     extract_paths:
     - libitm
     binaries: []
-    include_subdirs: []
+    include_subdirs:
     lib_subdirs:
     - lib
     libs:
     - itm
     virtual_files:
     - lib/libitm.so.1
+    assembles:
+    - ports/gcc--gnu/libitm-aatree
+    - ports/gcc--gnu/libitm-alloc
+    - ports/gcc--gnu/libitm-alloc_c
+    - ports/gcc--gnu/libitm-alloc_cpp
+    - ports/gcc--gnu/libitm-barrier
+    - ports/gcc--gnu/libitm-beginend
+    - ports/gcc--gnu/libitm-clone
+    - ports/gcc--gnu/libitm-eh_cpp
+    - ports/gcc--gnu/libitm-local
+    - ports/gcc--gnu/libitm-query
+    - ports/gcc--gnu/libitm-retry
+    - ports/gcc--gnu/libitm-useraction
+    - ports/gcc--gnu/libitm-util
+    - ports/gcc--gnu/libitm-method-serial
+    - ports/gcc--gnu/libitm-method-gl
+    - ports/gcc--gnu/libitm-method-ml
+    - ports/gcc--gnu/libitm-rwlock
+    - ports/gcc--gnu/libitm-tls
+    - ports/gcc--gnu/libitm-x86_sse
+    - ports/gcc--gnu/libitm-x86_avx
+    - ports/gcc--gnu/libitm-sjlj
+    - ports/gcc--gnu/libitm-futex
+  libitm-aatree:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/aatree.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-aatree
+    virtual_files:
+    - lib/libitm-aatree.a
+  libitm-alloc:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/alloc.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-alloc
+    virtual_files:
+    - lib/libitm-alloc.a
+  libitm-alloc_c:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/alloc_c.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-alloc_c
+    virtual_files:
+    - lib/libitm-alloc_c.a
+  libitm-alloc_cpp:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/alloc_cpp.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-alloc_cpp
+    virtual_files:
+    - lib/libitm-alloc_cpp.a
+  libitm-barrier:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/barrier.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-barrier
+    virtual_files:
+    - lib/libitm-barrier.a
+  libitm-beginend:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/beginend.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-beginend
+    virtual_files:
+    - lib/libitm-beginend.a
+  libitm-clone:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/clone.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-clone
+    virtual_files:
+    - lib/libitm-clone.a
+  libitm-eh_cpp:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/eh_cpp.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-eh_cpp
+    virtual_files:
+    - lib/libitm-eh_cpp.a
+  libitm-local:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/local.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-local
+    virtual_files:
+    - lib/libitm-local.a
+  libitm-query:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/query.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-query
+    virtual_files:
+    - lib/libitm-query.a
+  libitm-retry:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/retry.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-retry
+    virtual_files:
+    - lib/libitm-retry.a
+  libitm-useraction:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/useraction.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-useraction
+    virtual_files:
+    - lib/libitm-useraction.a
+  libitm-util:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/util.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-util
+    virtual_files:
+    - lib/libitm-util.a
+  libitm-method-serial:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/method-serial.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-method-serial
+    virtual_files:
+    - lib/libitm-method-serial.a
+  libitm-method-gl:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/method-gl.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-method-gl
+    virtual_files:
+    - lib/libitm-method-gl.a
+  libitm-method-ml:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/method-ml.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-method-ml
+    virtual_files:
+    - lib/libitm-method-ml.a
+  libitm-rwlock:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/config/linux/rwlock.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-rwlock
+    virtual_files:
+    - lib/libitm-rwlock.a
+  libitm-tls:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/config/generic/tls.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-tls
+    virtual_files:
+    - lib/libitm-tls.a
+  libitm-x86_sse:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/config/x86/x86_sse.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-x86_sse
+    virtual_files:
+    - lib/libitm-x86_sse.a
+  libitm-x86_avx:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/config/x86/x86_avx.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-x86_avx
+    virtual_files:
+    - lib/libitm-x86_avx.a
+  libitm-sjlj:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/config/x86/sjlj.S
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-sjlj
+    virtual_files:
+    - lib/libitm-sjlj.a
+  libitm-futex:
+    kind: lib
+    subdir: libitm
+    extract_paths:
+    - libitm/config/linux/futex.cc
+    - libitm/libitm.h
+    - libitm/libitm_i.h
+    - libitm/common.h
+    - libitm/dispatch.h
+    - libitm/containers.h
+    - libitm/aatree.h
+    - libitm/libitm.map
+    - libitm/config/x86/target.h
+    - libitm/config/linux/futex.h
+    - libitm/config/linux/futex_bits.h
+    - libitm/config/linux/rwlock.h
+    - libitm/config/posix/rwlock.cc
+    - libitm/local_atomic
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - itm-futex
+    virtual_files:
+    - lib/libitm-futex.a
   libobjc:
     kind: lib-assembled
     subdir: libobjc

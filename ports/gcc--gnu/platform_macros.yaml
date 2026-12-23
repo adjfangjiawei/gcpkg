@@ -753,3 +753,72 @@ component_build:
   libatomic-tas:
     sources:
     - tas_n.c
+  libitm:
+    manifest: "libitm/Makefile.am real construction (x86_64-linux, config_path=linux/x86 linux x86 posix generic): base 19 Makefile-named TUs resolved via vpath (rwlock.cc->config/linux/rwlock.cc, tls.cc->config/generic/tls.cc, x86_sse/x86_avx/sjlj->config/x86/*, futex.cc->config/linux/futex.cc) + ARCH_X86 x86_sse.cc(-msse)/x86_avx.cc(-mavx) + ARCH_FUTEX futex.cc = 22 TUs, compiled -std=gnu++0x -funwind-tables -fno-exceptions -fno-rtti -fabi-version=4 (sjlj.S as assembler input); AM_CXXFLAGS needs HAVE_AS_AVX config define; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libitm-<unit>
+  libitm-aatree:
+    sources:
+    - aatree.cc
+  libitm-alloc:
+    sources:
+    - alloc.cc
+  libitm-alloc_c:
+    sources:
+    - alloc_c.cc
+  libitm-alloc_cpp:
+    sources:
+    - alloc_cpp.cc
+  libitm-barrier:
+    sources:
+    - barrier.cc
+  libitm-beginend:
+    sources:
+    - beginend.cc
+  libitm-clone:
+    sources:
+    - clone.cc
+  libitm-eh_cpp:
+    sources:
+    - eh_cpp.cc
+  libitm-local:
+    sources:
+    - local.cc
+  libitm-query:
+    sources:
+    - query.cc
+  libitm-retry:
+    sources:
+    - retry.cc
+  libitm-useraction:
+    sources:
+    - useraction.cc
+  libitm-util:
+    sources:
+    - util.cc
+  libitm-method-serial:
+    sources:
+    - method-serial.cc
+  libitm-method-gl:
+    sources:
+    - method-gl.cc
+  libitm-method-ml:
+    sources:
+    - method-ml.cc
+  libitm-rwlock:
+    sources:
+    - config/linux/rwlock.cc
+  libitm-tls:
+    sources:
+    - config/generic/tls.cc
+  libitm-x86_sse:
+    sources:
+    - config/x86/x86_sse.cc
+  libitm-x86_avx:
+    sources:
+    - config/x86/x86_avx.cc
+  libitm-sjlj:
+    sources:
+    - config/x86/sjlj.S
+  libitm-futex:
+    sources:
+    - config/linux/futex.cc

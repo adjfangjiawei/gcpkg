@@ -488,6 +488,84 @@ ATOMIC_HEADERS = [
     "gcc/config/i386/cpuid.h",
 ]
 
+# --------------------------------------------------------------------- libitm
+# Oracle = Makefile.am real construction (x86_64-linux, config_path = linux/x86
+# linux x86 posix generic): libitm_la_SOURCES base 19 (Makefile names resolve via
+# vpath: rwlock.cc -> config/linux/rwlock.cc, tls.cc -> config/generic/tls.cc,
+# x86_sse/x86_avx/sjlj -> config/x86/*, futex.cc -> config/linux/futex.cc) +
+# ARCH_X86 x86_sse.cc(-msse) x86_avx.cc(-mavx) + ARCH_FUTEX futex.cc = 22 TUs
+# (sjlj.S compiled as C++ assembler input). AM_CXXFLAGS = -std=gnu++0x
+# -funwind-tables -fno-exceptions -fno-rtti -fabi-version=4. nm-frozen edges
+# (22/22 clean): beginend is the dispatch hub (->10 units); 19 units have
+# intra edges, aatree/query/tls are leaves. Remaining undefineds = libc/pthread/
+# C++ runtime. HAVE_AS_AVX config define required by config/x86/x86_avx.cc.
+ITM_MANIFEST = [
+    "aatree.cc", "alloc.cc", "alloc_c.cc", "alloc_cpp.cc", "barrier.cc",
+    "beginend.cc", "clone.cc", "eh_cpp.cc", "local.cc", "query.cc", "retry.cc",
+    "useraction.cc", "util.cc", "method-serial.cc", "method-gl.cc", "method-ml.cc",
+    "config/linux/rwlock.cc", "config/generic/tls.cc",
+    "config/x86/x86_sse.cc", "config/x86/x86_avx.cc", "config/x86/sjlj.S",
+    "config/linux/futex.cc",
+]
+
+ITM_UNITS = [
+    ("aatree", "red-black tree of transactions (aatree.cc)", [], ["aatree.cc"]),
+    ("alloc", "transaction data allocator core (alloc.cc)", ["aatree", "util"], ["alloc.cc"]),
+    ("alloc_c", "C malloc/free inside transactions (alloc_c.cc)", ["alloc", "util"], ["alloc_c.cc"]),
+    ("alloc_cpp", "C++ new/delete inside transactions (alloc_cpp.cc)", ["alloc"], ["alloc_cpp.cc"]),
+    ("barrier", "transaction barrier machinery (barrier.cc)", ["util"], ["barrier.cc"]),
+    ("beginend", "transaction begin/commit/abort dispatch (beginend.cc)",
+     ["aatree", "alloc", "eh_cpp", "local", "method-serial", "retry", "rwlock", "sjlj", "useraction", "util"], ["beginend.cc"]),
+    ("clone", "transaction clone machinery (clone.cc)", ["beginend", "method-serial", "rwlock", "util"], ["clone.cc"]),
+    ("eh_cpp", "exception handling in transactions (eh_cpp.cc)", ["aatree", "alloc"], ["eh_cpp.cc"]),
+    ("local", "per-thread transaction state (local.cc)", ["tls", "util"], ["local.cc"]),
+    ("query", "transaction queries (query.cc)", [], ["query.cc"]),
+    ("retry", "retry/method selection (retry.cc)",
+     ["beginend", "method-gl", "method-ml", "method-serial", "rwlock", "util"], ["retry.cc"]),
+    ("useraction", "user commit/undo actions (useraction.cc)", ["util"], ["useraction.cc"]),
+    ("util", "library utilities (util.cc)", [], ["util.cc"]),
+    ("method-serial", "serial-irrevocable TM method (method-serial.cc)", ["beginend", "rwlock", "util"], ["method-serial.cc"]),
+    ("method-gl", "global-lock TM method (method-gl.cc)", ["beginend", "util"], ["method-gl.cc"]),
+    ("method-ml", "multi-lock TM method (method-ml.cc)", ["beginend", "util"], ["method-ml.cc"]),
+    ("rwlock", "rwlock abstraction (config/linux/rwlock.cc, Makefile name rwlock.cc)", ["beginend", "futex"], ["config/linux/rwlock.cc"]),
+    ("tls", "thread-local storage access (config/generic/tls.cc, Makefile name tls.cc)", [], ["config/generic/tls.cc"]),
+    ("x86_sse", "SSE memcpy TM variants (config/x86/x86_sse.cc, -msse)", ["local"], ["config/x86/x86_sse.cc"]),
+    ("x86_avx", "AVX memcpy TM variants (config/x86/x86_avx.cc, -mavx)", ["local"], ["config/x86/x86_avx.cc"]),
+    ("sjlj", "setjmp/longjmp transaction support (config/x86/sjlj.S)", ["beginend"], ["config/x86/sjlj.S"]),
+    ("futex", "linux futex implementation (config/linux/futex.cc, Makefile name futex.cc)", ["util"], ["config/linux/futex.cc"]),
+]
+
+ITM_EDGES = {
+    "alloc": {"aatree", "util"},
+    "alloc_c": {"alloc", "util"},
+    "alloc_cpp": {"alloc"},
+    "barrier": {"util"},
+    "beginend": {"aatree", "alloc", "eh_cpp", "local", "method-serial", "retry", "rwlock", "sjlj", "useraction", "util"},
+    "clone": {"beginend", "method-serial", "rwlock", "util"},
+    "eh_cpp": {"aatree", "alloc"},
+    "local": {"tls", "util"},
+    "retry": {"beginend", "method-gl", "method-ml", "method-serial", "rwlock", "util"},
+    "useraction": {"util"},
+    "method-serial": {"beginend", "rwlock", "util"},
+    "method-gl": {"beginend", "util"},
+    "method-ml": {"beginend", "util"},
+    "rwlock": {"beginend", "futex"},
+    "x86_sse": {"local"},
+    "x86_avx": {"local"},
+    "futex": {"util"},
+    "sjlj": {"beginend"},
+}
+
+ITM_EXTERNAL = {}   # libc/pthread/C++ runtime only
+
+ITM_HEADERS = [
+    "libitm/libitm.h", "libitm/libitm_i.h", "libitm/common.h", "libitm/dispatch.h",
+    "libitm/containers.h", "libitm/aatree.h", "libitm/libitm.map",
+    "libitm/config/x86/target.h", "libitm/config/linux/futex.h",
+    "libitm/config/linux/futex_bits.h", "libitm/config/linux/rwlock.h",
+    "libitm/config/posix/rwlock.cc", "libitm/local_atomic",
+]
+
 PACKAGES = {
     "libdecnumber": {
         "units": DECN_UNITS,
@@ -601,6 +679,21 @@ PACKAGES = {
         "external_family": "libiberty",
         "desc": "GNU atomic operation runtime library (libatomic)",
         "manifest_note": "libatomic/Makefile.am real construction (x86_64-linux frozen): base gload/gstore/gcas/gexch/glfree + lock.c=config/posix/lock.c + init.c/fenv.c=config/x86/{init,fenv}.c (ARCH=x86 resolution) + fence/flag; 11 SIZEOBJS templates each compiled per SIZES (1 2 4 8 16, -DN=) and, under HAVE_IFUNC+ARCH_X86_64, the 16-byte IFUNC alternates _16_1_/_16_2_ (-DIFUNC_ALT -mcx16) - one atom per template, variants are modes (G6); PARTIAL_VXWORKS and non-x86 config/ selections out of scope, split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "libitm": {
+        "units": ITM_UNITS,
+        "manifest": ITM_MANIFEST,
+        "edges": ITM_EDGES,
+        "assembly": [n for n, _d, _dep, _t in ITM_UNITS],
+        "contract_lib": "itm",
+        "assembly_libs": ["itm"],
+        "assembly_virtual_files": ["lib/libitm.so.1"],   # preserved consumer contract
+        "headers": ITM_HEADERS,
+        "include_subdirs": [],
+        "external": ITM_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU Transactional Memory runtime library (libitm)",
+        "manifest_note": "libitm/Makefile.am real construction (x86_64-linux, config_path=linux/x86 linux x86 posix generic): base 19 Makefile-named TUs resolved via vpath (rwlock.cc->config/linux/rwlock.cc, tls.cc->config/generic/tls.cc, x86_sse/x86_avx/sjlj->config/x86/*, futex.cc->config/linux/futex.cc) + ARCH_X86 x86_sse.cc(-msse)/x86_avx.cc(-mavx) + ARCH_FUTEX futex.cc = 22 TUs, compiled -std=gnu++0x -funwind-tables -fno-exceptions -fno-rtti -fabi-version=4 (sjlj.S as assembler input); AM_CXXFLAGS needs HAVE_AS_AVX config define; split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
 }
 
@@ -875,7 +968,7 @@ def emit():
         # package block sits between its own key and the next known sibling key
         nxt = {"libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
                "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:",
-               "libobjc": "  libssp:", "libatomic": "  libquadmath:"}[pkg]
+               "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
         open(FACTS, "w").write(facts)
 
