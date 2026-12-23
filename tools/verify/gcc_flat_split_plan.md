@@ -104,3 +104,20 @@ gcc-mirror tree `releases/gcc-16.2.0`:
 4. **md 口径**：`md_file = common.md + config/<cpu>/<cpu>.md`（common.md 定义标准约束 m/p/q；缺它 genoutput 报 undefined constraint、genrecog 段错误）。
 5. gtype-desc.h/gt-*.h = gengtype 产物（flex 生成词法，沙箱无 flex）→ 最小桩（coretypes 有 gt_pointer_operator 三参 typedef；input.h 需 string_concat_db 三原型）。
 6. gmp/mpfr/mpc 头桩仅供编译面（system.h auto_mpz）；`__gmp*/mpfr_*/mpc_*` 链接面放行——三库源不可得为全族已知边界。
+
+---
+
+## Phase 3 尾注 — 库后复验与环境重建（同日补记）
+
+**已提交目录（324 组件）复验全绿**（重建工具链后，s_gcc5）：
+- `install ports/gcc--gnu --formal-test`：PASS=1/FAIL=0；
+- `install ports/gcc--gnu --formal-test --all-features`：**PASS=23/FAIL=0（92 formal hooks）**；
+- `check --policy atomic`：**2368 ports / 0 errors / 0 warnings**（=2245 实端口 + 123 桩：64 族级+59 单元级，`tools/verify/make_stubs.py` 从 policy 报错清单再生）；
+- 新原子真装冒烟（source mode 走 atomic recipe build）：**gcc-genattr-common ✓ gcc-genrecog ✓ gcc-genconstants ✓ gcc-genoutput ✓**（原子名沿生成器二进制名，如 gcc-genoutput/gcc-genopinit）。
+
+**环境重建配方**（work/ 全失时，全部损失面）：
+1. `pip install --break-system-packages cmake ninja meson pyyaml`；
+2. lua 5.4.8（codeload lua/lua v5.4.8）：除 lua.c/luac.c 全编 + `ar rcs` + 头四件 + 手写 lua.hpp；**手写 lua5.4.pc 必含 `Description:` 字段**（pkgconf 2.3 无之即拒认）；
+3. yaml-cpp 0.8.0（-DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DYAML_BUILD_SHARED_LIBS=ON）；pkgconf 2.3.0（meson）——**meson 多架构落位 `lib/x86_64-linux-gnu/libpkgconf.so.5`，须软链进 `lib/`**；
+4. gcpkg：`cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build -j8`（PKG_CONFIG_PATH=deps/lib/pkgconfig:deps/lib/x86_64-linux-gnu/pkgconfig）；
+5. 桩树：`python3 tools/verify/make_stubs.py <dangling-ids> /home/user/work/stubs` 后 **mv 入 `stubs/ports/`** 组布局；dangling 清单 = 对 `check --policy` 报错行取 `ports/…` id 去重、滤已存在目录——**fm/policy 一律挂 `--ports $OPORTS:/home/user/work/stubs`**。
