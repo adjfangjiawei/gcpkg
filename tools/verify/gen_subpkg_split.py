@@ -81,6 +81,33 @@ DECN_HEADERS = [
     "libdecnumber/bid/decimal128Local.h",
 ]
 
+# ------------------------------------------------------------------- libcody
+
+CODY_MANIFEST = [
+    "buffer.cc", "client.cc", "fatal.cc", "netclient.cc",
+    "netserver.cc", "packet.cc", "resolver.cc", "server.cc",
+]
+
+CODY_UNITS = [
+    ("buffer", "message wire buffer (Cody::Detail::MessageBuffer)", [], ["buffer.cc"]),
+    ("client", "client protocol engine (Cody::Client, incl. in-process DirectProcess mode)", ["buffer", "packet", "server"], ["client.cc"]),
+    ("fatal", "fatal error reporting with source location (Cody::fatal)", [], ["fatal.cc"]),
+    ("netclient", "TCP transport for the client (Cody::NetClient)", [], ["netclient.cc"]),
+    ("netserver", "TCP transport for the server (Cody::NetServer)", [], ["netserver.cc"]),
+    ("packet", "packet framing (Cody::Packet)", [], ["packet.cc"]),
+    ("resolver", "host/port resolution protocol (Cody::Resolver)", ["server"], ["resolver.cc"]),
+    ("server", "server protocol engine (Cody::Server)", ["buffer"], ["server.cc"]),
+]
+
+# frozen nm-oracle edges (mangled-name oracle; client->server = DirectProcess in-process mode)
+CODY_EDGES = {
+    "client": {"buffer", "packet", "server"},
+    "resolver": {"server"},
+    "server": {"buffer"},
+}
+
+CODY_HEADERS = ["libcody/cody.hh", "libcody/internal.hh"]
+
 PACKAGES = {
     "libdecnumber": {
         "units": DECN_UNITS,
@@ -91,6 +118,17 @@ PACKAGES = {
         "headers": DECN_HEADERS,
         "desc": "GNU libdecnumber (decimal floating-point support subset)",
         "manifest_note": "libdecnumber/Makefile.in libdecnumber_a_OBJS + bid ADDITIONAL_OBJS (enable_decimal_float=dpd|bid), split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "libcody": {
+        "units": CODY_UNITS,
+        "manifest": CODY_MANIFEST,
+        "edges": CODY_EDGES,
+        "assembly": [n for n, _d, _dep, _t in CODY_UNITS],
+        "contract_lib": "cody",
+        "headers": CODY_HEADERS,
+        "desc": "GCC server-mode protocol library (Cody)",
+        "manifest_note": "libcody/Makefile.in objects (buffer/client/fatal/netclient/netserver/packet/resolver/server), split per G1 unit by tools/verify/gen_subpkg_split.py",
+        "cspec_defines": ["HAVE_CONFIG_H", "IN_GCC", "SRCDIR=\"libcody\""],  # fatal.cc SRCDIR source-location string
     },
 }
 
@@ -137,6 +175,10 @@ def emit_facts_block(pkg):
         for h in P["headers"]:
             out.append("    - %s" % h)
         out.append("    binaries: []")
+        if P.get("cspec_defines"):
+            out.append("    defines:")
+            for d in P["cspec_defines"]:
+                out.append("    - %s" % d)
         out.append("    include_subdirs:")
         out.append("    - include")
         out.append("    lib_subdirs:")
@@ -290,7 +332,7 @@ def emit():
         P = PACKAGES[pkg]
         facts = open(FACTS).read()
         # package block sits between its own key and the next known sibling key
-        nxt = {"libdecnumber": "  libcody:"}[pkg]
+        nxt = {"libdecnumber": "  libcody:", "libcody": "  libcc1:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
         open(FACTS, "w").write(facts)
 

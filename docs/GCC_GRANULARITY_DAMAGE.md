@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | **libcpp** | lib | 16（14 真 TU+2 生成器） | 单原子打包 16 TU | **拆 14+2**（生成器=tool） |
 | **libdecnumber** | lib | 9 真 TU（decBasic/decCommon 为内含文本） | 单原子打包 | **✅ 已拆 12 原子**（5 核+3×2 变体+4 bid 垫，PROOF OK） |
-| **libcody** | lib | 8 | 单原子打包 | **拆 8**（单 TU 全覆盖） |
+| **libcody** | lib | 8 | 单原子打包 | **✅ 已拆 8 原子**（PROOF OK） |
 | **libcc1** | lib | 11 | 单原子打包 | **拆 7**（proto 核心簇+双 plugin 入口） |
 | **fixincludes** | tool | 7 | 单原子打包 | **1 tool 原子**（fixincl 二进制=单功能点，G5 内部阶段不拆） |
 | **c++tools** | tool | 2 | 待判（resolver/server 双件） | 按构建产物判 |
@@ -46,9 +46,14 @@ decContext+decNumber+decimal64-dpd；decimal64-dpd 到 decContext+decNumber；de
 bid 各件另到 bid2dpd+host-ieeeXX。DECNUMDIGITS 前置宏=头契约（≥34 全格式）；gstdint.h 经
 rendered_headers also_as 渲染。
 
-### libcody（8 原子，单 TU 全覆盖）
+### libcody（✅ 已拆 8 原子，PROOF OK）
 buffer / packet / fatal / resolver / client（协议）/ netclient（传输）/ server（协议）/ netserver（传输）。
-与 cpp/cc1/fix 跨包边为零（mangled 名 oracle 实证）。
+与 cpp/cc1/fix 跨包边为零（mangled 名 oracle 实证）。nm 真边（冻结）：client 到 buffer+packet+server
+（server=进程内 DirectProcess 真耦合）；resolver 到 server；server 到 buffer。
+协议契约：EndLine() 空操作，帧终结 `\n` 由 PrepareToWrite() 落（Lex 断言缓冲收尾换行）；
+HELLO 帧=`BeginLine;AppendWord("HELLO");AppendInteger(Version=1);AppendWord(agent,true,len);
+AppendWord(ident,true,len);EndLine;PrepareToWrite`→DirectProcess。fatal.cc 的 SRCDIR
+经 facts cspec defines 静态化（SRCDIR="libcody"）；Resolver 全虚无纯=可直构冒烟。
 
 ### libcc1（11 TU 到 7 原子）
 - **libcc1-proto**（callbacks+marshall+connection+names+context 簇，G5 互调粘合）；

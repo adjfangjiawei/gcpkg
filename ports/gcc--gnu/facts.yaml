@@ -1485,7 +1485,7 @@ components:
     virtual_files:
     - lib/libdecnumber-host-ieee128.a
   libcody:
-    kind: lib
+    kind: lib-assembled
     subdir: libcody
     extract_paths:
     - libcody
@@ -1498,6 +1498,175 @@ components:
     - cody
     virtual_files:
     - lib/libcody.a
+    assembles:
+    - ports/gcc--gnu/libcody-buffer
+    - ports/gcc--gnu/libcody-client
+    - ports/gcc--gnu/libcody-fatal
+    - ports/gcc--gnu/libcody-netclient
+    - ports/gcc--gnu/libcody-netserver
+    - ports/gcc--gnu/libcody-packet
+    - ports/gcc--gnu/libcody-resolver
+    - ports/gcc--gnu/libcody-server
+  libcody-buffer:
+    kind: lib
+    subdir: libcody
+    extract_paths:
+    - libcody/buffer.cc
+    - libcody/cody.hh
+    - libcody/internal.hh
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - SRCDIR="libcody"
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cody-buffer
+    virtual_files:
+    - lib/libcody-buffer.a
+  libcody-client:
+    kind: lib
+    subdir: libcody
+    extract_paths:
+    - libcody/client.cc
+    - libcody/cody.hh
+    - libcody/internal.hh
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - SRCDIR="libcody"
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cody-client
+    virtual_files:
+    - lib/libcody-client.a
+  libcody-fatal:
+    kind: lib
+    subdir: libcody
+    extract_paths:
+    - libcody/fatal.cc
+    - libcody/cody.hh
+    - libcody/internal.hh
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - SRCDIR="libcody"
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cody-fatal
+    virtual_files:
+    - lib/libcody-fatal.a
+  libcody-netclient:
+    kind: lib
+    subdir: libcody
+    extract_paths:
+    - libcody/netclient.cc
+    - libcody/cody.hh
+    - libcody/internal.hh
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - SRCDIR="libcody"
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cody-netclient
+    virtual_files:
+    - lib/libcody-netclient.a
+  libcody-netserver:
+    kind: lib
+    subdir: libcody
+    extract_paths:
+    - libcody/netserver.cc
+    - libcody/cody.hh
+    - libcody/internal.hh
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - SRCDIR="libcody"
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cody-netserver
+    virtual_files:
+    - lib/libcody-netserver.a
+  libcody-packet:
+    kind: lib
+    subdir: libcody
+    extract_paths:
+    - libcody/packet.cc
+    - libcody/cody.hh
+    - libcody/internal.hh
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - SRCDIR="libcody"
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cody-packet
+    virtual_files:
+    - lib/libcody-packet.a
+  libcody-resolver:
+    kind: lib
+    subdir: libcody
+    extract_paths:
+    - libcody/resolver.cc
+    - libcody/cody.hh
+    - libcody/internal.hh
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - SRCDIR="libcody"
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cody-resolver
+    virtual_files:
+    - lib/libcody-resolver.a
+  libcody-server:
+    kind: lib
+    subdir: libcody
+    extract_paths:
+    - libcody/server.cc
+    - libcody/cody.hh
+    - libcody/internal.hh
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - SRCDIR="libcody"
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cody-server
+    virtual_files:
+    - lib/libcody-server.a
   libcc1:
     kind: lib
     subdir: libcc1

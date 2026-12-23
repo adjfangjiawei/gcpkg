@@ -432,3 +432,30 @@ component_build:
   libdecnumber-host-ieee128:
     sources:
     - bid/host-ieee128.c
+  libcody:
+    manifest: "libcody/Makefile.in objects (buffer/client/fatal/netclient/netserver/packet/resolver/server), split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libcody-<unit>
+  libcody-buffer:
+    sources:
+    - buffer.cc
+  libcody-client:
+    sources:
+    - client.cc
+  libcody-fatal:
+    sources:
+    - fatal.cc
+  libcody-netclient:
+    sources:
+    - netclient.cc
+  libcody-netserver:
+    sources:
+    - netserver.cc
+  libcody-packet:
+    sources:
+    - packet.cc
+  libcody-resolver:
+    sources:
+    - resolver.cc
+  libcody-server:
+    sources:
+    - server.cc
