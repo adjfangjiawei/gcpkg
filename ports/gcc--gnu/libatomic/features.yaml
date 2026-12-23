@@ -3,7 +3,7 @@ port: ports/gcc--gnu/libatomic
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: GNU C11/C++11 lock-free & locked atomic runtime"
+description: "GNU GCC 16.2.0 functional atom: libatomic thin assembly (libatomic.a over the default-variant unit atoms)"
 abi_surface: c
 compat_ring: 0
 default_mode: source
@@ -22,5 +22,26 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libatomic-gload"
+      - "ports/gcc--gnu/libatomic-gstore"
+      - "ports/gcc--gnu/libatomic-gcas"
+      - "ports/gcc--gnu/libatomic-gexch"
+      - "ports/gcc--gnu/libatomic-glfree"
+      - "ports/gcc--gnu/libatomic-lock"
+      - "ports/gcc--gnu/libatomic-init"
+      - "ports/gcc--gnu/libatomic-fenv"
+      - "ports/gcc--gnu/libatomic-fence"
+      - "ports/gcc--gnu/libatomic-flag"
+      - "ports/gcc--gnu/libatomic-load"
+      - "ports/gcc--gnu/libatomic-store"
+      - "ports/gcc--gnu/libatomic-cas"
+      - "ports/gcc--gnu/libatomic-exch"
+      - "ports/gcc--gnu/libatomic-fadd"
+      - "ports/gcc--gnu/libatomic-fsub"
+      - "ports/gcc--gnu/libatomic-fand"
+      - "ports/gcc--gnu/libatomic-fior"
+      - "ports/gcc--gnu/libatomic-fxor"
+      - "ports/gcc--gnu/libatomic-fnand"
+      - "ports/gcc--gnu/libatomic-tas"
     runtime_dependencies: []
 features: {}

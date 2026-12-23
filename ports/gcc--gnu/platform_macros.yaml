@@ -687,3 +687,69 @@ component_build:
   libobjc-exception:
     sources:
     - exception.c
+  libatomic:
+    manifest: "libatomic/Makefile.am real construction (x86_64-linux frozen): base gload/gstore/gcas/gexch/glfree + lock.c=config/posix/lock.c + init.c/fenv.c=config/x86/{init,fenv}.c (ARCH=x86 resolution) + fence/flag; 11 SIZEOBJS templates each compiled per SIZES (1 2 4 8 16, -DN=) and, under HAVE_IFUNC+ARCH_X86_64, the 16-byte IFUNC alternates _16_1_/_16_2_ (-DIFUNC_ALT -mcx16) - one atom per template, variants are modes (G6); PARTIAL_VXWORKS and non-x86 config/ selections out of scope, split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libatomic-<unit>
+  libatomic-gload:
+    sources:
+    - gload.c
+  libatomic-gstore:
+    sources:
+    - gstore.c
+  libatomic-gcas:
+    sources:
+    - gcas.c
+  libatomic-gexch:
+    sources:
+    - gexch.c
+  libatomic-glfree:
+    sources:
+    - glfree.c
+  libatomic-lock:
+    sources:
+    - config/posix/lock.c
+  libatomic-init:
+    sources:
+    - config/x86/init.c
+  libatomic-fenv:
+    sources:
+    - config/x86/fenv.c
+  libatomic-fence:
+    sources:
+    - fence.c
+  libatomic-flag:
+    sources:
+    - flag.c
+  libatomic-load:
+    sources:
+    - load_n.c
+  libatomic-store:
+    sources:
+    - store_n.c
+  libatomic-cas:
+    sources:
+    - cas_n.c
+  libatomic-exch:
+    sources:
+    - exch_n.c
+  libatomic-fadd:
+    sources:
+    - fadd_n.c
+  libatomic-fsub:
+    sources:
+    - fsub_n.c
+  libatomic-fand:
+    sources:
+    - fand_n.c
+  libatomic-fior:
+    sources:
+    - fior_n.c
+  libatomic-fxor:
+    sources:
+    - fxor_n.c
+  libatomic-fnand:
+    sources:
+    - fnand_n.c
+  libatomic-tas:
+    sources:
+    - tas_n.c

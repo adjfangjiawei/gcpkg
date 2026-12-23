@@ -2967,18 +2967,460 @@ components:
     - lib/libgomp.so.1
     - include/omp.h
   libatomic:
-    kind: lib
+    kind: lib-assembled
     subdir: libatomic
     extract_paths:
     - libatomic
     binaries: []
-    include_subdirs: []
+    include_subdirs:
     lib_subdirs:
     - lib
     libs:
     - atomic
     virtual_files:
     - lib/libatomic.so.1
+    assembles:
+    - ports/gcc--gnu/libatomic-gload
+    - ports/gcc--gnu/libatomic-gstore
+    - ports/gcc--gnu/libatomic-gcas
+    - ports/gcc--gnu/libatomic-gexch
+    - ports/gcc--gnu/libatomic-glfree
+    - ports/gcc--gnu/libatomic-lock
+    - ports/gcc--gnu/libatomic-init
+    - ports/gcc--gnu/libatomic-fenv
+    - ports/gcc--gnu/libatomic-fence
+    - ports/gcc--gnu/libatomic-flag
+    - ports/gcc--gnu/libatomic-load
+    - ports/gcc--gnu/libatomic-store
+    - ports/gcc--gnu/libatomic-cas
+    - ports/gcc--gnu/libatomic-exch
+    - ports/gcc--gnu/libatomic-fadd
+    - ports/gcc--gnu/libatomic-fsub
+    - ports/gcc--gnu/libatomic-fand
+    - ports/gcc--gnu/libatomic-fior
+    - ports/gcc--gnu/libatomic-fxor
+    - ports/gcc--gnu/libatomic-fnand
+    - ports/gcc--gnu/libatomic-tas
+  libatomic-gload:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/gload.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-gload
+    virtual_files:
+    - lib/libatomic-gload.a
+  libatomic-gstore:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/gstore.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-gstore
+    virtual_files:
+    - lib/libatomic-gstore.a
+  libatomic-gcas:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/gcas.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-gcas
+    virtual_files:
+    - lib/libatomic-gcas.a
+  libatomic-gexch:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/gexch.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-gexch
+    virtual_files:
+    - lib/libatomic-gexch.a
+  libatomic-glfree:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/glfree.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-glfree
+    virtual_files:
+    - lib/libatomic-glfree.a
+  libatomic-lock:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/config/posix/lock.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-lock
+    virtual_files:
+    - lib/libatomic-lock.a
+  libatomic-init:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/config/x86/init.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-init
+    virtual_files:
+    - lib/libatomic-init.a
+  libatomic-fenv:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/config/x86/fenv.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-fenv
+    virtual_files:
+    - lib/libatomic-fenv.a
+  libatomic-fence:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/fence.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-fence
+    virtual_files:
+    - lib/libatomic-fence.a
+  libatomic-flag:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/flag.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-flag
+    virtual_files:
+    - lib/libatomic-flag.a
+  libatomic-load:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/load_n.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-load
+    virtual_files:
+    - lib/libatomic-load.a
+  libatomic-store:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/store_n.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-store
+    virtual_files:
+    - lib/libatomic-store.a
+  libatomic-cas:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/cas_n.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-cas
+    virtual_files:
+    - lib/libatomic-cas.a
+  libatomic-exch:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/exch_n.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-exch
+    virtual_files:
+    - lib/libatomic-exch.a
+  libatomic-fadd:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/fadd_n.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-fadd
+    virtual_files:
+    - lib/libatomic-fadd.a
+  libatomic-fsub:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/fsub_n.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-fsub
+    virtual_files:
+    - lib/libatomic-fsub.a
+  libatomic-fand:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/fand_n.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-fand
+    virtual_files:
+    - lib/libatomic-fand.a
+  libatomic-fior:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/fior_n.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-fior
+    virtual_files:
+    - lib/libatomic-fior.a
+  libatomic-fxor:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/fxor_n.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-fxor
+    virtual_files:
+    - lib/libatomic-fxor.a
+  libatomic-fnand:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/fnand_n.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-fnand
+    virtual_files:
+    - lib/libatomic-fnand.a
+  libatomic-tas:
+    kind: lib
+    subdir: libatomic
+    extract_paths:
+    - libatomic/tas_n.c
+    - libatomic/libatomic_i.h
+    - libatomic/host-config.h
+    - libatomic/auto-config.h.in
+    - libatomic/libatomic.map
+    - libatomic/config/x86/host-config.h
+    - libatomic/config/posix/lock.c
+    - gcc/config/i386/cpuid.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - atomic-tas
+    virtual_files:
+    - lib/libatomic-tas.a
   libquadmath:
     kind: lib
     subdir: libquadmath

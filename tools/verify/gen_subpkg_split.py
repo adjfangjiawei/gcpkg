@@ -416,6 +416,78 @@ OBJC_HEADERS = [
     "libgcc/unwind-pe.h", "libgcc/unwind-dw2-fde.h", "libgcc/unwind-generic.h",
 ]
 
+# --------------------------------------------------------------------- libatomic
+# Oracle = Makefile.am real construction: base sources (Makefile names lock.c/
+# init.c/fenv.c resolve via ARCH=x86 to config/posix/lock.c + config/x86/init.c +
+# config/x86/fenv.c; other archs swap the config/ path) + 11 SIZEOBJS templates
+# (load/store/cas/exch/fadd/fsub/fand/fior/fxor/fnand tas) each compiled per
+# SIZES (x86_64 probes 1 2 4 8 16 -> -DN=1..16 mode objects) plus, under
+# HAVE_IFUNC + ARCH_X86_64, the 16-byte IFUNC alternates <base>_16_1_/_16_2_
+# (-DIFUNC_ALT=1|2 -mcx16) - G6 doctrine: one atom per template, size/IFUNC
+# variants are modes. nm-frozen edges (21/21 clean): gload->{lock};
+# gstore/gcas/gexch->{init,lock}; every template->{init} (__libat_feat1/
+# __libat_feat1_init from config/x86/init.c); glfree/lock/init/fenv/fence/flag
+# intra-free. Remaining undefineds: libc/pthread + libgcc __atomic_*_16 builtins
+# (libgcc atomization comes later in this battle).
+ATOMIC_MANIFEST = [
+    "gload.c", "gstore.c", "gcas.c", "gexch.c", "glfree.c",
+    "config/posix/lock.c", "config/x86/init.c", "config/x86/fenv.c",
+    "fence.c", "flag.c",
+    "load_n.c", "store_n.c", "cas_n.c", "exch_n.c", "fadd_n.c", "fsub_n.c",
+    "fand_n.c", "fior_n.c", "fxor_n.c", "fnand_n.c", "tas_n.c",
+]
+
+ATOMIC_UNITS = [
+    ("gload", "generic atomic load fallback (gload.c)", ["lock"], ["gload.c"]),
+    ("gstore", "generic atomic store fallback (gstore.c)", ["init", "lock"], ["gstore.c"]),
+    ("gcas", "generic compare-exchange fallback (gcas.c)", ["init", "lock"], ["gcas.c"]),
+    ("gexch", "generic exchange fallback (gexch.c)", ["init", "lock"], ["gexch.c"]),
+    ("glfree", "lock-free query (glfree.c)", [], ["glfree.c"]),
+    ("lock", "lock-pool fallback (config/posix/lock.c, Makefile name lock.c)", [], ["config/posix/lock.c"]),
+    ("init", "CPU feature detection (config/x86/init.c, Makefile name init.c)", [], ["config/x86/init.c"]),
+    ("fenv", "floating-point environment guard (config/x86/fenv.c, Makefile name fenv.c)", [], ["config/x86/fenv.c"]),
+    ("fence", "memory fences (fence.c)", [], ["fence.c"]),
+    ("flag", "lock-free flags (flag.c)", [], ["flag.c"]),
+    ("load", "size-templated atomic loads (load_n.c, modes N=1..16 + IFUNC 16_1/16_2)", ["init"], ["load_n.c"]),
+    ("store", "size-templated atomic stores (store_n.c, modes N=1..16 + IFUNC 16_1/16_2)", ["init"], ["store_n.c"]),
+    ("cas", "size-templated compare-exchange (cas_n.c, modes N=1..16 + IFUNC 16_1/16_2)", ["init"], ["cas_n.c"]),
+    ("exch", "size-templated exchanges (exch_n.c, modes N=1..16 + IFUNC 16_1/16_2)", ["init"], ["exch_n.c"]),
+    ("fadd", "size-templated fetch-adds (fadd_n.c, modes N=1..16 + IFUNC 16_1/16_2)", ["init"], ["fadd_n.c"]),
+    ("fsub", "size-templated fetch-subs (fsub_n.c -> fop_n.c, modes N=1..16 + IFUNC 16_1/16_2)", ["init"], ["fsub_n.c"]),
+    ("fand", "size-templated fetch-ands (fand_n.c -> fop_n.c, modes N=1..16 + IFUNC 16_1/16_2)", ["init"], ["fand_n.c"]),
+    ("fior", "size-templated fetch-ors (fior_n.c -> fop_n.c, modes N=1..16 + IFUNC 16_1/16_2)", ["init"], ["fior_n.c"]),
+    ("fxor", "size-templated fetch-xors (fxor_n.c -> fop_n.c, modes N=1..16 + IFUNC 16_1/16_2)", ["init"], ["fxor_n.c"]),
+    ("fnand", "size-templated fetch-nands (fnand_n.c -> fop_n.c, modes N=1..16 + IFUNC 16_1/16_2)", ["init"], ["fnand_n.c"]),
+    ("tas", "size-templated test-and-set (tas_n.c, modes N=1..16 + IFUNC 16_1/16_2)", ["init"], ["tas_n.c"]),
+]
+
+ATOMIC_EDGES = {
+    "gload": {"lock"},
+    "gstore": {"init", "lock"},
+    "gcas": {"init", "lock"},
+    "gexch": {"init", "lock"},
+    "load": {"init"},
+    "store": {"init"},
+    "cas": {"init"},
+    "exch": {"init"},
+    "fadd": {"init"},
+    "fsub": {"init"},
+    "fand": {"init"},
+    "fior": {"init"},
+    "fxor": {"init"},
+    "fnand": {"init"},
+    "tas": {"init"},
+}
+
+ATOMIC_EXTERNAL = {}   # libc/pthread + libgcc __atomic_*_16 builtins (libgcc atomization later)
+
+ATOMIC_HEADERS = [
+    "libatomic/libatomic_i.h", "libatomic/host-config.h", "libatomic/auto-config.h.in",
+    "libatomic/libatomic.map",
+    "libatomic/config/x86/host-config.h", "libatomic/config/posix/lock.c",
+    "gcc/config/i386/cpuid.h",
+]
+
 PACKAGES = {
     "libdecnumber": {
         "units": DECN_UNITS,
@@ -514,6 +586,21 @@ PACKAGES = {
         "external_family": "libiberty",
         "desc": "GNU Objective-C runtime library (libobjc)",
         "manifest_note": "libobjc/Makefile.in real construction (hand-written): OBJC_SOURCE_FILES (5 .m) + C_SOURCE_FILES (19 .c); OBJS_GC = same TUs with -DGC (G6 config variant = mode); 16 C TUs proven (-DUSED_FOR_TARGET + unwind-pe.h); 8 boundary TUs catalogued, compile-deferred (tm.h chain / runtime-info.h cc1obj query / cc1obj for .m), split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "libatomic": {
+        "units": ATOMIC_UNITS,
+        "manifest": ATOMIC_MANIFEST,
+        "edges": ATOMIC_EDGES,
+        "assembly": [n for n, _d, _dep, _t in ATOMIC_UNITS],
+        "contract_lib": "atomic",
+        "assembly_libs": ["atomic"],
+        "assembly_virtual_files": ["lib/libatomic.so.1"],   # preserved consumer contract
+        "headers": ATOMIC_HEADERS,
+        "include_subdirs": [],
+        "external": ATOMIC_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU atomic operation runtime library (libatomic)",
+        "manifest_note": "libatomic/Makefile.am real construction (x86_64-linux frozen): base gload/gstore/gcas/gexch/glfree + lock.c=config/posix/lock.c + init.c/fenv.c=config/x86/{init,fenv}.c (ARCH=x86 resolution) + fence/flag; 11 SIZEOBJS templates each compiled per SIZES (1 2 4 8 16, -DN=) and, under HAVE_IFUNC+ARCH_X86_64, the 16-byte IFUNC alternates _16_1_/_16_2_ (-DIFUNC_ALT -mcx16) - one atom per template, variants are modes (G6); PARTIAL_VXWORKS and non-x86 config/ selections out of scope, split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
 }
 
@@ -788,7 +875,7 @@ def emit():
         # package block sits between its own key and the next known sibling key
         nxt = {"libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
                "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:",
-               "libobjc": "  libssp:"}[pkg]
+               "libobjc": "  libssp:", "libatomic": "  libquadmath:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
         open(FACTS, "w").write(facts)
 

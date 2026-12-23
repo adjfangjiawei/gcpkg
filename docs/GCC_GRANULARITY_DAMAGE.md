@@ -96,6 +96,7 @@ libstdc++-v3（src 138+libsupc++ 64+config 49）、libgcc/soft-fp 134、libgfort
 runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+运行时约 40）、libsanitizer
 （sanitizer_common 85+tsan 43+asan 38+hwasan 23 等）、libgo（misc 49+go 45+runtime 35）、libatomic、libitm、
 **libvtv ✅（5 原子，PROOF OK）**、**libobjc ✅（24 原子：16 实证+8 边界，PROOF OK）**、
+**libatomic ✅（21 原子：10 基+11 模板，PROOF OK）**、
 **libssp ✅（16 原子，PROOF OK）**、libdruntime/libphobos、libgrust 四件、libgcobol、
 libgm2 五件、libga68。处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
 
@@ -130,6 +131,25 @@ dispatch 表/accessors/linking 等）由冒烟显式桩代（文档化嵌入方�
 非指针值、compare_func 为**相等谓词**（非0=相等）；sarray 的 sidx 是**位域打包索引**
 （PRECOMPUTE_SELECTORS 生效，decode(裸1)=32 非 1）——公共面必须 `soffset_encode(offset)`；
 真 API 名：`objc_hash_value_for_key`/`sarray_at_put`/`objc_malloc`/`objc_free`/`nil_method`/`_objc_abort`。
+
+### libatomic（✅ 已拆 21 原子，PROOF OK）
+Makefile.am 真构（x86_64-linux 冻结）：基 TU 10=gload/gstore/gcas/gexch/glfree+**lock.c=config/posix/lock.c**
++**init.c/fenv.c=config/x86/{init,fenv}.c**（ARCH=x86 选型，Makefile 名不变）+fence/flag；SIZEOBJS 11 模板
+（load/store/cas/exch/fadd/fsub/fand/fior/fxor/fnand/tas）各 `_n.c` 逐 SIZES（configure 探得
+1 2 4 8 16）`-DN=` 编成 `<base>_<size>_.lo`；HAVE_IFUNC+ARCH_X86_64 再加 16 字节 IFUNC 交替件
+`<base>_16_1_/_16_2_`（`-DIFUNC_ALT=1|2 -mcx16`）——**G6 判词：一模板一原子，尺寸/IFUNC 变体=模式**；
+PARTIAL_VXWORKS 分支与非 x86 config/ 选型出界。nm 边冻结（21/21 干净，/tmp/subpkgnm 实证）：
+gload→{lock}；gstore/gcas/gexch→{init,lock}；11 模板全→{init}（__libat_feat1/__libat_feat1_init 供于
+config/x86/init.c）；glfree/lock/init/fenv/fence/flag 零内边。剩余未定义=libc/pthread+libgcc
+`__atomic_*_16` 内建（libgcc 原子化于本战役后段）。真构补件三桩（proof 代真）：auto-config.h 由
+auto-config.h.in 生成（#undef→define 全探针开，非布尔件 IFUNC_RESOLVER_ARGS=void/WORDS_BIGENDIAN=0
+单列）；`-I config/x86` 须先于 libatomic 顶目录（`<host-config.h>` 尖括选型）；x86/init.c 需
+gcc/config/i386/cpuid.h（signature_*_ecx 族）。PROOF OK（tools/verify/libatomic_split_proof.py）：
+21 单元 **87 模式对象**编/装/链/跑，冒烟="LIBATOMIC SMOKE OK 19"——导出公面 `__atomic_*_4` 经
+**函数指针**真调用（破编译器内建折叠），覆盖 store/load/exch/cas/fadd/fsub/fand/fior/fxor/fnand/
+tas/is_lock_free/thread_fence/feraiseexcept。**嵌入方契约（实证）**：`__atomic_compare_exchange_N`
+真签=**6 参**（ptr, expected_ptr, desired **按值**, weak, success_model, failure_model）——5 参直觉写法
+ABI 错位写脏。契约面：`libs:[atomic]`+`lib/libatomic.so.1` 保形。
 
 ### libssp（✅ 已拆 16 原子，PROOF OK）
 Makefile.am 真构 2 产物：libssp.la=ssp.c+14 件 `*-chk.c` 加固包装（逐 TU 原子）；libssp_nonshared.la=
