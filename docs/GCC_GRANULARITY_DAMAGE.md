@@ -12,8 +12,8 @@
 | **libdecnumber** | lib | 9 真 TU（decBasic/decCommon 为内含文本） | 单原子打包 | **✅ 已拆 12 原子**（5 核+3×2 变体+4 bid 垫，PROOF OK） |
 | **libcody** | lib | 8 | 单原子打包 | **✅ 已拆 8 原子**（PROOF OK） |
 | **libcc1** | lib | 11 | 单原子打包 | **拆 7**（proto 核心簇+双 plugin 入口） |
-| **fixincludes** | tool | 7 | 单原子打包 | **1 tool 原子**（fixincl 二进制=单功能点，G5 内部阶段不拆） |
-| **c++tools** | tool | 2 | 待判（resolver/server 双件） | 按构建产物判 |
+| **fixincludes** | tool | 7 | 单原子打包 | **1 tool 原子=已合规**（fixincl 二进制=单功能点，G5 内部阶段不拆） |
+| **c++tools** | tool | 2 | 单原子打包 | **1 tool 原子=已合规**（Makefile 实证单产物 g++-mapper-server） |
 | lto-plugin | lib | 1 | 合规 | 不动 |
 | gcc-common（common/） | lib | 约 120 | 单原子打包 | 逐 TU 拆（大件） |
 | gcc-{diagnostics,text-art} | lib | 约 30/15 | 单原子打包 | 逐 TU 拆 |
