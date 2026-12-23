@@ -55,7 +55,7 @@ function M.atom()
         resolve_inputs = function(ctx)
             local macros, atomName, spec = resolve_atom_spec(ctx)
             local src = macros.source or {}
-            return { version = ctx.version or macros.version, url = src.url, sha256 = src.sha256, atom = atomName, defines = spec.defines }
+            return { version = ctx.version or macros.version, url = src.url, sha256 = src.sha256, atom = atomName, defines = spec.defines, digests = atomic_of(ctx, macros).patch_digests(ctx, spec.sources) }
         end,
         build = function(ctx)
             local macros, atomName, spec = resolve_atom_spec(ctx)

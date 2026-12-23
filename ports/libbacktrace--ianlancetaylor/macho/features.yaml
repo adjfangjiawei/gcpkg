@@ -30,6 +30,6 @@ modes:
       - "ports/libbacktrace--ianlancetaylor/headers"
       - "ports/libbacktrace--ianlancetaylor/state"
       - "ports/libbacktrace--ianlancetaylor/alloc"
-      - "ports/libbacktrace--ianlancetaylor/dwarf"
+      - "ports/libbacktrace--ianlancetaylor/dwarf-lookup"
     runtime_dependencies: []
 features: {}

@@ -4,7 +4,7 @@ version: "1.0.0"
 version_range: "0.0.0..99.99.99"
 license: "BSD-3-Clause"
 homepage: "https://github.com/ianlancetaylor/libbacktrace"
-description: "libbacktrace functional atom: state memory allocation: malloc-based, mmap-based and instrumented build variants (one concept, config variants)"
+description: "libbacktrace functional atom: state memory allocation (malloc-based variant)"
 url_template: "https://codeload.github.com/ianlancetaylor/libbacktrace/tar.gz/{version}"
 abi_surface: c
 compat_ring: 2
@@ -21,8 +21,6 @@ modes:
       strip: 1
       extract_paths:
         - "*/alloc.c"
-        - "*/mmap.c"
-        - "*/instrumented_alloc.c"
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/toolchain/c-toolchain"

@@ -26,7 +26,12 @@ VERSION = "1.0.0"
 V_RANGE = "0.0.0..99.99.99"
 LICENSE = "BSD-3-Clause"
 
-# atom -> dict(files=[...], desc=..., deps=[...], when=None)
+# atom -> dict(files=[...] or sources=[...], desc=..., deps=[...], defines=[...])
+# dwarf.c/elf.c clusters come from tools/verify/gen_libbacktrace_split.py (§7.0.4
+# anchored patches + cross-atom export contract); each cluster atom compiles the
+# same patched copy with its own LBT_<FILE>_<CLUSTER> define. Alternative
+# implementations of one functional unit (alloc, views, unwinder, object format)
+# are separate atoms; `ALTERNATIVES` marks the groups and the default member.
 ATOMS = {
     "headers": dict(
         files=["backtrace.h", "internal.h", "filenames.h", "backtrace-supported.h.in"],
@@ -36,17 +41,29 @@ ATOMS = {
         files=["state.c"],
         desc="backtrace_state lifecycle (create/lookup of per-object state)",
         deps=["headers"]),
-    "alloc": dict(
-        files=["alloc.c", "mmap.c", "instrumented_alloc.c"],
-        desc="state memory allocation: malloc-based, mmap-based and instrumented build variants (one concept, config variants)",
-        deps=["headers", "state"]),
     "atomic": dict(
         files=["atomic.c"],
         desc="atomic operation fallbacks for hosts without builtins",
         deps=["headers"]),
+    "alloc": dict(
+        files=["alloc.c"],
+        desc="state memory allocation (malloc-based variant)",
+        deps=["headers", "state"]),
+    "alloc-mmap": dict(
+        files=["mmap.c"],
+        desc="state memory allocation (mmap-based variant)",
+        deps=["headers", "state"]),
+    "alloc-instrumented": dict(
+        files=["instrumented_alloc.c"],
+        desc="state memory allocation (leak-instrumented build variant)",
+        deps=["headers", "state"]),
     "view": dict(
-        files=["read.c", "mmapio.c"],
-        desc="file byte-range views: read()-based and mmap-based variants of one I/O concept",
+        files=["read.c"],
+        desc="file byte-range views (read()-based variant)",
+        deps=["headers", "state", "alloc"]),
+    "view-mmapio": dict(
+        files=["mmapio.c"],
+        desc="file byte-range views (mmap-based variant)",
         deps=["headers", "state", "alloc"]),
     "posix-io": dict(
         files=["posix.c"],
@@ -68,26 +85,108 @@ ATOMS = {
         files=["fileline.c"],
         desc="file/line lookup API dispatch over the symbolization backends",
         deps=["headers", "state"]),
-    "dwarf": dict(
-        files=["dwarf.c"],
-        desc="DWARF debug-info reading & CIE/FDE unwinding (large TU; potential §7.0.4 follow-up split)",
-        deps=["headers", "state", "alloc", "atomic", "sort", "view"]),
-    "elf": dict(
-        files=["elf.c"],
-        desc="ELF object symbolization & unwind-table setup (large TU; potential §7.0.4 follow-up split)",
-        deps=["headers", "state", "alloc", "atomic", "dwarf", "view", "posix-io", "fileline"]),
+    "dwarf-buf": dict(
+        sources=[{"src": "dwarf.c", "patch": "patches/dwarf.yaml"}],
+        defines=["LBT_DWARF_DWARF_BUF"],
+        desc="DWARF buffer primitives (dwarf_buf cursor: bounds-checked reads & LEB128)",
+        deps=["headers", "state", "alloc", "atomic"]),
+    "dwarf-attr": dict(
+        sources=[{"src": "dwarf.c", "patch": "patches/dwarf.yaml"}],
+        defines=["LBT_DWARF_DWARF_ATTR"],
+        desc="DWARF attribute decoding (abbrev application, string/index resolution)",
+        deps=["headers", "state", "alloc", "atomic", "dwarf-buf"]),
+    "dwarf-abbrev": dict(
+        sources=[{"src": "dwarf.c", "patch": "patches/dwarf.yaml"}],
+        defines=["LBT_DWARF_DWARF_ABBREV"],
+        desc="DWARF abbreviation-table parsing & per-unit abbrev cache",
+        deps=["headers", "state", "alloc", "atomic", "dwarf-buf", "dwarf-attr"]),
+    "dwarf-index": dict(
+        sources=[{"src": "dwarf.c", "patch": "patches/dwarf.yaml"}],
+        defines=["LBT_DWARF_DWARF_INDEX"],
+        desc="DWARF unit/function address index (binary-search maps & overlap resolution)",
+        deps=["headers", "state", "alloc", "atomic", "sort", "dwarf-buf"]),
+    "dwarf-lines": dict(
+        sources=[{"src": "dwarf.c", "patch": "patches/dwarf.yaml"}],
+        defines=["LBT_DWARF_DWARF_LINES"],
+        desc="DWARF line-table program reading & PC->line search",
+        deps=["headers", "state", "alloc", "atomic", "dwarf-buf", "dwarf-attr"]),
+    "dwarf-ranges": dict(
+        sources=[{"src": "dwarf.c", "patch": "patches/dwarf.yaml"}],
+        defines=["LBT_DWARF_DWARF_RANGES"],
+        desc="DWARF ranges/pcrange resolution & unit address-map building",
+        deps=["headers", "state", "alloc", "atomic", "sort", "dwarf-buf", "dwarf-attr",
+              "dwarf-abbrev", "dwarf-index"]),
+    "dwarf-function": dict(
+        sources=[{"src": "dwarf.c", "patch": "patches/dwarf.yaml"}],
+        defines=["LBT_DWARF_DWARF_FUNCTION"],
+        desc="DWARF function-info tables (subprogram names, inline ranges)",
+        deps=["headers", "state", "alloc", "atomic", "sort", "dwarf-buf", "dwarf-attr",
+              "dwarf-abbrev", "dwarf-index", "dwarf-ranges", "dwarf-lookup"]),
+    "dwarf-lookup": dict(
+        sources=[{"src": "dwarf.c", "patch": "patches/dwarf.yaml"}],
+        defines=["LBT_DWARF_DWARF_LOOKUP"],
+        desc="DWARF PC lookup & backtrace_dwarf_add entry point (unit selection, callback glue)",
+        deps=["headers", "state", "alloc", "atomic", "sort", "dwarf-buf", "dwarf-index",
+              "dwarf-lines", "dwarf-ranges", "dwarf-function"]),
+    "elf-io": dict(
+        sources=[{"src": "elf.c", "patch": "patches/elf.yaml"}],
+        defines=["LBT_ELF_ELF_IO"],
+        desc="ELF byte-view acquisition helpers (elf_get_view/elf_release_view)",
+        deps=["headers", "state", "alloc", "view"]),
+    "elf-crc": dict(
+        sources=[{"src": "elf.c", "patch": "patches/elf.yaml"}],
+        defines=["LBT_ELF_ELF_CRC"],
+        desc="ELF CRC-32 (in-memory and streaming file variant)",
+        deps=["headers", "state", "alloc"]),
+    "elf-syms": dict(
+        sources=[{"src": "elf.c", "patch": "patches/elf.yaml"}],
+        defines=["LBT_ELF_ELF_SYMS"],
+        desc="ELF symtab/dynsym reading & syminfo data assembly",
+        deps=["headers", "state", "alloc", "atomic", "view", "elf-io"]),
+    "elf-debuglink": dict(
+        sources=[{"src": "elf.c", "patch": "patches/elf.yaml"}],
+        defines=["LBT_ELF_ELF_DEBUGLINK"],
+        desc="ELF separate-debug-file discovery (.gnu_debuglink/.note.gnu.build-id paths)",
+        deps=["headers", "state", "alloc", "posix-io", "elf-crc"]),
+    "elf-zlib": dict(
+        sources=[{"src": "elf.c", "patch": "patches/elf.yaml"}],
+        defines=["LBT_ELF_ELF_ZLIB"],
+        desc="ELF zlib inflate core (fixed/dynamic Huffman tables, checksum verify)",
+        deps=["headers", "state", "alloc"]),
+    "elf-zstd": dict(
+        sources=[{"src": "elf.c", "patch": "patches/elf.yaml"}],
+        defines=["LBT_ELF_ELF_ZSTD"],
+        desc="ELF zstd decompression core (FSE/Huffman entropy tables & frame decode)",
+        deps=["headers", "state", "alloc", "elf-zlib"]),
+    "elf-lzma": dict(
+        sources=[{"src": "elf.c", "patch": "patches/elf.yaml"}],
+        defines=["LBT_ELF_ELF_LZMA"],
+        desc="ELF LZMA decompression (range decoder, match/literal decoding)",
+        deps=["headers", "state", "alloc", "elf-crc", "elf-zlib"]),
+    "elf-uncompress": dict(
+        sources=[{"src": "elf.c", "patch": "patches/elf.yaml"}],
+        defines=["LBT_ELF_ELF_UNCOMPRESS"],
+        desc="ELF compressed-section dispatch (zdebug/chdr front ends over zlib/zstd/lzma)",
+        deps=["headers", "state", "alloc", "elf-zlib", "elf-zstd"]),
+    "elf-file": dict(
+        sources=[{"src": "elf.c", "patch": "patches/elf.yaml"}],
+        defines=["LBT_ELF_ELF_FILE"],
+        desc="ELF object entry (elf_add, phdr callback, backtrace_initialize)",
+        deps=["headers", "state", "alloc", "atomic", "view", "posix-io", "fileline",
+              "dwarf-lookup", "elf-io", "elf-syms", "elf-debuglink", "elf-uncompress",
+              "elf-lzma"]),
     "macho": dict(
         files=["macho.c"],
         desc="Mach-O object symbolization backend",
-        deps=["headers", "state", "alloc", "dwarf"]),
+        deps=["headers", "state", "alloc", "dwarf-lookup"]),
     "pecoff": dict(
         files=["pecoff.c"],
         desc="PE/COFF object symbolization backend",
-        deps=["headers", "state", "alloc", "dwarf"]),
+        deps=["headers", "state", "alloc", "dwarf-lookup"]),
     "xcoff": dict(
         files=["xcoff.c"],
         desc="XCOFF object symbolization backend",
-        deps=["headers", "state", "alloc", "dwarf"]),
+        deps=["headers", "state", "alloc", "dwarf-lookup"]),
     "unknown": dict(
         files=["unknown.c"],
         desc="unknown-object-format fallback symbolizer",
@@ -100,6 +199,15 @@ ATOMS = {
         files=["backtrace.c"],
         desc="core library entry points and callback dispatch",
         deps=["headers", "state", "alloc", "atomic"]),
+}
+
+# groups of atoms implementing one functional unit in mutually exclusive variants;
+# the first member is the default the assembled lib links.
+ALTERNATIVES = {
+    "alloc": ["alloc", "alloc-mmap", "alloc-instrumented"],
+    "view": ["view", "view-mmapio"],
+    "unwind": ["backtrace-core", "nounwind"],
+    "object-format": ["elf-file", "macho", "pecoff", "xcoff", "unknown"],
 }
 
 NON_ATOMIZED = [
@@ -252,7 +360,7 @@ function M.atom()
         resolve_inputs = function(ctx)
             local macros, atomName, spec = resolve_atom_spec(ctx)
             local src = macros.source or {}
-            return { version = ctx.version or macros.version, url = src.url, sha256 = src.sha256, atom = atomName, defines = spec.defines }
+            return { version = ctx.version or macros.version, url = src.url, sha256 = src.sha256, atom = atomName, defines = spec.defines, digests = atomic_of(ctx, macros).patch_digests(ctx, spec.sources) }
         end,
         build = function(ctx)
             local macros, atomName, spec = resolve_atom_spec(ctx)
@@ -297,8 +405,19 @@ def atom_specs_yaml() -> str:
         out.append(f"    cmake_target: \"Backtrace::{name.replace('-', '_')}\"")
         out.append(f"    pc_name: \"libbacktrace-{name}\"")
         out.append(f"    pc_description: \"Atomic libbacktrace unit: {a['desc']}\"")
-        srcs = ", ".join(f'"{f}"' for f in a["files"])
-        out.append(f"    sources: [{srcs}]")
+        if "sources" in a:
+            parts = []
+            for e in a["sources"]:
+                if isinstance(e, dict):
+                    parts.append("{src: %s, patch: %s}" % (json_str(e["src"]), json_str(e["patch"])))
+                else:
+                    parts.append(json_str(e))
+            out.append("    sources: [%s]" % ", ".join(parts))
+        else:
+            srcs = ", ".join(f'"{f}"' for f in a["files"])
+            out.append(f"    sources: [{srcs}]")
+        if a.get("defines"):
+            out.append("    defines: [%s]" % ", ".join(json_str(d) for d in a["defines"]))
         out.append('    include_subdirs: ["."]')
         if a["deps"]:
             out.append("    atom_deps:")
@@ -397,8 +516,10 @@ libbacktrace:
   cmake_target: "Backtrace::Backtrace"
   pc_name: "libbacktrace"
   pc_description: "GNU libbacktrace (thin-assembled from its functional atoms)"
-  base_atoms:
-{chr(10).join(f'    - {{ id: "ports/libbacktrace--ianlancetaylor/{n}", lib: "backtrace_{n.replace("-", "_")}" }}' for n in ATOMS if n != "headers")}
+  alternatives:
+{chr(10).join(f"  {g}: [{', '.join(members)}]" for g, members in ALTERNATIVES.items())}
+base_atoms:
+{chr(10).join(f'    - {{ id: "ports/libbacktrace--ianlancetaylor/{n}", lib: "backtrace_{n.replace("-", "_")}" }}' for n in ATOMS if n != "headers" and not any(n in g and n != g[0] for g in ALTERNATIVES.values()))}
 
 umbrella:
   members:
@@ -499,7 +620,11 @@ def emit() -> None:
     for name, a in ATOMS.items():
         d = os.path.join(FAM, name)
         os.makedirs(d, exist_ok=True)
-        extracts = "\n".join(f'        - "*/{x}"' for x in a["files"])
+        def _srcs_of(a):
+            if "sources" in a:
+                return [e["src"] if isinstance(e, dict) else e for e in a["sources"]]
+            return a["files"]
+        extracts = "\n".join(f'        - "*/{x}"' for x in dict.fromkeys(_srcs_of(a)))
         if name == "headers":
             consume = " []"
             exports = "true"
@@ -523,22 +648,37 @@ def emit() -> None:
 
 
 def audit() -> int:
-    claimed = [f for a in ATOMS.values() for f in a["files"]]
+    claimed = []
+    claimants = {}
+    for name, a in ATOMS.items():
+        for e in a.get("sources", a.get("files", [])):
+            f = e["src"] if isinstance(e, dict) else e
+            claimed.append(f)
+            claimants.setdefault(f, []).append((name, e, tuple(a.get("defines", []))))
     dup = [f for f in claimed if claimed.count(f) > 1]
-    if dup:
-        print("FAIL overlap:", sorted(set(dup)))
+    # shared-file §7.0.4 cluster split is legal when every claimant selects the same
+    # patch doc and every claimant defines a distinct cluster macro
+    bad = []
+    for f in sorted(set(dup)):
+        cs = claimants[f]
+        patches = {e.get("patch") if isinstance(e, dict) else None for _, e, _ in cs}
+        defs = [d for _, _, d in cs]
+        if len(patches) != 1 or None in patches or len(set(defs)) != len(defs) or not all(defs):
+            bad.append(f)
+    if bad:
+        print("FAIL overlap:", bad)
         return 1
     tests = {"allocfail.c", "btest.c", "edtest.c", "edtest2.c", "mdtest.c", "mtest.c",
              "stest.c", "strippedtest.c", "ttest.c", "unittest.c", "xztest.c", "zstdtest.c",
              "ztest.c", "testlib.c", "testlib.h", "test_format.c"}
-    upstream_c = sorted(x for x in os.listdir("/tmp/lbtd/libbacktrace-master")
+    upstream_c = sorted(x for x in os.listdir(os.environ.get("LB_SRC", os.path.join(ROOT, ".granularity", "lb")))
                         if x.endswith((".c", ".h")) and x not in tests)
     missing = [f for f in upstream_c if f not in claimed]
     print("claimed:", len(claimed), "unique:", len(set(claimed)))
     if missing:
         print("NOT OWNED (production files):", missing)
         return 1
-    print("coverage OK: 0 unowned production TUs, 0 overlap")
+    print("coverage OK: 0 unowned production TUs; shared-file splits patch-consistent & macro-distinct")
     return 0
 
 

@@ -1,10 +1,10 @@
 schema: 2
-port: ports/libbacktrace--ianlancetaylor/elf
+port: ports/libbacktrace--ianlancetaylor/dwarf-ranges
 version: "1.0.0"
 version_range: "0.0.0..99.99.99"
 license: "BSD-3-Clause"
 homepage: "https://github.com/ianlancetaylor/libbacktrace"
-description: "libbacktrace functional atom: ELF object symbolization & unwind-table setup (large TU; potential §7.0.4 follow-up split)"
+description: "libbacktrace functional atom: DWARF ranges/pcrange resolution & unit address-map building"
 url_template: "https://codeload.github.com/ianlancetaylor/libbacktrace/tar.gz/{version}"
 abi_surface: c
 compat_ring: 2
@@ -20,7 +20,7 @@ modes:
       sha256: "fabcb6868b3d09734d4c537637dacac0bf8c9aa28e07486de5c6ce2eb749d413"
       strip: 1
       extract_paths:
-        - "*/elf.c"
+        - "*/dwarf.c"
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/toolchain/c-toolchain"
@@ -31,9 +31,10 @@ modes:
       - "ports/libbacktrace--ianlancetaylor/state"
       - "ports/libbacktrace--ianlancetaylor/alloc"
       - "ports/libbacktrace--ianlancetaylor/atomic"
-      - "ports/libbacktrace--ianlancetaylor/dwarf"
-      - "ports/libbacktrace--ianlancetaylor/view"
-      - "ports/libbacktrace--ianlancetaylor/posix-io"
-      - "ports/libbacktrace--ianlancetaylor/fileline"
+      - "ports/libbacktrace--ianlancetaylor/sort"
+      - "ports/libbacktrace--ianlancetaylor/dwarf-buf"
+      - "ports/libbacktrace--ianlancetaylor/dwarf-attr"
+      - "ports/libbacktrace--ianlancetaylor/dwarf-abbrev"
+      - "ports/libbacktrace--ianlancetaylor/dwarf-index"
     runtime_dependencies: []
 features: {}

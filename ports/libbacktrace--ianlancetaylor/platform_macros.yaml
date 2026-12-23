@@ -83,17 +83,6 @@ atoms:
     include_subdirs: ["."]
     atom_deps:
       - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
-  alloc:
-    lib_name: "backtrace_alloc"
-    cmake_package: "backtrace_alloc"
-    cmake_target: "Backtrace::alloc"
-    pc_name: "libbacktrace-alloc"
-    pc_description: "Atomic libbacktrace unit: state memory allocation: malloc-based, mmap-based and instrumented build variants (one concept, config variants)"
-    sources: ["alloc.c", "mmap.c", "instrumented_alloc.c"]
-    include_subdirs: ["."]
-    atom_deps:
-      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
-      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
   atomic:
     lib_name: "backtrace_atomic"
     cmake_package: "backtrace_atomic"
@@ -104,13 +93,58 @@ atoms:
     include_subdirs: ["."]
     atom_deps:
       - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+  alloc:
+    lib_name: "backtrace_alloc"
+    cmake_package: "backtrace_alloc"
+    cmake_target: "Backtrace::alloc"
+    pc_name: "libbacktrace-alloc"
+    pc_description: "Atomic libbacktrace unit: state memory allocation (malloc-based variant)"
+    sources: ["alloc.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+  alloc-mmap:
+    lib_name: "backtrace_alloc_mmap"
+    cmake_package: "backtrace_alloc_mmap"
+    cmake_target: "Backtrace::alloc_mmap"
+    pc_name: "libbacktrace-alloc-mmap"
+    pc_description: "Atomic libbacktrace unit: state memory allocation (mmap-based variant)"
+    sources: ["mmap.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+  alloc-instrumented:
+    lib_name: "backtrace_alloc_instrumented"
+    cmake_package: "backtrace_alloc_instrumented"
+    cmake_target: "Backtrace::alloc_instrumented"
+    pc_name: "libbacktrace-alloc-instrumented"
+    pc_description: "Atomic libbacktrace unit: state memory allocation (leak-instrumented build variant)"
+    sources: ["instrumented_alloc.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
   view:
     lib_name: "backtrace_view"
     cmake_package: "backtrace_view"
     cmake_target: "Backtrace::view"
     pc_name: "libbacktrace-view"
-    pc_description: "Atomic libbacktrace unit: file byte-range views: read()-based and mmap-based variants of one I/O concept"
-    sources: ["read.c", "mmapio.c"]
+    pc_description: "Atomic libbacktrace unit: file byte-range views (read()-based variant)"
+    sources: ["read.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+  view-mmapio:
+    lib_name: "backtrace_view_mmapio"
+    cmake_package: "backtrace_view_mmapio"
+    cmake_target: "Backtrace::view_mmapio"
+    pc_name: "libbacktrace-view-mmapio"
+    pc_description: "Atomic libbacktrace unit: file byte-range views (mmap-based variant)"
+    sources: ["mmapio.c"]
     include_subdirs: ["."]
     atom_deps:
       - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
@@ -174,13 +208,59 @@ atoms:
     atom_deps:
       - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
       - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
-  dwarf:
-    lib_name: "backtrace_dwarf"
-    cmake_package: "backtrace_dwarf"
-    cmake_target: "Backtrace::dwarf"
-    pc_name: "libbacktrace-dwarf"
-    pc_description: "Atomic libbacktrace unit: DWARF debug-info reading & CIE/FDE unwinding (large TU; potential §7.0.4 follow-up split)"
-    sources: ["dwarf.c"]
+  dwarf-buf:
+    lib_name: "backtrace_dwarf_buf"
+    cmake_package: "backtrace_dwarf_buf"
+    cmake_target: "Backtrace::dwarf_buf"
+    pc_name: "libbacktrace-dwarf-buf"
+    pc_description: "Atomic libbacktrace unit: DWARF buffer primitives (dwarf_buf cursor: bounds-checked reads & LEB128)"
+    sources: [{src: "dwarf.c", patch: "patches/dwarf.yaml"}]
+    defines: ["LBT_DWARF_DWARF_BUF"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
+  dwarf-attr:
+    lib_name: "backtrace_dwarf_attr"
+    cmake_package: "backtrace_dwarf_attr"
+    cmake_target: "Backtrace::dwarf_attr"
+    pc_name: "libbacktrace-dwarf-attr"
+    pc_description: "Atomic libbacktrace unit: DWARF attribute decoding (abbrev application, string/index resolution)"
+    sources: [{src: "dwarf.c", patch: "patches/dwarf.yaml"}]
+    defines: ["LBT_DWARF_DWARF_ATTR"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-buf", lib: "backtrace_dwarf_buf", cmake_package: "backtrace_dwarf_buf", cmake_target: "Backtrace::dwarf_buf", pc_name: "libbacktrace-dwarf-buf" }
+  dwarf-abbrev:
+    lib_name: "backtrace_dwarf_abbrev"
+    cmake_package: "backtrace_dwarf_abbrev"
+    cmake_target: "Backtrace::dwarf_abbrev"
+    pc_name: "libbacktrace-dwarf-abbrev"
+    pc_description: "Atomic libbacktrace unit: DWARF abbreviation-table parsing & per-unit abbrev cache"
+    sources: [{src: "dwarf.c", patch: "patches/dwarf.yaml"}]
+    defines: ["LBT_DWARF_DWARF_ABBREV"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-buf", lib: "backtrace_dwarf_buf", cmake_package: "backtrace_dwarf_buf", cmake_target: "Backtrace::dwarf_buf", pc_name: "libbacktrace-dwarf-buf" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-attr", lib: "backtrace_dwarf_attr", cmake_package: "backtrace_dwarf_attr", cmake_target: "Backtrace::dwarf_attr", pc_name: "libbacktrace-dwarf-attr" }
+  dwarf-index:
+    lib_name: "backtrace_dwarf_index"
+    cmake_package: "backtrace_dwarf_index"
+    cmake_target: "Backtrace::dwarf_index"
+    pc_name: "libbacktrace-dwarf-index"
+    pc_description: "Atomic libbacktrace unit: DWARF unit/function address index (binary-search maps & overlap resolution)"
+    sources: [{src: "dwarf.c", patch: "patches/dwarf.yaml"}]
+    defines: ["LBT_DWARF_DWARF_INDEX"]
     include_subdirs: ["."]
     atom_deps:
       - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
@@ -188,24 +268,221 @@ atoms:
       - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
       - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
       - { id: "ports/libbacktrace--ianlancetaylor/sort", lib: "backtrace_sort", cmake_package: "backtrace_sort", cmake_target: "Backtrace::sort", pc_name: "libbacktrace-sort" }
-      - { id: "ports/libbacktrace--ianlancetaylor/view", lib: "backtrace_view", cmake_package: "backtrace_view", cmake_target: "Backtrace::view", pc_name: "libbacktrace-view" }
-  elf:
-    lib_name: "backtrace_elf"
-    cmake_package: "backtrace_elf"
-    cmake_target: "Backtrace::elf"
-    pc_name: "libbacktrace-elf"
-    pc_description: "Atomic libbacktrace unit: ELF object symbolization & unwind-table setup (large TU; potential §7.0.4 follow-up split)"
-    sources: ["elf.c"]
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-buf", lib: "backtrace_dwarf_buf", cmake_package: "backtrace_dwarf_buf", cmake_target: "Backtrace::dwarf_buf", pc_name: "libbacktrace-dwarf-buf" }
+  dwarf-lines:
+    lib_name: "backtrace_dwarf_lines"
+    cmake_package: "backtrace_dwarf_lines"
+    cmake_target: "Backtrace::dwarf_lines"
+    pc_name: "libbacktrace-dwarf-lines"
+    pc_description: "Atomic libbacktrace unit: DWARF line-table program reading & PC->line search"
+    sources: [{src: "dwarf.c", patch: "patches/dwarf.yaml"}]
+    defines: ["LBT_DWARF_DWARF_LINES"]
     include_subdirs: ["."]
     atom_deps:
       - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
       - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
       - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
       - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
-      - { id: "ports/libbacktrace--ianlancetaylor/dwarf", lib: "backtrace_dwarf", cmake_package: "backtrace_dwarf", cmake_target: "Backtrace::dwarf", pc_name: "libbacktrace-dwarf" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-buf", lib: "backtrace_dwarf_buf", cmake_package: "backtrace_dwarf_buf", cmake_target: "Backtrace::dwarf_buf", pc_name: "libbacktrace-dwarf-buf" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-attr", lib: "backtrace_dwarf_attr", cmake_package: "backtrace_dwarf_attr", cmake_target: "Backtrace::dwarf_attr", pc_name: "libbacktrace-dwarf-attr" }
+  dwarf-ranges:
+    lib_name: "backtrace_dwarf_ranges"
+    cmake_package: "backtrace_dwarf_ranges"
+    cmake_target: "Backtrace::dwarf_ranges"
+    pc_name: "libbacktrace-dwarf-ranges"
+    pc_description: "Atomic libbacktrace unit: DWARF ranges/pcrange resolution & unit address-map building"
+    sources: [{src: "dwarf.c", patch: "patches/dwarf.yaml"}]
+    defines: ["LBT_DWARF_DWARF_RANGES"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
+      - { id: "ports/libbacktrace--ianlancetaylor/sort", lib: "backtrace_sort", cmake_package: "backtrace_sort", cmake_target: "Backtrace::sort", pc_name: "libbacktrace-sort" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-buf", lib: "backtrace_dwarf_buf", cmake_package: "backtrace_dwarf_buf", cmake_target: "Backtrace::dwarf_buf", pc_name: "libbacktrace-dwarf-buf" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-attr", lib: "backtrace_dwarf_attr", cmake_package: "backtrace_dwarf_attr", cmake_target: "Backtrace::dwarf_attr", pc_name: "libbacktrace-dwarf-attr" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-abbrev", lib: "backtrace_dwarf_abbrev", cmake_package: "backtrace_dwarf_abbrev", cmake_target: "Backtrace::dwarf_abbrev", pc_name: "libbacktrace-dwarf-abbrev" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-index", lib: "backtrace_dwarf_index", cmake_package: "backtrace_dwarf_index", cmake_target: "Backtrace::dwarf_index", pc_name: "libbacktrace-dwarf-index" }
+  dwarf-function:
+    lib_name: "backtrace_dwarf_function"
+    cmake_package: "backtrace_dwarf_function"
+    cmake_target: "Backtrace::dwarf_function"
+    pc_name: "libbacktrace-dwarf-function"
+    pc_description: "Atomic libbacktrace unit: DWARF function-info tables (subprogram names, inline ranges)"
+    sources: [{src: "dwarf.c", patch: "patches/dwarf.yaml"}]
+    defines: ["LBT_DWARF_DWARF_FUNCTION"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
+      - { id: "ports/libbacktrace--ianlancetaylor/sort", lib: "backtrace_sort", cmake_package: "backtrace_sort", cmake_target: "Backtrace::sort", pc_name: "libbacktrace-sort" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-buf", lib: "backtrace_dwarf_buf", cmake_package: "backtrace_dwarf_buf", cmake_target: "Backtrace::dwarf_buf", pc_name: "libbacktrace-dwarf-buf" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-attr", lib: "backtrace_dwarf_attr", cmake_package: "backtrace_dwarf_attr", cmake_target: "Backtrace::dwarf_attr", pc_name: "libbacktrace-dwarf-attr" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-abbrev", lib: "backtrace_dwarf_abbrev", cmake_package: "backtrace_dwarf_abbrev", cmake_target: "Backtrace::dwarf_abbrev", pc_name: "libbacktrace-dwarf-abbrev" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-index", lib: "backtrace_dwarf_index", cmake_package: "backtrace_dwarf_index", cmake_target: "Backtrace::dwarf_index", pc_name: "libbacktrace-dwarf-index" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-ranges", lib: "backtrace_dwarf_ranges", cmake_package: "backtrace_dwarf_ranges", cmake_target: "Backtrace::dwarf_ranges", pc_name: "libbacktrace-dwarf-ranges" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-lookup", lib: "backtrace_dwarf_lookup", cmake_package: "backtrace_dwarf_lookup", cmake_target: "Backtrace::dwarf_lookup", pc_name: "libbacktrace-dwarf-lookup" }
+  dwarf-lookup:
+    lib_name: "backtrace_dwarf_lookup"
+    cmake_package: "backtrace_dwarf_lookup"
+    cmake_target: "Backtrace::dwarf_lookup"
+    pc_name: "libbacktrace-dwarf-lookup"
+    pc_description: "Atomic libbacktrace unit: DWARF PC lookup & backtrace_dwarf_add entry point (unit selection, callback glue)"
+    sources: [{src: "dwarf.c", patch: "patches/dwarf.yaml"}]
+    defines: ["LBT_DWARF_DWARF_LOOKUP"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
+      - { id: "ports/libbacktrace--ianlancetaylor/sort", lib: "backtrace_sort", cmake_package: "backtrace_sort", cmake_target: "Backtrace::sort", pc_name: "libbacktrace-sort" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-buf", lib: "backtrace_dwarf_buf", cmake_package: "backtrace_dwarf_buf", cmake_target: "Backtrace::dwarf_buf", pc_name: "libbacktrace-dwarf-buf" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-index", lib: "backtrace_dwarf_index", cmake_package: "backtrace_dwarf_index", cmake_target: "Backtrace::dwarf_index", pc_name: "libbacktrace-dwarf-index" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-lines", lib: "backtrace_dwarf_lines", cmake_package: "backtrace_dwarf_lines", cmake_target: "Backtrace::dwarf_lines", pc_name: "libbacktrace-dwarf-lines" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-ranges", lib: "backtrace_dwarf_ranges", cmake_package: "backtrace_dwarf_ranges", cmake_target: "Backtrace::dwarf_ranges", pc_name: "libbacktrace-dwarf-ranges" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-function", lib: "backtrace_dwarf_function", cmake_package: "backtrace_dwarf_function", cmake_target: "Backtrace::dwarf_function", pc_name: "libbacktrace-dwarf-function" }
+  elf-io:
+    lib_name: "backtrace_elf_io"
+    cmake_package: "backtrace_elf_io"
+    cmake_target: "Backtrace::elf_io"
+    pc_name: "libbacktrace-elf-io"
+    pc_description: "Atomic libbacktrace unit: ELF byte-view acquisition helpers (elf_get_view/elf_release_view)"
+    sources: [{src: "elf.c", patch: "patches/elf.yaml"}]
+    defines: ["LBT_ELF_ELF_IO"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/view", lib: "backtrace_view", cmake_package: "backtrace_view", cmake_target: "Backtrace::view", pc_name: "libbacktrace-view" }
+  elf-crc:
+    lib_name: "backtrace_elf_crc"
+    cmake_package: "backtrace_elf_crc"
+    cmake_target: "Backtrace::elf_crc"
+    pc_name: "libbacktrace-elf-crc"
+    pc_description: "Atomic libbacktrace unit: ELF CRC-32 (in-memory and streaming file variant)"
+    sources: [{src: "elf.c", patch: "patches/elf.yaml"}]
+    defines: ["LBT_ELF_ELF_CRC"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+  elf-syms:
+    lib_name: "backtrace_elf_syms"
+    cmake_package: "backtrace_elf_syms"
+    cmake_target: "Backtrace::elf_syms"
+    pc_name: "libbacktrace-elf-syms"
+    pc_description: "Atomic libbacktrace unit: ELF symtab/dynsym reading & syminfo data assembly"
+    sources: [{src: "elf.c", patch: "patches/elf.yaml"}]
+    defines: ["LBT_ELF_ELF_SYMS"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
+      - { id: "ports/libbacktrace--ianlancetaylor/view", lib: "backtrace_view", cmake_package: "backtrace_view", cmake_target: "Backtrace::view", pc_name: "libbacktrace-view" }
+      - { id: "ports/libbacktrace--ianlancetaylor/elf-io", lib: "backtrace_elf_io", cmake_package: "backtrace_elf_io", cmake_target: "Backtrace::elf_io", pc_name: "libbacktrace-elf-io" }
+  elf-debuglink:
+    lib_name: "backtrace_elf_debuglink"
+    cmake_package: "backtrace_elf_debuglink"
+    cmake_target: "Backtrace::elf_debuglink"
+    pc_name: "libbacktrace-elf-debuglink"
+    pc_description: "Atomic libbacktrace unit: ELF separate-debug-file discovery (.gnu_debuglink/.note.gnu.build-id paths)"
+    sources: [{src: "elf.c", patch: "patches/elf.yaml"}]
+    defines: ["LBT_ELF_ELF_DEBUGLINK"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/posix-io", lib: "backtrace_posix_io", cmake_package: "backtrace_posix_io", cmake_target: "Backtrace::posix_io", pc_name: "libbacktrace-posix-io" }
+      - { id: "ports/libbacktrace--ianlancetaylor/elf-crc", lib: "backtrace_elf_crc", cmake_package: "backtrace_elf_crc", cmake_target: "Backtrace::elf_crc", pc_name: "libbacktrace-elf-crc" }
+  elf-zlib:
+    lib_name: "backtrace_elf_zlib"
+    cmake_package: "backtrace_elf_zlib"
+    cmake_target: "Backtrace::elf_zlib"
+    pc_name: "libbacktrace-elf-zlib"
+    pc_description: "Atomic libbacktrace unit: ELF zlib inflate core (fixed/dynamic Huffman tables, checksum verify)"
+    sources: [{src: "elf.c", patch: "patches/elf.yaml"}]
+    defines: ["LBT_ELF_ELF_ZLIB"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+  elf-zstd:
+    lib_name: "backtrace_elf_zstd"
+    cmake_package: "backtrace_elf_zstd"
+    cmake_target: "Backtrace::elf_zstd"
+    pc_name: "libbacktrace-elf-zstd"
+    pc_description: "Atomic libbacktrace unit: ELF zstd decompression core (FSE/Huffman entropy tables & frame decode)"
+    sources: [{src: "elf.c", patch: "patches/elf.yaml"}]
+    defines: ["LBT_ELF_ELF_ZSTD"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/elf-zlib", lib: "backtrace_elf_zlib", cmake_package: "backtrace_elf_zlib", cmake_target: "Backtrace::elf_zlib", pc_name: "libbacktrace-elf-zlib" }
+  elf-lzma:
+    lib_name: "backtrace_elf_lzma"
+    cmake_package: "backtrace_elf_lzma"
+    cmake_target: "Backtrace::elf_lzma"
+    pc_name: "libbacktrace-elf-lzma"
+    pc_description: "Atomic libbacktrace unit: ELF LZMA decompression (range decoder, match/literal decoding)"
+    sources: [{src: "elf.c", patch: "patches/elf.yaml"}]
+    defines: ["LBT_ELF_ELF_LZMA"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/elf-crc", lib: "backtrace_elf_crc", cmake_package: "backtrace_elf_crc", cmake_target: "Backtrace::elf_crc", pc_name: "libbacktrace-elf-crc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/elf-zlib", lib: "backtrace_elf_zlib", cmake_package: "backtrace_elf_zlib", cmake_target: "Backtrace::elf_zlib", pc_name: "libbacktrace-elf-zlib" }
+  elf-uncompress:
+    lib_name: "backtrace_elf_uncompress"
+    cmake_package: "backtrace_elf_uncompress"
+    cmake_target: "Backtrace::elf_uncompress"
+    pc_name: "libbacktrace-elf-uncompress"
+    pc_description: "Atomic libbacktrace unit: ELF compressed-section dispatch (zdebug/chdr front ends over zlib/zstd/lzma)"
+    sources: [{src: "elf.c", patch: "patches/elf.yaml"}]
+    defines: ["LBT_ELF_ELF_UNCOMPRESS"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/elf-zlib", lib: "backtrace_elf_zlib", cmake_package: "backtrace_elf_zlib", cmake_target: "Backtrace::elf_zlib", pc_name: "libbacktrace-elf-zlib" }
+      - { id: "ports/libbacktrace--ianlancetaylor/elf-zstd", lib: "backtrace_elf_zstd", cmake_package: "backtrace_elf_zstd", cmake_target: "Backtrace::elf_zstd", pc_name: "libbacktrace-elf-zstd" }
+  elf-file:
+    lib_name: "backtrace_elf_file"
+    cmake_package: "backtrace_elf_file"
+    cmake_target: "Backtrace::elf_file"
+    pc_name: "libbacktrace-elf-file"
+    pc_description: "Atomic libbacktrace unit: ELF object entry (elf_add, phdr callback, backtrace_initialize)"
+    sources: [{src: "elf.c", patch: "patches/elf.yaml"}]
+    defines: ["LBT_ELF_ELF_FILE"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
       - { id: "ports/libbacktrace--ianlancetaylor/view", lib: "backtrace_view", cmake_package: "backtrace_view", cmake_target: "Backtrace::view", pc_name: "libbacktrace-view" }
       - { id: "ports/libbacktrace--ianlancetaylor/posix-io", lib: "backtrace_posix_io", cmake_package: "backtrace_posix_io", cmake_target: "Backtrace::posix_io", pc_name: "libbacktrace-posix-io" }
       - { id: "ports/libbacktrace--ianlancetaylor/fileline", lib: "backtrace_fileline", cmake_package: "backtrace_fileline", cmake_target: "Backtrace::fileline", pc_name: "libbacktrace-fileline" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-lookup", lib: "backtrace_dwarf_lookup", cmake_package: "backtrace_dwarf_lookup", cmake_target: "Backtrace::dwarf_lookup", pc_name: "libbacktrace-dwarf-lookup" }
+      - { id: "ports/libbacktrace--ianlancetaylor/elf-io", lib: "backtrace_elf_io", cmake_package: "backtrace_elf_io", cmake_target: "Backtrace::elf_io", pc_name: "libbacktrace-elf-io" }
+      - { id: "ports/libbacktrace--ianlancetaylor/elf-syms", lib: "backtrace_elf_syms", cmake_package: "backtrace_elf_syms", cmake_target: "Backtrace::elf_syms", pc_name: "libbacktrace-elf-syms" }
+      - { id: "ports/libbacktrace--ianlancetaylor/elf-debuglink", lib: "backtrace_elf_debuglink", cmake_package: "backtrace_elf_debuglink", cmake_target: "Backtrace::elf_debuglink", pc_name: "libbacktrace-elf-debuglink" }
+      - { id: "ports/libbacktrace--ianlancetaylor/elf-uncompress", lib: "backtrace_elf_uncompress", cmake_package: "backtrace_elf_uncompress", cmake_target: "Backtrace::elf_uncompress", pc_name: "libbacktrace-elf-uncompress" }
+      - { id: "ports/libbacktrace--ianlancetaylor/elf-lzma", lib: "backtrace_elf_lzma", cmake_package: "backtrace_elf_lzma", cmake_target: "Backtrace::elf_lzma", pc_name: "libbacktrace-elf-lzma" }
   macho:
     lib_name: "backtrace_macho"
     cmake_package: "backtrace_macho"
@@ -218,7 +495,7 @@ atoms:
       - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
       - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
       - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
-      - { id: "ports/libbacktrace--ianlancetaylor/dwarf", lib: "backtrace_dwarf", cmake_package: "backtrace_dwarf", cmake_target: "Backtrace::dwarf", pc_name: "libbacktrace-dwarf" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-lookup", lib: "backtrace_dwarf_lookup", cmake_package: "backtrace_dwarf_lookup", cmake_target: "Backtrace::dwarf_lookup", pc_name: "libbacktrace-dwarf-lookup" }
   pecoff:
     lib_name: "backtrace_pecoff"
     cmake_package: "backtrace_pecoff"
@@ -231,7 +508,7 @@ atoms:
       - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
       - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
       - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
-      - { id: "ports/libbacktrace--ianlancetaylor/dwarf", lib: "backtrace_dwarf", cmake_package: "backtrace_dwarf", cmake_target: "Backtrace::dwarf", pc_name: "libbacktrace-dwarf" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-lookup", lib: "backtrace_dwarf_lookup", cmake_package: "backtrace_dwarf_lookup", cmake_target: "Backtrace::dwarf_lookup", pc_name: "libbacktrace-dwarf-lookup" }
   xcoff:
     lib_name: "backtrace_xcoff"
     cmake_package: "backtrace_xcoff"
@@ -244,7 +521,7 @@ atoms:
       - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
       - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
       - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
-      - { id: "ports/libbacktrace--ianlancetaylor/dwarf", lib: "backtrace_dwarf", cmake_package: "backtrace_dwarf", cmake_target: "Backtrace::dwarf", pc_name: "libbacktrace-dwarf" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf-lookup", lib: "backtrace_dwarf_lookup", cmake_package: "backtrace_dwarf_lookup", cmake_target: "Backtrace::dwarf_lookup", pc_name: "libbacktrace-dwarf-lookup" }
   unknown:
     lib_name: "backtrace_unknown"
     cmake_package: "backtrace_unknown"
@@ -286,39 +563,72 @@ libbacktrace:
   cmake_target: "Backtrace::Backtrace"
   pc_name: "libbacktrace"
   pc_description: "GNU libbacktrace (thin-assembled from its functional atoms)"
-  base_atoms:
+  alternatives:
+  alloc: [alloc, alloc-mmap, alloc-instrumented]
+  view: [view, view-mmapio]
+  unwind: [backtrace-core, nounwind]
+  object-format: [elf-file, macho, pecoff, xcoff, unknown]
+base_atoms:
     - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state" }
-    - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc" }
     - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic" }
+    - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc" }
     - { id: "ports/libbacktrace--ianlancetaylor/view", lib: "backtrace_view" }
     - { id: "ports/libbacktrace--ianlancetaylor/posix-io", lib: "backtrace_posix_io" }
     - { id: "ports/libbacktrace--ianlancetaylor/sort", lib: "backtrace_sort" }
     - { id: "ports/libbacktrace--ianlancetaylor/simple", lib: "backtrace_simple" }
     - { id: "ports/libbacktrace--ianlancetaylor/print", lib: "backtrace_print" }
     - { id: "ports/libbacktrace--ianlancetaylor/fileline", lib: "backtrace_fileline" }
-    - { id: "ports/libbacktrace--ianlancetaylor/dwarf", lib: "backtrace_dwarf" }
-    - { id: "ports/libbacktrace--ianlancetaylor/elf", lib: "backtrace_elf" }
-    - { id: "ports/libbacktrace--ianlancetaylor/macho", lib: "backtrace_macho" }
-    - { id: "ports/libbacktrace--ianlancetaylor/pecoff", lib: "backtrace_pecoff" }
-    - { id: "ports/libbacktrace--ianlancetaylor/xcoff", lib: "backtrace_xcoff" }
-    - { id: "ports/libbacktrace--ianlancetaylor/unknown", lib: "backtrace_unknown" }
-    - { id: "ports/libbacktrace--ianlancetaylor/nounwind", lib: "backtrace_nounwind" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-buf", lib: "backtrace_dwarf_buf" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-attr", lib: "backtrace_dwarf_attr" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-abbrev", lib: "backtrace_dwarf_abbrev" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-index", lib: "backtrace_dwarf_index" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-lines", lib: "backtrace_dwarf_lines" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-ranges", lib: "backtrace_dwarf_ranges" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-function", lib: "backtrace_dwarf_function" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-lookup", lib: "backtrace_dwarf_lookup" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-io", lib: "backtrace_elf_io" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-crc", lib: "backtrace_elf_crc" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-syms", lib: "backtrace_elf_syms" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-debuglink", lib: "backtrace_elf_debuglink" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-zlib", lib: "backtrace_elf_zlib" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-zstd", lib: "backtrace_elf_zstd" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-lzma", lib: "backtrace_elf_lzma" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-uncompress", lib: "backtrace_elf_uncompress" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-file", lib: "backtrace_elf_file" }
     - { id: "ports/libbacktrace--ianlancetaylor/backtrace-core", lib: "backtrace_backtrace_core" }
 
 umbrella:
   members:
     - { id: "ports/libbacktrace--ianlancetaylor/headers" }
     - { id: "ports/libbacktrace--ianlancetaylor/state" }
-    - { id: "ports/libbacktrace--ianlancetaylor/alloc" }
     - { id: "ports/libbacktrace--ianlancetaylor/atomic" }
+    - { id: "ports/libbacktrace--ianlancetaylor/alloc" }
+    - { id: "ports/libbacktrace--ianlancetaylor/alloc-mmap" }
+    - { id: "ports/libbacktrace--ianlancetaylor/alloc-instrumented" }
     - { id: "ports/libbacktrace--ianlancetaylor/view" }
+    - { id: "ports/libbacktrace--ianlancetaylor/view-mmapio" }
     - { id: "ports/libbacktrace--ianlancetaylor/posix-io" }
     - { id: "ports/libbacktrace--ianlancetaylor/sort" }
     - { id: "ports/libbacktrace--ianlancetaylor/simple" }
     - { id: "ports/libbacktrace--ianlancetaylor/print" }
     - { id: "ports/libbacktrace--ianlancetaylor/fileline" }
-    - { id: "ports/libbacktrace--ianlancetaylor/dwarf" }
-    - { id: "ports/libbacktrace--ianlancetaylor/elf" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-buf" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-attr" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-abbrev" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-index" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-lines" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-ranges" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-function" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf-lookup" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-io" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-crc" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-syms" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-debuglink" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-zlib" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-zstd" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-lzma" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-uncompress" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf-file" }
     - { id: "ports/libbacktrace--ianlancetaylor/macho" }
     - { id: "ports/libbacktrace--ianlancetaylor/pecoff" }
     - { id: "ports/libbacktrace--ianlancetaylor/xcoff" }
