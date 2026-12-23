@@ -22,6 +22,6 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
-      - "ports/gcc--gnu/libbacktrace"
+      - "ports/libbacktrace--ianlancetaylor"
     runtime_dependencies: []
 features: {}

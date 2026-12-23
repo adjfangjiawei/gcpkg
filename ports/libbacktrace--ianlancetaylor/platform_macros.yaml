@@ -1,0 +1,342 @@
+# Static platform facts & atomic specs for ports/libbacktrace--ianlancetaylor
+# (pinned snapshot 0b9b49cf4a2c9229fc052d6716e1528b2f23e91a). ZERO static values in Lua!
+schema: 1
+family: ports/libbacktrace--ianlancetaylor
+version: "1.0.0"
+version_min: "0.0.0"
+version_max: "99.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/ianlancetaylor/libbacktrace"
+languages: "C"
+
+source:
+  url: "https://codeload.github.com/ianlancetaylor/libbacktrace/tar.gz/0b9b49cf4a2c9229fc052d6716e1528b2f23e91a"
+  sha256: "fabcb6868b3d09734d4c537637dacac0bf8c9aa28e07486de5c6ce2eb749d413"
+  strip: 1
+
+deps:
+  recipe: "plugins/recipe"
+  c_toolchain: "plugins/toolchain/c-toolchain"
+  cc: "plugins/systems/cc"
+  http_tar: "plugins/acquire/http-tar"
+  headers: "ports/libbacktrace--ianlancetaylor/headers"
+
+headers:
+  files:
+    - { src: "backtrace.h", dst: "backtrace.h" }
+    - { src: "internal.h", dst: "internal.h" }
+    - { src: "filenames.h", dst: "filenames.h" }
+  license_src: "LICENSE"
+  license_dst: "share/licenses/libbacktrace/LICENSE"
+  formal_stub: "/* formal libbacktrace header */\n"
+
+cflags:
+  posix: ["-fvisibility=hidden"]
+
+config_h:
+  filename: "config.h"
+  guard: "GCPKG_LIBBACKTRACE_CONFIG_H"
+  macros:
+    BACKTRACE_ELF_SIZE: 64
+    BACKTRACE_XCOFF_SIZE: 32
+    HAVE_ATOMIC_FUNCTIONS: 1
+    HAVE_SYNC_FUNCTIONS: 1
+    HAVE_CLOCK_GETTIME: 1
+    HAVE_DECL_GETPAGESIZE: 1
+    HAVE_DECL_STRNLEN: 1
+    HAVE_DLFCN_H: 1
+    HAVE_DL_ITERATE_PHDR: 1
+    HAVE_FCNTL: 1
+    HAVE_INTTYPES_H: 1
+    HAVE_LINK_H: 1
+    HAVE_LSTAT: 1
+    HAVE_MEMORY_H: 1
+    HAVE_READLINK: 1
+    HAVE_STDINT_H: 1
+    HAVE_STDLIB_H: 1
+    HAVE_STRINGS_H: 1
+    HAVE_STRING_H: 1
+    HAVE_SYS_MMAN_H: 1
+    HAVE_SYS_STAT_H: 1
+    HAVE_SYS_TYPES_H: 1
+    HAVE_UNISTD_H: 1
+    STDC_HEADERS: 1
+    SIZEOF_VOID_P: 8
+    _GNU_SOURCE: 1
+
+artifacts:
+  static_lib_ext_by_os:
+    windows: ".lib"
+    default: ".a"
+  static_lib_prefix_by_os:
+    windows: ""
+    default: "lib"
+
+atoms:
+  state:
+    lib_name: "backtrace_state"
+    cmake_package: "backtrace_state"
+    cmake_target: "Backtrace::state"
+    pc_name: "libbacktrace-state"
+    pc_description: "Atomic libbacktrace unit: backtrace_state lifecycle (create/lookup of per-object state)"
+    sources: ["state.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+  alloc:
+    lib_name: "backtrace_alloc"
+    cmake_package: "backtrace_alloc"
+    cmake_target: "Backtrace::alloc"
+    pc_name: "libbacktrace-alloc"
+    pc_description: "Atomic libbacktrace unit: state memory allocation: malloc-based, mmap-based and instrumented build variants (one concept, config variants)"
+    sources: ["alloc.c", "mmap.c", "instrumented_alloc.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+  atomic:
+    lib_name: "backtrace_atomic"
+    cmake_package: "backtrace_atomic"
+    cmake_target: "Backtrace::atomic"
+    pc_name: "libbacktrace-atomic"
+    pc_description: "Atomic libbacktrace unit: atomic operation fallbacks for hosts without builtins"
+    sources: ["atomic.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+  view:
+    lib_name: "backtrace_view"
+    cmake_package: "backtrace_view"
+    cmake_target: "Backtrace::view"
+    pc_name: "libbacktrace-view"
+    pc_description: "Atomic libbacktrace unit: file byte-range views: read()-based and mmap-based variants of one I/O concept"
+    sources: ["read.c", "mmapio.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+  posix-io:
+    lib_name: "backtrace_posix_io"
+    cmake_package: "backtrace_posix_io"
+    cmake_target: "Backtrace::posix_io"
+    pc_name: "libbacktrace-posix-io"
+    pc_description: "Atomic libbacktrace unit: POSIX file open/close descriptor I/O routines"
+    sources: ["posix.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+  sort:
+    lib_name: "backtrace_sort"
+    cmake_package: "backtrace_sort"
+    cmake_target: "Backtrace::sort"
+    pc_name: "libbacktrace-sort"
+    pc_description: "Atomic libbacktrace unit: allocation-free stable-ish sort used by DWARF indexing"
+    sources: ["sort.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+  simple:
+    lib_name: "backtrace_simple"
+    cmake_package: "backtrace_simple"
+    cmake_target: "Backtrace::simple"
+    pc_name: "libbacktrace-simple"
+    pc_description: "Atomic libbacktrace unit: backtrace_simple: unwind-less stack walk via frame pointers"
+    sources: ["simple.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+  print:
+    lib_name: "backtrace_print"
+    cmake_package: "backtrace_print"
+    cmake_target: "Backtrace::print"
+    pc_name: "libbacktrace-print"
+    pc_description: "Atomic libbacktrace unit: print the current backtrace (PC->symbol formatting)"
+    sources: ["print.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/fileline", lib: "backtrace_fileline", cmake_package: "backtrace_fileline", cmake_target: "Backtrace::fileline", pc_name: "libbacktrace-fileline" }
+  fileline:
+    lib_name: "backtrace_fileline"
+    cmake_package: "backtrace_fileline"
+    cmake_target: "Backtrace::fileline"
+    pc_name: "libbacktrace-fileline"
+    pc_description: "Atomic libbacktrace unit: file/line lookup API dispatch over the symbolization backends"
+    sources: ["fileline.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+  dwarf:
+    lib_name: "backtrace_dwarf"
+    cmake_package: "backtrace_dwarf"
+    cmake_target: "Backtrace::dwarf"
+    pc_name: "libbacktrace-dwarf"
+    pc_description: "Atomic libbacktrace unit: DWARF debug-info reading & CIE/FDE unwinding (large TU; potential §7.0.4 follow-up split)"
+    sources: ["dwarf.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
+      - { id: "ports/libbacktrace--ianlancetaylor/sort", lib: "backtrace_sort", cmake_package: "backtrace_sort", cmake_target: "Backtrace::sort", pc_name: "libbacktrace-sort" }
+      - { id: "ports/libbacktrace--ianlancetaylor/view", lib: "backtrace_view", cmake_package: "backtrace_view", cmake_target: "Backtrace::view", pc_name: "libbacktrace-view" }
+  elf:
+    lib_name: "backtrace_elf"
+    cmake_package: "backtrace_elf"
+    cmake_target: "Backtrace::elf"
+    pc_name: "libbacktrace-elf"
+    pc_description: "Atomic libbacktrace unit: ELF object symbolization & unwind-table setup (large TU; potential §7.0.4 follow-up split)"
+    sources: ["elf.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf", lib: "backtrace_dwarf", cmake_package: "backtrace_dwarf", cmake_target: "Backtrace::dwarf", pc_name: "libbacktrace-dwarf" }
+      - { id: "ports/libbacktrace--ianlancetaylor/view", lib: "backtrace_view", cmake_package: "backtrace_view", cmake_target: "Backtrace::view", pc_name: "libbacktrace-view" }
+      - { id: "ports/libbacktrace--ianlancetaylor/posix-io", lib: "backtrace_posix_io", cmake_package: "backtrace_posix_io", cmake_target: "Backtrace::posix_io", pc_name: "libbacktrace-posix-io" }
+      - { id: "ports/libbacktrace--ianlancetaylor/fileline", lib: "backtrace_fileline", cmake_package: "backtrace_fileline", cmake_target: "Backtrace::fileline", pc_name: "libbacktrace-fileline" }
+  macho:
+    lib_name: "backtrace_macho"
+    cmake_package: "backtrace_macho"
+    cmake_target: "Backtrace::macho"
+    pc_name: "libbacktrace-macho"
+    pc_description: "Atomic libbacktrace unit: Mach-O object symbolization backend"
+    sources: ["macho.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf", lib: "backtrace_dwarf", cmake_package: "backtrace_dwarf", cmake_target: "Backtrace::dwarf", pc_name: "libbacktrace-dwarf" }
+  pecoff:
+    lib_name: "backtrace_pecoff"
+    cmake_package: "backtrace_pecoff"
+    cmake_target: "Backtrace::pecoff"
+    pc_name: "libbacktrace-pecoff"
+    pc_description: "Atomic libbacktrace unit: PE/COFF object symbolization backend"
+    sources: ["pecoff.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf", lib: "backtrace_dwarf", cmake_package: "backtrace_dwarf", cmake_target: "Backtrace::dwarf", pc_name: "libbacktrace-dwarf" }
+  xcoff:
+    lib_name: "backtrace_xcoff"
+    cmake_package: "backtrace_xcoff"
+    cmake_target: "Backtrace::xcoff"
+    pc_name: "libbacktrace-xcoff"
+    pc_description: "Atomic libbacktrace unit: XCOFF object symbolization backend"
+    sources: ["xcoff.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/dwarf", lib: "backtrace_dwarf", cmake_package: "backtrace_dwarf", cmake_target: "Backtrace::dwarf", pc_name: "libbacktrace-dwarf" }
+  unknown:
+    lib_name: "backtrace_unknown"
+    cmake_package: "backtrace_unknown"
+    cmake_target: "Backtrace::unknown"
+    pc_name: "libbacktrace-unknown"
+    pc_description: "Atomic libbacktrace unit: unknown-object-format fallback symbolizer"
+    sources: ["unknown.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+  nounwind:
+    lib_name: "backtrace_nounwind"
+    cmake_package: "backtrace_nounwind"
+    cmake_target: "Backtrace::nounwind"
+    pc_name: "libbacktrace-nounwind"
+    pc_description: "Atomic libbacktrace unit: no-unwinder entry points for builds without unwind support"
+    sources: ["nounwind.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+  backtrace-core:
+    lib_name: "backtrace_backtrace_core"
+    cmake_package: "backtrace_backtrace_core"
+    cmake_target: "Backtrace::backtrace_core"
+    pc_name: "libbacktrace-backtrace-core"
+    pc_description: "Atomic libbacktrace unit: core library entry points and callback dispatch"
+    sources: ["backtrace.c"]
+    include_subdirs: ["."]
+    atom_deps:
+      - { id: "ports/libbacktrace--ianlancetaylor/headers", include_first: true }
+      - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state", cmake_package: "backtrace_state", cmake_target: "Backtrace::state", pc_name: "libbacktrace-state" }
+      - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc", cmake_package: "backtrace_alloc", cmake_target: "Backtrace::alloc", pc_name: "libbacktrace-alloc" }
+      - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic", cmake_package: "backtrace_atomic", cmake_target: "Backtrace::atomic", pc_name: "libbacktrace-atomic" }
+
+libbacktrace:
+  lib_name: "backtrace"
+  cmake_package: "Backtrace"
+  cmake_target: "Backtrace::Backtrace"
+  pc_name: "libbacktrace"
+  pc_description: "GNU libbacktrace (thin-assembled from its functional atoms)"
+  base_atoms:
+    - { id: "ports/libbacktrace--ianlancetaylor/state", lib: "backtrace_state" }
+    - { id: "ports/libbacktrace--ianlancetaylor/alloc", lib: "backtrace_alloc" }
+    - { id: "ports/libbacktrace--ianlancetaylor/atomic", lib: "backtrace_atomic" }
+    - { id: "ports/libbacktrace--ianlancetaylor/view", lib: "backtrace_view" }
+    - { id: "ports/libbacktrace--ianlancetaylor/posix-io", lib: "backtrace_posix_io" }
+    - { id: "ports/libbacktrace--ianlancetaylor/sort", lib: "backtrace_sort" }
+    - { id: "ports/libbacktrace--ianlancetaylor/simple", lib: "backtrace_simple" }
+    - { id: "ports/libbacktrace--ianlancetaylor/print", lib: "backtrace_print" }
+    - { id: "ports/libbacktrace--ianlancetaylor/fileline", lib: "backtrace_fileline" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf", lib: "backtrace_dwarf" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf", lib: "backtrace_elf" }
+    - { id: "ports/libbacktrace--ianlancetaylor/macho", lib: "backtrace_macho" }
+    - { id: "ports/libbacktrace--ianlancetaylor/pecoff", lib: "backtrace_pecoff" }
+    - { id: "ports/libbacktrace--ianlancetaylor/xcoff", lib: "backtrace_xcoff" }
+    - { id: "ports/libbacktrace--ianlancetaylor/unknown", lib: "backtrace_unknown" }
+    - { id: "ports/libbacktrace--ianlancetaylor/nounwind", lib: "backtrace_nounwind" }
+    - { id: "ports/libbacktrace--ianlancetaylor/backtrace-core", lib: "backtrace_backtrace_core" }
+
+umbrella:
+  members:
+    - { id: "ports/libbacktrace--ianlancetaylor/headers" }
+    - { id: "ports/libbacktrace--ianlancetaylor/state" }
+    - { id: "ports/libbacktrace--ianlancetaylor/alloc" }
+    - { id: "ports/libbacktrace--ianlancetaylor/atomic" }
+    - { id: "ports/libbacktrace--ianlancetaylor/view" }
+    - { id: "ports/libbacktrace--ianlancetaylor/posix-io" }
+    - { id: "ports/libbacktrace--ianlancetaylor/sort" }
+    - { id: "ports/libbacktrace--ianlancetaylor/simple" }
+    - { id: "ports/libbacktrace--ianlancetaylor/print" }
+    - { id: "ports/libbacktrace--ianlancetaylor/fileline" }
+    - { id: "ports/libbacktrace--ianlancetaylor/dwarf" }
+    - { id: "ports/libbacktrace--ianlancetaylor/elf" }
+    - { id: "ports/libbacktrace--ianlancetaylor/macho" }
+    - { id: "ports/libbacktrace--ianlancetaylor/pecoff" }
+    - { id: "ports/libbacktrace--ianlancetaylor/xcoff" }
+    - { id: "ports/libbacktrace--ianlancetaylor/unknown" }
+    - { id: "ports/libbacktrace--ianlancetaylor/nounwind" }
+    - { id: "ports/libbacktrace--ianlancetaylor/backtrace-core" }
+
+non_atomized:
+  - "configure.ac"
+  - "configure"
+  - "Makefile.am"
+  - "Makefile.in"
+  - "aclocal.m4"
+  - "config.guess"
+  - "config.sub"
+  - "compile"
+  - "config"
+  - "install-sh"
+  - "backtrace-supported.h.in generation tooling (filetype.awk)"
+  - "test suite (btest.c edtest*.c mdtest.c mtest.c stest.c ttest.c unittest.c testlib.* test_format.c strippedtest.c allocfail.* xztest.c zstdtest.c ztest.c)"
+  - "auxiliary scripts (install-debuginfo-for-buildid.sh.in)"

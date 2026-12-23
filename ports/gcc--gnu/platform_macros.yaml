@@ -48,8 +48,9 @@ third_party_boundary:
     libiberty: "no standalone upstream; shipped inside BOTH the gcc and binutils release trees; every gcc program links it; retained as a gcc--gnu component until a binutils--gnu family lands and shared ownership is re-adjudicated"
     libdecnumber: "IBM decNumber arithmetic; shipped inside BOTH the gcc and binutils release trees; same dual-repo ruling as libiberty"
     libcody: "developed in the GCC monorepo itself (gcc/cody semantics); gcc-native, not third-party"
-  pending_extraction:
-    libbacktrace: "has a standalone upstream (github.com/ianlancetaylor/libbacktrace); ATOMIC §2.1 requires unique top-level ownership at ports/libbacktrace--ianlancetaylor; extraction from this family tracked as follow-up work"
+  pending_extraction: {}
+  extracted:
+    libbacktrace: "standalone upstream (github.com/ianlancetaylor/libbacktrace); the top-level vendored copy is excluded (source.exclude_paths) and its functionality lives in the unique top-level port ports/libbacktrace--ianlancetaylor (pinned commit 0b9b49cf). The nested snapshots under libsanitizer/libbacktrace and libstdc++-v3/src/libbacktrace remain gcc-internal modified copies wired into their runtime libraries; line-level diff vs upstream and §7.0.4 rewiring are tracked follow-up work"
 
 # Configure-generated host configuration, rendered into a private include dir by
 # _common.lua (the flat-tree substitute for the upstream configure step). The

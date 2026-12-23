@@ -1,7 +1,8 @@
 # ports/gcc--gnu component facts: per-component ownership (extract_paths),
 # dependency edges, artifact slots. Compile-face constants and the ATOMIC §2.1
 # third-party boundary rulings (zlib/intl/libffi excluded; libiberty/libdecnumber
-# dual-repo; libbacktrace pending extraction) live in platform_macros.yaml.
+# dual-repo; libbacktrace extracted to ports/libbacktrace--ianlancetaylor) live in
+# platform_macros.yaml.
 schema: 1
 version: 16.2.0
 version_range: 10.0.0..19.99.99
@@ -22,6 +23,7 @@ source:
   - libffi/testsuite
   - libgomp/testsuite
   - libiberty/testsuite
+  - libbacktrace
   - libitm/testsuite
   - libstdc++-v3/testsuite
   - libvtv/testsuite
@@ -57,7 +59,6 @@ artifacts:
     - ports/gcc--gnu/libiberty
     - ports/gcc--gnu/libcpp
     - ports/gcc--gnu/libdecnumber
-    - ports/gcc--gnu/libbacktrace
     - ports/gcc--gnu/libcody
     - ports/gcc--gnu/libcc1
     - ports/gcc--gnu/lto-plugin
@@ -179,20 +180,6 @@ components:
     - decnumber
     virtual_files:
     - lib/libdecnumber.a
-  libbacktrace:
-    kind: lib
-    subdir: libbacktrace
-    extract_paths:
-    - libbacktrace
-    binaries: []
-    include_subdirs:
-    - include
-    lib_subdirs:
-    - lib
-    libs:
-    - backtrace
-    virtual_files:
-    - lib/libbacktrace.a
   libcody:
     kind: lib
     subdir: libcody
@@ -4806,6 +4793,7 @@ channels:
     package: gcc
     virtual_host_bin_dir: /__gcpkg_sim__/scoop/gcc/bin
 non_atomized:
+  libbacktrace: vendored upstream copy -- unique ownership moved to ports/libbacktrace--ianlancetaylor (ATOMIC_GRANULARITY.md §2.1); the top-level copy is excluded from gcc builds, its functionality consumed via the top-level port
   gcc/testsuite: compiler test-suite (verification support, not required build/use lines)
   libgo/testsuite: Go runtime test-suite
   libphobos/testsuite: D runtime test-suite
