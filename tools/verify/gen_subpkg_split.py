@@ -1319,6 +1319,547 @@ SANINTC_HEADERS = [
     "libsanitizer/interception/interception_win.h",
 ]
 
+
+# --------------------------------------------------------------------- liblsan
+# Oracle = libsanitizer/lsan/Makefile.am (x86_64-linux, LSAN_SUPPORTED=yes):
+# liblsan_la = lsan_files = 11 TUs (lsan_common lsan_common_linux lsan_common_mac
+# lsan lsan_linux lsan_mac lsan_malloc_mac lsan_allocator lsan_interceptors
+# lsan_thread lsan_posix) + lsan_preinit.cpp (built separately into
+# liblsan_preinit.o, installed as nodist_toolexeclib_HEADERS - early-init object
+# linked into user binaries) = 12 TUs. LIBADD = sanitizer_common.la +
+# interception.la + libbacktrace.la (LIBBACKTRACE_SUPPORTED). Dir extras
+# lsan_common_fuchsia.cpp/lsan_fuchsia.cpp NOT wired (out of scope).
+# Cross-family nm edges are EXACT whole-port consume dependencies on
+# sanitizer-common-* atoms and the interception atom. Embedder hooks
+# __lsan_default_suppressions/__lsan_is_turned_off documented consumer contract.
+LSAN_MANIFEST = [
+    "lsan.cpp",
+    "lsan_linux.cpp",
+    "lsan_mac.cpp",
+    "lsan_malloc_mac.cpp",
+    "lsan_allocator.cpp",
+    "lsan_interceptors.cpp",
+    "lsan_thread.cpp",
+    "lsan_posix.cpp",
+    "lsan_common.cpp",
+    "lsan_common_linux.cpp",
+    "lsan_common_mac.cpp",
+    "lsan_preinit.cpp",
+]
+
+LSAN_UNITS = [
+    ("lsan", "LSan runtime entry and init (lsan.cpp)", ['lsan_allocator', 'lsan_common', 'lsan_interceptors', 'lsan_linux', 'lsan_posix', 'lsan_thread'], ["lsan.cpp"]),
+    ("lsan_linux", "linux thread/locals (lsan_linux.cpp)", [], ["lsan_linux.cpp"]),
+    ("lsan_mac", "mac stubs (lsan_mac.cpp)", [], ["lsan_mac.cpp"]),
+    ("lsan_malloc_mac", "mac malloc stubs (lsan_malloc_mac.cpp)", [], ["lsan_malloc_mac.cpp"]),
+    ("lsan_allocator", "LSan allocator (lsan_allocator.cpp)", ['lsan_common_linux', 'lsan_linux'], ["lsan_allocator.cpp"]),
+    ("lsan_interceptors", "malloc interception (lsan_interceptors.cpp)", ['lsan', 'lsan_allocator', 'lsan_common', 'lsan_common_linux', 'lsan_linux', 'lsan_posix', 'lsan_thread'], ["lsan_interceptors.cpp"]),
+    ("lsan_thread", "LSan thread state (lsan_thread.cpp)", ['lsan_allocator', 'lsan_linux', 'lsan_posix'], ["lsan_thread.cpp"]),
+    ("lsan_posix", "posix machinery (lsan_posix.cpp)", ['lsan', 'lsan_allocator', 'lsan_common', 'lsan_linux', 'lsan_thread'], ["lsan_posix.cpp"]),
+    ("lsan_common", "LSan common core (lsan_common.cpp)", ['lsan', 'lsan_allocator', 'lsan_common_linux', 'lsan_posix', 'lsan_thread'], ["lsan_common.cpp"]),
+    ("lsan_common_linux", "LSan common linux (lsan_common_linux.cpp)", ['lsan_allocator', 'lsan_common', 'lsan_thread'], ["lsan_common_linux.cpp"]),
+    ("lsan_common_mac", "LSan common mac stubs (lsan_common_mac.cpp)", [], ["lsan_common_mac.cpp"]),
+    ("lsan_preinit", "preinit_array early init (lsan_preinit.cpp -> liblsan_preinit.o)", ['lsan'], ["lsan_preinit.cpp"]),
+]
+
+LSAN_EDGES = {
+    "lsan": {"lsan_allocator", "lsan_common", "lsan_interceptors", "lsan_linux", "lsan_posix", "lsan_thread"},
+    "lsan_allocator": {"lsan_common_linux", "lsan_linux"},
+    "lsan_common": {"lsan", "lsan_allocator", "lsan_common_linux", "lsan_posix", "lsan_thread"},
+    "lsan_common_linux": {"lsan_allocator", "lsan_common", "lsan_thread"},
+    "lsan_interceptors": {"lsan", "lsan_allocator", "lsan_common", "lsan_common_linux", "lsan_linux", "lsan_posix", "lsan_thread"},
+    "lsan_posix": {"lsan", "lsan_allocator", "lsan_common", "lsan_linux", "lsan_thread"},
+    "lsan_preinit": {"lsan"},
+    "lsan_thread": {"lsan_allocator", "lsan_linux", "lsan_posix"},
+}
+
+LSAN_EXTERNAL = {
+    "lsan": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_coverage_libcdep_new", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flag_parser", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "lsan_allocator": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator_checks", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator_report", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "lsan_common": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flag_parser", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_common", "ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_range", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_suppressions", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_tls_get_addr"],
+    "lsan_common_linux": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stoptheworld_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "lsan_interceptors": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator_report", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_platform_limits_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_arg_retval", "ports/gcc--gnu/sanitizer-interception-interception_linux"],
+    "lsan_posix": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_registry", "ports/gcc--gnu/sanitizer-common-sanitizer_tls_get_addr"],
+    "lsan_thread": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_arg_retval", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_history", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_registry", "ports/gcc--gnu/sanitizer-common-sanitizer_tls_get_addr"],
+}
+
+LSAN_HEADERS = [
+    "libsanitizer/lsan/lsan.h", "libsanitizer/lsan/lsan_common.h",
+    "libsanitizer/lsan/lsan_allocator.h", "libsanitizer/lsan/lsan_thread.h",
+    "libsanitizer/lsan/lsan_posix.h", "libsanitizer/include/sanitizer/lsan_interface.h",
+]
+
+
+# --------------------------------------------------------------------- libasan
+# Oracle = libsanitizer/asan/Makefile.am (x86_64-linux): libasan_la =
+# asan_files = 29 .cpp + asan_interceptors_vfork.S (preprocessor-dispatched,
+# includes sanitizer_common_interceptors_vfork_x86_64.inc.S on this target) +
+# asan_preinit.cpp (installed libasan_preinit.o early-init object) = 31 TUs.
+# LIBADD = sanitizer_common.la + lsan's libsanitizer_lsan.la (common part) +
+# interception.la + libbacktrace.la. Dir extras NOT wired in gcc 16.2:
+# asan_fuchsia/asan_globals_win/asan_malloc_win_thunk/asan_rtl_static/
+# asan_win_common_runtime_thunk/asan_win_static_runtime_thunk .cpp and
+# asan_rtl_x86_64.S (no references anywhere - dead file). Flags add
+# -DASAN_HAS_EXCEPTIONS=1 -DASAN_NEEDS_SEGV=1 -DCAN_SANITIZE_UB=0
+# -DASAN_HAS_CXA_RETHROW_PRIMARY_EXCEPTION=0 -fno-ipa-icf. nm-frozen edges
+# (25/31 intra): hubs asan_fake_stack(20)/asan_rtl(17)/asan_flags(14)/
+# asan_allocator(11)/asan_poisoning(11)/asan_report(11); 23 units carry exact
+# whole-port cross-family deps on sanitizer-common-*, liblsan-* and
+# sanitizer-interception-* atoms. Residual EXT = libc/pthread only.
+ASAN_MANIFEST = [
+    "asan_activation.cpp",
+    "asan_allocator.cpp",
+    "asan_debugging.cpp",
+    "asan_descriptions.cpp",
+    "asan_errors.cpp",
+    "asan_fake_stack.cpp",
+    "asan_flags.cpp",
+    "asan_globals.cpp",
+    "asan_interceptors.cpp",
+    "asan_interceptors_memintrinsics.cpp",
+    "asan_linux.cpp",
+    "asan_mac.cpp",
+    "asan_malloc_linux.cpp",
+    "asan_malloc_mac.cpp",
+    "asan_malloc_win.cpp",
+    "asan_memory_profile.cpp",
+    "asan_new_delete.cpp",
+    "asan_poisoning.cpp",
+    "asan_posix.cpp",
+    "asan_premap_shadow.cpp",
+    "asan_report.cpp",
+    "asan_rtl.cpp",
+    "asan_shadow_setup.cpp",
+    "asan_stack.cpp",
+    "asan_stats.cpp",
+    "asan_suppressions.cpp",
+    "asan_thread.cpp",
+    "asan_win.cpp",
+    "asan_win_dynamic_runtime_thunk.cpp",
+    "asan_preinit.cpp",
+    "asan_interceptors_vfork.S",
+]
+
+ASAN_UNITS = [
+    ("asan_activation", "ASan activation (asan_activation.cpp)", ['asan_allocator', 'asan_fake_stack', 'asan_poisoning', 'asan_stack'], ["asan_activation.cpp"]),
+    ("asan_allocator", "ASan allocator (asan_allocator.cpp)", ['asan_fake_stack', 'asan_flags', 'asan_interceptors_memintrinsics', 'asan_linux', 'asan_poisoning', 'asan_report', 'asan_rtl', 'asan_stack', 'asan_stats', 'asan_suppressions', 'asan_thread'], ["asan_allocator.cpp"]),
+    ("asan_debugging", "ASan debugging API (asan_debugging.cpp)", ['asan_allocator', 'asan_descriptions', 'asan_fake_stack', 'asan_report'], ["asan_debugging.cpp"]),
+    ("asan_descriptions", "error descriptions (asan_descriptions.cpp)", ['asan_allocator', 'asan_fake_stack', 'asan_flags', 'asan_globals', 'asan_report', 'asan_rtl', 'asan_thread'], ["asan_descriptions.cpp"]),
+    ("asan_errors", "error reporting (asan_errors.cpp)", ['asan_descriptions', 'asan_fake_stack', 'asan_flags', 'asan_globals', 'asan_poisoning', 'asan_report', 'asan_rtl', 'asan_stack'], ["asan_errors.cpp"]),
+    ("asan_fake_stack", "fake stack (asan_fake_stack.cpp)", ['asan_flags', 'asan_interceptors', 'asan_interceptors_memintrinsics', 'asan_linux', 'asan_poisoning', 'asan_rtl', 'asan_thread'], ["asan_fake_stack.cpp"]),
+    ("asan_flags", "ASan flags (asan_flags.cpp)", ['asan_fake_stack'], ["asan_flags.cpp"]),
+    ("asan_globals", "global registration (asan_globals.cpp)", ['asan_fake_stack', 'asan_flags', 'asan_interceptors_memintrinsics', 'asan_linux', 'asan_poisoning', 'asan_report', 'asan_rtl', 'asan_stack', 'asan_suppressions'], ["asan_globals.cpp"]),
+    ("asan_interceptors", "libc interceptors (asan_interceptors.cpp)", ['asan_allocator', 'asan_fake_stack', 'asan_flags', 'asan_globals', 'asan_interceptors_memintrinsics', 'asan_interceptors_vfork', 'asan_linux', 'asan_malloc_linux', 'asan_poisoning', 'asan_report', 'asan_rtl', 'asan_stack', 'asan_suppressions', 'asan_thread'], ["asan_interceptors.cpp"]),
+    ("asan_interceptors_memintrinsics", "memintrinsics interceptors (asan_interceptors_memintrinsics.cpp)", ['asan_fake_stack', 'asan_poisoning', 'asan_report', 'asan_rtl', 'asan_stack', 'asan_suppressions'], ["asan_interceptors_memintrinsics.cpp"]),
+    ("asan_linux", "linux specifics (asan_linux.cpp)", ['asan_fake_stack', 'asan_flags', 'asan_rtl'], ["asan_linux.cpp"]),
+    ("asan_mac", "mac stubs (asan_mac.cpp)", [], ["asan_mac.cpp"]),
+    ("asan_malloc_linux", "linux malloc hooks (asan_malloc_linux.cpp)", ['asan_allocator', 'asan_fake_stack', 'asan_interceptors_memintrinsics', 'asan_rtl', 'asan_stack', 'asan_stats'], ["asan_malloc_linux.cpp"]),
+    ("asan_malloc_mac", "mac malloc stubs (asan_malloc_mac.cpp)", [], ["asan_malloc_mac.cpp"]),
+    ("asan_malloc_win", "win malloc stubs (asan_malloc_win.cpp)", [], ["asan_malloc_win.cpp"]),
+    ("asan_memory_profile", "memory profile (asan_memory_profile.cpp)", ['asan_allocator', 'asan_stats'], ["asan_memory_profile.cpp"]),
+    ("asan_new_delete", "C++ new/delete interception (asan_new_delete.cpp)", ['asan_allocator', 'asan_fake_stack', 'asan_report', 'asan_stack'], ["asan_new_delete.cpp"]),
+    ("asan_poisoning", "poisoning API (asan_poisoning.cpp)", ['asan_fake_stack', 'asan_flags', 'asan_interceptors_memintrinsics', 'asan_report', 'asan_rtl', 'asan_stack', 'asan_thread'], ["asan_poisoning.cpp"]),
+    ("asan_posix", "posix machinery (asan_posix.cpp)", ['asan_allocator', 'asan_fake_stack', 'asan_flags', 'asan_interceptors', 'asan_poisoning', 'asan_report', 'asan_rtl', 'asan_thread'], ["asan_posix.cpp"]),
+    ("asan_premap_shadow", "shadow premapping (asan_premap_shadow.cpp)", [], ["asan_premap_shadow.cpp"]),
+    ("asan_report", "report generation (asan_report.cpp)", ['asan_descriptions', 'asan_errors', 'asan_fake_stack', 'asan_flags', 'asan_poisoning', 'asan_rtl', 'asan_stats', 'asan_thread'], ["asan_report.cpp"]),
+    ("asan_rtl", "runtime glue (asan_rtl.cpp)", ['asan_activation', 'asan_allocator', 'asan_fake_stack', 'asan_flags', 'asan_globals', 'asan_interceptors', 'asan_linux', 'asan_malloc_linux', 'asan_poisoning', 'asan_posix', 'asan_report', 'asan_shadow_setup', 'asan_stack', 'asan_stats', 'asan_suppressions', 'asan_thread'], ["asan_rtl.cpp"]),
+    ("asan_shadow_setup", "shadow memory setup (asan_shadow_setup.cpp)", ['asan_flags', 'asan_linux', 'asan_rtl'], ["asan_shadow_setup.cpp"]),
+    ("asan_stack", "stack poisoning (asan_stack.cpp)", ['asan_fake_stack', 'asan_rtl', 'asan_thread'], ["asan_stack.cpp"]),
+    ("asan_stats", "statistics (asan_stats.cpp)", ['asan_allocator', 'asan_fake_stack', 'asan_interceptors_memintrinsics', 'asan_thread'], ["asan_stats.cpp"]),
+    ("asan_suppressions", "suppressions (asan_suppressions.cpp)", ['asan_fake_stack', 'asan_flags'], ["asan_suppressions.cpp"]),
+    ("asan_thread", "ASan thread state (asan_thread.cpp)", ['asan_allocator', 'asan_fake_stack', 'asan_flags', 'asan_interceptors_memintrinsics', 'asan_poisoning', 'asan_posix', 'asan_rtl', 'asan_stats'], ["asan_thread.cpp"]),
+    ("asan_win", "win stubs (asan_win.cpp)", [], ["asan_win.cpp"]),
+    ("asan_win_dynamic_runtime_thunk", "win runtime thunk (asan_win_dynamic_runtime_thunk.cpp)", [], ["asan_win_dynamic_runtime_thunk.cpp"]),
+    ("asan_preinit", "preinit_array early init (asan_preinit.cpp -> libasan_preinit.o)", ['asan_rtl'], ["asan_preinit.cpp"]),
+    ("asan_interceptors_vfork", "vfork interception (asan_interceptors_vfork.S, preprocessor-dispatched x86_64 inc.S)", ['asan_rtl'], ["asan_interceptors_vfork.S"]),
+]
+
+ASAN_EDGES = {
+    "asan_activation": {"asan_allocator", "asan_fake_stack", "asan_poisoning", "asan_stack"},
+    "asan_allocator": {"asan_fake_stack", "asan_flags", "asan_interceptors_memintrinsics", "asan_linux", "asan_poisoning", "asan_report", "asan_rtl", "asan_stack", "asan_stats", "asan_suppressions", "asan_thread"},
+    "asan_debugging": {"asan_allocator", "asan_descriptions", "asan_fake_stack", "asan_report"},
+    "asan_descriptions": {"asan_allocator", "asan_fake_stack", "asan_flags", "asan_globals", "asan_report", "asan_rtl", "asan_thread"},
+    "asan_errors": {"asan_descriptions", "asan_fake_stack", "asan_flags", "asan_globals", "asan_poisoning", "asan_report", "asan_rtl", "asan_stack"},
+    "asan_fake_stack": {"asan_flags", "asan_interceptors", "asan_interceptors_memintrinsics", "asan_linux", "asan_poisoning", "asan_rtl", "asan_thread"},
+    "asan_flags": {"asan_fake_stack"},
+    "asan_globals": {"asan_fake_stack", "asan_flags", "asan_interceptors_memintrinsics", "asan_linux", "asan_poisoning", "asan_report", "asan_rtl", "asan_stack", "asan_suppressions"},
+    "asan_interceptors": {"asan_allocator", "asan_fake_stack", "asan_flags", "asan_globals", "asan_interceptors_memintrinsics", "asan_interceptors_vfork", "asan_linux", "asan_malloc_linux", "asan_poisoning", "asan_report", "asan_rtl", "asan_stack", "asan_suppressions", "asan_thread"},
+    "asan_interceptors_memintrinsics": {"asan_fake_stack", "asan_poisoning", "asan_report", "asan_rtl", "asan_stack", "asan_suppressions"},
+    "asan_interceptors_vfork": {"asan_rtl"},
+    "asan_linux": {"asan_fake_stack", "asan_flags", "asan_rtl"},
+    "asan_malloc_linux": {"asan_allocator", "asan_fake_stack", "asan_interceptors_memintrinsics", "asan_rtl", "asan_stack", "asan_stats"},
+    "asan_memory_profile": {"asan_allocator", "asan_stats"},
+    "asan_new_delete": {"asan_allocator", "asan_fake_stack", "asan_report", "asan_stack"},
+    "asan_poisoning": {"asan_fake_stack", "asan_flags", "asan_interceptors_memintrinsics", "asan_report", "asan_rtl", "asan_stack", "asan_thread"},
+    "asan_posix": {"asan_allocator", "asan_fake_stack", "asan_flags", "asan_interceptors", "asan_poisoning", "asan_report", "asan_rtl", "asan_thread"},
+    "asan_preinit": {"asan_rtl"},
+    "asan_report": {"asan_descriptions", "asan_errors", "asan_fake_stack", "asan_flags", "asan_poisoning", "asan_rtl", "asan_stats", "asan_thread"},
+    "asan_rtl": {"asan_activation", "asan_allocator", "asan_fake_stack", "asan_flags", "asan_globals", "asan_interceptors", "asan_linux", "asan_malloc_linux", "asan_poisoning", "asan_posix", "asan_report", "asan_shadow_setup", "asan_stack", "asan_stats", "asan_suppressions", "asan_thread"},
+    "asan_shadow_setup": {"asan_flags", "asan_linux", "asan_rtl"},
+    "asan_stack": {"asan_fake_stack", "asan_rtl", "asan_thread"},
+    "asan_stats": {"asan_allocator", "asan_fake_stack", "asan_interceptors_memintrinsics", "asan_thread"},
+    "asan_suppressions": {"asan_fake_stack", "asan_flags"},
+    "asan_thread": {"asan_allocator", "asan_fake_stack", "asan_flags", "asan_interceptors_memintrinsics", "asan_poisoning", "asan_posix", "asan_rtl", "asan_stats"},
+}
+
+ASAN_EXTERNAL = {
+    "asan_activation": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_flag_parser", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_allocator": ["ports/gcc--gnu/liblsan-lsan_common_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator_checks", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_common", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_debugging": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_descriptions": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_errors": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_fake_stack": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_flags": ["ports/gcc--gnu/liblsan-lsan_common", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_flag_parser", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_globals": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_interceptors": ["ports/gcc--gnu/liblsan-lsan_common", "ports/gcc--gnu/liblsan-lsan_common_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_dl", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_platform_limits_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_arg_retval", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_registry", "ports/gcc--gnu/sanitizer-common-sanitizer_tls_get_addr", "ports/gcc--gnu/sanitizer-interception-interception_linux"],
+    "asan_interceptors_memintrinsics": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-interception-interception_linux"],
+    "asan_linux": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_common", "ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_malloc_linux": ["ports/gcc--gnu/liblsan-lsan_common", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_memory_profile": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_new_delete": ["ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace"],
+    "asan_poisoning": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_posix": ["ports/gcc--gnu/liblsan-lsan_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_report": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_rtl": ["ports/gcc--gnu/liblsan-lsan_common", "ports/gcc--gnu/liblsan-lsan_common_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_coverage_libcdep_new", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_shadow_setup": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_stack": ["ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep"],
+    "asan_stats": ["ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_registry"],
+    "asan_suppressions": ["ports/gcc--gnu/sanitizer-common-sanitizer_suppressions", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "asan_thread": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_arg_retval", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_history", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_registry", "ports/gcc--gnu/sanitizer-common-sanitizer_tls_get_addr"],
+}
+
+ASAN_HEADERS = [
+    "libsanitizer/asan/asan_interface_internal.h", "libsanitizer/asan/asan_internal.h",
+    "libsanitizer/asan/asan_flags.h", "libsanitizer/asan/asan_stack.h",
+    "libsanitizer/asan/asan_allocator.h", "libsanitizer/include/sanitizer/asan_interface.h",
+]
+
+
+# --------------------------------------------------------------------- libubsan
+# Oracle = libsanitizer/ubsan/Makefile.am (x86_64-linux): libubsan_la =
+# ubsan_files = 10 TUs (ubsan_diag ubsan_flags ubsan_handlers ubsan_handlers_cxx
+# ubsan_init ubsan_monitor ubsan_type_hash ubsan_type_hash_itanium
+# ubsan_type_hash_win ubsan_value); handlers_cxx/type_hash/type_hash_itanium
+# compile with -frtti override. LIBADD = sanitizer_common.la +
+# interception.la + libbacktrace.la. Dir extras NOT wired in gcc 16.2 (the
+# "standalone" ubsan runtime files): ubsan_diag_standalone/ubsan_init_standalone/
+# ubsan_init_standalone_preinit/ubsan_signals_standalone/ubsan_win_runtime_thunk.
+# nm-frozen edges (6/10 intra): mutual recursion ubsan_type_hash <->
+# ubsan_type_hash_itanium; 8 units carry exact whole-port cross-family deps on
+# sanitizer-common-*/sanitizer-interception-* atoms. Residual EXT = libc +
+# C++ ABI typeinfo/dynamic_cast from libstdc++ (the -frtti units). The
+# __ubsan_on_report monitor hook is the documented embedder override point.
+UBSAN_MANIFEST = [
+    "ubsan_diag.cpp",
+    "ubsan_flags.cpp",
+    "ubsan_handlers.cpp",
+    "ubsan_handlers_cxx.cpp",
+    "ubsan_init.cpp",
+    "ubsan_monitor.cpp",
+    "ubsan_type_hash.cpp",
+    "ubsan_type_hash_itanium.cpp",
+    "ubsan_type_hash_win.cpp",
+    "ubsan_value.cpp",
+]
+
+UBSAN_UNITS = [
+    ("ubsan_diag", "diagnostic reporting (ubsan_diag.cpp)", ['ubsan_flags', 'ubsan_init', 'ubsan_monitor', 'ubsan_value'], ["ubsan_diag.cpp"]),
+    ("ubsan_flags", "UBSan flags (ubsan_flags.cpp)", [], ["ubsan_flags.cpp"]),
+    ("ubsan_handlers", "UB handlers (ubsan_handlers.cpp)", ['ubsan_diag', 'ubsan_flags', 'ubsan_value'], ["ubsan_handlers.cpp"]),
+    ("ubsan_handlers_cxx", "C++ UB handlers (ubsan_handlers_cxx.cpp, -frtti)", ['ubsan_diag', 'ubsan_handlers', 'ubsan_type_hash', 'ubsan_type_hash_itanium'], ["ubsan_handlers_cxx.cpp"]),
+    ("ubsan_init", "UBSan init (ubsan_init.cpp)", ['ubsan_diag', 'ubsan_flags'], ["ubsan_init.cpp"]),
+    ("ubsan_monitor", "report monitor (ubsan_monitor.cpp)", [], ["ubsan_monitor.cpp"]),
+    ("ubsan_type_hash", "type hash (ubsan_type_hash.cpp, -frtti)", ['ubsan_type_hash_itanium'], ["ubsan_type_hash.cpp"]),
+    ("ubsan_type_hash_itanium", "itanium type hash (ubsan_type_hash_itanium.cpp, -frtti)", ['ubsan_type_hash'], ["ubsan_type_hash_itanium.cpp"]),
+    ("ubsan_type_hash_win", "win type hash stubs (ubsan_type_hash_win.cpp)", [], ["ubsan_type_hash_win.cpp"]),
+    ("ubsan_value", "value descriptors (ubsan_value.cpp)", [], ["ubsan_value.cpp"]),
+]
+
+UBSAN_EDGES = {
+    "ubsan_diag": {"ubsan_flags", "ubsan_init", "ubsan_monitor", "ubsan_value"},
+    "ubsan_handlers": {"ubsan_diag", "ubsan_flags", "ubsan_value"},
+    "ubsan_handlers_cxx": {"ubsan_diag", "ubsan_handlers", "ubsan_type_hash", "ubsan_type_hash_itanium"},
+    "ubsan_init": {"ubsan_diag", "ubsan_flags"},
+    "ubsan_type_hash": {"ubsan_type_hash_itanium"},
+    "ubsan_type_hash_itanium": {"ubsan_type_hash"},
+}
+
+UBSAN_EXTERNAL = {
+    "ubsan_diag": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_printer", "ports/gcc--gnu/sanitizer-common-sanitizer_suppressions", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "ubsan_flags": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_flag_parser", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_printf"],
+    "ubsan_handlers": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "ubsan_handlers_cxx": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "ubsan_init": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_coverage_libcdep_new", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "ubsan_monitor": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "ubsan_type_hash_itanium": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep"],
+    "ubsan_value": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+}
+
+UBSAN_HEADERS = [
+    "libsanitizer/ubsan/ubsan_diag.h", "libsanitizer/ubsan/ubsan_flags.h",
+    "libsanitizer/ubsan/ubsan_handlers.h", "libsanitizer/ubsan/ubsan_init.h",
+    "libsanitizer/ubsan/ubsan_monitor.h", "libsanitizer/ubsan/ubsan_type_hash.h",
+    "libsanitizer/ubsan/ubsan_value.h",
+]
+
+
+# --------------------------------------------------------------------- libtsan
+# Oracle = libsanitizer/tsan/Makefile.am (x86_64-linux, TSAN_SUPPORTED=yes):
+# libtsan_la = tsan_files = 33 .cpp + tsan_preinit.cpp (installed
+# libtsan_preinit.o early-init object) + tsan_rtl_amd64.S (selected via
+# configure.tgt TSAN_TARGET_DEPENDENT_OBJECTS=tsan_rtl_amd64.lo on x86_64) =
+# 35 TUs. LIBADD = sanitizer_common.la + interception.la +
+# TSAN_TARGET_DEPENDENT_OBJECTS + libbacktrace.la. Dir extras NOT wired:
+# tsan_interceptors_libdispatch/tsan_interceptors_mach_vm (mac-only) and the
+# non-x86_64 tsan_rtl_*.S EXTRA sources. nm-frozen edges (31/35 intra): hub
+# tsan_rtl(28)/tsan_mman(16)/tsan_rtl_access(13)/tsan_sync(10); 26 units carry
+# exact whole-port cross-family deps on sanitizer-common-*/sanitizer-
+# interception-* atoms. Residual EXT = libc/pthread only.
+TSAN_MANIFEST = [
+    "tsan_debugging.cpp",
+    "tsan_external.cpp",
+    "tsan_fd.cpp",
+    "tsan_flags.cpp",
+    "tsan_ignoreset.cpp",
+    "tsan_interceptors_posix.cpp",
+    "tsan_interceptors_mac.cpp",
+    "tsan_interceptors_memintrinsics.cpp",
+    "tsan_interface_ann.cpp",
+    "tsan_interface_atomic.cpp",
+    "tsan_interface.cpp",
+    "tsan_interface_java.cpp",
+    "tsan_malloc_mac.cpp",
+    "tsan_md5.cpp",
+    "tsan_mman.cpp",
+    "tsan_mutexset.cpp",
+    "tsan_new_delete.cpp",
+    "tsan_platform_linux.cpp",
+    "tsan_platform_mac.cpp",
+    "tsan_platform_posix.cpp",
+    "tsan_platform_windows.cpp",
+    "tsan_report.cpp",
+    "tsan_rtl.cpp",
+    "tsan_rtl_access.cpp",
+    "tsan_rtl_mutex.cpp",
+    "tsan_rtl_proc.cpp",
+    "tsan_rtl_report.cpp",
+    "tsan_rtl_thread.cpp",
+    "tsan_stack_trace.cpp",
+    "tsan_suppressions.cpp",
+    "tsan_symbolize.cpp",
+    "tsan_sync.cpp",
+    "tsan_vector_clock.cpp",
+    "tsan_preinit.cpp",
+    "tsan_rtl_amd64.S",
+]
+
+TSAN_UNITS = [
+    ("tsan_debugging", "TSan debugging (tsan_debugging.cpp)", ['tsan_external', 'tsan_mman', 'tsan_rtl', 'tsan_rtl_report', 'tsan_sync'], ["tsan_debugging.cpp"]),
+    ("tsan_external", "external annotations (tsan_external.cpp)", ['tsan_interceptors_posix', 'tsan_mman', 'tsan_rtl', 'tsan_rtl_access', 'tsan_sync'], ["tsan_external.cpp"]),
+    ("tsan_fd", "fd tracking (tsan_fd.cpp)", ['tsan_mman', 'tsan_rtl', 'tsan_rtl_access', 'tsan_rtl_mutex'], ["tsan_fd.cpp"]),
+    ("tsan_flags", "TSan flags (tsan_flags.cpp)", ['tsan_rtl'], ["tsan_flags.cpp"]),
+    ("tsan_ignoreset", "ignore sets (tsan_ignoreset.cpp)", ['tsan_rtl'], ["tsan_ignoreset.cpp"]),
+    ("tsan_interceptors_posix", "posix interceptors (tsan_interceptors_posix.cpp)", ['tsan_external', 'tsan_fd', 'tsan_interceptors_memintrinsics', 'tsan_mman', 'tsan_platform_linux', 'tsan_rtl', 'tsan_rtl_access', 'tsan_rtl_mutex', 'tsan_rtl_proc', 'tsan_rtl_report', 'tsan_rtl_thread', 'tsan_stack_trace', 'tsan_suppressions'], ["tsan_interceptors_posix.cpp"]),
+    ("tsan_interceptors_mac", "mac interceptor stubs (tsan_interceptors_mac.cpp)", [], ["tsan_interceptors_mac.cpp"]),
+    ("tsan_interceptors_memintrinsics", "memintrinsics interceptors (tsan_interceptors_memintrinsics.cpp)", ['tsan_interceptors_posix', 'tsan_rtl', 'tsan_rtl_access'], ["tsan_interceptors_memintrinsics.cpp"]),
+    ("tsan_interface_ann", "annotation interface (tsan_interface_ann.cpp)", ['tsan_external', 'tsan_mman', 'tsan_mutexset', 'tsan_rtl', 'tsan_rtl_access', 'tsan_rtl_mutex', 'tsan_rtl_report', 'tsan_rtl_thread', 'tsan_stack_trace'], ["tsan_interface_ann.cpp"]),
+    ("tsan_interface_atomic", "atomic interface (tsan_interface_atomic.cpp)", ['tsan_interceptors_posix', 'tsan_rtl', 'tsan_rtl_access', 'tsan_rtl_mutex', 'tsan_sync', 'tsan_vector_clock'], ["tsan_interface_atomic.cpp"]),
+    ("tsan_interface", "main interface (tsan_interface.cpp)", ['tsan_rtl', 'tsan_rtl_access', 'tsan_rtl_mutex', 'tsan_rtl_thread'], ["tsan_interface.cpp"]),
+    ("tsan_interface_java", "java interface (tsan_interface_java.cpp)", ['tsan_mman', 'tsan_rtl', 'tsan_rtl_access', 'tsan_rtl_mutex', 'tsan_sync'], ["tsan_interface_java.cpp"]),
+    ("tsan_malloc_mac", "mac malloc stubs (tsan_malloc_mac.cpp)", [], ["tsan_malloc_mac.cpp"]),
+    ("tsan_md5", "md5 for stack ids (tsan_md5.cpp)", ['tsan_rtl'], ["tsan_md5.cpp"]),
+    ("tsan_mman", "TSan memory manager (tsan_mman.cpp)", ['tsan_external', 'tsan_rtl', 'tsan_rtl_access', 'tsan_rtl_proc', 'tsan_rtl_report', 'tsan_stack_trace', 'tsan_sync'], ["tsan_mman.cpp"]),
+    ("tsan_mutexset", "mutex sets (tsan_mutexset.cpp)", ['tsan_mman', 'tsan_rtl'], ["tsan_mutexset.cpp"]),
+    ("tsan_new_delete", "C++ new/delete interception (tsan_new_delete.cpp)", ['tsan_external', 'tsan_interceptors_posix', 'tsan_mman', 'tsan_rtl', 'tsan_stack_trace'], ["tsan_new_delete.cpp"]),
+    ("tsan_platform_linux", "linux platform (tsan_platform_linux.cpp)", ['tsan_platform_posix', 'tsan_rtl', 'tsan_rtl_access', 'tsan_rtl_amd64', 'tsan_sync'], ["tsan_platform_linux.cpp"]),
+    ("tsan_platform_mac", "mac platform stubs (tsan_platform_mac.cpp)", [], ["tsan_platform_mac.cpp"]),
+    ("tsan_platform_posix", "posix platform (tsan_platform_posix.cpp)", ['tsan_platform_linux', 'tsan_rtl'], ["tsan_platform_posix.cpp"]),
+    ("tsan_platform_windows", "windows platform stubs (tsan_platform_windows.cpp)", [], ["tsan_platform_windows.cpp"]),
+    ("tsan_report", "race reporting (tsan_report.cpp)", ['tsan_external', 'tsan_rtl'], ["tsan_report.cpp"]),
+    ("tsan_rtl", "TSan runtime glue (tsan_rtl.cpp)", ['tsan_flags', 'tsan_ignoreset', 'tsan_interceptors_posix', 'tsan_interface_ann', 'tsan_mman', 'tsan_mutexset', 'tsan_platform_linux', 'tsan_platform_posix', 'tsan_rtl_access', 'tsan_rtl_proc', 'tsan_rtl_report', 'tsan_rtl_thread', 'tsan_stack_trace', 'tsan_suppressions', 'tsan_symbolize', 'tsan_sync', 'tsan_vector_clock'], ["tsan_rtl.cpp"]),
+    ("tsan_rtl_access", "memory access hooks (tsan_rtl_access.cpp)", ['tsan_rtl', 'tsan_rtl_report'], ["tsan_rtl_access.cpp"]),
+    ("tsan_rtl_mutex", "mutex hooks (tsan_rtl_mutex.cpp)", ['tsan_external', 'tsan_mutexset', 'tsan_rtl', 'tsan_rtl_access', 'tsan_rtl_report', 'tsan_stack_trace', 'tsan_sync', 'tsan_vector_clock'], ["tsan_rtl_mutex.cpp"]),
+    ("tsan_rtl_proc", "process hooks (tsan_rtl_proc.cpp)", ['tsan_mman', 'tsan_rtl', 'tsan_sync'], ["tsan_rtl_proc.cpp"]),
+    ("tsan_rtl_report", "RTL reporting (tsan_rtl_report.cpp)", ['tsan_external', 'tsan_fd', 'tsan_interface_ann', 'tsan_interface_java', 'tsan_md5', 'tsan_mman', 'tsan_mutexset', 'tsan_report', 'tsan_rtl', 'tsan_stack_trace', 'tsan_suppressions', 'tsan_symbolize', 'tsan_sync'], ["tsan_rtl_report.cpp"]),
+    ("tsan_rtl_thread", "thread hooks (tsan_rtl_thread.cpp)", ['tsan_ignoreset', 'tsan_interceptors_posix', 'tsan_mman', 'tsan_platform_linux', 'tsan_report', 'tsan_rtl', 'tsan_rtl_access', 'tsan_rtl_mutex', 'tsan_rtl_proc', 'tsan_rtl_report', 'tsan_vector_clock'], ["tsan_rtl_thread.cpp"]),
+    ("tsan_stack_trace", "stack traces (tsan_stack_trace.cpp)", ['tsan_mman', 'tsan_rtl'], ["tsan_stack_trace.cpp"]),
+    ("tsan_suppressions", "suppressions (tsan_suppressions.cpp)", ['tsan_rtl'], ["tsan_suppressions.cpp"]),
+    ("tsan_symbolize", "symbolization (tsan_symbolize.cpp)", ['tsan_mman', 'tsan_rtl'], ["tsan_symbolize.cpp"]),
+    ("tsan_sync", "sync primitives (tsan_sync.cpp)", ['tsan_mman', 'tsan_rtl', 'tsan_rtl_mutex'], ["tsan_sync.cpp"]),
+    ("tsan_vector_clock", "vector clocks (tsan_vector_clock.cpp)", ['tsan_mman', 'tsan_rtl'], ["tsan_vector_clock.cpp"]),
+    ("tsan_preinit", "preinit_array early init (tsan_preinit.cpp -> libtsan_preinit.o)", ['tsan_interface'], ["tsan_preinit.cpp"]),
+    ("tsan_rtl_amd64", "x86_64 asm entry (tsan_rtl_amd64.S, TSAN_TARGET_DEPENDENT_OBJECTS)", ['tsan_interceptors_posix'], ["tsan_rtl_amd64.S"]),
+]
+
+TSAN_EDGES = {
+    "tsan_debugging": {"tsan_external", "tsan_mman", "tsan_rtl", "tsan_rtl_report", "tsan_sync"},
+    "tsan_external": {"tsan_interceptors_posix", "tsan_mman", "tsan_rtl", "tsan_rtl_access", "tsan_sync"},
+    "tsan_fd": {"tsan_mman", "tsan_rtl", "tsan_rtl_access", "tsan_rtl_mutex"},
+    "tsan_flags": {"tsan_rtl"},
+    "tsan_ignoreset": {"tsan_rtl"},
+    "tsan_interceptors_memintrinsics": {"tsan_interceptors_posix", "tsan_rtl", "tsan_rtl_access"},
+    "tsan_interceptors_posix": {"tsan_external", "tsan_fd", "tsan_interceptors_memintrinsics", "tsan_mman", "tsan_platform_linux", "tsan_rtl", "tsan_rtl_access", "tsan_rtl_mutex", "tsan_rtl_proc", "tsan_rtl_report", "tsan_rtl_thread", "tsan_stack_trace", "tsan_suppressions"},
+    "tsan_interface": {"tsan_rtl", "tsan_rtl_access", "tsan_rtl_mutex", "tsan_rtl_thread"},
+    "tsan_interface_ann": {"tsan_external", "tsan_mman", "tsan_mutexset", "tsan_rtl", "tsan_rtl_access", "tsan_rtl_mutex", "tsan_rtl_report", "tsan_rtl_thread", "tsan_stack_trace"},
+    "tsan_interface_atomic": {"tsan_interceptors_posix", "tsan_rtl", "tsan_rtl_access", "tsan_rtl_mutex", "tsan_sync", "tsan_vector_clock"},
+    "tsan_interface_java": {"tsan_mman", "tsan_rtl", "tsan_rtl_access", "tsan_rtl_mutex", "tsan_sync"},
+    "tsan_md5": {"tsan_rtl"},
+    "tsan_mman": {"tsan_external", "tsan_rtl", "tsan_rtl_access", "tsan_rtl_proc", "tsan_rtl_report", "tsan_stack_trace", "tsan_sync"},
+    "tsan_mutexset": {"tsan_mman", "tsan_rtl"},
+    "tsan_new_delete": {"tsan_external", "tsan_interceptors_posix", "tsan_mman", "tsan_rtl", "tsan_stack_trace"},
+    "tsan_platform_linux": {"tsan_platform_posix", "tsan_rtl", "tsan_rtl_access", "tsan_rtl_amd64", "tsan_sync"},
+    "tsan_platform_posix": {"tsan_platform_linux", "tsan_rtl"},
+    "tsan_preinit": {"tsan_interface"},
+    "tsan_report": {"tsan_external", "tsan_rtl"},
+    "tsan_rtl": {"tsan_flags", "tsan_ignoreset", "tsan_interceptors_posix", "tsan_interface_ann", "tsan_mman", "tsan_mutexset", "tsan_platform_linux", "tsan_platform_posix", "tsan_rtl_access", "tsan_rtl_proc", "tsan_rtl_report", "tsan_rtl_thread", "tsan_stack_trace", "tsan_suppressions", "tsan_symbolize", "tsan_sync", "tsan_vector_clock"},
+    "tsan_rtl_access": {"tsan_rtl", "tsan_rtl_report"},
+    "tsan_rtl_amd64": {"tsan_interceptors_posix"},
+    "tsan_rtl_mutex": {"tsan_external", "tsan_mutexset", "tsan_rtl", "tsan_rtl_access", "tsan_rtl_report", "tsan_stack_trace", "tsan_sync", "tsan_vector_clock"},
+    "tsan_rtl_proc": {"tsan_mman", "tsan_rtl", "tsan_sync"},
+    "tsan_rtl_report": {"tsan_external", "tsan_fd", "tsan_interface_ann", "tsan_interface_java", "tsan_md5", "tsan_mman", "tsan_mutexset", "tsan_report", "tsan_rtl", "tsan_stack_trace", "tsan_suppressions", "tsan_symbolize", "tsan_sync"},
+    "tsan_rtl_thread": {"tsan_ignoreset", "tsan_interceptors_posix", "tsan_mman", "tsan_platform_linux", "tsan_report", "tsan_rtl", "tsan_rtl_access", "tsan_rtl_mutex", "tsan_rtl_proc", "tsan_rtl_report", "tsan_vector_clock"},
+    "tsan_stack_trace": {"tsan_mman", "tsan_rtl"},
+    "tsan_suppressions": {"tsan_rtl"},
+    "tsan_symbolize": {"tsan_mman", "tsan_rtl"},
+    "tsan_sync": {"tsan_mman", "tsan_rtl", "tsan_rtl_mutex"},
+    "tsan_vector_clock": {"tsan_mman", "tsan_rtl"},
+}
+
+TSAN_EXTERNAL = {
+    "tsan_debugging": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_external": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_fd": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_flags": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_flag_parser", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_ignoreset": ["ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_interceptors_memintrinsics": ["ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-interception-interception_linux"],
+    "tsan_interceptors_posix": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_dl", "ports/gcc--gnu/sanitizer-common-sanitizer_errno", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_libignore", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_platform_limits_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_suppressions", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_registry", "ports/gcc--gnu/sanitizer-common-sanitizer_tls_get_addr", "ports/gcc--gnu/sanitizer-interception-interception_linux"],
+    "tsan_interface_ann": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_interface_atomic": ["ports/gcc--gnu/sanitizer-common-sanitizer_mutex"],
+    "tsan_md5": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc"],
+    "tsan_mman": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator_checks", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator_report", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_common", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_mutexset": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_new_delete": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator_report"],
+    "tsan_platform_linux": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_common", "ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_registry"],
+    "tsan_platform_posix": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_common", "ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_report": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_printer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_rtl": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_deadlock_detector1", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_registry"],
+    "tsan_rtl_access": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_rtl_mutex": ["ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_rtl_proc": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_rtl_report": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_registry"],
+    "tsan_rtl_thread": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_registry"],
+    "tsan_stack_trace": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep"],
+    "tsan_suppressions": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_suppressions", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_symbolize": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "tsan_sync": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+}
+
+TSAN_HEADERS = [
+    "libsanitizer/tsan/tsan_interface_internal.h", "libsanitizer/tsan/tsan_rtl.h",
+    "libsanitizer/tsan/tsan_flags.h", "libsanitizer/tsan/tsan_mman.h",
+    "libsanitizer/tsan/tsan_sync.h", "libsanitizer/include/sanitizer/tsan_interface.h",
+]
+
+
+# ------------------------------------------------------------------- libhwasan
+# Oracle = libsanitizer/hwasan/Makefile.am (x86_64-linux, HWASAN_SUPPORTED=yes
+# per configure.tgt - gcc 16.2 DOES build libhwasan on x86_64-linux): hwasan_files
+# = 16 .cpp + 4 .S (interceptors_vfork, setjmp_aarch64, setjmp_x86_64,
+# tag_mismatch_aarch64 - all four listed regardless of arch; the aarch64 ones
+# assemble to nothing under #if guards on x86_64) + hwasan_preinit.cpp
+# (installed libhwasan_preinit.o) = 21 TUs. hwasan_flags.inc is an include
+# fragment, not a TU. LIBADD = sanitizer_common.la + lsan libsanitizer_lsan.la +
+# interception.la + libbacktrace.la. nm-frozen edges (14/21 intra): hubs
+# hwasan(10)/hwasan_linux(7)/hwasan_allocator(6); 11 units carry exact whole-port
+# cross-family deps on sanitizer-common-*/sanitizer-interception-*/liblsan-*
+# atoms. Embedder hook __hwasan_default_options documented consumer contract.
+HWASAN_MANIFEST = [
+    "hwasan_allocation_functions.cpp",
+    "hwasan_allocator.cpp",
+    "hwasan.cpp",
+    "hwasan_dynamic_shadow.cpp",
+    "hwasan_exceptions.cpp",
+    "hwasan_fuchsia.cpp",
+    "hwasan_globals.cpp",
+    "hwasan_interceptors.cpp",
+    "hwasan_linux.cpp",
+    "hwasan_memintrinsics.cpp",
+    "hwasan_new_delete.cpp",
+    "hwasan_poisoning.cpp",
+    "hwasan_report.cpp",
+    "hwasan_thread.cpp",
+    "hwasan_thread_list.cpp",
+    "hwasan_type_test.cpp",
+    "hwasan_preinit.cpp",
+    "hwasan_interceptors_vfork.S",
+    "hwasan_setjmp_aarch64.S",
+    "hwasan_setjmp_x86_64.S",
+    "hwasan_tag_mismatch_aarch64.S",
+]
+
+HWASAN_UNITS = [
+    ("hwasan_allocation_functions", "hwasan allocation functions (hwasan_allocation_functions.cpp)", ['hwasan', 'hwasan_allocator'], ["hwasan_allocation_functions.cpp"]),
+    ("hwasan_allocator", "hwasan allocator (hwasan_allocator.cpp)", ['hwasan', 'hwasan_linux', 'hwasan_poisoning', 'hwasan_report', 'hwasan_thread'], ["hwasan_allocator.cpp"]),
+    ("hwasan", "hwasan runtime glue (hwasan.cpp)", ['hwasan_allocator', 'hwasan_dynamic_shadow', 'hwasan_globals', 'hwasan_interceptors', 'hwasan_linux', 'hwasan_poisoning', 'hwasan_report', 'hwasan_thread', 'hwasan_thread_list'], ["hwasan.cpp"]),
+    ("hwasan_dynamic_shadow", "dynamic shadow (hwasan_dynamic_shadow.cpp)", ['hwasan_linux'], ["hwasan_dynamic_shadow.cpp"]),
+    ("hwasan_exceptions", "exception handling (hwasan_exceptions.cpp)", ['hwasan_poisoning'], ["hwasan_exceptions.cpp"]),
+    ("hwasan_fuchsia", "fuchsia platform stubs (hwasan_fuchsia.cpp, wired in SOURCES)", [], ["hwasan_fuchsia.cpp"]),
+    ("hwasan_globals", "global registration (hwasan_globals.cpp)", [], ["hwasan_globals.cpp"]),
+    ("hwasan_interceptors", "libc interceptors (hwasan_interceptors.cpp)", ['hwasan', 'hwasan_interceptors_vfork', 'hwasan_linux', 'hwasan_thread', 'hwasan_thread_list'], ["hwasan_interceptors.cpp"]),
+    ("hwasan_linux", "linux specifics (hwasan_linux.cpp)", ['hwasan', 'hwasan_allocator', 'hwasan_dynamic_shadow', 'hwasan_thread', 'hwasan_thread_list'], ["hwasan_linux.cpp"]),
+    ("hwasan_memintrinsics", "memintrinsics interceptors (hwasan_memintrinsics.cpp)", ['hwasan', 'hwasan_interceptors'], ["hwasan_memintrinsics.cpp"]),
+    ("hwasan_new_delete", "C++ new/delete interception (hwasan_new_delete.cpp)", ['hwasan', 'hwasan_allocator'], ["hwasan_new_delete.cpp"]),
+    ("hwasan_poisoning", "poisoning API (hwasan_poisoning.cpp)", ['hwasan_linux'], ["hwasan_poisoning.cpp"]),
+    ("hwasan_report", "report generation (hwasan_report.cpp)", ['hwasan', 'hwasan_allocator', 'hwasan_globals', 'hwasan_interceptors', 'hwasan_linux', 'hwasan_thread', 'hwasan_thread_list'], ["hwasan_report.cpp"]),
+    ("hwasan_thread", "hwasan thread state (hwasan_thread.cpp)", ['hwasan', 'hwasan_allocator', 'hwasan_linux', 'hwasan_poisoning', 'hwasan_thread_list'], ["hwasan_thread.cpp"]),
+    ("hwasan_thread_list", "thread list (hwasan_thread_list.cpp)", ['hwasan'], ["hwasan_thread_list.cpp"]),
+    ("hwasan_type_test", "ABI type check (hwasan_type_test.cpp)", [], ["hwasan_type_test.cpp"]),
+    ("hwasan_preinit", "preinit_array early init (hwasan_preinit.cpp -> libhwasan_preinit.o)", ['hwasan'], ["hwasan_preinit.cpp"]),
+    ("hwasan_interceptors_vfork", "vfork interception (hwasan_interceptors_vfork.S, needs -DHWASAN_WITH_INTERCEPTORS)", ['hwasan'], ["hwasan_interceptors_vfork.S"]),
+    ("hwasan_setjmp_aarch64", "setjmp tags aarch64 (hwasan_setjmp_aarch64.S)", [], ["hwasan_setjmp_aarch64.S"]),
+    ("hwasan_setjmp_x86_64", "setjmp tags x86_64 (hwasan_setjmp_x86_64.S)", ['hwasan_interceptors'], ["hwasan_setjmp_x86_64.S"]),
+    ("hwasan_tag_mismatch_aarch64", "tag mismatch aarch64 (hwasan_tag_mismatch_aarch64.S)", [], ["hwasan_tag_mismatch_aarch64.S"]),
+]
+
+HWASAN_EDGES = {
+    "hwasan": {"hwasan_allocator", "hwasan_dynamic_shadow", "hwasan_globals", "hwasan_interceptors", "hwasan_linux", "hwasan_poisoning", "hwasan_report", "hwasan_thread", "hwasan_thread_list"},
+    "hwasan_allocation_functions": {"hwasan", "hwasan_allocator"},
+    "hwasan_allocator": {"hwasan", "hwasan_linux", "hwasan_poisoning", "hwasan_report", "hwasan_thread"},
+    "hwasan_dynamic_shadow": {"hwasan_linux"},
+    "hwasan_exceptions": {"hwasan_poisoning"},
+    "hwasan_interceptors": {"hwasan", "hwasan_interceptors_vfork", "hwasan_linux", "hwasan_thread", "hwasan_thread_list"},
+    "hwasan_interceptors_vfork": {"hwasan"},
+    "hwasan_linux": {"hwasan", "hwasan_allocator", "hwasan_dynamic_shadow", "hwasan_thread", "hwasan_thread_list"},
+    "hwasan_memintrinsics": {"hwasan", "hwasan_interceptors"},
+    "hwasan_new_delete": {"hwasan", "hwasan_allocator"},
+    "hwasan_poisoning": {"hwasan_linux"},
+    "hwasan_preinit": {"hwasan"},
+    "hwasan_report": {"hwasan", "hwasan_allocator", "hwasan_globals", "hwasan_interceptors", "hwasan_linux", "hwasan_thread", "hwasan_thread_list"},
+    "hwasan_setjmp_x86_64": {"hwasan_interceptors"},
+    "hwasan_thread": {"hwasan", "hwasan_allocator", "hwasan_linux", "hwasan_poisoning", "hwasan_thread_list"},
+    "hwasan_thread_list": {"hwasan"},
+}
+
+HWASAN_EXTERNAL = {
+    "hwasan": ["ports/gcc--gnu/liblsan-lsan_common", "ports/gcc--gnu/liblsan-lsan_common_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_coverage_libcdep_new", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flag_parser", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "hwasan_allocation_functions": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "hwasan_allocator": ["ports/gcc--gnu/liblsan-lsan_common_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator_checks", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator_report", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "hwasan_dynamic_shadow": ["ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_posix"],
+    "hwasan_globals": ["ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "hwasan_interceptors": ["ports/gcc--gnu/liblsan-lsan_common", "ports/gcc--gnu/liblsan-lsan_common_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_allocator", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_platform_limits_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_arg_retval", "ports/gcc--gnu/sanitizer-interception-interception_linux"],
+    "hwasan_linux": ["ports/gcc--gnu/liblsan-lsan_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "hwasan_new_delete": ["ports/gcc--gnu/sanitizer-common-sanitizer_allocator_report", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace"],
+    "hwasan_report": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_flags", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_printer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep", "ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+    "hwasan_thread": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_mutex", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination", "ports/gcc--gnu/sanitizer-common-sanitizer_thread_arg_retval", "ports/gcc--gnu/sanitizer-common-sanitizer_tls_get_addr"],
+    "hwasan_thread_list": ["ports/gcc--gnu/sanitizer-common-sanitizer_common", "ports/gcc--gnu/sanitizer-common-sanitizer_file", "ports/gcc--gnu/sanitizer-common-sanitizer_libc", "ports/gcc--gnu/sanitizer-common-sanitizer_linux", "ports/gcc--gnu/sanitizer-common-sanitizer_posix", "ports/gcc--gnu/sanitizer-common-sanitizer_printf", "ports/gcc--gnu/sanitizer-common-sanitizer_termination"],
+}
+
+HWASAN_HEADERS = [
+    "libsanitizer/hwasan/hwasan_interface_internal.h", "libsanitizer/hwasan/hwasan.h",
+    "libsanitizer/hwasan/hwasan_flags.h", "libsanitizer/hwasan/hwasan_allocator.h",
+    "libsanitizer/hwasan/hwasan_thread.h", "libsanitizer/include/sanitizer/hwasan_interface.h",
+]
+
 PACKAGES = {
     "libdecnumber": {
         "units": DECN_UNITS,
@@ -1507,6 +2048,81 @@ PACKAGES = {
         "external_family": "libiberty",
         "desc": "GNU sanitizer interception library (libsanitizer_interception)",
         "manifest_note": "libsanitizer/interception/Makefile.am real construction: libinterception.la = 4 TUs (interception_linux/mac/win/type_test, platform selection internal #if guards); linux unit defines InterceptFunction x2 overloads (GOT/PLT patching entry); zero intra and cross-family nm edges; split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "liblsan": {
+        "units": LSAN_UNITS,
+        "manifest": LSAN_MANIFEST,
+        "edges": LSAN_EDGES,
+        "assembly": [n for n, _d, _dep, _t in LSAN_UNITS],
+        "contract_lib": "lsan",
+        "assembly_libs": ["lsan"],
+        "assembly_virtual_files": ["lib/liblsan.so.0"],   # preserved consumer contract
+        "headers": LSAN_HEADERS,
+        "include_subdirs": [],
+        "external": LSAN_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU leak sanitizer runtime library (liblsan)",
+        "manifest_note": "libsanitizer/lsan/Makefile.am real construction (x86_64-linux, LSAN_SUPPORTED=yes): liblsan_la = 11 TUs + lsan_preinit.cpp (installed liblsan_preinit.o early-init object) = 12 TUs; LIBADD = sanitizer_common.la + interception.la + libbacktrace.la; dir extras (fuchsia) not wired; cross-family nm edges recorded as exact whole-port consume deps on sanitizer-common-*/sanitizer-interception-* atoms; split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "libasan": {
+        "units": ASAN_UNITS,
+        "manifest": ASAN_MANIFEST,
+        "edges": ASAN_EDGES,
+        "assembly": [n for n, _d, _dep, _t in ASAN_UNITS],
+        "contract_lib": "asan",
+        "assembly_libs": ["asan"],
+        "assembly_virtual_files": ["lib/libasan.so.8"],   # preserved consumer contract
+        "headers": ASAN_HEADERS,
+        "include_subdirs": [],
+        "external": ASAN_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU address sanitizer runtime library (libasan)",
+        "manifest_note": "libsanitizer/asan/Makefile.am real construction (x86_64-linux): libasan_la = 29 .cpp + asan_interceptors_vfork.S + asan_preinit.cpp (installed libasan_preinit.o) = 31 TUs; LIBADD = sanitizer_common.la + lsan libsanitizer_lsan.la + interception.la + libbacktrace.la; asan_rtl_x86_64.S and six other extras NOT wired in gcc 16.2; cross-family deps = exact whole-port edges to sanitizer-common-*/liblsan-*/sanitizer-interception-* atoms; split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "libubsan": {
+        "units": UBSAN_UNITS,
+        "manifest": UBSAN_MANIFEST,
+        "edges": UBSAN_EDGES,
+        "assembly": [n for n, _d, _dep, _t in UBSAN_UNITS],
+        "contract_lib": "ubsan",
+        "assembly_libs": ["ubsan"],
+        "assembly_virtual_files": ["lib/libubsan.so.1"],   # preserved consumer contract
+        "headers": UBSAN_HEADERS,
+        "include_subdirs": [],
+        "external": UBSAN_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU undefined-behavior sanitizer runtime library (libubsan)",
+        "manifest_note": "libsanitizer/ubsan/Makefile.am real construction (x86_64-linux): libubsan_la = 10 TUs (handlers_cxx/type_hash/type_hash_itanium with -frtti override); LIBADD = sanitizer_common.la + interception.la + libbacktrace.la; standalone runtime files NOT wired in gcc 16.2; cross-family deps = exact whole-port edges to sanitizer-common-*/sanitizer-interception-* atoms; type_hash <-> type_hash_itanium mutual recursion; split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "libtsan": {
+        "units": TSAN_UNITS,
+        "manifest": TSAN_MANIFEST,
+        "edges": TSAN_EDGES,
+        "assembly": [n for n, _d, _dep, _t in TSAN_UNITS],
+        "contract_lib": "tsan",
+        "assembly_libs": ["tsan"],
+        "assembly_virtual_files": ["lib/libtsan.so.2"],   # preserved consumer contract
+        "headers": TSAN_HEADERS,
+        "include_subdirs": [],
+        "external": TSAN_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU thread sanitizer runtime library (libtsan)",
+        "manifest_note": "libsanitizer/tsan/Makefile.am real construction (x86_64-linux, TSAN_SUPPORTED=yes): libtsan_la = 33 .cpp + tsan_preinit.cpp (installed libtsan_preinit.o) + tsan_rtl_amd64.S (TSAN_TARGET_DEPENDENT_OBJECTS) = 35 TUs; LIBADD = sanitizer_common.la + interception.la + target object + libbacktrace.la; mac-only interceptors and non-x86_64 tsan_rtl_*.S not wired; cross-family deps = exact whole-port edges to sanitizer-common-*/sanitizer-interception-* atoms; split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "libhwasan": {
+        "units": HWASAN_UNITS,
+        "manifest": HWASAN_MANIFEST,
+        "edges": HWASAN_EDGES,
+        "assembly": [n for n, _d, _dep, _t in HWASAN_UNITS],
+        "contract_lib": "hwasan",
+        "assembly_libs": ["hwasan"],
+        "assembly_virtual_files": ["lib/libhwasan.so.0"],   # preserved consumer contract
+        "headers": HWASAN_HEADERS,
+        "include_subdirs": [],
+        "external": HWASAN_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU hardware-assisted address sanitizer runtime library (libhwasan)",
+        "manifest_note": "libsanitizer/hwasan/Makefile.am real construction (x86_64-linux, HWASAN_SUPPORTED=yes - gcc 16.2 builds it on x86_64): 16 .cpp + 4 .S (all arch files listed; aarch64 ones guard out) + hwasan_preinit.cpp = 21 TUs; hwasan_flags.inc = include fragment; LIBADD = sanitizer_common.la + lsan common + interception.la + libbacktrace.la; cross-family deps = exact whole-port edges; __hwasan_default_options = documented embedder hook; split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
 }
 
@@ -1781,7 +2397,7 @@ def emit():
         # package block sits between its own key and the next known sibling key
         nxt = {"libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
                "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:",
-               "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:", "libgomp": "  libatomic:", "sanitizer-common": "  sanitizer-interception:", "sanitizer-interception": "  libasan:"}[pkg]
+               "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:", "libgomp": "  libatomic:", "sanitizer-common": "  sanitizer-interception:", "sanitizer-interception": "  libasan:", "liblsan": "  libhwasan:", "libasan": "  libubsan:", "libubsan": "  libtsan:", "libtsan": "  liblsan:", "libhwasan": "  libgo:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
         open(FACTS, "w").write(facts)
 

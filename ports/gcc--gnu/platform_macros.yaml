@@ -1521,3 +1521,345 @@ component_build:
   sanitizer-interception-interception_type_test:
     sources:
     - interception_type_test.cpp
+  liblsan:
+    manifest: "libsanitizer/lsan/Makefile.am real construction (x86_64-linux, LSAN_SUPPORTED=yes): liblsan_la = 11 TUs + lsan_preinit.cpp (installed liblsan_preinit.o early-init object) = 12 TUs; LIBADD = sanitizer_common.la + interception.la + libbacktrace.la; dir extras (fuchsia) not wired; cross-family nm edges recorded as exact whole-port consume deps on sanitizer-common-*/sanitizer-interception-* atoms; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.liblsan-<unit>
+  liblsan-lsan:
+    sources:
+    - lsan.cpp
+  liblsan-lsan_linux:
+    sources:
+    - lsan_linux.cpp
+  liblsan-lsan_mac:
+    sources:
+    - lsan_mac.cpp
+  liblsan-lsan_malloc_mac:
+    sources:
+    - lsan_malloc_mac.cpp
+  liblsan-lsan_allocator:
+    sources:
+    - lsan_allocator.cpp
+  liblsan-lsan_interceptors:
+    sources:
+    - lsan_interceptors.cpp
+  liblsan-lsan_thread:
+    sources:
+    - lsan_thread.cpp
+  liblsan-lsan_posix:
+    sources:
+    - lsan_posix.cpp
+  liblsan-lsan_common:
+    sources:
+    - lsan_common.cpp
+  liblsan-lsan_common_linux:
+    sources:
+    - lsan_common_linux.cpp
+  liblsan-lsan_common_mac:
+    sources:
+    - lsan_common_mac.cpp
+  liblsan-lsan_preinit:
+    sources:
+    - lsan_preinit.cpp
+  libasan:
+    manifest: "libsanitizer/asan/Makefile.am real construction (x86_64-linux): libasan_la = 29 .cpp + asan_interceptors_vfork.S + asan_preinit.cpp (installed libasan_preinit.o) = 31 TUs; LIBADD = sanitizer_common.la + lsan libsanitizer_lsan.la + interception.la + libbacktrace.la; asan_rtl_x86_64.S and six other extras NOT wired in gcc 16.2; cross-family deps = exact whole-port edges to sanitizer-common-*/liblsan-*/sanitizer-interception-* atoms; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libasan-<unit>
+  libasan-asan_activation:
+    sources:
+    - asan_activation.cpp
+  libasan-asan_allocator:
+    sources:
+    - asan_allocator.cpp
+  libasan-asan_debugging:
+    sources:
+    - asan_debugging.cpp
+  libasan-asan_descriptions:
+    sources:
+    - asan_descriptions.cpp
+  libasan-asan_errors:
+    sources:
+    - asan_errors.cpp
+  libasan-asan_fake_stack:
+    sources:
+    - asan_fake_stack.cpp
+  libasan-asan_flags:
+    sources:
+    - asan_flags.cpp
+  libasan-asan_globals:
+    sources:
+    - asan_globals.cpp
+  libasan-asan_interceptors:
+    sources:
+    - asan_interceptors.cpp
+  libasan-asan_interceptors_memintrinsics:
+    sources:
+    - asan_interceptors_memintrinsics.cpp
+  libasan-asan_linux:
+    sources:
+    - asan_linux.cpp
+  libasan-asan_mac:
+    sources:
+    - asan_mac.cpp
+  libasan-asan_malloc_linux:
+    sources:
+    - asan_malloc_linux.cpp
+  libasan-asan_malloc_mac:
+    sources:
+    - asan_malloc_mac.cpp
+  libasan-asan_malloc_win:
+    sources:
+    - asan_malloc_win.cpp
+  libasan-asan_memory_profile:
+    sources:
+    - asan_memory_profile.cpp
+  libasan-asan_new_delete:
+    sources:
+    - asan_new_delete.cpp
+  libasan-asan_poisoning:
+    sources:
+    - asan_poisoning.cpp
+  libasan-asan_posix:
+    sources:
+    - asan_posix.cpp
+  libasan-asan_premap_shadow:
+    sources:
+    - asan_premap_shadow.cpp
+  libasan-asan_report:
+    sources:
+    - asan_report.cpp
+  libasan-asan_rtl:
+    sources:
+    - asan_rtl.cpp
+  libasan-asan_shadow_setup:
+    sources:
+    - asan_shadow_setup.cpp
+  libasan-asan_stack:
+    sources:
+    - asan_stack.cpp
+  libasan-asan_stats:
+    sources:
+    - asan_stats.cpp
+  libasan-asan_suppressions:
+    sources:
+    - asan_suppressions.cpp
+  libasan-asan_thread:
+    sources:
+    - asan_thread.cpp
+  libasan-asan_win:
+    sources:
+    - asan_win.cpp
+  libasan-asan_win_dynamic_runtime_thunk:
+    sources:
+    - asan_win_dynamic_runtime_thunk.cpp
+  libasan-asan_preinit:
+    sources:
+    - asan_preinit.cpp
+  libasan-asan_interceptors_vfork:
+    sources:
+    - asan_interceptors_vfork.S
+  libubsan:
+    manifest: "libsanitizer/ubsan/Makefile.am real construction (x86_64-linux): libubsan_la = 10 TUs (handlers_cxx/type_hash/type_hash_itanium with -frtti override); LIBADD = sanitizer_common.la + interception.la + libbacktrace.la; standalone runtime files NOT wired in gcc 16.2; cross-family deps = exact whole-port edges to sanitizer-common-*/sanitizer-interception-* atoms; type_hash <-> type_hash_itanium mutual recursion; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libubsan-<unit>
+  libubsan-ubsan_diag:
+    sources:
+    - ubsan_diag.cpp
+  libubsan-ubsan_flags:
+    sources:
+    - ubsan_flags.cpp
+  libubsan-ubsan_handlers:
+    sources:
+    - ubsan_handlers.cpp
+  libubsan-ubsan_handlers_cxx:
+    sources:
+    - ubsan_handlers_cxx.cpp
+  libubsan-ubsan_init:
+    sources:
+    - ubsan_init.cpp
+  libubsan-ubsan_monitor:
+    sources:
+    - ubsan_monitor.cpp
+  libubsan-ubsan_type_hash:
+    sources:
+    - ubsan_type_hash.cpp
+  libubsan-ubsan_type_hash_itanium:
+    sources:
+    - ubsan_type_hash_itanium.cpp
+  libubsan-ubsan_type_hash_win:
+    sources:
+    - ubsan_type_hash_win.cpp
+  libubsan-ubsan_value:
+    sources:
+    - ubsan_value.cpp
+  libtsan:
+    manifest: "libsanitizer/tsan/Makefile.am real construction (x86_64-linux, TSAN_SUPPORTED=yes): libtsan_la = 33 .cpp + tsan_preinit.cpp (installed libtsan_preinit.o) + tsan_rtl_amd64.S (TSAN_TARGET_DEPENDENT_OBJECTS) = 35 TUs; LIBADD = sanitizer_common.la + interception.la + target object + libbacktrace.la; mac-only interceptors and non-x86_64 tsan_rtl_*.S not wired; cross-family deps = exact whole-port edges to sanitizer-common-*/sanitizer-interception-* atoms; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libtsan-<unit>
+  libtsan-tsan_debugging:
+    sources:
+    - tsan_debugging.cpp
+  libtsan-tsan_external:
+    sources:
+    - tsan_external.cpp
+  libtsan-tsan_fd:
+    sources:
+    - tsan_fd.cpp
+  libtsan-tsan_flags:
+    sources:
+    - tsan_flags.cpp
+  libtsan-tsan_ignoreset:
+    sources:
+    - tsan_ignoreset.cpp
+  libtsan-tsan_interceptors_posix:
+    sources:
+    - tsan_interceptors_posix.cpp
+  libtsan-tsan_interceptors_mac:
+    sources:
+    - tsan_interceptors_mac.cpp
+  libtsan-tsan_interceptors_memintrinsics:
+    sources:
+    - tsan_interceptors_memintrinsics.cpp
+  libtsan-tsan_interface_ann:
+    sources:
+    - tsan_interface_ann.cpp
+  libtsan-tsan_interface_atomic:
+    sources:
+    - tsan_interface_atomic.cpp
+  libtsan-tsan_interface:
+    sources:
+    - tsan_interface.cpp
+  libtsan-tsan_interface_java:
+    sources:
+    - tsan_interface_java.cpp
+  libtsan-tsan_malloc_mac:
+    sources:
+    - tsan_malloc_mac.cpp
+  libtsan-tsan_md5:
+    sources:
+    - tsan_md5.cpp
+  libtsan-tsan_mman:
+    sources:
+    - tsan_mman.cpp
+  libtsan-tsan_mutexset:
+    sources:
+    - tsan_mutexset.cpp
+  libtsan-tsan_new_delete:
+    sources:
+    - tsan_new_delete.cpp
+  libtsan-tsan_platform_linux:
+    sources:
+    - tsan_platform_linux.cpp
+  libtsan-tsan_platform_mac:
+    sources:
+    - tsan_platform_mac.cpp
+  libtsan-tsan_platform_posix:
+    sources:
+    - tsan_platform_posix.cpp
+  libtsan-tsan_platform_windows:
+    sources:
+    - tsan_platform_windows.cpp
+  libtsan-tsan_report:
+    sources:
+    - tsan_report.cpp
+  libtsan-tsan_rtl:
+    sources:
+    - tsan_rtl.cpp
+  libtsan-tsan_rtl_access:
+    sources:
+    - tsan_rtl_access.cpp
+  libtsan-tsan_rtl_mutex:
+    sources:
+    - tsan_rtl_mutex.cpp
+  libtsan-tsan_rtl_proc:
+    sources:
+    - tsan_rtl_proc.cpp
+  libtsan-tsan_rtl_report:
+    sources:
+    - tsan_rtl_report.cpp
+  libtsan-tsan_rtl_thread:
+    sources:
+    - tsan_rtl_thread.cpp
+  libtsan-tsan_stack_trace:
+    sources:
+    - tsan_stack_trace.cpp
+  libtsan-tsan_suppressions:
+    sources:
+    - tsan_suppressions.cpp
+  libtsan-tsan_symbolize:
+    sources:
+    - tsan_symbolize.cpp
+  libtsan-tsan_sync:
+    sources:
+    - tsan_sync.cpp
+  libtsan-tsan_vector_clock:
+    sources:
+    - tsan_vector_clock.cpp
+  libtsan-tsan_preinit:
+    sources:
+    - tsan_preinit.cpp
+  libtsan-tsan_rtl_amd64:
+    sources:
+    - tsan_rtl_amd64.S
+  libhwasan:
+    manifest: "libsanitizer/hwasan/Makefile.am real construction (x86_64-linux, HWASAN_SUPPORTED=yes - gcc 16.2 builds it on x86_64): 16 .cpp + 4 .S (all arch files listed; aarch64 ones guard out) + hwasan_preinit.cpp = 21 TUs; hwasan_flags.inc = include fragment; LIBADD = sanitizer_common.la + lsan common + interception.la + libbacktrace.la; cross-family deps = exact whole-port edges; __hwasan_default_options = documented embedder hook; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libhwasan-<unit>
+  libhwasan-hwasan_allocation_functions:
+    sources:
+    - hwasan_allocation_functions.cpp
+  libhwasan-hwasan_allocator:
+    sources:
+    - hwasan_allocator.cpp
+  libhwasan-hwasan:
+    sources:
+    - hwasan.cpp
+  libhwasan-hwasan_dynamic_shadow:
+    sources:
+    - hwasan_dynamic_shadow.cpp
+  libhwasan-hwasan_exceptions:
+    sources:
+    - hwasan_exceptions.cpp
+  libhwasan-hwasan_fuchsia:
+    sources:
+    - hwasan_fuchsia.cpp
+  libhwasan-hwasan_globals:
+    sources:
+    - hwasan_globals.cpp
+  libhwasan-hwasan_interceptors:
+    sources:
+    - hwasan_interceptors.cpp
+  libhwasan-hwasan_linux:
+    sources:
+    - hwasan_linux.cpp
+  libhwasan-hwasan_memintrinsics:
+    sources:
+    - hwasan_memintrinsics.cpp
+  libhwasan-hwasan_new_delete:
+    sources:
+    - hwasan_new_delete.cpp
+  libhwasan-hwasan_poisoning:
+    sources:
+    - hwasan_poisoning.cpp
+  libhwasan-hwasan_report:
+    sources:
+    - hwasan_report.cpp
+  libhwasan-hwasan_thread:
+    sources:
+    - hwasan_thread.cpp
+  libhwasan-hwasan_thread_list:
+    sources:
+    - hwasan_thread_list.cpp
+  libhwasan-hwasan_type_test:
+    sources:
+    - hwasan_type_test.cpp
+  libhwasan-hwasan_preinit:
+    sources:
+    - hwasan_preinit.cpp
+  libhwasan-hwasan_interceptors_vfork:
+    sources:
+    - hwasan_interceptors_vfork.S
+  libhwasan-hwasan_setjmp_aarch64:
+    sources:
+    - hwasan_setjmp_aarch64.S
+  libhwasan-hwasan_setjmp_x86_64:
+    sources:
+    - hwasan_setjmp_x86_64.S
+  libhwasan-hwasan_tag_mismatch_aarch64:
+    sources:
+    - hwasan_tag_mismatch_aarch64.S

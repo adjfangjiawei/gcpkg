@@ -25,3 +25,5 @@ __pycache__/
 # Quarantined legacy ports/sys-ports (reference only; strictly excluded from git & tests)
 /_trash/
 .gemini
+# Local gcc source tree for split-proof oracles (large, not for git)
+/.granularity/

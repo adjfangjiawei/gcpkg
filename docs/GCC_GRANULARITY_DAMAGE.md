@@ -98,8 +98,8 @@ runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+�
 **libvtv ✅（5 原子，PROOF OK）**、**libobjc ✅（24 原子：16 实证+8 边界，PROOF OK）**、
 **libatomic ✅（21 原子：10 基+11 模板，PROOF OK）**、**libitm ✅（22 原子，PROOF OK）**、
 **libquadmath ✅（114 原子，PROOF OK）**、**libgomp ✅（48 原子，PROOF OK）**、
-**sanitizer-common ✅（63 原子，PROOF OK）**、**sanitizer-interception ✅（4 原子，PROOF OK）**、
-libasan/liblsan/libubsan/libtsan/libhwasan（族内余五，进行中）、
+**libsanitizer 族七库全 ✅（176 原子：common 63+interception 4+lsan 12+asan 31+ubsan 10+tsan 35+
+hwasan 21，PROOF OK）**、
 **libssp ✅（16 原子，PROOF OK）**、libdruntime/libphobos、libgrust 四件、libgcobol、
 libgm2 五件、libga68。处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
 
@@ -231,6 +231,68 @@ InterceptFunction("getpid",…) dlsym 真符号填 *ptr_to_real、真 libc 指�
 ptr_to_real, func, trampoline)` 返 `addr && (func == trampoline)`——包装别名约定下同址传两参；公面头=
 interception.h（它自设 INCLUDED_FROM_INTERCEPTION_LIB 再拉 interception_linux.h，直含 linux.h 会 #error）；
 C++17 noexcept 函数指针须走 typedef 转 uptr。契约面：`libs:[san_intc]`+`lib/libsanitizer_interception.a` 保形。
+
+**liblsan——12 原子，PROOF OK**（libsanitizer 族第三战）：
+libsanitizer/lsan/Makefile.am 真构：liblsan_la=11 TU+lsan_preinit.cpp（装 liblsan_preinit.o 早启对象）
+=12；LIBADD=common.la+interception.la(+backtrace)；fuchsia 两件不接线。nm 冻结：8 单元内边
+（lsan_interceptors 枢 7 件）；7 单元跨族整端口→sanitizer-common-*；残余 EXT 为 libc+嵌入方钩。
+**PROOF OK：12 单元（12 TU）实编→装配→真冒烟——`__lsan_init` 后 malloc/free 全链+ignore_object+
+disable/enable+root_region+`__lsan_do_recoverable_leak_check` 真泄漏扫描返 0（钩三件
+`__lsan_is_turned_off`/`__lsan_default_options`/`__lsan_default_suppressions` 为文档化嵌入方契约，
+冒烟内定义）**。契约面：`libs:[lsan]`+`lib/liblsan.so.0` 保形。
+
+**libasan——31 原子，PROOF OK**（libsanitizer 族第四战）：
+libsanitizer/asan/Makefile.am 真构：29 .cpp+asan_interceptors_vfork.S（预处理分发 x86_64
+inc.S）+asan_preinit.cpp（装 libasan_preinit.o）=31；asan_rtl_x86_64.S 全库无引用=死件不接线；
+LIBADD=common.la+lsan 的 libsanitizer_lsan.la+interception.la+backtrace.la。nm 冻结：25/31 有内边
+（fake_stack20/rtl17/flags14 枢）；23 单元跨族整端口→sanitizer-common-*/liblsan-*/sanitizer-
+interception-*；残余仅 libc/pthread。**PROOF OK：31 单元（31 TU）实编→装配（libasan.a+
+lsan-common 三 TU 装 libsanitizer_lsan.a+common 63+interception 4）→真冒烟——真 `__asan_init`+
+`__asan_poison/unpoison_memory_region`/`address_is_poisoned`/`region_is_poisoned` 四 API 全过+
+拦截 malloc/free+`__asan_get_shadow_mapping`（scale==3）+fake stack 契约（`__asan_get_current_
+fake_stack` 启动后线程级恒非空）**。gcc 16.2 已删 `__asan_get_allocated_size` API（冒烟前
+grep 公面实证）。契约面：`libs:[asan]`+`lib/libasan.so.8` 保形。
+
+**libubsan——10 原子，PROOF OK**（libsanitizer 族第五战）：
+libsanitizer/ubsan/Makefile.am 真构：10 TU（handlers_cxx/type_hash/type_hash_itanium 三件
+-frtti 覆盖）；standalone 五件不接线；LIBADD=common.la+interception.la+backtrace.la。nm 冻结：
+6/10 有内边，含 ubsan_type_hash↔ubsan_type_hash_itanium 互递归；8 单元跨族整端口；残余=libc+
+C++ABI typeinfo（libstdc++）。**PROOF OK：10 单元（10 TU）实编→装配→真 UB 冒烟——UB 源以
+`-fsanitize=signed-integer-overflow` 编译触发真 `__ubsan_handle_add_overflow`，我方运行时报出
+"runtime error: signed integer overflow"，嵌入方钩 `__ubsan_on_report` 计数 1+
+`__ubsan_get_current_report_data` 读回 IssueKind=signed-integer-overflow/文件名/行 4 全中**
+（坑：-fno-sanitize-recover=all 报后即 Die——可恢复模式方验全程）。契约面：`libs:[ubsan]`+
+`lib/libubsan.so.1` 保形。
+
+**libtsan——35 原子，PROOF OK**（libsanitizer 族第六战）：
+libsanitizer/tsan/Makefile.am 真构（x86_64-linux，TSAN_SUPPORTED=yes）：33 .cpp+tsan_preinit.cpp
+（装 libtsan_preinit.o）+tsan_rtl_amd64.S（configure.tgt 之 TSAN_TARGET_DEPENDENT_OBJECTS）
+=35；mac 专用拦截器两件与非 x86_64 tsan_rtl_*.S 不接线；LIBADD=common.la+interception.la+目标件+
+backtrace.la。nm 冻结：31/35 有内边（tsan_rtl28/mman16/rtl_access13 枢）；26 单元跨族整端口；
+残余=libc/pthread（signgam 需 -lm）。**PROOF OK：35 单元（35 TU）实编→装配→真数据竞争冒烟——
+race.c 双线程无锁写同全局以 `-fsanitize=thread` 编译链我方运行时→报 "WARNING: ThreadSanitizer:
+data race" 且 TSAN_OPTIONS exitcode=66 生效（rc=66）；clean.c 互斥对照零报告 rc=0**。
+契约面：`libs:[tsan]`+`lib/libtsan.so.2` 保形。
+
+**libhwasan——21 原子，PROOF OK（含 x86_64 运行时边界实证）**（libsanitizer 族第七战，族收官）：
+libsanitizer/hwasan/Makefile.am 真构（x86_64-linux 亦建——configure.tgt 明载 HWASAN_SUPPORTED=
+yes）：16 .cpp+4 .S（interceptors_vfork/setjmp_aarch64/setjmp_x86_64/tag_mismatch_aarch64 全列，
+aarch64 件 #if 守卫空汇编；.S 必须 -DHWASAN_WITH_INTERCEPTORS=1 方非空件）+hwasan_preinit.cpp
+=21；hwasan_flags.inc=片段非 TU；LIBADD=common.la+lsan common+interception.la+backtrace.la。
+nm 冻结：16/21 有内边（hwasan10/linux7/allocator6 枢）；11 单元跨族整端口含 liblsan-*；
+嵌入方钩 `__hwasan_default_options` 文档化契约。**PROOF OK：21 单元（21 TU）实编→装配→拒启实证冒烟
+——HWASan 在 x86_64-linux 真不可运行（需 aarch64 tagged-ABI 内核），我方原子化库构造链全程跑至
+InitializeOsSupport→MaybeDieIfNoTaggingAbi 打出文档化拒启 "HWAddressSanitizer requires a
+kernel with tagged address ABI."，且嵌入钩 exitcode=0 被 Die() 尊重（rc=0，main 未达——断言
+三者齐证）**。坑（静态库构造器语义）：archive 成员内构造器须有真实符号引用方被拉入——冒烟
+必须真调一个 hwasan API 方触发 init 链。契约面：`libs:[hwasan]`+`lib/libhwasan.so.0` 保形。
+
+**libsanitizer 族收官**：七库 176 原子全 PROOF OK——common 63（"SANCOMMON SMOKE OK 8"）+
+interception 4（"SANINTC SMOKE OK 6"）+lsan 12（"LIBLSAN SMOKE OK 9 leaks=0"）+asan 31
+（"LIBASAN SMOKE OK 14"）+ubsan 10（"LIBUBSAN SMOKE OK 6 kind=signed-integer-overflow"）+tsan 35
+（"TSAN SMOKE OK 2"：真 data race rc=66+clean rc=0）+hwasan 21（"HWASAN REFUSAL OK"）。
+跨族整端口边机制实证：external 列表含 "/" 即原样输出 `ports/gcc--gnu/<pkg>-<unit>` 全名，
+族内七库间依赖全部以此精确表达。生成器十八包全绿零漂移。
 
 ### libssp（✅ 已拆 16 原子，PROOF OK）
 Makefile.am 真构 2 产物：libssp.la=ssp.c+14 件 `*-chk.c` 加固包装（逐 TU 原子）；libssp_nonshared.la=

@@ -11481,70 +11481,2265 @@ components:
     virtual_files:
     - lib/libsan_intc-interception_type_test.a
   libasan:
-    kind: lib
-    subdir: libsanitizer/asan
+    kind: lib-assembled
+    subdir: libasan
     extract_paths:
-    - libsanitizer/asan
+    - libasan
     binaries: []
-    include_subdirs: []
+    include_subdirs:
     lib_subdirs:
     - lib
     libs:
     - asan
     virtual_files:
     - lib/libasan.so.8
-  libubsan:
+    assembles:
+    - ports/gcc--gnu/libasan-asan_activation
+    - ports/gcc--gnu/libasan-asan_allocator
+    - ports/gcc--gnu/libasan-asan_debugging
+    - ports/gcc--gnu/libasan-asan_descriptions
+    - ports/gcc--gnu/libasan-asan_errors
+    - ports/gcc--gnu/libasan-asan_fake_stack
+    - ports/gcc--gnu/libasan-asan_flags
+    - ports/gcc--gnu/libasan-asan_globals
+    - ports/gcc--gnu/libasan-asan_interceptors
+    - ports/gcc--gnu/libasan-asan_interceptors_memintrinsics
+    - ports/gcc--gnu/libasan-asan_linux
+    - ports/gcc--gnu/libasan-asan_mac
+    - ports/gcc--gnu/libasan-asan_malloc_linux
+    - ports/gcc--gnu/libasan-asan_malloc_mac
+    - ports/gcc--gnu/libasan-asan_malloc_win
+    - ports/gcc--gnu/libasan-asan_memory_profile
+    - ports/gcc--gnu/libasan-asan_new_delete
+    - ports/gcc--gnu/libasan-asan_poisoning
+    - ports/gcc--gnu/libasan-asan_posix
+    - ports/gcc--gnu/libasan-asan_premap_shadow
+    - ports/gcc--gnu/libasan-asan_report
+    - ports/gcc--gnu/libasan-asan_rtl
+    - ports/gcc--gnu/libasan-asan_shadow_setup
+    - ports/gcc--gnu/libasan-asan_stack
+    - ports/gcc--gnu/libasan-asan_stats
+    - ports/gcc--gnu/libasan-asan_suppressions
+    - ports/gcc--gnu/libasan-asan_thread
+    - ports/gcc--gnu/libasan-asan_win
+    - ports/gcc--gnu/libasan-asan_win_dynamic_runtime_thunk
+    - ports/gcc--gnu/libasan-asan_preinit
+    - ports/gcc--gnu/libasan-asan_interceptors_vfork
+  libasan-asan_activation:
     kind: lib
-    subdir: libsanitizer/ubsan
+    subdir: libasan
     extract_paths:
-    - libsanitizer/ubsan
+    - libasan/asan_activation.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
     binaries: []
-    include_subdirs: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_activation
+    virtual_files:
+    - lib/libasan-asan_activation.a
+  libasan-asan_allocator:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_allocator.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_allocator
+    virtual_files:
+    - lib/libasan-asan_allocator.a
+  libasan-asan_debugging:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_debugging.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_debugging
+    virtual_files:
+    - lib/libasan-asan_debugging.a
+  libasan-asan_descriptions:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_descriptions.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_descriptions
+    virtual_files:
+    - lib/libasan-asan_descriptions.a
+  libasan-asan_errors:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_errors.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_errors
+    virtual_files:
+    - lib/libasan-asan_errors.a
+  libasan-asan_fake_stack:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_fake_stack.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_fake_stack
+    virtual_files:
+    - lib/libasan-asan_fake_stack.a
+  libasan-asan_flags:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_flags.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_flags
+    virtual_files:
+    - lib/libasan-asan_flags.a
+  libasan-asan_globals:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_globals.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_globals
+    virtual_files:
+    - lib/libasan-asan_globals.a
+  libasan-asan_interceptors:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_interceptors.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_interceptors
+    virtual_files:
+    - lib/libasan-asan_interceptors.a
+  libasan-asan_interceptors_memintrinsics:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_interceptors_memintrinsics.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_interceptors_memintrinsics
+    virtual_files:
+    - lib/libasan-asan_interceptors_memintrinsics.a
+  libasan-asan_linux:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_linux.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_linux
+    virtual_files:
+    - lib/libasan-asan_linux.a
+  libasan-asan_mac:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_mac.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_mac
+    virtual_files:
+    - lib/libasan-asan_mac.a
+  libasan-asan_malloc_linux:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_malloc_linux.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_malloc_linux
+    virtual_files:
+    - lib/libasan-asan_malloc_linux.a
+  libasan-asan_malloc_mac:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_malloc_mac.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_malloc_mac
+    virtual_files:
+    - lib/libasan-asan_malloc_mac.a
+  libasan-asan_malloc_win:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_malloc_win.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_malloc_win
+    virtual_files:
+    - lib/libasan-asan_malloc_win.a
+  libasan-asan_memory_profile:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_memory_profile.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_memory_profile
+    virtual_files:
+    - lib/libasan-asan_memory_profile.a
+  libasan-asan_new_delete:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_new_delete.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_new_delete
+    virtual_files:
+    - lib/libasan-asan_new_delete.a
+  libasan-asan_poisoning:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_poisoning.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_poisoning
+    virtual_files:
+    - lib/libasan-asan_poisoning.a
+  libasan-asan_posix:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_posix.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_posix
+    virtual_files:
+    - lib/libasan-asan_posix.a
+  libasan-asan_premap_shadow:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_premap_shadow.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_premap_shadow
+    virtual_files:
+    - lib/libasan-asan_premap_shadow.a
+  libasan-asan_report:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_report.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_report
+    virtual_files:
+    - lib/libasan-asan_report.a
+  libasan-asan_rtl:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_rtl.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_rtl
+    virtual_files:
+    - lib/libasan-asan_rtl.a
+  libasan-asan_shadow_setup:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_shadow_setup.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_shadow_setup
+    virtual_files:
+    - lib/libasan-asan_shadow_setup.a
+  libasan-asan_stack:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_stack.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_stack
+    virtual_files:
+    - lib/libasan-asan_stack.a
+  libasan-asan_stats:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_stats.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_stats
+    virtual_files:
+    - lib/libasan-asan_stats.a
+  libasan-asan_suppressions:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_suppressions.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_suppressions
+    virtual_files:
+    - lib/libasan-asan_suppressions.a
+  libasan-asan_thread:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_thread.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_thread
+    virtual_files:
+    - lib/libasan-asan_thread.a
+  libasan-asan_win:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_win.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_win
+    virtual_files:
+    - lib/libasan-asan_win.a
+  libasan-asan_win_dynamic_runtime_thunk:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_win_dynamic_runtime_thunk.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_win_dynamic_runtime_thunk
+    virtual_files:
+    - lib/libasan-asan_win_dynamic_runtime_thunk.a
+  libasan-asan_preinit:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_preinit.cpp
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_preinit
+    virtual_files:
+    - lib/libasan-asan_preinit.a
+  libasan-asan_interceptors_vfork:
+    kind: lib
+    subdir: libasan
+    extract_paths:
+    - libasan/asan_interceptors_vfork.S
+    - libsanitizer/asan/asan_interface_internal.h
+    - libsanitizer/asan/asan_internal.h
+    - libsanitizer/asan/asan_flags.h
+    - libsanitizer/asan/asan_stack.h
+    - libsanitizer/asan/asan_allocator.h
+    - libsanitizer/include/sanitizer/asan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - asan-asan_interceptors_vfork
+    virtual_files:
+    - lib/libasan-asan_interceptors_vfork.a
+  libubsan:
+    kind: lib-assembled
+    subdir: libubsan
+    extract_paths:
+    - libubsan
+    binaries: []
+    include_subdirs:
     lib_subdirs:
     - lib
     libs:
     - ubsan
     virtual_files:
     - lib/libubsan.so.1
-  libtsan:
+    assembles:
+    - ports/gcc--gnu/libubsan-ubsan_diag
+    - ports/gcc--gnu/libubsan-ubsan_flags
+    - ports/gcc--gnu/libubsan-ubsan_handlers
+    - ports/gcc--gnu/libubsan-ubsan_handlers_cxx
+    - ports/gcc--gnu/libubsan-ubsan_init
+    - ports/gcc--gnu/libubsan-ubsan_monitor
+    - ports/gcc--gnu/libubsan-ubsan_type_hash
+    - ports/gcc--gnu/libubsan-ubsan_type_hash_itanium
+    - ports/gcc--gnu/libubsan-ubsan_type_hash_win
+    - ports/gcc--gnu/libubsan-ubsan_value
+  libubsan-ubsan_diag:
     kind: lib
-    subdir: libsanitizer/tsan
+    subdir: libubsan
     extract_paths:
-    - libsanitizer/tsan
+    - libubsan/ubsan_diag.cpp
+    - libsanitizer/ubsan/ubsan_diag.h
+    - libsanitizer/ubsan/ubsan_flags.h
+    - libsanitizer/ubsan/ubsan_handlers.h
+    - libsanitizer/ubsan/ubsan_init.h
+    - libsanitizer/ubsan/ubsan_monitor.h
+    - libsanitizer/ubsan/ubsan_type_hash.h
+    - libsanitizer/ubsan/ubsan_value.h
     binaries: []
-    include_subdirs: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ubsan-ubsan_diag
+    virtual_files:
+    - lib/libubsan-ubsan_diag.a
+  libubsan-ubsan_flags:
+    kind: lib
+    subdir: libubsan
+    extract_paths:
+    - libubsan/ubsan_flags.cpp
+    - libsanitizer/ubsan/ubsan_diag.h
+    - libsanitizer/ubsan/ubsan_flags.h
+    - libsanitizer/ubsan/ubsan_handlers.h
+    - libsanitizer/ubsan/ubsan_init.h
+    - libsanitizer/ubsan/ubsan_monitor.h
+    - libsanitizer/ubsan/ubsan_type_hash.h
+    - libsanitizer/ubsan/ubsan_value.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ubsan-ubsan_flags
+    virtual_files:
+    - lib/libubsan-ubsan_flags.a
+  libubsan-ubsan_handlers:
+    kind: lib
+    subdir: libubsan
+    extract_paths:
+    - libubsan/ubsan_handlers.cpp
+    - libsanitizer/ubsan/ubsan_diag.h
+    - libsanitizer/ubsan/ubsan_flags.h
+    - libsanitizer/ubsan/ubsan_handlers.h
+    - libsanitizer/ubsan/ubsan_init.h
+    - libsanitizer/ubsan/ubsan_monitor.h
+    - libsanitizer/ubsan/ubsan_type_hash.h
+    - libsanitizer/ubsan/ubsan_value.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ubsan-ubsan_handlers
+    virtual_files:
+    - lib/libubsan-ubsan_handlers.a
+  libubsan-ubsan_handlers_cxx:
+    kind: lib
+    subdir: libubsan
+    extract_paths:
+    - libubsan/ubsan_handlers_cxx.cpp
+    - libsanitizer/ubsan/ubsan_diag.h
+    - libsanitizer/ubsan/ubsan_flags.h
+    - libsanitizer/ubsan/ubsan_handlers.h
+    - libsanitizer/ubsan/ubsan_init.h
+    - libsanitizer/ubsan/ubsan_monitor.h
+    - libsanitizer/ubsan/ubsan_type_hash.h
+    - libsanitizer/ubsan/ubsan_value.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ubsan-ubsan_handlers_cxx
+    virtual_files:
+    - lib/libubsan-ubsan_handlers_cxx.a
+  libubsan-ubsan_init:
+    kind: lib
+    subdir: libubsan
+    extract_paths:
+    - libubsan/ubsan_init.cpp
+    - libsanitizer/ubsan/ubsan_diag.h
+    - libsanitizer/ubsan/ubsan_flags.h
+    - libsanitizer/ubsan/ubsan_handlers.h
+    - libsanitizer/ubsan/ubsan_init.h
+    - libsanitizer/ubsan/ubsan_monitor.h
+    - libsanitizer/ubsan/ubsan_type_hash.h
+    - libsanitizer/ubsan/ubsan_value.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ubsan-ubsan_init
+    virtual_files:
+    - lib/libubsan-ubsan_init.a
+  libubsan-ubsan_monitor:
+    kind: lib
+    subdir: libubsan
+    extract_paths:
+    - libubsan/ubsan_monitor.cpp
+    - libsanitizer/ubsan/ubsan_diag.h
+    - libsanitizer/ubsan/ubsan_flags.h
+    - libsanitizer/ubsan/ubsan_handlers.h
+    - libsanitizer/ubsan/ubsan_init.h
+    - libsanitizer/ubsan/ubsan_monitor.h
+    - libsanitizer/ubsan/ubsan_type_hash.h
+    - libsanitizer/ubsan/ubsan_value.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ubsan-ubsan_monitor
+    virtual_files:
+    - lib/libubsan-ubsan_monitor.a
+  libubsan-ubsan_type_hash:
+    kind: lib
+    subdir: libubsan
+    extract_paths:
+    - libubsan/ubsan_type_hash.cpp
+    - libsanitizer/ubsan/ubsan_diag.h
+    - libsanitizer/ubsan/ubsan_flags.h
+    - libsanitizer/ubsan/ubsan_handlers.h
+    - libsanitizer/ubsan/ubsan_init.h
+    - libsanitizer/ubsan/ubsan_monitor.h
+    - libsanitizer/ubsan/ubsan_type_hash.h
+    - libsanitizer/ubsan/ubsan_value.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ubsan-ubsan_type_hash
+    virtual_files:
+    - lib/libubsan-ubsan_type_hash.a
+  libubsan-ubsan_type_hash_itanium:
+    kind: lib
+    subdir: libubsan
+    extract_paths:
+    - libubsan/ubsan_type_hash_itanium.cpp
+    - libsanitizer/ubsan/ubsan_diag.h
+    - libsanitizer/ubsan/ubsan_flags.h
+    - libsanitizer/ubsan/ubsan_handlers.h
+    - libsanitizer/ubsan/ubsan_init.h
+    - libsanitizer/ubsan/ubsan_monitor.h
+    - libsanitizer/ubsan/ubsan_type_hash.h
+    - libsanitizer/ubsan/ubsan_value.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ubsan-ubsan_type_hash_itanium
+    virtual_files:
+    - lib/libubsan-ubsan_type_hash_itanium.a
+  libubsan-ubsan_type_hash_win:
+    kind: lib
+    subdir: libubsan
+    extract_paths:
+    - libubsan/ubsan_type_hash_win.cpp
+    - libsanitizer/ubsan/ubsan_diag.h
+    - libsanitizer/ubsan/ubsan_flags.h
+    - libsanitizer/ubsan/ubsan_handlers.h
+    - libsanitizer/ubsan/ubsan_init.h
+    - libsanitizer/ubsan/ubsan_monitor.h
+    - libsanitizer/ubsan/ubsan_type_hash.h
+    - libsanitizer/ubsan/ubsan_value.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ubsan-ubsan_type_hash_win
+    virtual_files:
+    - lib/libubsan-ubsan_type_hash_win.a
+  libubsan-ubsan_value:
+    kind: lib
+    subdir: libubsan
+    extract_paths:
+    - libubsan/ubsan_value.cpp
+    - libsanitizer/ubsan/ubsan_diag.h
+    - libsanitizer/ubsan/ubsan_flags.h
+    - libsanitizer/ubsan/ubsan_handlers.h
+    - libsanitizer/ubsan/ubsan_init.h
+    - libsanitizer/ubsan/ubsan_monitor.h
+    - libsanitizer/ubsan/ubsan_type_hash.h
+    - libsanitizer/ubsan/ubsan_value.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - ubsan-ubsan_value
+    virtual_files:
+    - lib/libubsan-ubsan_value.a
+  libtsan:
+    kind: lib-assembled
+    subdir: libtsan
+    extract_paths:
+    - libtsan
+    binaries: []
+    include_subdirs:
     lib_subdirs:
     - lib
     libs:
     - tsan
     virtual_files:
     - lib/libtsan.so.2
-  liblsan:
+    assembles:
+    - ports/gcc--gnu/libtsan-tsan_debugging
+    - ports/gcc--gnu/libtsan-tsan_external
+    - ports/gcc--gnu/libtsan-tsan_fd
+    - ports/gcc--gnu/libtsan-tsan_flags
+    - ports/gcc--gnu/libtsan-tsan_ignoreset
+    - ports/gcc--gnu/libtsan-tsan_interceptors_posix
+    - ports/gcc--gnu/libtsan-tsan_interceptors_mac
+    - ports/gcc--gnu/libtsan-tsan_interceptors_memintrinsics
+    - ports/gcc--gnu/libtsan-tsan_interface_ann
+    - ports/gcc--gnu/libtsan-tsan_interface_atomic
+    - ports/gcc--gnu/libtsan-tsan_interface
+    - ports/gcc--gnu/libtsan-tsan_interface_java
+    - ports/gcc--gnu/libtsan-tsan_malloc_mac
+    - ports/gcc--gnu/libtsan-tsan_md5
+    - ports/gcc--gnu/libtsan-tsan_mman
+    - ports/gcc--gnu/libtsan-tsan_mutexset
+    - ports/gcc--gnu/libtsan-tsan_new_delete
+    - ports/gcc--gnu/libtsan-tsan_platform_linux
+    - ports/gcc--gnu/libtsan-tsan_platform_mac
+    - ports/gcc--gnu/libtsan-tsan_platform_posix
+    - ports/gcc--gnu/libtsan-tsan_platform_windows
+    - ports/gcc--gnu/libtsan-tsan_report
+    - ports/gcc--gnu/libtsan-tsan_rtl
+    - ports/gcc--gnu/libtsan-tsan_rtl_access
+    - ports/gcc--gnu/libtsan-tsan_rtl_mutex
+    - ports/gcc--gnu/libtsan-tsan_rtl_proc
+    - ports/gcc--gnu/libtsan-tsan_rtl_report
+    - ports/gcc--gnu/libtsan-tsan_rtl_thread
+    - ports/gcc--gnu/libtsan-tsan_stack_trace
+    - ports/gcc--gnu/libtsan-tsan_suppressions
+    - ports/gcc--gnu/libtsan-tsan_symbolize
+    - ports/gcc--gnu/libtsan-tsan_sync
+    - ports/gcc--gnu/libtsan-tsan_vector_clock
+    - ports/gcc--gnu/libtsan-tsan_preinit
+    - ports/gcc--gnu/libtsan-tsan_rtl_amd64
+  libtsan-tsan_debugging:
     kind: lib
-    subdir: libsanitizer/lsan
+    subdir: libtsan
     extract_paths:
-    - libsanitizer/lsan
+    - libtsan/tsan_debugging.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
     binaries: []
-    include_subdirs: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_debugging
+    virtual_files:
+    - lib/libtsan-tsan_debugging.a
+  libtsan-tsan_external:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_external.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_external
+    virtual_files:
+    - lib/libtsan-tsan_external.a
+  libtsan-tsan_fd:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_fd.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_fd
+    virtual_files:
+    - lib/libtsan-tsan_fd.a
+  libtsan-tsan_flags:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_flags.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_flags
+    virtual_files:
+    - lib/libtsan-tsan_flags.a
+  libtsan-tsan_ignoreset:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_ignoreset.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_ignoreset
+    virtual_files:
+    - lib/libtsan-tsan_ignoreset.a
+  libtsan-tsan_interceptors_posix:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_interceptors_posix.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_interceptors_posix
+    virtual_files:
+    - lib/libtsan-tsan_interceptors_posix.a
+  libtsan-tsan_interceptors_mac:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_interceptors_mac.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_interceptors_mac
+    virtual_files:
+    - lib/libtsan-tsan_interceptors_mac.a
+  libtsan-tsan_interceptors_memintrinsics:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_interceptors_memintrinsics.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_interceptors_memintrinsics
+    virtual_files:
+    - lib/libtsan-tsan_interceptors_memintrinsics.a
+  libtsan-tsan_interface_ann:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_interface_ann.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_interface_ann
+    virtual_files:
+    - lib/libtsan-tsan_interface_ann.a
+  libtsan-tsan_interface_atomic:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_interface_atomic.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_interface_atomic
+    virtual_files:
+    - lib/libtsan-tsan_interface_atomic.a
+  libtsan-tsan_interface:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_interface.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_interface
+    virtual_files:
+    - lib/libtsan-tsan_interface.a
+  libtsan-tsan_interface_java:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_interface_java.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_interface_java
+    virtual_files:
+    - lib/libtsan-tsan_interface_java.a
+  libtsan-tsan_malloc_mac:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_malloc_mac.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_malloc_mac
+    virtual_files:
+    - lib/libtsan-tsan_malloc_mac.a
+  libtsan-tsan_md5:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_md5.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_md5
+    virtual_files:
+    - lib/libtsan-tsan_md5.a
+  libtsan-tsan_mman:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_mman.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_mman
+    virtual_files:
+    - lib/libtsan-tsan_mman.a
+  libtsan-tsan_mutexset:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_mutexset.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_mutexset
+    virtual_files:
+    - lib/libtsan-tsan_mutexset.a
+  libtsan-tsan_new_delete:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_new_delete.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_new_delete
+    virtual_files:
+    - lib/libtsan-tsan_new_delete.a
+  libtsan-tsan_platform_linux:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_platform_linux.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_platform_linux
+    virtual_files:
+    - lib/libtsan-tsan_platform_linux.a
+  libtsan-tsan_platform_mac:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_platform_mac.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_platform_mac
+    virtual_files:
+    - lib/libtsan-tsan_platform_mac.a
+  libtsan-tsan_platform_posix:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_platform_posix.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_platform_posix
+    virtual_files:
+    - lib/libtsan-tsan_platform_posix.a
+  libtsan-tsan_platform_windows:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_platform_windows.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_platform_windows
+    virtual_files:
+    - lib/libtsan-tsan_platform_windows.a
+  libtsan-tsan_report:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_report.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_report
+    virtual_files:
+    - lib/libtsan-tsan_report.a
+  libtsan-tsan_rtl:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_rtl.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_rtl
+    virtual_files:
+    - lib/libtsan-tsan_rtl.a
+  libtsan-tsan_rtl_access:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_rtl_access.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_rtl_access
+    virtual_files:
+    - lib/libtsan-tsan_rtl_access.a
+  libtsan-tsan_rtl_mutex:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_rtl_mutex.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_rtl_mutex
+    virtual_files:
+    - lib/libtsan-tsan_rtl_mutex.a
+  libtsan-tsan_rtl_proc:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_rtl_proc.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_rtl_proc
+    virtual_files:
+    - lib/libtsan-tsan_rtl_proc.a
+  libtsan-tsan_rtl_report:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_rtl_report.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_rtl_report
+    virtual_files:
+    - lib/libtsan-tsan_rtl_report.a
+  libtsan-tsan_rtl_thread:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_rtl_thread.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_rtl_thread
+    virtual_files:
+    - lib/libtsan-tsan_rtl_thread.a
+  libtsan-tsan_stack_trace:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_stack_trace.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_stack_trace
+    virtual_files:
+    - lib/libtsan-tsan_stack_trace.a
+  libtsan-tsan_suppressions:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_suppressions.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_suppressions
+    virtual_files:
+    - lib/libtsan-tsan_suppressions.a
+  libtsan-tsan_symbolize:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_symbolize.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_symbolize
+    virtual_files:
+    - lib/libtsan-tsan_symbolize.a
+  libtsan-tsan_sync:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_sync.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_sync
+    virtual_files:
+    - lib/libtsan-tsan_sync.a
+  libtsan-tsan_vector_clock:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_vector_clock.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_vector_clock
+    virtual_files:
+    - lib/libtsan-tsan_vector_clock.a
+  libtsan-tsan_preinit:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_preinit.cpp
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_preinit
+    virtual_files:
+    - lib/libtsan-tsan_preinit.a
+  libtsan-tsan_rtl_amd64:
+    kind: lib
+    subdir: libtsan
+    extract_paths:
+    - libtsan/tsan_rtl_amd64.S
+    - libsanitizer/tsan/tsan_interface_internal.h
+    - libsanitizer/tsan/tsan_rtl.h
+    - libsanitizer/tsan/tsan_flags.h
+    - libsanitizer/tsan/tsan_mman.h
+    - libsanitizer/tsan/tsan_sync.h
+    - libsanitizer/include/sanitizer/tsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - tsan-tsan_rtl_amd64
+    virtual_files:
+    - lib/libtsan-tsan_rtl_amd64.a
+  liblsan:
+    kind: lib-assembled
+    subdir: liblsan
+    extract_paths:
+    - liblsan
+    binaries: []
+    include_subdirs:
     lib_subdirs:
     - lib
     libs:
     - lsan
     virtual_files:
     - lib/liblsan.so.0
-  libhwasan:
+    assembles:
+    - ports/gcc--gnu/liblsan-lsan
+    - ports/gcc--gnu/liblsan-lsan_linux
+    - ports/gcc--gnu/liblsan-lsan_mac
+    - ports/gcc--gnu/liblsan-lsan_malloc_mac
+    - ports/gcc--gnu/liblsan-lsan_allocator
+    - ports/gcc--gnu/liblsan-lsan_interceptors
+    - ports/gcc--gnu/liblsan-lsan_thread
+    - ports/gcc--gnu/liblsan-lsan_posix
+    - ports/gcc--gnu/liblsan-lsan_common
+    - ports/gcc--gnu/liblsan-lsan_common_linux
+    - ports/gcc--gnu/liblsan-lsan_common_mac
+    - ports/gcc--gnu/liblsan-lsan_preinit
+  liblsan-lsan:
     kind: lib
-    subdir: libsanitizer/hwasan
+    subdir: liblsan
     extract_paths:
-    - libsanitizer/hwasan
+    - liblsan/lsan.cpp
+    - libsanitizer/lsan/lsan.h
+    - libsanitizer/lsan/lsan_common.h
+    - libsanitizer/lsan/lsan_allocator.h
+    - libsanitizer/lsan/lsan_thread.h
+    - libsanitizer/lsan/lsan_posix.h
+    - libsanitizer/include/sanitizer/lsan_interface.h
     binaries: []
-    include_subdirs: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan-lsan
+    virtual_files:
+    - lib/liblsan-lsan.a
+  liblsan-lsan_linux:
+    kind: lib
+    subdir: liblsan
+    extract_paths:
+    - liblsan/lsan_linux.cpp
+    - libsanitizer/lsan/lsan.h
+    - libsanitizer/lsan/lsan_common.h
+    - libsanitizer/lsan/lsan_allocator.h
+    - libsanitizer/lsan/lsan_thread.h
+    - libsanitizer/lsan/lsan_posix.h
+    - libsanitizer/include/sanitizer/lsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan-lsan_linux
+    virtual_files:
+    - lib/liblsan-lsan_linux.a
+  liblsan-lsan_mac:
+    kind: lib
+    subdir: liblsan
+    extract_paths:
+    - liblsan/lsan_mac.cpp
+    - libsanitizer/lsan/lsan.h
+    - libsanitizer/lsan/lsan_common.h
+    - libsanitizer/lsan/lsan_allocator.h
+    - libsanitizer/lsan/lsan_thread.h
+    - libsanitizer/lsan/lsan_posix.h
+    - libsanitizer/include/sanitizer/lsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan-lsan_mac
+    virtual_files:
+    - lib/liblsan-lsan_mac.a
+  liblsan-lsan_malloc_mac:
+    kind: lib
+    subdir: liblsan
+    extract_paths:
+    - liblsan/lsan_malloc_mac.cpp
+    - libsanitizer/lsan/lsan.h
+    - libsanitizer/lsan/lsan_common.h
+    - libsanitizer/lsan/lsan_allocator.h
+    - libsanitizer/lsan/lsan_thread.h
+    - libsanitizer/lsan/lsan_posix.h
+    - libsanitizer/include/sanitizer/lsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan-lsan_malloc_mac
+    virtual_files:
+    - lib/liblsan-lsan_malloc_mac.a
+  liblsan-lsan_allocator:
+    kind: lib
+    subdir: liblsan
+    extract_paths:
+    - liblsan/lsan_allocator.cpp
+    - libsanitizer/lsan/lsan.h
+    - libsanitizer/lsan/lsan_common.h
+    - libsanitizer/lsan/lsan_allocator.h
+    - libsanitizer/lsan/lsan_thread.h
+    - libsanitizer/lsan/lsan_posix.h
+    - libsanitizer/include/sanitizer/lsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan-lsan_allocator
+    virtual_files:
+    - lib/liblsan-lsan_allocator.a
+  liblsan-lsan_interceptors:
+    kind: lib
+    subdir: liblsan
+    extract_paths:
+    - liblsan/lsan_interceptors.cpp
+    - libsanitizer/lsan/lsan.h
+    - libsanitizer/lsan/lsan_common.h
+    - libsanitizer/lsan/lsan_allocator.h
+    - libsanitizer/lsan/lsan_thread.h
+    - libsanitizer/lsan/lsan_posix.h
+    - libsanitizer/include/sanitizer/lsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan-lsan_interceptors
+    virtual_files:
+    - lib/liblsan-lsan_interceptors.a
+  liblsan-lsan_thread:
+    kind: lib
+    subdir: liblsan
+    extract_paths:
+    - liblsan/lsan_thread.cpp
+    - libsanitizer/lsan/lsan.h
+    - libsanitizer/lsan/lsan_common.h
+    - libsanitizer/lsan/lsan_allocator.h
+    - libsanitizer/lsan/lsan_thread.h
+    - libsanitizer/lsan/lsan_posix.h
+    - libsanitizer/include/sanitizer/lsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan-lsan_thread
+    virtual_files:
+    - lib/liblsan-lsan_thread.a
+  liblsan-lsan_posix:
+    kind: lib
+    subdir: liblsan
+    extract_paths:
+    - liblsan/lsan_posix.cpp
+    - libsanitizer/lsan/lsan.h
+    - libsanitizer/lsan/lsan_common.h
+    - libsanitizer/lsan/lsan_allocator.h
+    - libsanitizer/lsan/lsan_thread.h
+    - libsanitizer/lsan/lsan_posix.h
+    - libsanitizer/include/sanitizer/lsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan-lsan_posix
+    virtual_files:
+    - lib/liblsan-lsan_posix.a
+  liblsan-lsan_common:
+    kind: lib
+    subdir: liblsan
+    extract_paths:
+    - liblsan/lsan_common.cpp
+    - libsanitizer/lsan/lsan.h
+    - libsanitizer/lsan/lsan_common.h
+    - libsanitizer/lsan/lsan_allocator.h
+    - libsanitizer/lsan/lsan_thread.h
+    - libsanitizer/lsan/lsan_posix.h
+    - libsanitizer/include/sanitizer/lsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan-lsan_common
+    virtual_files:
+    - lib/liblsan-lsan_common.a
+  liblsan-lsan_common_linux:
+    kind: lib
+    subdir: liblsan
+    extract_paths:
+    - liblsan/lsan_common_linux.cpp
+    - libsanitizer/lsan/lsan.h
+    - libsanitizer/lsan/lsan_common.h
+    - libsanitizer/lsan/lsan_allocator.h
+    - libsanitizer/lsan/lsan_thread.h
+    - libsanitizer/lsan/lsan_posix.h
+    - libsanitizer/include/sanitizer/lsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan-lsan_common_linux
+    virtual_files:
+    - lib/liblsan-lsan_common_linux.a
+  liblsan-lsan_common_mac:
+    kind: lib
+    subdir: liblsan
+    extract_paths:
+    - liblsan/lsan_common_mac.cpp
+    - libsanitizer/lsan/lsan.h
+    - libsanitizer/lsan/lsan_common.h
+    - libsanitizer/lsan/lsan_allocator.h
+    - libsanitizer/lsan/lsan_thread.h
+    - libsanitizer/lsan/lsan_posix.h
+    - libsanitizer/include/sanitizer/lsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan-lsan_common_mac
+    virtual_files:
+    - lib/liblsan-lsan_common_mac.a
+  liblsan-lsan_preinit:
+    kind: lib
+    subdir: liblsan
+    extract_paths:
+    - liblsan/lsan_preinit.cpp
+    - libsanitizer/lsan/lsan.h
+    - libsanitizer/lsan/lsan_common.h
+    - libsanitizer/lsan/lsan_allocator.h
+    - libsanitizer/lsan/lsan_thread.h
+    - libsanitizer/lsan/lsan_posix.h
+    - libsanitizer/include/sanitizer/lsan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - lsan-lsan_preinit
+    virtual_files:
+    - lib/liblsan-lsan_preinit.a
+  libhwasan:
+    kind: lib-assembled
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan
+    binaries: []
+    include_subdirs:
     lib_subdirs:
     - lib
     libs:
     - hwasan
     virtual_files:
     - lib/libhwasan.so.0
+    assembles:
+    - ports/gcc--gnu/libhwasan-hwasan_allocation_functions
+    - ports/gcc--gnu/libhwasan-hwasan_allocator
+    - ports/gcc--gnu/libhwasan-hwasan
+    - ports/gcc--gnu/libhwasan-hwasan_dynamic_shadow
+    - ports/gcc--gnu/libhwasan-hwasan_exceptions
+    - ports/gcc--gnu/libhwasan-hwasan_fuchsia
+    - ports/gcc--gnu/libhwasan-hwasan_globals
+    - ports/gcc--gnu/libhwasan-hwasan_interceptors
+    - ports/gcc--gnu/libhwasan-hwasan_linux
+    - ports/gcc--gnu/libhwasan-hwasan_memintrinsics
+    - ports/gcc--gnu/libhwasan-hwasan_new_delete
+    - ports/gcc--gnu/libhwasan-hwasan_poisoning
+    - ports/gcc--gnu/libhwasan-hwasan_report
+    - ports/gcc--gnu/libhwasan-hwasan_thread
+    - ports/gcc--gnu/libhwasan-hwasan_thread_list
+    - ports/gcc--gnu/libhwasan-hwasan_type_test
+    - ports/gcc--gnu/libhwasan-hwasan_preinit
+    - ports/gcc--gnu/libhwasan-hwasan_interceptors_vfork
+    - ports/gcc--gnu/libhwasan-hwasan_setjmp_aarch64
+    - ports/gcc--gnu/libhwasan-hwasan_setjmp_x86_64
+    - ports/gcc--gnu/libhwasan-hwasan_tag_mismatch_aarch64
+  libhwasan-hwasan_allocation_functions:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_allocation_functions.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_allocation_functions
+    virtual_files:
+    - lib/libhwasan-hwasan_allocation_functions.a
+  libhwasan-hwasan_allocator:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_allocator.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_allocator
+    virtual_files:
+    - lib/libhwasan-hwasan_allocator.a
+  libhwasan-hwasan:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan
+    virtual_files:
+    - lib/libhwasan-hwasan.a
+  libhwasan-hwasan_dynamic_shadow:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_dynamic_shadow.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_dynamic_shadow
+    virtual_files:
+    - lib/libhwasan-hwasan_dynamic_shadow.a
+  libhwasan-hwasan_exceptions:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_exceptions.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_exceptions
+    virtual_files:
+    - lib/libhwasan-hwasan_exceptions.a
+  libhwasan-hwasan_fuchsia:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_fuchsia.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_fuchsia
+    virtual_files:
+    - lib/libhwasan-hwasan_fuchsia.a
+  libhwasan-hwasan_globals:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_globals.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_globals
+    virtual_files:
+    - lib/libhwasan-hwasan_globals.a
+  libhwasan-hwasan_interceptors:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_interceptors.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_interceptors
+    virtual_files:
+    - lib/libhwasan-hwasan_interceptors.a
+  libhwasan-hwasan_linux:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_linux.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_linux
+    virtual_files:
+    - lib/libhwasan-hwasan_linux.a
+  libhwasan-hwasan_memintrinsics:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_memintrinsics.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_memintrinsics
+    virtual_files:
+    - lib/libhwasan-hwasan_memintrinsics.a
+  libhwasan-hwasan_new_delete:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_new_delete.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_new_delete
+    virtual_files:
+    - lib/libhwasan-hwasan_new_delete.a
+  libhwasan-hwasan_poisoning:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_poisoning.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_poisoning
+    virtual_files:
+    - lib/libhwasan-hwasan_poisoning.a
+  libhwasan-hwasan_report:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_report.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_report
+    virtual_files:
+    - lib/libhwasan-hwasan_report.a
+  libhwasan-hwasan_thread:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_thread.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_thread
+    virtual_files:
+    - lib/libhwasan-hwasan_thread.a
+  libhwasan-hwasan_thread_list:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_thread_list.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_thread_list
+    virtual_files:
+    - lib/libhwasan-hwasan_thread_list.a
+  libhwasan-hwasan_type_test:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_type_test.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_type_test
+    virtual_files:
+    - lib/libhwasan-hwasan_type_test.a
+  libhwasan-hwasan_preinit:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_preinit.cpp
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_preinit
+    virtual_files:
+    - lib/libhwasan-hwasan_preinit.a
+  libhwasan-hwasan_interceptors_vfork:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_interceptors_vfork.S
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_interceptors_vfork
+    virtual_files:
+    - lib/libhwasan-hwasan_interceptors_vfork.a
+  libhwasan-hwasan_setjmp_aarch64:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_setjmp_aarch64.S
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_setjmp_aarch64
+    virtual_files:
+    - lib/libhwasan-hwasan_setjmp_aarch64.a
+  libhwasan-hwasan_setjmp_x86_64:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_setjmp_x86_64.S
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_setjmp_x86_64
+    virtual_files:
+    - lib/libhwasan-hwasan_setjmp_x86_64.a
+  libhwasan-hwasan_tag_mismatch_aarch64:
+    kind: lib
+    subdir: libhwasan
+    extract_paths:
+    - libhwasan/hwasan_tag_mismatch_aarch64.S
+    - libsanitizer/hwasan/hwasan_interface_internal.h
+    - libsanitizer/hwasan/hwasan.h
+    - libsanitizer/hwasan/hwasan_flags.h
+    - libsanitizer/hwasan/hwasan_allocator.h
+    - libsanitizer/hwasan/hwasan_thread.h
+    - libsanitizer/include/sanitizer/hwasan_interface.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - hwasan-hwasan_tag_mismatch_aarch64
+    virtual_files:
+    - lib/libhwasan-hwasan_tag_mismatch_aarch64.a
   libgo:
     kind: lib
     subdir: libgo
