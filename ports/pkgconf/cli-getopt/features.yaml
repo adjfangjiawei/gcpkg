@@ -20,6 +20,7 @@ modes:
     build_dependencies:
       - "plugins/acquire/http-tar[xz]"
       - "plugins/systems/cc[bootstrap]"
+      - "plugins/recipe[meta]"
     consume_dependencies: ["ports/pkgconf/config"]
     runtime_dependencies: []
 features: {}

@@ -21,5 +21,6 @@ modes:
         - "libpkgconf/config.h.in"
     build_dependencies:
       - "plugins/acquire/http-tar[xz]"
+      - "plugins/recipe[meta]"
     runtime_dependencies: []
 features: {}

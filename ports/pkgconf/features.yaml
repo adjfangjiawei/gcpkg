@@ -18,6 +18,7 @@ modes:
     mutates_host: false
     build_dependencies:
       - "plugins/channels/external"
+      - "plugins/recipe[meta]"
     runtime_dependencies: []
     probe:
       any_of_binaries: ["pkgconf", "pkg-config"]
@@ -29,7 +30,7 @@ modes:
     artifact_profile: host
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/apt", package: "pkgconf", provides_features: ["cli", "lib"] }
   dnf:
@@ -38,7 +39,7 @@ modes:
     artifact_profile: host
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/dnf", package: "pkgconf-pkg-config", provides_features: ["cli", "lib"] }
   pacman:
@@ -47,7 +48,7 @@ modes:
     artifact_profile: host
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/pacman", package: "pkgconf", provides_features: ["cli", "lib"] }
   brew:
@@ -56,7 +57,7 @@ modes:
     artifact_profile: host
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/brew", package: "pkgconf", provides_features: ["cli", "lib"] }
   source:

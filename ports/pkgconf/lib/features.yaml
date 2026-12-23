@@ -15,6 +15,7 @@ modes:
     build_dependencies:
       - "plugins/systems/cc[bootstrap]"
       - "plugins/toolchain/c-toolchain[bootstrap]"
+      - "plugins/recipe[meta]"
     consume_dependencies:
       - "ports/pkgconf/config"
       - "ports/pkgconf/bsdstubs"
