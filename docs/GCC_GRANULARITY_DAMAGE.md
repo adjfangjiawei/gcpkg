@@ -100,7 +100,8 @@ runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+�
 **libquadmath ✅（114 原子，PROOF OK）**、**libgomp ✅（48 原子，PROOF OK）**、
 **libsanitizer 族八库全 ✅（187 原子：common 63+interception 4+lsan 12+asan 31+ubsan 10+tsan 35+
 hwasan 21+backtrace 11，PROOF OK）**+伞件 libsanitizer（kind:data 17 抽取件，无多 TU 伤面，不动）、
-**libssp ✅（16 原子，PROOF OK）**、libdruntime/libphobos、libgrust 四件、libgcobol、
+**libssp ✅（16 原子，PROOF OK）**、**libgo ✅（277 原子：47 C/asm 实证+229 Go 包边界+1 生成器 data，PROOF OK）**、
+libdruntime/libphobos、libgrust 四件、libgcobol、
 libgm2 五件、libga68。处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
 
 ### libvtv（✅ 已拆 5 原子，PROOF OK）
@@ -310,6 +311,39 @@ AC_DEFINE 实证）；②backtrace_full 不在此构建源列（backtrace.c 不�
 **伞件 libsanitizer 判词（不动）**：facts kind=data，libs/binaries/virtual_files 全空，
 17 抽取件=构建粘合（ChangeLog/HOWTO_MERGE/LICENSE/LOCAL_PATCHES/MERGE/Makefile 系）文档面，
 无多 TU 伤面——按 ⑥ 清查口径属 251 data 件类，不动。族九件至此全部处置完毕。
+
+### libgo（✅ 已拆 277 原子：47 C/asm 实证+229 Go 包边界+1 data，PROOF OK）
+Makefile.am 真构（x86_64-linux）：**libgo_la_SOURCES=31 runtime/*.c+runtime_context_asm_file
+（go-context.S，LIBGO_IS_X86&&LIBGO_IS_LINUX）=32**；libgobegin.a=go-main.c、libgolibbegin.a=
+go-libmain.c（各 1 TU 独立装出）；libgo_go_objs=**229 Go 包**（gccgo 编 .lo）+13 C 胶件
+（bytealg/syslog_c/makefunc_ffi_c/atomic_c/sync_atomic_c/clone_linux[linux]/errno/signame/
+wait/rt_errno/dir_gccgo_c/cpu_gccgo/cpu_gccgo_x86[x86]）；sysinfo.c=构建期生成器
+（gcc -fdump-go-spec→gen-sysinfo.go）→**kind:data**（libcpp makeucnid 判例）；builtin.go=
+文档件不编译；unsafe=编译器特供包（无 go/unsafe/ 目录，unsafe.lo 由 pkglist 规手工补）=边界件
+（libcc1 三边界 TU 判例）；14 项 extra_go_files_* 生成件（runtime_linknames/runtime_sysinfo/
+sigtab/goroot/libcalls/sysinfo/syscall_arch/syscall_linknames/epoll/version/cpugen/zgoarch/
+zgoos/gcpugen/buildcfg/zstdpkglist/gccgosizes/objabi/zdefaultcc/os_linknames/os_user_linknames
+.go）按包记档不占源码清单位。**每 C 件含 runtime.h→runtime.inc，真构建以 gccgo -fgo-c-header
+生成（本沙箱无 gccgo）**——proof 以 compile-only runtime.inc 桩（Go 运行时结构体体，非 ABI 精确）
++真 ./configure 生成 config.h（119 define）+libffi 头（ffi.h.in 处理+src/x86/ffitarget.h）
+解锁：**47/47 C/asm TU 全编过**。nm 冻结：16/47 有内边（print/panic/proc 枢 7）；残余=libc/
+pthread+47 个 Go 侧点号符号（runtime.*，定义于 Go 包原子）+公版 libbacktrace（go-caller/
+go-callers 整端口边→ports/libbacktrace--ianlancetaylor/{state,fileline,backtrace-core,simple}）
++libffi ffi_*（系统外依）+__splitstack_*。Go 包层 229 原子 **compile-deferred（无 gccgo）**：
+文件选法=真构建自器 match.sh --goarch=amd64 --goos=linux（229 包/1141 .go 全解）；import 图=
+godeps.sh 等价源扫冻结（201/229 包有内边/1529 边，io104/errors102/fmt88 枢；外部 import 仅
+unsafe 36 包）。
+**PROOF OK（tools/verify/libgo_split_proof.py）：47 C/asm 单元实编→装配（143680B 47 件）→
+真冒烟 "LIBGO SMOKE OK 18"——memclr/memmove/memequal 三件+真 mmap 系统调用回写+nanotime1/
+walltime 真钟+strerror_r XSI 径+setenv/unsetenv 回环（String 按值双寄存器 ABI）+osyield/
+usleep+**go-context.S 真汇编上下文切换（getcontext/setcontext 回跳）**+errno 回环+**真 CPUID
+leaf1（六参 __get_cpuid_count 包装，eax!=0）**+bytealg IndexString/Compare（**gccgo 聚合 ABI
+真则：String 16B 走寄存器、Slice 24B 走栈**——初版寄存器传参恒 0 反汇编破案）+aeshashbody 雪崩
+（真参序=(p,seed,size,Slice keysched≥16B 对齐)——误设 (p,s0,s1,&out) 致段错误破案）。
+**嵌入方契约（实证）**：go-setenv/unsetenv 调 runtime_throw→真宿主 panic.c 拖全 Go 侧符号——
+冒烟内桩代 runtime_throw（libobjc 判例）；Compare 两 Slice 按值须以真 struct 声明方按 SysV 走栈。
+契约面：`libs:[go]`+`lib/libgo.so` 保形（libgobegin.a/libgolibbegin.a 为同子目录另两装出件，
+各自单 TU=已在 47 原子集内）。
 
 **libsanitizer 族收官**：七库 176 原子全 PROOF OK——common 63（"SANCOMMON SMOKE OK 8"）+
 interception 4（"SANINTC SMOKE OK 6"）+lsan 12（"LIBLSAN SMOKE OK 9 leaks=0"）+asan 31

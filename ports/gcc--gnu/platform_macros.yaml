@@ -1899,3 +1899,1749 @@ component_build:
   libsanitizer-backtrace-bridge:
     sources:
     - bridge.cc
+  libgo:
+    manifest: "libgo/Makefile.am real construction (x86_64-linux): libgo_la_SOURCES = 31 runtime/*.c + go-context.S; libgobegin.a = go-main.c; libgolibbegin.a = go-libmain.c; libgo_go_objs = 229 Go packages + 13 C glue .lo (clone_linux LIBGO_IS_LINUX, cpu_gccgo_x86 LIBGO_IS_X86); sysinfo.c = build-time generator (kind:data); builtin.go not compiled; unsafe = compiler-provided boundary; every C TU needs gccgo-generated runtime.inc (compile-only stub in proof) - Go package atoms compile-deferred (no gccgo), import graph frozen via godeps.sh-equivalent scan (201/229 pkgs, 1529 edges); cross-family whole-port edges -> ports/libbacktrace--ianlancetaylor/{state,fileline,backtrace-core,simple}; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libgo-<unit>
+  libgo-aeshash:
+    sources:
+    - runtime/aeshash.c
+  libgo-env_posix:
+    sources:
+    - runtime/env_posix.c
+  libgo-go-assert:
+    sources:
+    - runtime/go-assert.c
+  libgo-go-caller:
+    sources:
+    - runtime/go-caller.c
+  libgo-go-callers:
+    sources:
+    - runtime/go-callers.c
+  libgo-go-cgo:
+    sources:
+    - runtime/go-cgo.c
+  libgo-go-construct-map:
+    sources:
+    - runtime/go-construct-map.c
+  libgo-go-ffi:
+    sources:
+    - runtime/go-ffi.c
+  libgo-go-fieldtrack:
+    sources:
+    - runtime/go-fieldtrack.c
+  libgo-go-matherr:
+    sources:
+    - runtime/go-matherr.c
+  libgo-go-memclr:
+    sources:
+    - runtime/go-memclr.c
+  libgo-go-memmove:
+    sources:
+    - runtime/go-memmove.c
+  libgo-go-memequal:
+    sources:
+    - runtime/go-memequal.c
+  libgo-go-mmap:
+    sources:
+    - runtime/go-mmap.c
+  libgo-go-nanotime:
+    sources:
+    - runtime/go-nanotime.c
+  libgo-go-nosys:
+    sources:
+    - runtime/go-nosys.c
+  libgo-go-now:
+    sources:
+    - runtime/go-now.c
+  libgo-go-reflect-call:
+    sources:
+    - runtime/go-reflect-call.c
+  libgo-go-setenv:
+    sources:
+    - runtime/go-setenv.c
+  libgo-go-signal:
+    sources:
+    - runtime/go-signal.c
+  libgo-go-strerror:
+    sources:
+    - runtime/go-strerror.c
+  libgo-go-unsafe-pointer:
+    sources:
+    - runtime/go-unsafe-pointer.c
+  libgo-go-unsetenv:
+    sources:
+    - runtime/go-unsetenv.c
+  libgo-go-unwind:
+    sources:
+    - runtime/go-unwind.c
+  libgo-go-varargs:
+    sources:
+    - runtime/go-varargs.c
+  libgo-panic:
+    sources:
+    - runtime/panic.c
+  libgo-print:
+    sources:
+    - runtime/print.c
+  libgo-proc:
+    sources:
+    - runtime/proc.c
+  libgo-runtime_c:
+    sources:
+    - runtime/runtime_c.c
+  libgo-stack:
+    sources:
+    - runtime/stack.c
+  libgo-yield:
+    sources:
+    - runtime/yield.c
+  libgo-go-context:
+    sources:
+    - runtime/go-context.S
+  libgo-go-main:
+    sources:
+    - runtime/go-main.c
+  libgo-go-libmain:
+    sources:
+    - runtime/go-libmain.c
+  libgo-bytealg:
+    sources:
+    - go/internal/bytealg/bytealg.c
+  libgo-syslog_c:
+    sources:
+    - go/log/syslog/syslog_c.c
+  libgo-makefunc_ffi_c:
+    sources:
+    - go/reflect/makefunc_ffi_c.c
+  libgo-atomic_c:
+    sources:
+    - go/runtime/internal/atomic/atomic.c
+  libgo-sync_atomic_c:
+    sources:
+    - go/sync/atomic/atomic.c
+  libgo-clone_linux:
+    sources:
+    - go/syscall/clone_linux.c
+  libgo-errno:
+    sources:
+    - go/syscall/errno.c
+  libgo-signame:
+    sources:
+    - go/syscall/signame.c
+  libgo-wait:
+    sources:
+    - go/syscall/wait.c
+  libgo-rt_errno:
+    sources:
+    - go/runtime/internal/syscall/errno.c
+  libgo-dir_gccgo_c:
+    sources:
+    - go/os/dir_gccgo_c.c
+  libgo-cpu_gccgo:
+    sources:
+    - go/internal/cpu/cpu_gccgo.c
+  libgo-cpu_gccgo_x86:
+    sources:
+    - go/golang.org/x/sys/cpu/cpu_gccgo_x86.c
+  libgo-gopkg-archive-tar:
+    sources:
+    - go/archive/tar/common.go
+    - go/archive/tar/format.go
+    - go/archive/tar/reader.go
+    - go/archive/tar/stat_actime1.go
+    - go/archive/tar/stat_unix.go
+    - go/archive/tar/strconv.go
+    - go/archive/tar/writer.go
+  libgo-gopkg-archive-zip:
+    sources:
+    - go/archive/zip/reader.go
+    - go/archive/zip/register.go
+    - go/archive/zip/struct.go
+    - go/archive/zip/writer.go
+  libgo-gopkg-bufio:
+    sources:
+    - go/bufio/bufio.go
+    - go/bufio/scan.go
+  libgo-gopkg-bytes:
+    sources:
+    - go/bytes/buffer.go
+    - go/bytes/bytes.go
+    - go/bytes/reader.go
+  libgo-gopkg-compress-bzip2:
+    sources:
+    - go/compress/bzip2/bit_reader.go
+    - go/compress/bzip2/bzip2.go
+    - go/compress/bzip2/huffman.go
+    - go/compress/bzip2/move_to_front.go
+  libgo-gopkg-compress-flate:
+    sources:
+    - go/compress/flate/deflate.go
+    - go/compress/flate/deflatefast.go
+    - go/compress/flate/dict_decoder.go
+    - go/compress/flate/huffman_bit_writer.go
+    - go/compress/flate/huffman_code.go
+    - go/compress/flate/inflate.go
+    - go/compress/flate/token.go
+  libgo-gopkg-compress-gzip:
+    sources:
+    - go/compress/gzip/gunzip.go
+    - go/compress/gzip/gzip.go
+  libgo-gopkg-compress-lzw:
+    sources:
+    - go/compress/lzw/reader.go
+    - go/compress/lzw/writer.go
+  libgo-gopkg-compress-zlib:
+    sources:
+    - go/compress/zlib/reader.go
+    - go/compress/zlib/writer.go
+  libgo-gopkg-container-heap:
+    sources:
+    - go/container/heap/heap.go
+  libgo-gopkg-container-list:
+    sources:
+    - go/container/list/list.go
+  libgo-gopkg-container-ring:
+    sources:
+    - go/container/ring/ring.go
+  libgo-gopkg-context:
+    sources:
+    - go/context/context.go
+  libgo-gopkg-crypto:
+    sources:
+    - go/crypto/crypto.go
+  libgo-gopkg-crypto-aes:
+    sources:
+    - go/crypto/aes/block.go
+    - go/crypto/aes/cipher.go
+    - go/crypto/aes/cipher_generic.go
+    - go/crypto/aes/const.go
+    - go/crypto/aes/modes.go
+  libgo-gopkg-crypto-cipher:
+    sources:
+    - go/crypto/cipher/cbc.go
+    - go/crypto/cipher/cfb.go
+    - go/crypto/cipher/cipher.go
+    - go/crypto/cipher/ctr.go
+    - go/crypto/cipher/gcm.go
+    - go/crypto/cipher/io.go
+    - go/crypto/cipher/ofb.go
+    - go/crypto/cipher/xor_generic.go
+  libgo-gopkg-crypto-des:
+    sources:
+    - go/crypto/des/block.go
+    - go/crypto/des/cipher.go
+    - go/crypto/des/const.go
+  libgo-gopkg-crypto-dsa:
+    sources:
+    - go/crypto/dsa/dsa.go
+  libgo-gopkg-crypto-ecdsa:
+    sources:
+    - go/crypto/ecdsa/ecdsa.go
+    - go/crypto/ecdsa/ecdsa_noasm.go
+  libgo-gopkg-crypto-ed25519:
+    sources:
+    - go/crypto/ed25519/ed25519.go
+  libgo-gopkg-crypto-ed25519-internal-edwards25519:
+    sources:
+    - go/crypto/ed25519/internal/edwards25519/doc.go
+    - go/crypto/ed25519/internal/edwards25519/edwards25519.go
+    - go/crypto/ed25519/internal/edwards25519/scalar.go
+    - go/crypto/ed25519/internal/edwards25519/scalarmult.go
+    - go/crypto/ed25519/internal/edwards25519/tables.go
+  libgo-gopkg-crypto-ed25519-internal-edwards25519-field:
+    sources:
+    - go/crypto/ed25519/internal/edwards25519/field/fe.go
+    - go/crypto/ed25519/internal/edwards25519/field/fe_amd64_noasm.go
+    - go/crypto/ed25519/internal/edwards25519/field/fe_arm64_noasm.go
+    - go/crypto/ed25519/internal/edwards25519/field/fe_generic.go
+  libgo-gopkg-crypto-elliptic:
+    sources:
+    - go/crypto/elliptic/elliptic.go
+    - go/crypto/elliptic/p224.go
+    - go/crypto/elliptic/p256.go
+    - go/crypto/elliptic/p256_generic.go
+    - go/crypto/elliptic/p384.go
+    - go/crypto/elliptic/p521.go
+  libgo-gopkg-crypto-elliptic-internal-fiat:
+    sources:
+    - go/crypto/elliptic/internal/fiat/p224.go
+    - go/crypto/elliptic/internal/fiat/p224_fiat64.go
+    - go/crypto/elliptic/internal/fiat/p224_invert.go
+    - go/crypto/elliptic/internal/fiat/p384.go
+    - go/crypto/elliptic/internal/fiat/p384_fiat64.go
+    - go/crypto/elliptic/internal/fiat/p384_invert.go
+    - go/crypto/elliptic/internal/fiat/p521.go
+    - go/crypto/elliptic/internal/fiat/p521_fiat64.go
+    - go/crypto/elliptic/internal/fiat/p521_invert.go
+  libgo-gopkg-crypto-elliptic-internal-nistec:
+    sources:
+    - go/crypto/elliptic/internal/nistec/p224.go
+    - go/crypto/elliptic/internal/nistec/p384.go
+    - go/crypto/elliptic/internal/nistec/p521.go
+  libgo-gopkg-crypto-hmac:
+    sources:
+    - go/crypto/hmac/hmac.go
+  libgo-gopkg-crypto-internal-randutil:
+    sources:
+    - go/crypto/internal/randutil/randutil.go
+  libgo-gopkg-crypto-internal-subtle:
+    sources:
+    - go/crypto/internal/subtle/aliasing.go
+  libgo-gopkg-crypto-md5:
+    sources:
+    - go/crypto/md5/md5.go
+    - go/crypto/md5/md5block.go
+    - go/crypto/md5/md5block_generic.go
+  libgo-gopkg-crypto-rand:
+    sources:
+    - go/crypto/rand/eagain.go
+    - go/crypto/rand/rand.go
+    - go/crypto/rand/rand_batched.go
+    - go/crypto/rand/rand_linux.go
+    - go/crypto/rand/rand_unix.go
+    - go/crypto/rand/util.go
+  libgo-gopkg-crypto-rc4:
+    sources:
+    - go/crypto/rc4/rc4.go
+  libgo-gopkg-crypto-rsa:
+    sources:
+    - go/crypto/rsa/pkcs1v15.go
+    - go/crypto/rsa/pss.go
+    - go/crypto/rsa/rsa.go
+  libgo-gopkg-crypto-sha1:
+    sources:
+    - go/crypto/sha1/sha1.go
+    - go/crypto/sha1/sha1block.go
+    - go/crypto/sha1/sha1block_generic.go
+  libgo-gopkg-crypto-sha256:
+    sources:
+    - go/crypto/sha256/sha256.go
+    - go/crypto/sha256/sha256block.go
+    - go/crypto/sha256/sha256block_generic.go
+  libgo-gopkg-crypto-sha512:
+    sources:
+    - go/crypto/sha512/sha512.go
+    - go/crypto/sha512/sha512block.go
+    - go/crypto/sha512/sha512block_generic.go
+  libgo-gopkg-crypto-subtle:
+    sources:
+    - go/crypto/subtle/constant_time.go
+  libgo-gopkg-crypto-tls:
+    sources:
+    - go/crypto/tls/alert.go
+    - go/crypto/tls/auth.go
+    - go/crypto/tls/cipher_suites.go
+    - go/crypto/tls/common.go
+    - go/crypto/tls/common_string.go
+    - go/crypto/tls/conn.go
+    - go/crypto/tls/handshake_client.go
+    - go/crypto/tls/handshake_client_tls13.go
+    - go/crypto/tls/handshake_messages.go
+    - go/crypto/tls/handshake_server.go
+    - go/crypto/tls/handshake_server_tls13.go
+    - go/crypto/tls/key_agreement.go
+    - go/crypto/tls/key_schedule.go
+    - go/crypto/tls/prf.go
+    - go/crypto/tls/ticket.go
+    - go/crypto/tls/tls.go
+  libgo-gopkg-crypto-x509:
+    sources:
+    - go/crypto/x509/cert_pool.go
+    - go/crypto/x509/parser.go
+    - go/crypto/x509/pem_decrypt.go
+    - go/crypto/x509/pkcs1.go
+    - go/crypto/x509/pkcs8.go
+    - go/crypto/x509/root.go
+    - go/crypto/x509/root_linux.go
+    - go/crypto/x509/root_unix.go
+    - go/crypto/x509/sec1.go
+    - go/crypto/x509/verify.go
+    - go/crypto/x509/x509.go
+  libgo-gopkg-crypto-x509-pkix:
+    sources:
+    - go/crypto/x509/pkix/pkix.go
+  libgo-gopkg-database-sql:
+    sources:
+    - go/database/sql/convert.go
+    - go/database/sql/ctxutil.go
+    - go/database/sql/sql.go
+  libgo-gopkg-database-sql-driver:
+    sources:
+    - go/database/sql/driver/driver.go
+    - go/database/sql/driver/types.go
+  libgo-gopkg-debug-buildinfo:
+    sources:
+    - go/debug/buildinfo/buildinfo.go
+  libgo-gopkg-debug-dwarf:
+    sources:
+    - go/debug/dwarf/attr_string.go
+    - go/debug/dwarf/buf.go
+    - go/debug/dwarf/class_string.go
+    - go/debug/dwarf/const.go
+    - go/debug/dwarf/entry.go
+    - go/debug/dwarf/line.go
+    - go/debug/dwarf/open.go
+    - go/debug/dwarf/tag_string.go
+    - go/debug/dwarf/type.go
+    - go/debug/dwarf/typeunit.go
+    - go/debug/dwarf/unit.go
+  libgo-gopkg-debug-elf:
+    sources:
+    - go/debug/elf/elf.go
+    - go/debug/elf/file.go
+    - go/debug/elf/reader.go
+  libgo-gopkg-debug-gosym:
+    sources:
+    - go/debug/gosym/pclntab.go
+    - go/debug/gosym/symtab.go
+  libgo-gopkg-debug-macho:
+    sources:
+    - go/debug/macho/fat.go
+    - go/debug/macho/file.go
+    - go/debug/macho/macho.go
+    - go/debug/macho/reloctype.go
+    - go/debug/macho/reloctype_string.go
+  libgo-gopkg-debug-pe:
+    sources:
+    - go/debug/pe/file.go
+    - go/debug/pe/pe.go
+    - go/debug/pe/section.go
+    - go/debug/pe/string.go
+    - go/debug/pe/symbol.go
+  libgo-gopkg-debug-plan9obj:
+    sources:
+    - go/debug/plan9obj/file.go
+    - go/debug/plan9obj/plan9obj.go
+  libgo-gopkg-embed:
+    sources:
+    - go/embed/embed.go
+  libgo-gopkg-encoding:
+    sources:
+    - go/encoding/encoding.go
+  libgo-gopkg-encoding-ascii85:
+    sources:
+    - go/encoding/ascii85/ascii85.go
+  libgo-gopkg-encoding-asn1:
+    sources:
+    - go/encoding/asn1/asn1.go
+    - go/encoding/asn1/common.go
+    - go/encoding/asn1/marshal.go
+  libgo-gopkg-encoding-base32:
+    sources:
+    - go/encoding/base32/base32.go
+  libgo-gopkg-encoding-base64:
+    sources:
+    - go/encoding/base64/base64.go
+  libgo-gopkg-encoding-binary:
+    sources:
+    - go/encoding/binary/binary.go
+    - go/encoding/binary/varint.go
+  libgo-gopkg-encoding-csv:
+    sources:
+    - go/encoding/csv/reader.go
+    - go/encoding/csv/writer.go
+  libgo-gopkg-encoding-gob:
+    sources:
+    - go/encoding/gob/dec_helpers.go
+    - go/encoding/gob/decode.go
+    - go/encoding/gob/decoder.go
+    - go/encoding/gob/doc.go
+    - go/encoding/gob/enc_helpers.go
+    - go/encoding/gob/encode.go
+    - go/encoding/gob/encoder.go
+    - go/encoding/gob/error.go
+    - go/encoding/gob/type.go
+  libgo-gopkg-encoding-hex:
+    sources:
+    - go/encoding/hex/hex.go
+  libgo-gopkg-encoding-json:
+    sources:
+    - go/encoding/json/decode.go
+    - go/encoding/json/encode.go
+    - go/encoding/json/fold.go
+    - go/encoding/json/indent.go
+    - go/encoding/json/scanner.go
+    - go/encoding/json/stream.go
+    - go/encoding/json/tables.go
+    - go/encoding/json/tags.go
+  libgo-gopkg-encoding-pem:
+    sources:
+    - go/encoding/pem/pem.go
+  libgo-gopkg-encoding-xml:
+    sources:
+    - go/encoding/xml/marshal.go
+    - go/encoding/xml/read.go
+    - go/encoding/xml/typeinfo.go
+    - go/encoding/xml/xml.go
+  libgo-gopkg-errors:
+    sources:
+    - go/errors/errors.go
+    - go/errors/wrap.go
+  libgo-gopkg-expvar:
+    sources:
+    - go/expvar/expvar.go
+  libgo-gopkg-flag:
+    sources:
+    - go/flag/flag.go
+  libgo-gopkg-fmt:
+    sources:
+    - go/fmt/doc.go
+    - go/fmt/errors.go
+    - go/fmt/format.go
+    - go/fmt/print.go
+    - go/fmt/scan.go
+  libgo-gopkg-go-ast:
+    sources:
+    - go/go/ast/ast.go
+    - go/go/ast/commentmap.go
+    - go/go/ast/filter.go
+    - go/go/ast/import.go
+    - go/go/ast/print.go
+    - go/go/ast/resolve.go
+    - go/go/ast/scope.go
+    - go/go/ast/walk.go
+  libgo-gopkg-go-build:
+    sources:
+    - go/go/build/build.go
+    - go/go/build/doc.go
+    - go/go/build/gccgo.go
+    - go/go/build/read.go
+    - go/go/build/syslist.go
+  libgo-gopkg-go-build-constraint:
+    sources:
+    - go/go/build/constraint/expr.go
+  libgo-gopkg-go-constant:
+    sources:
+    - go/go/constant/kind_string.go
+    - go/go/constant/value.go
+  libgo-gopkg-go-doc:
+    sources:
+    - go/go/doc/comment.go
+    - go/go/doc/doc.go
+    - go/go/doc/example.go
+    - go/go/doc/exports.go
+    - go/go/doc/filter.go
+    - go/go/doc/reader.go
+    - go/go/doc/synopsis.go
+  libgo-gopkg-go-format:
+    sources:
+    - go/go/format/format.go
+    - go/go/format/internal.go
+  libgo-gopkg-go-importer:
+    sources:
+    - go/go/importer/importer.go
+  libgo-gopkg-go-internal-gccgoimporter:
+    sources:
+    - go/go/internal/gccgoimporter/ar.go
+    - go/go/internal/gccgoimporter/gccgoinstallation.go
+    - go/go/internal/gccgoimporter/importer.go
+    - go/go/internal/gccgoimporter/parser.go
+  libgo-gopkg-go-internal-gcimporter:
+    sources:
+    - go/go/internal/gcimporter/exportdata.go
+    - go/go/internal/gcimporter/gcimporter.go
+    - go/go/internal/gcimporter/iimport.go
+    - go/go/internal/gcimporter/support.go
+  libgo-gopkg-go-internal-srcimporter:
+    sources:
+    - go/go/internal/srcimporter/srcimporter.go
+  libgo-gopkg-go-internal-typeparams:
+    sources:
+    - go/go/internal/typeparams/common.go
+    - go/go/internal/typeparams/typeparams.go
+  libgo-gopkg-go-parser:
+    sources:
+    - go/go/parser/interface.go
+    - go/go/parser/parser.go
+    - go/go/parser/resolver.go
+  libgo-gopkg-go-printer:
+    sources:
+    - go/go/printer/gobuild.go
+    - go/go/printer/nodes.go
+    - go/go/printer/printer.go
+  libgo-gopkg-go-scanner:
+    sources:
+    - go/go/scanner/errors.go
+    - go/go/scanner/scanner.go
+  libgo-gopkg-go-token:
+    sources:
+    - go/go/token/position.go
+    - go/go/token/serialize.go
+    - go/go/token/token.go
+  libgo-gopkg-go-types:
+    sources:
+    - go/go/types/api.go
+    - go/go/types/array.go
+    - go/go/types/assignments.go
+    - go/go/types/basic.go
+    - go/go/types/builtins.go
+    - go/go/types/call.go
+    - go/go/types/chan.go
+    - go/go/types/check.go
+    - go/go/types/context.go
+    - go/go/types/conversions.go
+    - go/go/types/decl.go
+    - go/go/types/errorcodes.go
+    - go/go/types/errors.go
+    - go/go/types/eval.go
+    - go/go/types/expr.go
+    - go/go/types/exprstring.go
+    - go/go/types/index.go
+    - go/go/types/infer.go
+    - go/go/types/initorder.go
+    - go/go/types/instantiate.go
+    - go/go/types/interface.go
+    - go/go/types/labels.go
+    - go/go/types/lookup.go
+    - go/go/types/map.go
+    - go/go/types/methodlist.go
+    - go/go/types/methodset.go
+    - go/go/types/mono.go
+    - go/go/types/named.go
+    - go/go/types/object.go
+    - go/go/types/objset.go
+    - go/go/types/operand.go
+    - go/go/types/package.go
+    - go/go/types/pointer.go
+    - go/go/types/predicates.go
+    - go/go/types/resolver.go
+    - go/go/types/return.go
+    - go/go/types/scope.go
+    - go/go/types/selection.go
+    - go/go/types/signature.go
+    - go/go/types/sizes.go
+    - go/go/types/slice.go
+    - go/go/types/stmt.go
+    - go/go/types/struct.go
+    - go/go/types/subst.go
+    - go/go/types/termlist.go
+    - go/go/types/tuple.go
+    - go/go/types/type.go
+    - go/go/types/typelists.go
+    - go/go/types/typeparam.go
+    - go/go/types/typeset.go
+    - go/go/types/typestring.go
+    - go/go/types/typeterm.go
+    - go/go/types/typexpr.go
+    - go/go/types/unify.go
+    - go/go/types/union.go
+    - go/go/types/universe.go
+    - go/go/types/validtype.go
+    - go/go/types/version.go
+  libgo-gopkg-golang.org-x-crypto-chacha20:
+    sources:
+    - go/golang.org/x/crypto/chacha20/chacha_generic.go
+    - go/golang.org/x/crypto/chacha20/chacha_noasm.go
+    - go/golang.org/x/crypto/chacha20/xor.go
+  libgo-gopkg-golang.org-x-crypto-chacha20poly1305:
+    sources:
+    - go/golang.org/x/crypto/chacha20poly1305/chacha20poly1305.go
+    - go/golang.org/x/crypto/chacha20poly1305/chacha20poly1305_generic.go
+    - go/golang.org/x/crypto/chacha20poly1305/chacha20poly1305_noasm.go
+    - go/golang.org/x/crypto/chacha20poly1305/xchacha20poly1305.go
+  libgo-gopkg-golang.org-x-crypto-cryptobyte:
+    sources:
+    - go/golang.org/x/crypto/cryptobyte/asn1.go
+    - go/golang.org/x/crypto/cryptobyte/builder.go
+    - go/golang.org/x/crypto/cryptobyte/string.go
+  libgo-gopkg-golang.org-x-crypto-cryptobyte-asn1:
+    sources:
+    - go/golang.org/x/crypto/cryptobyte/asn1/asn1.go
+  libgo-gopkg-golang.org-x-crypto-curve25519:
+    sources:
+    - go/golang.org/x/crypto/curve25519/curve25519.go
+    - go/golang.org/x/crypto/curve25519/curve25519_generic.go
+    - go/golang.org/x/crypto/curve25519/curve25519_noasm.go
+  libgo-gopkg-golang.org-x-crypto-curve25519-internal-field:
+    sources:
+    - go/golang.org/x/crypto/curve25519/internal/field/fe.go
+    - go/golang.org/x/crypto/curve25519/internal/field/fe_amd64_noasm.go
+    - go/golang.org/x/crypto/curve25519/internal/field/fe_arm64_noasm.go
+    - go/golang.org/x/crypto/curve25519/internal/field/fe_generic.go
+  libgo-gopkg-golang.org-x-crypto-hkdf:
+    sources:
+    - go/golang.org/x/crypto/hkdf/hkdf.go
+  libgo-gopkg-golang.org-x-crypto-internal-poly1305:
+    sources:
+    - go/golang.org/x/crypto/internal/poly1305/bits_go1.13.go
+    - go/golang.org/x/crypto/internal/poly1305/mac_noasm.go
+    - go/golang.org/x/crypto/internal/poly1305/poly1305.go
+    - go/golang.org/x/crypto/internal/poly1305/sum_generic.go
+  libgo-gopkg-golang.org-x-crypto-internal-subtle:
+    sources:
+    - go/golang.org/x/crypto/internal/subtle/aliasing.go
+  libgo-gopkg-golang.org-x-crypto-poly1305:
+    sources:
+    - go/golang.org/x/crypto/poly1305/bits_go1.13.go
+    - go/golang.org/x/crypto/poly1305/mac_noasm.go
+    - go/golang.org/x/crypto/poly1305/poly1305.go
+    - go/golang.org/x/crypto/poly1305/sum_generic.go
+  libgo-gopkg-golang.org-x-net-dns-dnsmessage:
+    sources:
+    - go/golang.org/x/net/dns/dnsmessage/message.go
+  libgo-gopkg-golang.org-x-net-http-httpguts:
+    sources:
+    - go/golang.org/x/net/http/httpguts/guts.go
+    - go/golang.org/x/net/http/httpguts/httplex.go
+  libgo-gopkg-golang.org-x-net-http-httpproxy:
+    sources:
+    - go/golang.org/x/net/http/httpproxy/proxy.go
+  libgo-gopkg-golang.org-x-net-http2-hpack:
+    sources:
+    - go/golang.org/x/net/http2/hpack/encode.go
+    - go/golang.org/x/net/http2/hpack/hpack.go
+    - go/golang.org/x/net/http2/hpack/huffman.go
+    - go/golang.org/x/net/http2/hpack/tables.go
+  libgo-gopkg-golang.org-x-net-idna:
+    sources:
+    - go/golang.org/x/net/idna/go118.go
+    - go/golang.org/x/net/idna/idna10.0.0.go
+    - go/golang.org/x/net/idna/punycode.go
+    - go/golang.org/x/net/idna/tables13.0.0.go
+    - go/golang.org/x/net/idna/trie.go
+    - go/golang.org/x/net/idna/trieval.go
+  libgo-gopkg-golang.org-x-net-nettest:
+    sources:
+    - go/golang.org/x/net/nettest/conntest.go
+    - go/golang.org/x/net/nettest/nettest.go
+    - go/golang.org/x/net/nettest/nettest_unix.go
+  libgo-gopkg-golang.org-x-sys-cpu:
+    sources:
+    - go/golang.org/x/sys/cpu/byteorder.go
+    - go/golang.org/x/sys/cpu/cpu.go
+    - go/golang.org/x/sys/cpu/cpu_gccgo_x86.go
+    - go/golang.org/x/sys/cpu/cpu_linux_noinit.go
+    - go/golang.org/x/sys/cpu/cpu_x86.go
+    - go/golang.org/x/sys/cpu/hwcap_linux.go
+  libgo-gopkg-golang.org-x-text-secure-bidirule:
+    sources:
+    - go/golang.org/x/text/secure/bidirule/bidirule.go
+    - go/golang.org/x/text/secure/bidirule/bidirule10.0.0.go
+  libgo-gopkg-golang.org-x-text-transform:
+    sources:
+    - go/golang.org/x/text/transform/transform.go
+  libgo-gopkg-golang.org-x-text-unicode-bidi:
+    sources:
+    - go/golang.org/x/text/unicode/bidi/bidi.go
+    - go/golang.org/x/text/unicode/bidi/bracket.go
+    - go/golang.org/x/text/unicode/bidi/core.go
+    - go/golang.org/x/text/unicode/bidi/prop.go
+    - go/golang.org/x/text/unicode/bidi/tables13.0.0.go
+    - go/golang.org/x/text/unicode/bidi/trieval.go
+  libgo-gopkg-golang.org-x-text-unicode-norm:
+    sources:
+    - go/golang.org/x/text/unicode/norm/composition.go
+    - go/golang.org/x/text/unicode/norm/forminfo.go
+    - go/golang.org/x/text/unicode/norm/input.go
+    - go/golang.org/x/text/unicode/norm/iter.go
+    - go/golang.org/x/text/unicode/norm/normalize.go
+    - go/golang.org/x/text/unicode/norm/readwriter.go
+    - go/golang.org/x/text/unicode/norm/tables13.0.0.go
+    - go/golang.org/x/text/unicode/norm/transform.go
+    - go/golang.org/x/text/unicode/norm/trie.go
+  libgo-gopkg-hash:
+    sources:
+    - go/hash/hash.go
+  libgo-gopkg-hash-adler32:
+    sources:
+    - go/hash/adler32/adler32.go
+  libgo-gopkg-hash-crc32:
+    sources:
+    - go/hash/crc32/crc32.go
+    - go/hash/crc32/crc32_generic.go
+    - go/hash/crc32/crc32_otherarch.go
+  libgo-gopkg-hash-crc64:
+    sources:
+    - go/hash/crc64/crc64.go
+  libgo-gopkg-hash-fnv:
+    sources:
+    - go/hash/fnv/fnv.go
+  libgo-gopkg-hash-maphash:
+    sources:
+    - go/hash/maphash/maphash.go
+  libgo-gopkg-html:
+    sources:
+    - go/html/entity.go
+    - go/html/escape.go
+  libgo-gopkg-html-template:
+    sources:
+    - go/html/template/attr.go
+    - go/html/template/attr_string.go
+    - go/html/template/content.go
+    - go/html/template/context.go
+    - go/html/template/css.go
+    - go/html/template/delim_string.go
+    - go/html/template/doc.go
+    - go/html/template/element_string.go
+    - go/html/template/error.go
+    - go/html/template/escape.go
+    - go/html/template/html.go
+    - go/html/template/js.go
+    - go/html/template/jsctx_string.go
+    - go/html/template/state_string.go
+    - go/html/template/template.go
+    - go/html/template/transition.go
+    - go/html/template/url.go
+    - go/html/template/urlpart_string.go
+  libgo-gopkg-image:
+    sources:
+    - go/image/format.go
+    - go/image/geom.go
+    - go/image/image.go
+    - go/image/names.go
+    - go/image/ycbcr.go
+  libgo-gopkg-image-color:
+    sources:
+    - go/image/color/color.go
+    - go/image/color/ycbcr.go
+  libgo-gopkg-image-color-palette:
+    sources:
+    - go/image/color/palette/generate.go
+    - go/image/color/palette/palette.go
+  libgo-gopkg-image-draw:
+    sources:
+    - go/image/draw/draw.go
+  libgo-gopkg-image-gif:
+    sources:
+    - go/image/gif/reader.go
+    - go/image/gif/writer.go
+  libgo-gopkg-image-internal-imageutil:
+    sources:
+    - go/image/internal/imageutil/imageutil.go
+    - go/image/internal/imageutil/impl.go
+  libgo-gopkg-image-jpeg:
+    sources:
+    - go/image/jpeg/fdct.go
+    - go/image/jpeg/huffman.go
+    - go/image/jpeg/idct.go
+    - go/image/jpeg/reader.go
+    - go/image/jpeg/scan.go
+    - go/image/jpeg/writer.go
+  libgo-gopkg-image-png:
+    sources:
+    - go/image/png/paeth.go
+    - go/image/png/reader.go
+    - go/image/png/writer.go
+  libgo-gopkg-index-suffixarray:
+    sources:
+    - go/index/suffixarray/sais.go
+    - go/index/suffixarray/sais2.go
+    - go/index/suffixarray/suffixarray.go
+  libgo-gopkg-internal-abi:
+    sources:
+    - go/internal/abi/abi.go
+  libgo-gopkg-internal-buildcfg:
+    sources:
+    - go/internal/buildcfg/cfg.go
+    - go/internal/buildcfg/exp.go
+  libgo-gopkg-internal-bytealg:
+    sources:
+    - go/internal/bytealg/bytealg.go
+    - go/internal/bytealg/compare_native.go
+    - go/internal/bytealg/count_generic.go
+    - go/internal/bytealg/equal_generic.go
+    - go/internal/bytealg/equal_native.go
+    - go/internal/bytealg/gccgo.go
+    - go/internal/bytealg/index_native.go
+    - go/internal/bytealg/indexbyte_native.go
+  libgo-gopkg-internal-cfg:
+    sources:
+    - go/internal/cfg/cfg.go
+  libgo-gopkg-internal-cpu:
+    sources:
+    - go/internal/cpu/cpu.go
+    - go/internal/cpu/cpu_x86.go
+  libgo-gopkg-internal-execabs:
+    sources:
+    - go/internal/execabs/execabs.go
+  libgo-gopkg-internal-fmtsort:
+    sources:
+    - go/internal/fmtsort/sort.go
+  libgo-gopkg-internal-fuzz:
+    sources:
+    - go/internal/fuzz/counters_supported.go
+    - go/internal/fuzz/coverage.go
+    - go/internal/fuzz/encoding.go
+    - go/internal/fuzz/fuzz.go
+    - go/internal/fuzz/mem.go
+    - go/internal/fuzz/minimize.go
+    - go/internal/fuzz/mutator.go
+    - go/internal/fuzz/mutators_byteslice.go
+    - go/internal/fuzz/pcg.go
+    - go/internal/fuzz/queue.go
+    - go/internal/fuzz/sys_posix.go
+    - go/internal/fuzz/trace.go
+    - go/internal/fuzz/worker.go
+  libgo-gopkg-internal-goarch:
+    sources:
+    - go/internal/goarch/goarch.go
+  libgo-gopkg-internal-godebug:
+    sources:
+    - go/internal/godebug/godebug.go
+  libgo-gopkg-internal-goexperiment:
+    sources:
+    - go/internal/goexperiment/exp_fieldtrack_on.go
+    - go/internal/goexperiment/exp_heapminimum512kib_off.go
+    - go/internal/goexperiment/exp_pacerredesign_off.go
+    - go/internal/goexperiment/exp_preemptibleloops_off.go
+    - go/internal/goexperiment/exp_regabiargs_off.go
+    - go/internal/goexperiment/exp_regabireflect_off.go
+    - go/internal/goexperiment/exp_regabiwrappers_off.go
+    - go/internal/goexperiment/exp_staticlockranking_off.go
+    - go/internal/goexperiment/exp_unified_off.go
+    - go/internal/goexperiment/flags.go
+  libgo-gopkg-internal-goos:
+    sources:
+    - go/internal/goos/goos.go
+  libgo-gopkg-internal-goroot:
+    sources:
+    - go/internal/goroot/gccgo.go
+  libgo-gopkg-internal-goversion:
+    sources:
+    - go/internal/goversion/goversion.go
+  libgo-gopkg-internal-intern:
+    sources:
+    - go/internal/intern/intern.go
+  libgo-gopkg-internal-itoa:
+    sources:
+    - go/internal/itoa/itoa.go
+  libgo-gopkg-internal-lazyregexp:
+    sources:
+    - go/internal/lazyregexp/lazyre.go
+  libgo-gopkg-internal-lazytemplate:
+    sources:
+    - go/internal/lazytemplate/lazytemplate.go
+  libgo-gopkg-internal-nettrace:
+    sources:
+    - go/internal/nettrace/nettrace.go
+  libgo-gopkg-internal-obscuretestdata:
+    sources:
+    - go/internal/obscuretestdata/obscuretestdata.go
+  libgo-gopkg-internal-oserror:
+    sources:
+    - go/internal/oserror/errors.go
+  libgo-gopkg-internal-poll:
+    sources:
+    - go/internal/poll/copy_file_range_linux.go
+    - go/internal/poll/errno_unix.go
+    - go/internal/poll/fcntl_syscall.go
+    - go/internal/poll/fd.go
+    - go/internal/poll/fd_fsync_posix.go
+    - go/internal/poll/fd_mutex.go
+    - go/internal/poll/fd_poll_runtime.go
+    - go/internal/poll/fd_posix.go
+    - go/internal/poll/fd_unix.go
+    - go/internal/poll/fd_writev_unix.go
+    - go/internal/poll/hook_cloexec.go
+    - go/internal/poll/hook_unix.go
+    - go/internal/poll/iovec_unix.go
+    - go/internal/poll/sendfile_glibc.go
+    - go/internal/poll/sock_cloexec.go
+    - go/internal/poll/sockopt.go
+    - go/internal/poll/sockopt_linux.go
+    - go/internal/poll/sockopt_unix.go
+    - go/internal/poll/sockoptip.go
+    - go/internal/poll/splice_linux.go
+    - go/internal/poll/writev.go
+  libgo-gopkg-internal-profile:
+    sources:
+    - go/internal/profile/encode.go
+    - go/internal/profile/filter.go
+    - go/internal/profile/legacy_profile.go
+    - go/internal/profile/merge.go
+    - go/internal/profile/profile.go
+    - go/internal/profile/proto.go
+    - go/internal/profile/prune.go
+  libgo-gopkg-internal-race:
+    sources:
+    - go/internal/race/doc.go
+    - go/internal/race/norace.go
+  libgo-gopkg-internal-reflectlite:
+    sources:
+    - go/internal/reflectlite/eqtype.go
+    - go/internal/reflectlite/swapper.go
+    - go/internal/reflectlite/type.go
+    - go/internal/reflectlite/value.go
+  libgo-gopkg-internal-singleflight:
+    sources:
+    - go/internal/singleflight/singleflight.go
+  libgo-gopkg-internal-syscall-execenv:
+    sources:
+    - go/internal/syscall/execenv/execenv_default.go
+  libgo-gopkg-internal-syscall-unix:
+    sources:
+    - go/internal/syscall/unix/at.go
+    - go/internal/syscall/unix/at_largefile.go
+    - go/internal/syscall/unix/at_sysnum_linux.go
+    - go/internal/syscall/unix/copy_file_range_linux.go
+    - go/internal/syscall/unix/dummy.go
+    - go/internal/syscall/unix/getrandom.go
+    - go/internal/syscall/unix/getrandom_linux.go
+    - go/internal/syscall/unix/net.go
+    - go/internal/syscall/unix/nonblocking.go
+    - go/internal/syscall/unix/sysnum_linux_amd64.go
+  libgo-gopkg-internal-sysinfo:
+    sources:
+    - go/internal/sysinfo/sysinfo.go
+  libgo-gopkg-internal-testenv:
+    sources:
+    - go/internal/testenv/testenv.go
+    - go/internal/testenv/testenv_cgo.go
+    - go/internal/testenv/testenv_notwin.go
+    - go/internal/testenv/testenv_unix.go
+  libgo-gopkg-internal-testlog:
+    sources:
+    - go/internal/testlog/exit.go
+    - go/internal/testlog/log.go
+  libgo-gopkg-internal-trace:
+    sources:
+    - go/internal/trace/gc.go
+    - go/internal/trace/goroutines.go
+    - go/internal/trace/mud.go
+    - go/internal/trace/order.go
+    - go/internal/trace/parser.go
+    - go/internal/trace/writer.go
+  libgo-gopkg-internal-unsafeheader:
+    sources:
+    - go/internal/unsafeheader/unsafeheader.go
+  libgo-gopkg-internal-xcoff:
+    sources:
+    - go/internal/xcoff/ar.go
+    - go/internal/xcoff/file.go
+    - go/internal/xcoff/xcoff.go
+  libgo-gopkg-io:
+    sources:
+    - go/io/io.go
+    - go/io/multi.go
+    - go/io/pipe.go
+  libgo-gopkg-io-fs:
+    sources:
+    - go/io/fs/fs.go
+    - go/io/fs/glob.go
+    - go/io/fs/readdir.go
+    - go/io/fs/readfile.go
+    - go/io/fs/stat.go
+    - go/io/fs/sub.go
+    - go/io/fs/walk.go
+  libgo-gopkg-io-ioutil:
+    sources:
+    - go/io/ioutil/ioutil.go
+    - go/io/ioutil/tempfile.go
+  libgo-gopkg-log:
+    sources:
+    - go/log/log.go
+  libgo-gopkg-log-syslog:
+    sources:
+    - go/log/syslog/doc.go
+    - go/log/syslog/syslog.go
+    - go/log/syslog/syslog_unix.go
+  libgo-gopkg-math:
+    sources:
+    - go/math/abs.go
+    - go/math/acosh.go
+    - go/math/asin.go
+    - go/math/asinh.go
+    - go/math/atan.go
+    - go/math/atan2.go
+    - go/math/atanh.go
+    - go/math/bits.go
+    - go/math/cbrt.go
+    - go/math/const.go
+    - go/math/copysign.go
+    - go/math/dim.go
+    - go/math/dim_noasm.go
+    - go/math/erf.go
+    - go/math/erfinv.go
+    - go/math/exp.go
+    - go/math/exp2_noasm.go
+    - go/math/exp_amd64.go
+    - go/math/exp_noasm.go
+    - go/math/expm1.go
+    - go/math/floor.go
+    - go/math/floor_noasm.go
+    - go/math/fma.go
+    - go/math/frexp.go
+    - go/math/gamma.go
+    - go/math/hypot.go
+    - go/math/j0.go
+    - go/math/j1.go
+    - go/math/jn.go
+    - go/math/ldexp.go
+    - go/math/lgamma.go
+    - go/math/log.go
+    - go/math/log10.go
+    - go/math/log1p.go
+    - go/math/logb.go
+    - go/math/mod.go
+    - go/math/modf.go
+    - go/math/modf_noasm.go
+    - go/math/nextafter.go
+    - go/math/pow.go
+    - go/math/pow10.go
+    - go/math/remainder.go
+    - go/math/signbit.go
+    - go/math/sin.go
+    - go/math/sincos.go
+    - go/math/sinh.go
+    - go/math/sqrt.go
+    - go/math/stubs.go
+    - go/math/tan.go
+    - go/math/tanh.go
+    - go/math/trig_reduce.go
+    - go/math/unsafe.go
+  libgo-gopkg-math-big:
+    sources:
+    - go/math/big/accuracy_string.go
+    - go/math/big/arith.go
+    - go/math/big/arith_decl_pure.go
+    - go/math/big/decimal.go
+    - go/math/big/doc.go
+    - go/math/big/float.go
+    - go/math/big/floatconv.go
+    - go/math/big/floatmarsh.go
+    - go/math/big/ftoa.go
+    - go/math/big/int.go
+    - go/math/big/intconv.go
+    - go/math/big/intmarsh.go
+    - go/math/big/nat.go
+    - go/math/big/natconv.go
+    - go/math/big/natdiv.go
+    - go/math/big/prime.go
+    - go/math/big/rat.go
+    - go/math/big/ratconv.go
+    - go/math/big/ratmarsh.go
+    - go/math/big/roundingmode_string.go
+    - go/math/big/sqrt.go
+  libgo-gopkg-math-bits:
+    sources:
+    - go/math/bits/bits.go
+    - go/math/bits/bits_errors.go
+    - go/math/bits/bits_tables.go
+  libgo-gopkg-math-cmplx:
+    sources:
+    - go/math/cmplx/abs.go
+    - go/math/cmplx/asin.go
+    - go/math/cmplx/conj.go
+    - go/math/cmplx/exp.go
+    - go/math/cmplx/isinf.go
+    - go/math/cmplx/isnan.go
+    - go/math/cmplx/log.go
+    - go/math/cmplx/phase.go
+    - go/math/cmplx/polar.go
+    - go/math/cmplx/pow.go
+    - go/math/cmplx/rect.go
+    - go/math/cmplx/sin.go
+    - go/math/cmplx/sqrt.go
+    - go/math/cmplx/tan.go
+  libgo-gopkg-math-rand:
+    sources:
+    - go/math/rand/exp.go
+    - go/math/rand/normal.go
+    - go/math/rand/rand.go
+    - go/math/rand/rng.go
+    - go/math/rand/zipf.go
+  libgo-gopkg-mime:
+    sources:
+    - go/mime/encodedword.go
+    - go/mime/grammar.go
+    - go/mime/mediatype.go
+    - go/mime/type.go
+    - go/mime/type_unix.go
+  libgo-gopkg-mime-multipart:
+    sources:
+    - go/mime/multipart/formdata.go
+    - go/mime/multipart/multipart.go
+    - go/mime/multipart/writer.go
+  libgo-gopkg-mime-quotedprintable:
+    sources:
+    - go/mime/quotedprintable/reader.go
+    - go/mime/quotedprintable/writer.go
+  libgo-gopkg-net:
+    sources:
+    - go/net/addrselect.go
+    - go/net/cgo_linux.go
+    - go/net/cgo_resnew.go
+    - go/net/cgo_socknew.go
+    - go/net/cgo_unix.go
+    - go/net/conf.go
+    - go/net/dial.go
+    - go/net/dnsclient.go
+    - go/net/dnsclient_unix.go
+    - go/net/dnsconfig_unix.go
+    - go/net/error_posix.go
+    - go/net/error_unix.go
+    - go/net/fd_posix.go
+    - go/net/fd_unix.go
+    - go/net/file.go
+    - go/net/file_unix.go
+    - go/net/hook.go
+    - go/net/hook_unix.go
+    - go/net/hosts.go
+    - go/net/interface.go
+    - go/net/interface_linux.go
+    - go/net/ip.go
+    - go/net/iprawsock.go
+    - go/net/iprawsock_posix.go
+    - go/net/ipsock.go
+    - go/net/ipsock_posix.go
+    - go/net/lookup.go
+    - go/net/lookup_unix.go
+    - go/net/mac.go
+    - go/net/net.go
+    - go/net/nss.go
+    - go/net/parse.go
+    - go/net/pipe.go
+    - go/net/port.go
+    - go/net/port_unix.go
+    - go/net/rawconn.go
+    - go/net/sendfile_glibc.go
+    - go/net/sock_cloexec.go
+    - go/net/sock_linux.go
+    - go/net/sock_posix.go
+    - go/net/sockaddr_posix.go
+    - go/net/sockopt_linux.go
+    - go/net/sockopt_posix.go
+    - go/net/sockoptip_linux.go
+    - go/net/sockoptip_posix.go
+    - go/net/splice_linux.go
+    - go/net/tcpsock.go
+    - go/net/tcpsock_posix.go
+    - go/net/tcpsockopt_posix.go
+    - go/net/tcpsockopt_unix.go
+    - go/net/udpsock.go
+    - go/net/udpsock_posix.go
+    - go/net/unixsock.go
+    - go/net/unixsock_posix.go
+    - go/net/unixsock_readmsg_cmsg_cloexec.go
+    - go/net/writev_unix.go
+  libgo-gopkg-net-http:
+    sources:
+    - go/net/http/client.go
+    - go/net/http/clone.go
+    - go/net/http/cookie.go
+    - go/net/http/doc.go
+    - go/net/http/filetransport.go
+    - go/net/http/fs.go
+    - go/net/http/h2_bundle.go
+    - go/net/http/header.go
+    - go/net/http/http.go
+    - go/net/http/jar.go
+    - go/net/http/method.go
+    - go/net/http/request.go
+    - go/net/http/response.go
+    - go/net/http/roundtrip.go
+    - go/net/http/server.go
+    - go/net/http/sniff.go
+    - go/net/http/socks_bundle.go
+    - go/net/http/status.go
+    - go/net/http/transfer.go
+    - go/net/http/transport.go
+    - go/net/http/transport_default_other.go
+  libgo-gopkg-net-http-cgi:
+    sources:
+    - go/net/http/cgi/child.go
+    - go/net/http/cgi/host.go
+  libgo-gopkg-net-http-cookiejar:
+    sources:
+    - go/net/http/cookiejar/jar.go
+    - go/net/http/cookiejar/punycode.go
+  libgo-gopkg-net-http-fcgi:
+    sources:
+    - go/net/http/fcgi/child.go
+    - go/net/http/fcgi/fcgi.go
+  libgo-gopkg-net-http-httptest:
+    sources:
+    - go/net/http/httptest/httptest.go
+    - go/net/http/httptest/recorder.go
+    - go/net/http/httptest/server.go
+  libgo-gopkg-net-http-httptrace:
+    sources:
+    - go/net/http/httptrace/trace.go
+  libgo-gopkg-net-http-httputil:
+    sources:
+    - go/net/http/httputil/dump.go
+    - go/net/http/httputil/httputil.go
+    - go/net/http/httputil/persist.go
+    - go/net/http/httputil/reverseproxy.go
+  libgo-gopkg-net-http-internal:
+    sources:
+    - go/net/http/internal/chunked.go
+  libgo-gopkg-net-http-internal-ascii:
+    sources:
+    - go/net/http/internal/ascii/print.go
+  libgo-gopkg-net-http-internal-testcert:
+    sources:
+    - go/net/http/internal/testcert/testcert.go
+  libgo-gopkg-net-http-pprof:
+    sources:
+    - go/net/http/pprof/pprof.go
+  libgo-gopkg-net-internal-socktest:
+    sources:
+    - go/net/internal/socktest/switch.go
+    - go/net/internal/socktest/switch_posix.go
+    - go/net/internal/socktest/switch_unix.go
+    - go/net/internal/socktest/sys_cloexec.go
+    - go/net/internal/socktest/sys_unix.go
+  libgo-gopkg-net-mail:
+    sources:
+    - go/net/mail/message.go
+  libgo-gopkg-net-netip:
+    sources:
+    - go/net/netip/leaf_alts.go
+    - go/net/netip/netip.go
+    - go/net/netip/uint128.go
+  libgo-gopkg-net-rpc:
+    sources:
+    - go/net/rpc/client.go
+    - go/net/rpc/debug.go
+    - go/net/rpc/server.go
+  libgo-gopkg-net-rpc-jsonrpc:
+    sources:
+    - go/net/rpc/jsonrpc/client.go
+    - go/net/rpc/jsonrpc/server.go
+  libgo-gopkg-net-smtp:
+    sources:
+    - go/net/smtp/auth.go
+    - go/net/smtp/smtp.go
+  libgo-gopkg-net-textproto:
+    sources:
+    - go/net/textproto/header.go
+    - go/net/textproto/pipeline.go
+    - go/net/textproto/reader.go
+    - go/net/textproto/textproto.go
+    - go/net/textproto/writer.go
+  libgo-gopkg-net-url:
+    sources:
+    - go/net/url/url.go
+  libgo-gopkg-os:
+    sources:
+    - go/os/dir.go
+    - go/os/dir_gccgo.go
+    - go/os/dir_largefile.go
+    - go/os/dir_libc_gccgo.go
+    - go/os/env.go
+    - go/os/error.go
+    - go/os/error_errno.go
+    - go/os/error_posix.go
+    - go/os/exec.go
+    - go/os/exec_posix.go
+    - go/os/exec_unix.go
+    - go/os/executable.go
+    - go/os/executable_procfs.go
+    - go/os/file.go
+    - go/os/file_posix.go
+    - go/os/file_unix.go
+    - go/os/getwd.go
+    - go/os/path.go
+    - go/os/path_unix.go
+    - go/os/pipe_glibc.go
+    - go/os/proc.go
+    - go/os/rawconn.go
+    - go/os/readfrom_linux.go
+    - go/os/removeall_at.go
+    - go/os/stat.go
+    - go/os/stat_atim.go
+    - go/os/stat_unix.go
+    - go/os/sticky_notbsd.go
+    - go/os/str.go
+    - go/os/sys.go
+    - go/os/sys_linux.go
+    - go/os/sys_unix.go
+    - go/os/tempfile.go
+    - go/os/types.go
+    - go/os/types_unix.go
+    - go/os/wait_waitid.go
+  libgo-gopkg-os-exec:
+    sources:
+    - go/os/exec/exec.go
+    - go/os/exec/exec_unix.go
+    - go/os/exec/lp_unix.go
+  libgo-gopkg-os-exec-internal-fdtest:
+    sources:
+    - go/os/exec/internal/fdtest/exists_unix.go
+  libgo-gopkg-os-signal:
+    sources:
+    - go/os/signal/doc.go
+    - go/os/signal/signal.go
+    - go/os/signal/signal_unix.go
+  libgo-gopkg-os-signal-internal-pty:
+    sources:
+    - go/os/signal/internal/pty/pty.go
+  libgo-gopkg-os-user:
+    sources:
+    - go/os/user/cgo_listgroups_unix.go
+    - go/os/user/cgo_lookup_unix.go
+    - go/os/user/decls_unix.go
+    - go/os/user/getgrouplist_unix.go
+    - go/os/user/lookup.go
+    - go/os/user/user.go
+  libgo-gopkg-path:
+    sources:
+    - go/path/match.go
+    - go/path/path.go
+  libgo-gopkg-path-filepath:
+    sources:
+    - go/path/filepath/match.go
+    - go/path/filepath/path.go
+    - go/path/filepath/path_unix.go
+    - go/path/filepath/symlink.go
+    - go/path/filepath/symlink_unix.go
+  libgo-gopkg-reflect:
+    sources:
+    - go/reflect/deepequal.go
+    - go/reflect/eqtype.go
+    - go/reflect/makefunc.go
+    - go/reflect/makefunc_ffi.go
+    - go/reflect/swapper.go
+    - go/reflect/type.go
+    - go/reflect/value.go
+    - go/reflect/visiblefields.go
+  libgo-gopkg-reflect-internal-example1:
+    sources:
+    - go/reflect/internal/example1/example.go
+  libgo-gopkg-reflect-internal-example2:
+    sources:
+    - go/reflect/internal/example2/example.go
+  libgo-gopkg-regexp:
+    sources:
+    - go/regexp/backtrack.go
+    - go/regexp/exec.go
+    - go/regexp/onepass.go
+    - go/regexp/regexp.go
+  libgo-gopkg-regexp-syntax:
+    sources:
+    - go/regexp/syntax/compile.go
+    - go/regexp/syntax/doc.go
+    - go/regexp/syntax/op_string.go
+    - go/regexp/syntax/parse.go
+    - go/regexp/syntax/perl_groups.go
+    - go/regexp/syntax/prog.go
+    - go/regexp/syntax/regexp.go
+    - go/regexp/syntax/simplify.go
+  libgo-gopkg-runtime:
+    sources:
+    - go/runtime/alg.go
+    - go/runtime/asan0.go
+    - go/runtime/atomic_pointer.go
+    - go/runtime/cgo_gccgo.go
+    - go/runtime/cgocall.go
+    - go/runtime/cgocheck.go
+    - go/runtime/chan.go
+    - go/runtime/compiler.go
+    - go/runtime/cpuprof.go
+    - go/runtime/cputicks.go
+    - go/runtime/debug.go
+    - go/runtime/debuglog.go
+    - go/runtime/debuglog_off.go
+    - go/runtime/env_posix.go
+    - go/runtime/eqtype.go
+    - go/runtime/error.go
+    - go/runtime/extern.go
+    - go/runtime/fastlog2.go
+    - go/runtime/fastlog2table.go
+    - go/runtime/float.go
+    - go/runtime/hash64.go
+    - go/runtime/heapdump.go
+    - go/runtime/histogram.go
+    - go/runtime/iface.go
+    - go/runtime/lfstack.go
+    - go/runtime/lfstack_64bit.go
+    - go/runtime/lock_futex.go
+    - go/runtime/lockrank.go
+    - go/runtime/lockrank_off.go
+    - go/runtime/malloc.go
+    - go/runtime/map.go
+    - go/runtime/map_fast32.go
+    - go/runtime/map_fast64.go
+    - go/runtime/map_faststr.go
+    - go/runtime/mbarrier.go
+    - go/runtime/mbitmap.go
+    - go/runtime/mcache.go
+    - go/runtime/mcentral.go
+    - go/runtime/mcheckmark.go
+    - go/runtime/mem_gccgo.go
+    - go/runtime/metrics.go
+    - go/runtime/mfinal.go
+    - go/runtime/mfixalloc.go
+    - go/runtime/mgc.go
+    - go/runtime/mgc_gccgo.go
+    - go/runtime/mgcmark.go
+    - go/runtime/mgcpacer.go
+    - go/runtime/mgcscavenge.go
+    - go/runtime/mgcsweep.go
+    - go/runtime/mgcwork.go
+    - go/runtime/mheap.go
+    - go/runtime/mpagealloc.go
+    - go/runtime/mpagealloc_64bit.go
+    - go/runtime/mpagecache.go
+    - go/runtime/mpallocbits.go
+    - go/runtime/mprof.go
+    - go/runtime/mranges.go
+    - go/runtime/msan0.go
+    - go/runtime/msize.go
+    - go/runtime/mspanset.go
+    - go/runtime/mstats.go
+    - go/runtime/mwbbuf.go
+    - go/runtime/nbpipe_pipe2.go
+    - go/runtime/netpoll.go
+    - go/runtime/netpoll_epoll.go
+    - go/runtime/os_gccgo.go
+    - go/runtime/os_linux.go
+    - go/runtime/os_linux_noauxv.go
+    - go/runtime/panic.go
+    - go/runtime/preempt.go
+    - go/runtime/preempt_nonwindows.go
+    - go/runtime/print.go
+    - go/runtime/proc.go
+    - go/runtime/profbuf.go
+    - go/runtime/proflabel.go
+    - go/runtime/race0.go
+    - go/runtime/rdebug.go
+    - go/runtime/relax_stub.go
+    - go/runtime/runtime.go
+    - go/runtime/runtime1.go
+    - go/runtime/runtime2.go
+    - go/runtime/rwmutex.go
+    - go/runtime/select.go
+    - go/runtime/sema.go
+    - go/runtime/signal_gccgo.go
+    - go/runtime/signal_unix.go
+    - go/runtime/sigqueue.go
+    - go/runtime/sigqueue_note.go
+    - go/runtime/sizeclasses.go
+    - go/runtime/slice.go
+    - go/runtime/string.go
+    - go/runtime/stubs.go
+    - go/runtime/stubs2.go
+    - go/runtime/stubs3.go
+    - go/runtime/stubs_linux.go
+    - go/runtime/symtab.go
+    - go/runtime/time.go
+    - go/runtime/time_nofake.go
+    - go/runtime/timestub.go
+    - go/runtime/timestub2.go
+    - go/runtime/tls_stub.go
+    - go/runtime/trace.go
+    - go/runtime/traceback_gccgo.go
+    - go/runtime/type.go
+    - go/runtime/typekind.go
+    - go/runtime/utf8.go
+    - go/runtime/write_err.go
+  libgo-gopkg-runtime-cgo:
+    sources:
+    - go/runtime/cgo/cgo.go
+    - go/runtime/cgo/handle.go
+  libgo-gopkg-runtime-debug:
+    sources:
+    - go/runtime/debug/garbage.go
+    - go/runtime/debug/mod.go
+    - go/runtime/debug/stack.go
+    - go/runtime/debug/stubs.go
+  libgo-gopkg-runtime-internal-atomic:
+    sources:
+    - go/runtime/internal/atomic/doc.go
+    - go/runtime/internal/atomic/gccgo.go
+    - go/runtime/internal/atomic/stubs.go
+    - go/runtime/internal/atomic/types.go
+    - go/runtime/internal/atomic/types_64bit.go
+    - go/runtime/internal/atomic/unaligned.go
+  libgo-gopkg-runtime-internal-math:
+    sources:
+    - go/runtime/internal/math/math.go
+  libgo-gopkg-runtime-internal-sys:
+    sources:
+    - go/runtime/internal/sys/consts.go
+    - go/runtime/internal/sys/intrinsics.go
+    - go/runtime/internal/sys/intrinsics_common.go
+    - go/runtime/internal/sys/sys.go
+  libgo-gopkg-runtime-internal-syscall:
+    sources:
+    - go/runtime/internal/syscall/syscall_linux.go
+  libgo-gopkg-runtime-metrics:
+    sources:
+    - go/runtime/metrics/description.go
+    - go/runtime/metrics/doc.go
+    - go/runtime/metrics/histogram.go
+    - go/runtime/metrics/sample.go
+    - go/runtime/metrics/value.go
+  libgo-gopkg-runtime-pprof:
+    sources:
+    - go/runtime/pprof/elf.go
+    - go/runtime/pprof/label.go
+    - go/runtime/pprof/map.go
+    - go/runtime/pprof/pprof.go
+    - go/runtime/pprof/pprof_rusage.go
+    - go/runtime/pprof/proto.go
+    - go/runtime/pprof/protobuf.go
+    - go/runtime/pprof/protomem.go
+    - go/runtime/pprof/runtime.go
+  libgo-gopkg-runtime-trace:
+    sources:
+    - go/runtime/trace/annotation.go
+    - go/runtime/trace/trace.go
+  libgo-gopkg-sort:
+    sources:
+    - go/sort/search.go
+    - go/sort/slice.go
+    - go/sort/slice_go113.go
+    - go/sort/sort.go
+    - go/sort/zfuncversion.go
+  libgo-gopkg-strconv:
+    sources:
+    - go/strconv/atob.go
+    - go/strconv/atoc.go
+    - go/strconv/atof.go
+    - go/strconv/atoi.go
+    - go/strconv/bytealg.go
+    - go/strconv/ctoa.go
+    - go/strconv/decimal.go
+    - go/strconv/doc.go
+    - go/strconv/eisel_lemire.go
+    - go/strconv/ftoa.go
+    - go/strconv/ftoaryu.go
+    - go/strconv/isprint.go
+    - go/strconv/itoa.go
+    - go/strconv/quote.go
+  libgo-gopkg-strings:
+    sources:
+    - go/strings/builder.go
+    - go/strings/clone.go
+    - go/strings/compare.go
+    - go/strings/reader.go
+    - go/strings/replace.go
+    - go/strings/search.go
+    - go/strings/strings.go
+  libgo-gopkg-sync:
+    sources:
+    - go/sync/cond.go
+    - go/sync/map.go
+    - go/sync/mutex.go
+    - go/sync/once.go
+    - go/sync/pool.go
+    - go/sync/poolqueue.go
+    - go/sync/runtime.go
+    - go/sync/runtime2.go
+    - go/sync/rwmutex.go
+    - go/sync/waitgroup.go
+  libgo-gopkg-sync-atomic:
+    sources:
+    - go/sync/atomic/doc.go
+    - go/sync/atomic/unaligned.go
+    - go/sync/atomic/value.go
+  libgo-gopkg-syscall:
+    sources:
+    - go/syscall/asan0.go
+    - go/syscall/dirent.go
+    - go/syscall/endian_little.go
+    - go/syscall/env_unix.go
+    - go/syscall/errstr.go
+    - go/syscall/exec_linux.go
+    - go/syscall/exec_unix.go
+    - go/syscall/libcall_glibc.go
+    - go/syscall/libcall_linux.go
+    - go/syscall/libcall_linux_amd64.go
+    - go/syscall/libcall_linux_utimesnano.go
+    - go/syscall/libcall_posix.go
+    - go/syscall/libcall_posix_largefile.go
+    - go/syscall/libcall_posix_nonhurd.go
+    - go/syscall/libcall_support.go
+    - go/syscall/libcall_uname.go
+    - go/syscall/libcall_wait4.go
+    - go/syscall/lsf_linux.go
+    - go/syscall/msan0.go
+    - go/syscall/net.go
+    - go/syscall/netlink_linux.go
+    - go/syscall/setuidgid_linux.go
+    - go/syscall/sleep_select.go
+    - go/syscall/sock_cloexec_linux.go
+    - go/syscall/sockcmsg_linux.go
+    - go/syscall/sockcmsg_unix.go
+    - go/syscall/sockcmsg_unix_other.go
+    - go/syscall/socket.go
+    - go/syscall/socket_linux.go
+    - go/syscall/socket_linux_type.go
+    - go/syscall/socket_posix.go
+    - go/syscall/syscall.go
+    - go/syscall/syscall_errno.go
+    - go/syscall/syscall_funcs.go
+    - go/syscall/syscall_glibc.go
+    - go/syscall/syscall_linux.go
+    - go/syscall/syscall_linux_amd64.go
+    - go/syscall/syscall_unix.go
+    - go/syscall/time_nofake.go
+    - go/syscall/timestruct.go
+  libgo-gopkg-testing:
+    sources:
+    - go/testing/allocs.go
+    - go/testing/benchmark.go
+    - go/testing/cover.go
+    - go/testing/example.go
+    - go/testing/fuzz.go
+    - go/testing/match.go
+    - go/testing/run_example.go
+    - go/testing/testing.go
+    - go/testing/testing_other.go
+  libgo-gopkg-testing-fstest:
+    sources:
+    - go/testing/fstest/mapfs.go
+    - go/testing/fstest/testfs.go
+  libgo-gopkg-testing-internal-testdeps:
+    sources:
+    - go/testing/internal/testdeps/deps.go
+  libgo-gopkg-testing-iotest:
+    sources:
+    - go/testing/iotest/logger.go
+    - go/testing/iotest/reader.go
+    - go/testing/iotest/writer.go
+  libgo-gopkg-testing-quick:
+    sources:
+    - go/testing/quick/quick.go
+  libgo-gopkg-text-scanner:
+    sources:
+    - go/text/scanner/scanner.go
+  libgo-gopkg-text-tabwriter:
+    sources:
+    - go/text/tabwriter/tabwriter.go
+  libgo-gopkg-text-template:
+    sources:
+    - go/text/template/doc.go
+    - go/text/template/exec.go
+    - go/text/template/funcs.go
+    - go/text/template/helper.go
+    - go/text/template/option.go
+    - go/text/template/template.go
+  libgo-gopkg-text-template-parse:
+    sources:
+    - go/text/template/parse/lex.go
+    - go/text/template/parse/node.go
+    - go/text/template/parse/parse.go
+  libgo-gopkg-time:
+    sources:
+    - go/time/format.go
+    - go/time/sleep.go
+    - go/time/sys_unix.go
+    - go/time/tick.go
+    - go/time/time.go
+    - go/time/zoneinfo.go
+    - go/time/zoneinfo_read.go
+    - go/time/zoneinfo_unix.go
+  libgo-gopkg-time-tzdata:
+    sources:
+    - go/time/tzdata/tzdata.go
+    - go/time/tzdata/zipdata.go
+  libgo-gopkg-unicode:
+    sources:
+    - go/unicode/casetables.go
+    - go/unicode/digit.go
+    - go/unicode/graphic.go
+    - go/unicode/letter.go
+    - go/unicode/tables.go
+  libgo-gopkg-unicode-utf16:
+    sources:
+    - go/unicode/utf16/utf16.go
+  libgo-gopkg-unicode-utf8:
+    sources:
+    - go/unicode/utf8/utf8.go
+  libgo-sysinfo-gen:
+    sources:
+    - sysinfo.c
