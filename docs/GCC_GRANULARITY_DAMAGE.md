@@ -98,6 +98,8 @@ runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+�
 **libvtv ✅（5 原子，PROOF OK）**、**libobjc ✅（24 原子：16 实证+8 边界，PROOF OK）**、
 **libatomic ✅（21 原子：10 基+11 模板，PROOF OK）**、**libitm ✅（22 原子，PROOF OK）**、
 **libquadmath ✅（114 原子，PROOF OK）**、**libgomp ✅（48 原子，PROOF OK）**、
+**sanitizer-common ✅（63 原子，PROOF OK）**、**sanitizer-interception ✅（4 原子，PROOF OK）**、
+libasan/liblsan/libubsan/libtsan/libhwasan（族内余五，进行中）、
 **libssp ✅（16 原子，PROOF OK）**、libdruntime/libphobos、libgrust 四件、libgcobol、
 libgm2 五件、libga68。处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
 
@@ -199,6 +201,36 @@ reduction/parallel-for 全动+omp_* 直调；nm 证 GOMP_parallel 定义于冒�
 **嵌入方契约（实证）**：OpenMP 结构化块内禁 return（"invalid branch to/from OpenMP structured
 block"，编译器硬错——改旗位出块再判）；内部锁型≠公面锁型（config/linux/omp-lock.h int=4 vs omp.h 40B，
 Fortran 桥按内部型替）。契约面：`libs:[gomp]`+`lib/libgomp.so.1` 保形。
+
+### libsanitizer 族（8 组件分治；sanitizer-common+interception ✅，余五进行中）
+gcc 16.2 libsanitizer/Makefile.am SUBDIRS 序（configure.tgt x86_64-linux）：**sanitizer_common→
+interception→libbacktrace→lsan→asan→ubsan→tsan→hwasan**（TSAN/LSAN/HWASAN 全 SUPPORTED=yes，
+TSAN_TARGET_DEPENDENT_OBJECTS=tsan_rtl_amd64.lo；SANITIZER_COMMON_TARGET_DEPENDENT 空）。371 清单已分列
+8 组件（sanitizer-common/interception/libasan/libubsan/libtsan/liblsan/libhwasan/libsanitizer-backtrace
++伞件 libsanitizer），按依赖序逐库拆。
+
+**sanitizer-common ✅（63 原子，PROOF OK）**：libsanitizer_common.la=sanitizer_common_files **63 TU 单平列**
+（平台选型=件内 #if 守卫，mac/win/bsd/solaris/netbsd/s390/sparc 件在 linux 编成近空对象）；
+**16 目录 extras（chained_origin_depot/common_nolibc/type_traits/fuchsia*/win_thunk）在本版 Makefile 未接线**
+（LLVM 同步残件，出界）；编译面=`-std=gnu++17 -fPIC -fno-builtin -fno-exceptions -fno-rtti
+-fvisibility=hidden`+LIBBACKTRACE 面（`-DSANITIZER_LIBBACKTRACE -DSANITIZER_CP_DEMANGLE -include
+backtrace-rename.h`，需 libbacktrace 头）。nm 边冻结（40/63 有内边）：枢纽 **termination(37)/libc(34)/
+common(34)/linux(33)/posix(31)/printf(30)/file(29)/flags(19)**。PROOF OK（tools/verify/
+sancommon_split_proof.py）：63 单元编/装/链/跑，冒烟="SANCOMMON SMOKE OK 8"——internal_snprintf/strlen/
+memcpy/strncmp+真 flag parser（SetDefaults+RegisterCommonFlags+ParseString "verbosity=2"）+internal_getpid/
+clock_gettime+InternalMmapVector。**嵌入方契约（实证）**：库刻意留 undefined=interception 钩
+（real_sigaction 实为库内弱定义 SANITIZER_WEAK_ATTRIBUTE）+嵌入方钩（`__sanitizer_symbolize_*` 五件族
+由 asan/lsan/tsan 运行时供，冒烟桩代）；环境 freestanding 面（需显式 `<cstdio>`）。契约面：
+`libs:[san_common]`+`lib/libsanitizer_common.a` 保形。
+
+**sanitizer-interception ✅（4 原子，PROOF OK）**：libinterception.la=interception_{linux,mac,win,
+type_test}.cpp（平台内守卫）；linux 件定义 InterceptFunction 双重载，零内边零跨族边。PROOF OK
+（tools/verify/sanintc_split_proof.py）：4 单元编/装/链/跑，冒烟="SANINTC SMOKE OK 6"——真 ABI 实证：
+InterceptFunction("getpid",…) dlsym 真符号填 *ptr_to_real、真 libc 指针可调、func≠trampoline 拒、
+假名返 false 且 **槽位必写 0**（非保持）。**嵌入方契约（实证）**：`InterceptFunction(name,
+ptr_to_real, func, trampoline)` 返 `addr && (func == trampoline)`——包装别名约定下同址传两参；公面头=
+interception.h（它自设 INCLUDED_FROM_INTERCEPTION_LIB 再拉 interception_linux.h，直含 linux.h 会 #error）；
+C++17 noexcept 函数指针须走 typedef 转 uptr。契约面：`libs:[san_intc]`+`lib/libsanitizer_interception.a` 保形。
 
 ### libssp（✅ 已拆 16 原子，PROOF OK）
 Makefile.am 真构 2 产物：libssp.la=ssp.c+14 件 `*-chk.c` 加固包装（逐 TU 原子）；libssp_nonshared.la=

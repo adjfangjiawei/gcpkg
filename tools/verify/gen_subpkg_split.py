@@ -1077,6 +1077,248 @@ GOMP_HEADERS = [
     "include/gomp-constants.h", "include/hashtab.h",
 ]
 
+
+# --------------------------------------------------------------- sanitizer-common
+# Oracle = libsanitizer/sanitizer_common/Makefile.am real construction (gcc 16.2,
+# x86_64-linux): libsanitizer_common.la = sanitizer_common_files, 63 TUs in one
+# flat list (platform selection is INTERNAL #if guards - mac/win/bsd/solaris/
+# netbsd/s390/sparc TUs compile to near-empty objects on linux). Dir extras
+# (chained_origin_depot/common_nolibc/type_traits/fuchsia*/win_thunk, 16 files)
+# are NOT wired in this gcc version's Makefile.am/in - LLVM-sync leftovers, out
+# of manifest. SANITIZER_COMMON_TARGET_DEPENDENT_OBJECTS is EMPTY on
+# x86_64-linux (configure.tgt). Flags: -std=gnu++17 -fPIC -fno-builtin
+# -fno-exceptions -fno-rtti -fvisibility=hidden + -D_GNU_SOURCE -D_DEBUG
+# -D__STDC_{CONSTANT,FORMAT,LIMIT}_MACROS + LIBBACKTRACE face
+# (-DSANITIZER_LIBBACKTRACE -DSANITIZER_CP_DEMANGLE -I libbacktrace -I include
+# -include backtrace-rename.h). nm-frozen edges (40/63 have intra edges): hubs
+# sanitizer_termination(37)/libc(34)/common(34)/linux(33)/posix(31)/printf(30)/
+# file(29)/flags(19). Remaining undefineds = libc/pthread + interception
+# (real_sigaction/internal_pthread_*) + embedder hooks (__sanitizer_symbolize_*
+# family implemented by the embedding runtime asan/lsan/tsan).
+SANCOMMON_MANIFEST = [
+    "sancov_flags.cpp",
+    "sanitizer_allocator.cpp",
+    "sanitizer_allocator_checks.cpp",
+    "sanitizer_allocator_report.cpp",
+    "sanitizer_common.cpp",
+    "sanitizer_common_libcdep.cpp",
+    "sanitizer_coverage_libcdep_new.cpp",
+    "sanitizer_deadlock_detector1.cpp",
+    "sanitizer_deadlock_detector2.cpp",
+    "sanitizer_dl.cpp",
+    "sanitizer_errno.cpp",
+    "sanitizer_file.cpp",
+    "sanitizer_flags.cpp",
+    "sanitizer_flag_parser.cpp",
+    "sanitizer_libc.cpp",
+    "sanitizer_libignore.cpp",
+    "sanitizer_linux.cpp",
+    "sanitizer_linux_libcdep.cpp",
+    "sanitizer_linux_s390.cpp",
+    "sanitizer_mac.cpp",
+    "sanitizer_mac_libcdep.cpp",
+    "sanitizer_mutex.cpp",
+    "sanitizer_netbsd.cpp",
+    "sanitizer_platform_limits_freebsd.cpp",
+    "sanitizer_platform_limits_linux.cpp",
+    "sanitizer_platform_limits_posix.cpp",
+    "sanitizer_platform_limits_solaris.cpp",
+    "sanitizer_posix.cpp",
+    "sanitizer_posix_libcdep.cpp",
+    "sanitizer_printf.cpp",
+    "sanitizer_procmaps_bsd.cpp",
+    "sanitizer_procmaps_common.cpp",
+    "sanitizer_procmaps_linux.cpp",
+    "sanitizer_procmaps_mac.cpp",
+    "sanitizer_procmaps_solaris.cpp",
+    "sanitizer_range.cpp",
+    "sanitizer_solaris.cpp",
+    "sanitizer_stack_store.cpp",
+    "sanitizer_stackdepot.cpp",
+    "sanitizer_stacktrace.cpp",
+    "sanitizer_stacktrace_libcdep.cpp",
+    "sanitizer_stacktrace_sparc.cpp",
+    "sanitizer_symbolizer_mac.cpp",
+    "sanitizer_symbolizer_report.cpp",
+    "sanitizer_stacktrace_printer.cpp",
+    "sanitizer_stoptheworld_linux_libcdep.cpp",
+    "sanitizer_stoptheworld_mac.cpp",
+    "sanitizer_suppressions.cpp",
+    "sanitizer_symbolizer.cpp",
+    "sanitizer_symbolizer_libbacktrace.cpp",
+    "sanitizer_symbolizer_libcdep.cpp",
+    "sanitizer_symbolizer_markup.cpp",
+    "sanitizer_symbolizer_posix_libcdep.cpp",
+    "sanitizer_symbolizer_win.cpp",
+    "sanitizer_termination.cpp",
+    "sanitizer_thread_arg_retval.cpp",
+    "sanitizer_thread_history.cpp",
+    "sanitizer_thread_registry.cpp",
+    "sanitizer_tls_get_addr.cpp",
+    "sanitizer_unwind_linux_libcdep.cpp",
+    "sanitizer_unwind_win.cpp",
+    "sanitizer_win.cpp",
+    "sanitizer_win_interception.cpp",
+]
+
+SANCOMMON_UNITS = [
+    ("sancov_flags", "sanitizer common sancov_flags (sancov_flags.cpp)", ['sanitizer_allocator', 'sanitizer_flag_parser', 'sanitizer_libc', 'sanitizer_printf'], ["sancov_flags.cpp"]),
+    ("sanitizer_allocator", "sanitizer common allocator (sanitizer_allocator.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_allocator.cpp"]),
+    ("sanitizer_allocator_checks", "sanitizer common allocator_checks (sanitizer_allocator_checks.cpp)", [], ["sanitizer_allocator_checks.cpp"]),
+    ("sanitizer_allocator_report", "sanitizer common allocator_report (sanitizer_allocator_report.cpp)", ['sanitizer_allocator', 'sanitizer_common', 'sanitizer_linux', 'sanitizer_printf', 'sanitizer_stacktrace_libcdep', 'sanitizer_symbolizer_report', 'sanitizer_termination'], ["sanitizer_allocator_report.cpp"]),
+    ("sanitizer_common", "sanitizer common common (sanitizer_common.cpp)", ['sanitizer_allocator', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_common.cpp"]),
+    ("sanitizer_common_libcdep", "sanitizer common common_libcdep (sanitizer_common_libcdep.cpp)", ['sanitizer_allocator', 'sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_linux_libcdep', 'sanitizer_posix', 'sanitizer_posix_libcdep', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_common_libcdep.cpp"]),
+    ("sanitizer_coverage_libcdep_new", "sanitizer common coverage_libcdep_new (sanitizer_coverage_libcdep_new.cpp)", ['sancov_flags', 'sanitizer_allocator', 'sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_posix', 'sanitizer_posix_libcdep', 'sanitizer_printf', 'sanitizer_stacktrace_libcdep', 'sanitizer_termination'], ["sanitizer_coverage_libcdep_new.cpp"]),
+    ("sanitizer_deadlock_detector1", "sanitizer common deadlock_detector1 (sanitizer_deadlock_detector1.cpp)", ['sanitizer_allocator', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_deadlock_detector1.cpp"]),
+    ("sanitizer_deadlock_detector2", "sanitizer common deadlock_detector2 (sanitizer_deadlock_detector2.cpp)", [], ["sanitizer_deadlock_detector2.cpp"]),
+    ("sanitizer_dl", "sanitizer common dl (sanitizer_dl.cpp)", ['sanitizer_common'], ["sanitizer_dl.cpp"]),
+    ("sanitizer_errno", "sanitizer common errno (sanitizer_errno.cpp)", [], ["sanitizer_errno.cpp"]),
+    ("sanitizer_file", "sanitizer common file (sanitizer_file.cpp)", ['sanitizer_common', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_posix_libcdep', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_file.cpp"]),
+    ("sanitizer_flags", "sanitizer common flags (sanitizer_flags.cpp)", ['sanitizer_allocator', 'sanitizer_common', 'sanitizer_flag_parser', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_linux_libcdep', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_flags.cpp"]),
+    ("sanitizer_flag_parser", "sanitizer common flag_parser (sanitizer_flag_parser.cpp)", ['sanitizer_allocator', 'sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_flag_parser.cpp"]),
+    ("sanitizer_libc", "sanitizer common libc (sanitizer_libc.cpp)", ['sanitizer_allocator', 'sanitizer_termination'], ["sanitizer_libc.cpp"]),
+    ("sanitizer_libignore", "sanitizer common libignore (sanitizer_libignore.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_linux_libcdep', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_libignore.cpp"]),
+    ("sanitizer_linux", "sanitizer common linux (sanitizer_linux.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux_libcdep', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_linux.cpp"]),
+    ("sanitizer_linux_libcdep", "sanitizer common linux_libcdep (sanitizer_linux_libcdep.cpp)", ['sanitizer_common', 'sanitizer_common_libcdep', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_posix', 'sanitizer_posix_libcdep', 'sanitizer_printf', 'sanitizer_procmaps_common', 'sanitizer_procmaps_linux', 'sanitizer_termination'], ["sanitizer_linux_libcdep.cpp"]),
+    ("sanitizer_linux_s390", "sanitizer common linux_s390 (sanitizer_linux_s390.cpp)", [], ["sanitizer_linux_s390.cpp"]),
+    ("sanitizer_mac", "sanitizer common mac (sanitizer_mac.cpp)", [], ["sanitizer_mac.cpp"]),
+    ("sanitizer_mac_libcdep", "sanitizer common mac_libcdep (sanitizer_mac_libcdep.cpp)", [], ["sanitizer_mac_libcdep.cpp"]),
+    ("sanitizer_mutex", "sanitizer common mutex (sanitizer_mutex.cpp)", ['sanitizer_linux', 'sanitizer_termination'], ["sanitizer_mutex.cpp"]),
+    ("sanitizer_netbsd", "sanitizer common netbsd (sanitizer_netbsd.cpp)", [], ["sanitizer_netbsd.cpp"]),
+    ("sanitizer_platform_limits_freebsd", "sanitizer common platform_limits_freebsd (sanitizer_platform_limits_freebsd.cpp)", [], ["sanitizer_platform_limits_freebsd.cpp"]),
+    ("sanitizer_platform_limits_linux", "sanitizer common platform_limits_linux (sanitizer_platform_limits_linux.cpp)", [], ["sanitizer_platform_limits_linux.cpp"]),
+    ("sanitizer_platform_limits_posix", "sanitizer common platform_limits_posix (sanitizer_platform_limits_posix.cpp)", [], ["sanitizer_platform_limits_posix.cpp"]),
+    ("sanitizer_platform_limits_solaris", "sanitizer common platform_limits_solaris (sanitizer_platform_limits_solaris.cpp)", [], ["sanitizer_platform_limits_solaris.cpp"]),
+    ("sanitizer_posix", "sanitizer common posix (sanitizer_posix.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_mutex', 'sanitizer_printf', 'sanitizer_procmaps_common', 'sanitizer_procmaps_linux', 'sanitizer_termination'], ["sanitizer_posix.cpp"]),
+    ("sanitizer_posix_libcdep", "sanitizer common posix_libcdep (sanitizer_posix_libcdep.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_linux_libcdep', 'sanitizer_platform_limits_posix', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_procmaps_common', 'sanitizer_termination'], ["sanitizer_posix_libcdep.cpp"]),
+    ("sanitizer_printf", "sanitizer common printf (sanitizer_printf.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_linux_libcdep', 'sanitizer_posix', 'sanitizer_termination'], ["sanitizer_printf.cpp"]),
+    ("sanitizer_procmaps_bsd", "sanitizer common procmaps_bsd (sanitizer_procmaps_bsd.cpp)", [], ["sanitizer_procmaps_bsd.cpp"]),
+    ("sanitizer_procmaps_common", "sanitizer common procmaps_common (sanitizer_procmaps_common.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_procmaps_linux', 'sanitizer_termination'], ["sanitizer_procmaps_common.cpp"]),
+    ("sanitizer_procmaps_linux", "sanitizer common procmaps_linux (sanitizer_procmaps_linux.cpp)", ['sanitizer_file', 'sanitizer_libc', 'sanitizer_procmaps_common', 'sanitizer_termination'], ["sanitizer_procmaps_linux.cpp"]),
+    ("sanitizer_procmaps_mac", "sanitizer common procmaps_mac (sanitizer_procmaps_mac.cpp)", [], ["sanitizer_procmaps_mac.cpp"]),
+    ("sanitizer_procmaps_solaris", "sanitizer common procmaps_solaris (sanitizer_procmaps_solaris.cpp)", [], ["sanitizer_procmaps_solaris.cpp"]),
+    ("sanitizer_range", "sanitizer common range (sanitizer_range.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_posix', 'sanitizer_termination'], ["sanitizer_range.cpp"]),
+    ("sanitizer_solaris", "sanitizer common solaris (sanitizer_solaris.cpp)", [], ["sanitizer_solaris.cpp"]),
+    ("sanitizer_stack_store", "sanitizer common stack_store (sanitizer_stack_store.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_stack_store.cpp"]),
+    ("sanitizer_stackdepot", "sanitizer common stackdepot (sanitizer_stackdepot.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_linux_libcdep', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_stack_store', 'sanitizer_stacktrace_libcdep', 'sanitizer_termination'], ["sanitizer_stackdepot.cpp"]),
+    ("sanitizer_stacktrace", "sanitizer common stacktrace (sanitizer_stacktrace.cpp)", ['sanitizer_common', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_termination'], ["sanitizer_stacktrace.cpp"]),
+    ("sanitizer_stacktrace_libcdep", "sanitizer common stacktrace_libcdep (sanitizer_stacktrace_libcdep.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_stacktrace', 'sanitizer_stacktrace_printer', 'sanitizer_symbolizer', 'sanitizer_symbolizer_libcdep', 'sanitizer_termination', 'sanitizer_unwind_linux_libcdep'], ["sanitizer_stacktrace_libcdep.cpp"]),
+    ("sanitizer_stacktrace_sparc", "sanitizer common stacktrace_sparc (sanitizer_stacktrace_sparc.cpp)", [], ["sanitizer_stacktrace_sparc.cpp"]),
+    ("sanitizer_symbolizer_mac", "sanitizer common symbolizer_mac (sanitizer_symbolizer_mac.cpp)", [], ["sanitizer_symbolizer_mac.cpp"]),
+    ("sanitizer_symbolizer_report", "sanitizer common symbolizer_report (sanitizer_symbolizer_report.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_linux_libcdep', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_posix_libcdep', 'sanitizer_printf', 'sanitizer_procmaps_common', 'sanitizer_procmaps_linux', 'sanitizer_stacktrace_libcdep', 'sanitizer_stacktrace_printer', 'sanitizer_symbolizer', 'sanitizer_symbolizer_libcdep', 'sanitizer_termination'], ["sanitizer_symbolizer_report.cpp"]),
+    ("sanitizer_stacktrace_printer", "sanitizer common stacktrace_printer (sanitizer_stacktrace_printer.cpp)", ['sanitizer_allocator', 'sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_symbolizer_markup', 'sanitizer_termination'], ["sanitizer_stacktrace_printer.cpp"]),
+    ("sanitizer_stoptheworld_linux_libcdep", "sanitizer common stoptheworld_linux_libcdep (sanitizer_stoptheworld_linux_libcdep.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_stoptheworld_linux_libcdep.cpp"]),
+    ("sanitizer_stoptheworld_mac", "sanitizer common stoptheworld_mac (sanitizer_stoptheworld_mac.cpp)", [], ["sanitizer_stoptheworld_mac.cpp"]),
+    ("sanitizer_suppressions", "sanitizer common suppressions (sanitizer_suppressions.cpp)", ['sanitizer_allocator', 'sanitizer_common', 'sanitizer_file', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_suppressions.cpp"]),
+    ("sanitizer_symbolizer", "sanitizer common symbolizer (sanitizer_symbolizer.cpp)", ['sanitizer_allocator', 'sanitizer_common', 'sanitizer_file', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_posix', 'sanitizer_termination'], ["sanitizer_symbolizer.cpp"]),
+    ("sanitizer_symbolizer_libbacktrace", "sanitizer common symbolizer_libbacktrace (sanitizer_symbolizer_libbacktrace.cpp)", [], ["sanitizer_symbolizer_libbacktrace.cpp"]),
+    ("sanitizer_symbolizer_libcdep", "sanitizer common symbolizer_libcdep (sanitizer_symbolizer_libcdep.cpp)", ['sanitizer_allocator', 'sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_linux_libcdep', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_symbolizer', 'sanitizer_symbolizer_posix_libcdep', 'sanitizer_termination'], ["sanitizer_symbolizer_libcdep.cpp"]),
+    ("sanitizer_symbolizer_markup", "sanitizer common symbolizer_markup (sanitizer_symbolizer_markup.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_symbolizer', 'sanitizer_symbolizer_libcdep', 'sanitizer_termination'], ["sanitizer_symbolizer_markup.cpp"]),
+    ("sanitizer_symbolizer_posix_libcdep", "sanitizer common symbolizer_posix_libcdep (sanitizer_symbolizer_posix_libcdep.cpp)", ['sanitizer_allocator', 'sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_posix', 'sanitizer_posix_libcdep', 'sanitizer_printf', 'sanitizer_symbolizer', 'sanitizer_symbolizer_libbacktrace', 'sanitizer_symbolizer_libcdep', 'sanitizer_symbolizer_markup', 'sanitizer_termination'], ["sanitizer_symbolizer_posix_libcdep.cpp"]),
+    ("sanitizer_symbolizer_win", "sanitizer common symbolizer_win (sanitizer_symbolizer_win.cpp)", [], ["sanitizer_symbolizer_win.cpp"]),
+    ("sanitizer_termination", "sanitizer common termination (sanitizer_termination.cpp)", ['sanitizer_common', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_posix_libcdep', 'sanitizer_printf'], ["sanitizer_termination.cpp"]),
+    ("sanitizer_thread_arg_retval", "sanitizer common thread_arg_retval (sanitizer_thread_arg_retval.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_flags', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_thread_arg_retval.cpp"]),
+    ("sanitizer_thread_history", "sanitizer common thread_history (sanitizer_thread_history.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_stackdepot', 'sanitizer_stacktrace_libcdep', 'sanitizer_termination', 'sanitizer_thread_registry'], ["sanitizer_thread_history.cpp"]),
+    ("sanitizer_thread_registry", "sanitizer common thread_registry (sanitizer_thread_registry.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_mutex', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_thread_registry.cpp"]),
+    ("sanitizer_tls_get_addr", "sanitizer common tls_get_addr (sanitizer_tls_get_addr.cpp)", ['sanitizer_common', 'sanitizer_flags', 'sanitizer_posix', 'sanitizer_printf', 'sanitizer_termination'], ["sanitizer_tls_get_addr.cpp"]),
+    ("sanitizer_unwind_linux_libcdep", "sanitizer common unwind_linux_libcdep (sanitizer_unwind_linux_libcdep.cpp)", ['sanitizer_common', 'sanitizer_file', 'sanitizer_libc', 'sanitizer_linux', 'sanitizer_posix', 'sanitizer_stacktrace', 'sanitizer_termination'], ["sanitizer_unwind_linux_libcdep.cpp"]),
+    ("sanitizer_unwind_win", "sanitizer common unwind_win (sanitizer_unwind_win.cpp)", [], ["sanitizer_unwind_win.cpp"]),
+    ("sanitizer_win", "sanitizer common win (sanitizer_win.cpp)", [], ["sanitizer_win.cpp"]),
+    ("sanitizer_win_interception", "sanitizer common win_interception (sanitizer_win_interception.cpp)", [], ["sanitizer_win_interception.cpp"]),
+]
+
+SANCOMMON_EDGES = {
+    "sancov_flags": {"sanitizer_allocator", "sanitizer_flag_parser", "sanitizer_libc", "sanitizer_printf"},
+    "sanitizer_allocator": {"sanitizer_common", "sanitizer_file", "sanitizer_libc", "sanitizer_linux", "sanitizer_mutex", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_allocator_report": {"sanitizer_allocator", "sanitizer_common", "sanitizer_linux", "sanitizer_printf", "sanitizer_stacktrace_libcdep", "sanitizer_symbolizer_report", "sanitizer_termination"},
+    "sanitizer_common": {"sanitizer_allocator", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_common_libcdep": {"sanitizer_allocator", "sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_linux_libcdep", "sanitizer_posix", "sanitizer_posix_libcdep", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_coverage_libcdep_new": {"sancov_flags", "sanitizer_allocator", "sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_posix", "sanitizer_posix_libcdep", "sanitizer_printf", "sanitizer_stacktrace_libcdep", "sanitizer_termination"},
+    "sanitizer_deadlock_detector1": {"sanitizer_allocator", "sanitizer_mutex", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_dl": {"sanitizer_common"},
+    "sanitizer_file": {"sanitizer_common", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_mutex", "sanitizer_posix", "sanitizer_posix_libcdep", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_flag_parser": {"sanitizer_allocator", "sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_flags": {"sanitizer_allocator", "sanitizer_common", "sanitizer_flag_parser", "sanitizer_libc", "sanitizer_linux", "sanitizer_linux_libcdep", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_libc": {"sanitizer_allocator", "sanitizer_termination"},
+    "sanitizer_libignore": {"sanitizer_common", "sanitizer_file", "sanitizer_libc", "sanitizer_linux", "sanitizer_linux_libcdep", "sanitizer_mutex", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_linux": {"sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux_libcdep", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_linux_libcdep": {"sanitizer_common", "sanitizer_common_libcdep", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_posix", "sanitizer_posix_libcdep", "sanitizer_printf", "sanitizer_procmaps_common", "sanitizer_procmaps_linux", "sanitizer_termination"},
+    "sanitizer_mutex": {"sanitizer_linux", "sanitizer_termination"},
+    "sanitizer_posix": {"sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_mutex", "sanitizer_printf", "sanitizer_procmaps_common", "sanitizer_procmaps_linux", "sanitizer_termination"},
+    "sanitizer_posix_libcdep": {"sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_linux_libcdep", "sanitizer_platform_limits_posix", "sanitizer_posix", "sanitizer_printf", "sanitizer_procmaps_common", "sanitizer_termination"},
+    "sanitizer_printf": {"sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_linux_libcdep", "sanitizer_posix", "sanitizer_termination"},
+    "sanitizer_procmaps_common": {"sanitizer_common", "sanitizer_file", "sanitizer_libc", "sanitizer_linux", "sanitizer_mutex", "sanitizer_posix", "sanitizer_procmaps_linux", "sanitizer_termination"},
+    "sanitizer_procmaps_linux": {"sanitizer_file", "sanitizer_libc", "sanitizer_procmaps_common", "sanitizer_termination"},
+    "sanitizer_range": {"sanitizer_common", "sanitizer_file", "sanitizer_libc", "sanitizer_linux", "sanitizer_posix", "sanitizer_termination"},
+    "sanitizer_stack_store": {"sanitizer_common", "sanitizer_file", "sanitizer_libc", "sanitizer_linux", "sanitizer_mutex", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_stackdepot": {"sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_linux_libcdep", "sanitizer_mutex", "sanitizer_posix", "sanitizer_printf", "sanitizer_stack_store", "sanitizer_stacktrace_libcdep", "sanitizer_termination"},
+    "sanitizer_stacktrace": {"sanitizer_common", "sanitizer_libc", "sanitizer_linux", "sanitizer_termination"},
+    "sanitizer_stacktrace_libcdep": {"sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_posix", "sanitizer_printf", "sanitizer_stacktrace", "sanitizer_stacktrace_printer", "sanitizer_symbolizer", "sanitizer_symbolizer_libcdep", "sanitizer_termination", "sanitizer_unwind_linux_libcdep"},
+    "sanitizer_stacktrace_printer": {"sanitizer_allocator", "sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_mutex", "sanitizer_posix", "sanitizer_printf", "sanitizer_symbolizer_markup", "sanitizer_termination"},
+    "sanitizer_stoptheworld_linux_libcdep": {"sanitizer_common", "sanitizer_file", "sanitizer_libc", "sanitizer_linux", "sanitizer_mutex", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_suppressions": {"sanitizer_allocator", "sanitizer_common", "sanitizer_file", "sanitizer_libc", "sanitizer_linux", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_symbolizer": {"sanitizer_allocator", "sanitizer_common", "sanitizer_file", "sanitizer_libc", "sanitizer_linux", "sanitizer_posix", "sanitizer_termination"},
+    "sanitizer_symbolizer_libcdep": {"sanitizer_allocator", "sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_linux_libcdep", "sanitizer_mutex", "sanitizer_posix", "sanitizer_printf", "sanitizer_symbolizer", "sanitizer_symbolizer_posix_libcdep", "sanitizer_termination"},
+    "sanitizer_symbolizer_markup": {"sanitizer_common", "sanitizer_file", "sanitizer_libc", "sanitizer_linux", "sanitizer_posix", "sanitizer_printf", "sanitizer_symbolizer", "sanitizer_symbolizer_libcdep", "sanitizer_termination"},
+    "sanitizer_symbolizer_posix_libcdep": {"sanitizer_allocator", "sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_posix", "sanitizer_posix_libcdep", "sanitizer_printf", "sanitizer_symbolizer", "sanitizer_symbolizer_libbacktrace", "sanitizer_symbolizer_libcdep", "sanitizer_symbolizer_markup", "sanitizer_termination"},
+    "sanitizer_symbolizer_report": {"sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_linux_libcdep", "sanitizer_mutex", "sanitizer_posix", "sanitizer_posix_libcdep", "sanitizer_printf", "sanitizer_procmaps_common", "sanitizer_procmaps_linux", "sanitizer_stacktrace_libcdep", "sanitizer_stacktrace_printer", "sanitizer_symbolizer", "sanitizer_symbolizer_libcdep", "sanitizer_termination"},
+    "sanitizer_termination": {"sanitizer_common", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_posix_libcdep", "sanitizer_printf"},
+    "sanitizer_thread_arg_retval": {"sanitizer_common", "sanitizer_file", "sanitizer_flags", "sanitizer_libc", "sanitizer_linux", "sanitizer_mutex", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_thread_history": {"sanitizer_common", "sanitizer_file", "sanitizer_libc", "sanitizer_linux", "sanitizer_mutex", "sanitizer_posix", "sanitizer_printf", "sanitizer_stackdepot", "sanitizer_stacktrace_libcdep", "sanitizer_termination", "sanitizer_thread_registry"},
+    "sanitizer_thread_registry": {"sanitizer_common", "sanitizer_file", "sanitizer_libc", "sanitizer_linux", "sanitizer_mutex", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_tls_get_addr": {"sanitizer_common", "sanitizer_flags", "sanitizer_posix", "sanitizer_printf", "sanitizer_termination"},
+    "sanitizer_unwind_linux_libcdep": {"sanitizer_common", "sanitizer_file", "sanitizer_libc", "sanitizer_linux", "sanitizer_posix", "sanitizer_stacktrace", "sanitizer_termination"},
+}
+
+SANCOMMON_EXTERNAL = {}   # libc/pthread + libsanitizer/interception + embedder hooks
+
+SANCOMMON_HEADERS = [
+    "libsanitizer/sanitizer_common/sanitizer_common.h",
+    "libsanitizer/sanitizer_common/sanitizer_allocator.h",
+    "libsanitizer/sanitizer_common/sanitizer_libc.h",
+    "libsanitizer/sanitizer_common/sanitizer_platform.h",
+    "libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h",
+    "libsanitizer/sanitizer_common/sanitizer_flag_parser.h",
+    "libsanitizer/sanitizer_common/sanitizer_flags.inc",
+    "libsanitizer/sanitizer_common/sanitizer_common_interface.inc",
+    "libsanitizer/include/sanitizer/common_interface_defs.h",
+    "libsanitizer/libbacktrace/backtrace-rename.h",
+    "libsanitizer/libbacktrace/backtrace-supported.h.in",
+    "libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc",
+]
+
+
+# --------------------------------------------------------- sanitizer-interception
+# Oracle = libsanitizer/interception/Makefile.am: libinterception.la =
+# interception_linux.cpp + interception_mac.cpp + interception_win.cpp +
+# interception_type_test.cpp (platform selection internal #if guards). 4 TUs,
+# nm-frozen: zero intra edges, zero cross-family edges - the interception ABI
+# (InterceptFunction x2 overloads on linux) is what the sanitizer runtimes call
+# to patch GOT/PLT entries. The REAL(func) override symbols sanitizer_common
+# leaves weakly undefined (real_sigaction) live there as weak definitions.
+
+SANINTC_MANIFEST = [
+    "interception_linux.cpp", "interception_mac.cpp",
+    "interception_win.cpp", "interception_type_test.cpp",
+]
+
+SANINTC_UNITS = [
+    ("interception_linux", "linux interception engine (interception_linux.cpp, InterceptFunction x2)", [], ["interception_linux.cpp"]),
+    ("interception_mac", "mac interception stubs (interception_mac.cpp)", [], ["interception_mac.cpp"]),
+    ("interception_win", "win interception stubs (interception_win.cpp)", [], ["interception_win.cpp"]),
+    ("interception_type_test", "interception ABI type check (interception_type_test.cpp)", [], ["interception_type_test.cpp"]),
+]
+
+SANINTC_EDGES = {}
+SANINTC_EXTERNAL = {}   # libc/dl only
+
+SANINTC_HEADERS = [
+    "libsanitizer/interception/interception.h",
+    "libsanitizer/interception/interception_linux.h",
+    "libsanitizer/interception/interception_mac.h",
+    "libsanitizer/interception/interception_win.h",
+]
+
 PACKAGES = {
     "libdecnumber": {
         "units": DECN_UNITS,
@@ -1235,6 +1477,36 @@ PACKAGES = {
         "external_family": "libiberty",
         "desc": "GNU OpenMP runtime library (libgomp)",
         "manifest_note": "libgomp/Makefile.am real construction (x86_64-linux, config_path=linux/x86 linux posix): 48 TUs = 39 top-level + 8 config/linux/{lock,mutex,proc,sem,bar,ptrlock,affinity,allocator} + config/posix/time (vpath; linux wins over top lock.c); taskloop.c=include template, basic-allocator.c=device-only; USE_FORTRAN openacc.f90=boundary (no gfortran); build face needs -I include + generated omp.h (40/8, 56/8) + libgomp_f.h (internal lock sizes 4/4, 16/8, 4/4, 8/4) + LIBGOMP_USE_PTHREADS/VERSION/OFFLOAD_PLUGINS config defines; split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "sanitizer-common": {
+        "units": SANCOMMON_UNITS,
+        "manifest": SANCOMMON_MANIFEST,
+        "edges": SANCOMMON_EDGES,
+        "assembly": [n for n, _d, _dep, _t in SANCOMMON_UNITS],
+        "contract_lib": "san_common",
+        "assembly_libs": ["san_common"],
+        "assembly_virtual_files": ["lib/libsanitizer_common.a"],   # preserved consumer contract
+        "headers": SANCOMMON_HEADERS,
+        "include_subdirs": [],
+        "external": SANCOMMON_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU sanitizer common support library (libsanitizer_common)",
+        "manifest_note": "libsanitizer/sanitizer_common/Makefile.am real construction (gcc 16.2): libsanitizer_common.la = sanitizer_common_files, 63 TUs one flat list (platform selection internal #if guards); 16 dir extras (chained_origin_depot/common_nolibc/type_traits/fuchsia*/win_thunk) NOT wired in this gcc version; SANITIZER_COMMON_TARGET_DEPENDENT_OBJECTS empty on x86_64-linux; flags -std=gnu++17 -fPIC -fno-exceptions -fno-rtti -fvisibility=hidden + LIBBACKTRACE face (-DSANITIZER_LIBBACKTRACE -DSANITIZER_CP_DEMANGLE -include backtrace-rename.h); split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "sanitizer-interception": {
+        "units": SANINTC_UNITS,
+        "manifest": SANINTC_MANIFEST,
+        "edges": SANINTC_EDGES,
+        "assembly": [n for n, _d, _dep, _t in SANINTC_UNITS],
+        "contract_lib": "san_intc",
+        "assembly_libs": ["san_intc"],
+        "assembly_virtual_files": ["lib/libsanitizer_interception.a"],   # preserved consumer contract
+        "headers": SANINTC_HEADERS,
+        "include_subdirs": [],
+        "external": SANINTC_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU sanitizer interception library (libsanitizer_interception)",
+        "manifest_note": "libsanitizer/interception/Makefile.am real construction: libinterception.la = 4 TUs (interception_linux/mac/win/type_test, platform selection internal #if guards); linux unit defines InterceptFunction x2 overloads (GOT/PLT patching entry); zero intra and cross-family nm edges; split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
 }
 
@@ -1509,7 +1781,7 @@ def emit():
         # package block sits between its own key and the next known sibling key
         nxt = {"libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
                "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:",
-               "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:", "libgomp": "  libatomic:"}[pkg]
+               "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:", "libgomp": "  libatomic:", "sanitizer-common": "  sanitizer-interception:", "sanitizer-interception": "  libasan:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
         open(FACTS, "w").write(facts)
 

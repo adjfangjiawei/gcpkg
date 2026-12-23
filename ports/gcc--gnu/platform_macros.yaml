@@ -1314,3 +1314,210 @@ component_build:
   libgomp-time:
     sources:
     - config/posix/time.c
+  sanitizer-common:
+    manifest: "libsanitizer/sanitizer_common/Makefile.am real construction (gcc 16.2): libsanitizer_common.la = sanitizer_common_files, 63 TUs one flat list (platform selection internal #if guards); 16 dir extras (chained_origin_depot/common_nolibc/type_traits/fuchsia*/win_thunk) NOT wired in this gcc version; SANITIZER_COMMON_TARGET_DEPENDENT_OBJECTS empty on x86_64-linux; flags -std=gnu++17 -fPIC -fno-exceptions -fno-rtti -fvisibility=hidden + LIBBACKTRACE face (-DSANITIZER_LIBBACKTRACE -DSANITIZER_CP_DEMANGLE -include backtrace-rename.h); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.sanitizer-common-<unit>
+  sanitizer-common-sancov_flags:
+    sources:
+    - sancov_flags.cpp
+  sanitizer-common-sanitizer_allocator:
+    sources:
+    - sanitizer_allocator.cpp
+  sanitizer-common-sanitizer_allocator_checks:
+    sources:
+    - sanitizer_allocator_checks.cpp
+  sanitizer-common-sanitizer_allocator_report:
+    sources:
+    - sanitizer_allocator_report.cpp
+  sanitizer-common-sanitizer_common:
+    sources:
+    - sanitizer_common.cpp
+  sanitizer-common-sanitizer_common_libcdep:
+    sources:
+    - sanitizer_common_libcdep.cpp
+  sanitizer-common-sanitizer_coverage_libcdep_new:
+    sources:
+    - sanitizer_coverage_libcdep_new.cpp
+  sanitizer-common-sanitizer_deadlock_detector1:
+    sources:
+    - sanitizer_deadlock_detector1.cpp
+  sanitizer-common-sanitizer_deadlock_detector2:
+    sources:
+    - sanitizer_deadlock_detector2.cpp
+  sanitizer-common-sanitizer_dl:
+    sources:
+    - sanitizer_dl.cpp
+  sanitizer-common-sanitizer_errno:
+    sources:
+    - sanitizer_errno.cpp
+  sanitizer-common-sanitizer_file:
+    sources:
+    - sanitizer_file.cpp
+  sanitizer-common-sanitizer_flags:
+    sources:
+    - sanitizer_flags.cpp
+  sanitizer-common-sanitizer_flag_parser:
+    sources:
+    - sanitizer_flag_parser.cpp
+  sanitizer-common-sanitizer_libc:
+    sources:
+    - sanitizer_libc.cpp
+  sanitizer-common-sanitizer_libignore:
+    sources:
+    - sanitizer_libignore.cpp
+  sanitizer-common-sanitizer_linux:
+    sources:
+    - sanitizer_linux.cpp
+  sanitizer-common-sanitizer_linux_libcdep:
+    sources:
+    - sanitizer_linux_libcdep.cpp
+  sanitizer-common-sanitizer_linux_s390:
+    sources:
+    - sanitizer_linux_s390.cpp
+  sanitizer-common-sanitizer_mac:
+    sources:
+    - sanitizer_mac.cpp
+  sanitizer-common-sanitizer_mac_libcdep:
+    sources:
+    - sanitizer_mac_libcdep.cpp
+  sanitizer-common-sanitizer_mutex:
+    sources:
+    - sanitizer_mutex.cpp
+  sanitizer-common-sanitizer_netbsd:
+    sources:
+    - sanitizer_netbsd.cpp
+  sanitizer-common-sanitizer_platform_limits_freebsd:
+    sources:
+    - sanitizer_platform_limits_freebsd.cpp
+  sanitizer-common-sanitizer_platform_limits_linux:
+    sources:
+    - sanitizer_platform_limits_linux.cpp
+  sanitizer-common-sanitizer_platform_limits_posix:
+    sources:
+    - sanitizer_platform_limits_posix.cpp
+  sanitizer-common-sanitizer_platform_limits_solaris:
+    sources:
+    - sanitizer_platform_limits_solaris.cpp
+  sanitizer-common-sanitizer_posix:
+    sources:
+    - sanitizer_posix.cpp
+  sanitizer-common-sanitizer_posix_libcdep:
+    sources:
+    - sanitizer_posix_libcdep.cpp
+  sanitizer-common-sanitizer_printf:
+    sources:
+    - sanitizer_printf.cpp
+  sanitizer-common-sanitizer_procmaps_bsd:
+    sources:
+    - sanitizer_procmaps_bsd.cpp
+  sanitizer-common-sanitizer_procmaps_common:
+    sources:
+    - sanitizer_procmaps_common.cpp
+  sanitizer-common-sanitizer_procmaps_linux:
+    sources:
+    - sanitizer_procmaps_linux.cpp
+  sanitizer-common-sanitizer_procmaps_mac:
+    sources:
+    - sanitizer_procmaps_mac.cpp
+  sanitizer-common-sanitizer_procmaps_solaris:
+    sources:
+    - sanitizer_procmaps_solaris.cpp
+  sanitizer-common-sanitizer_range:
+    sources:
+    - sanitizer_range.cpp
+  sanitizer-common-sanitizer_solaris:
+    sources:
+    - sanitizer_solaris.cpp
+  sanitizer-common-sanitizer_stack_store:
+    sources:
+    - sanitizer_stack_store.cpp
+  sanitizer-common-sanitizer_stackdepot:
+    sources:
+    - sanitizer_stackdepot.cpp
+  sanitizer-common-sanitizer_stacktrace:
+    sources:
+    - sanitizer_stacktrace.cpp
+  sanitizer-common-sanitizer_stacktrace_libcdep:
+    sources:
+    - sanitizer_stacktrace_libcdep.cpp
+  sanitizer-common-sanitizer_stacktrace_sparc:
+    sources:
+    - sanitizer_stacktrace_sparc.cpp
+  sanitizer-common-sanitizer_symbolizer_mac:
+    sources:
+    - sanitizer_symbolizer_mac.cpp
+  sanitizer-common-sanitizer_symbolizer_report:
+    sources:
+    - sanitizer_symbolizer_report.cpp
+  sanitizer-common-sanitizer_stacktrace_printer:
+    sources:
+    - sanitizer_stacktrace_printer.cpp
+  sanitizer-common-sanitizer_stoptheworld_linux_libcdep:
+    sources:
+    - sanitizer_stoptheworld_linux_libcdep.cpp
+  sanitizer-common-sanitizer_stoptheworld_mac:
+    sources:
+    - sanitizer_stoptheworld_mac.cpp
+  sanitizer-common-sanitizer_suppressions:
+    sources:
+    - sanitizer_suppressions.cpp
+  sanitizer-common-sanitizer_symbolizer:
+    sources:
+    - sanitizer_symbolizer.cpp
+  sanitizer-common-sanitizer_symbolizer_libbacktrace:
+    sources:
+    - sanitizer_symbolizer_libbacktrace.cpp
+  sanitizer-common-sanitizer_symbolizer_libcdep:
+    sources:
+    - sanitizer_symbolizer_libcdep.cpp
+  sanitizer-common-sanitizer_symbolizer_markup:
+    sources:
+    - sanitizer_symbolizer_markup.cpp
+  sanitizer-common-sanitizer_symbolizer_posix_libcdep:
+    sources:
+    - sanitizer_symbolizer_posix_libcdep.cpp
+  sanitizer-common-sanitizer_symbolizer_win:
+    sources:
+    - sanitizer_symbolizer_win.cpp
+  sanitizer-common-sanitizer_termination:
+    sources:
+    - sanitizer_termination.cpp
+  sanitizer-common-sanitizer_thread_arg_retval:
+    sources:
+    - sanitizer_thread_arg_retval.cpp
+  sanitizer-common-sanitizer_thread_history:
+    sources:
+    - sanitizer_thread_history.cpp
+  sanitizer-common-sanitizer_thread_registry:
+    sources:
+    - sanitizer_thread_registry.cpp
+  sanitizer-common-sanitizer_tls_get_addr:
+    sources:
+    - sanitizer_tls_get_addr.cpp
+  sanitizer-common-sanitizer_unwind_linux_libcdep:
+    sources:
+    - sanitizer_unwind_linux_libcdep.cpp
+  sanitizer-common-sanitizer_unwind_win:
+    sources:
+    - sanitizer_unwind_win.cpp
+  sanitizer-common-sanitizer_win:
+    sources:
+    - sanitizer_win.cpp
+  sanitizer-common-sanitizer_win_interception:
+    sources:
+    - sanitizer_win_interception.cpp
+  sanitizer-interception:
+    manifest: "libsanitizer/interception/Makefile.am real construction: libinterception.la = 4 TUs (interception_linux/mac/win/type_test, platform selection internal #if guards); linux unit defines InterceptFunction x2 overloads (GOT/PLT patching entry); zero intra and cross-family nm edges; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.sanitizer-interception-<unit>
+  sanitizer-interception-interception_linux:
+    sources:
+    - interception_linux.cpp
+  sanitizer-interception-interception_mac:
+    sources:
+    - interception_mac.cpp
+  sanitizer-interception-interception_win:
+    sources:
+    - interception_win.cpp
+  sanitizer-interception-interception_type_test:
+    sources:
+    - interception_type_test.cpp

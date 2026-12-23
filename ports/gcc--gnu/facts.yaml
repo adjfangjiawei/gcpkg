@@ -9743,32 +9743,1743 @@ components:
     virtual_files:
     - lib/libvtv-end.a
   sanitizer-common:
-    kind: lib
-    subdir: libsanitizer/sanitizer_common
+    kind: lib-assembled
+    subdir: sanitizer-common
     extract_paths:
-    - libsanitizer/sanitizer_common
-    - libsanitizer/include
+    - sanitizer-common
     binaries: []
-    include_subdirs: []
+    include_subdirs:
     lib_subdirs:
     - lib
     libs:
     - san_common
     virtual_files:
     - lib/libsanitizer_common.a
-  sanitizer-interception:
+    assembles:
+    - ports/gcc--gnu/sanitizer-common-sancov_flags
+    - ports/gcc--gnu/sanitizer-common-sanitizer_allocator
+    - ports/gcc--gnu/sanitizer-common-sanitizer_allocator_checks
+    - ports/gcc--gnu/sanitizer-common-sanitizer_allocator_report
+    - ports/gcc--gnu/sanitizer-common-sanitizer_common
+    - ports/gcc--gnu/sanitizer-common-sanitizer_common_libcdep
+    - ports/gcc--gnu/sanitizer-common-sanitizer_coverage_libcdep_new
+    - ports/gcc--gnu/sanitizer-common-sanitizer_deadlock_detector1
+    - ports/gcc--gnu/sanitizer-common-sanitizer_deadlock_detector2
+    - ports/gcc--gnu/sanitizer-common-sanitizer_dl
+    - ports/gcc--gnu/sanitizer-common-sanitizer_errno
+    - ports/gcc--gnu/sanitizer-common-sanitizer_file
+    - ports/gcc--gnu/sanitizer-common-sanitizer_flags
+    - ports/gcc--gnu/sanitizer-common-sanitizer_flag_parser
+    - ports/gcc--gnu/sanitizer-common-sanitizer_libc
+    - ports/gcc--gnu/sanitizer-common-sanitizer_libignore
+    - ports/gcc--gnu/sanitizer-common-sanitizer_linux
+    - ports/gcc--gnu/sanitizer-common-sanitizer_linux_libcdep
+    - ports/gcc--gnu/sanitizer-common-sanitizer_linux_s390
+    - ports/gcc--gnu/sanitizer-common-sanitizer_mac
+    - ports/gcc--gnu/sanitizer-common-sanitizer_mac_libcdep
+    - ports/gcc--gnu/sanitizer-common-sanitizer_mutex
+    - ports/gcc--gnu/sanitizer-common-sanitizer_netbsd
+    - ports/gcc--gnu/sanitizer-common-sanitizer_platform_limits_freebsd
+    - ports/gcc--gnu/sanitizer-common-sanitizer_platform_limits_linux
+    - ports/gcc--gnu/sanitizer-common-sanitizer_platform_limits_posix
+    - ports/gcc--gnu/sanitizer-common-sanitizer_platform_limits_solaris
+    - ports/gcc--gnu/sanitizer-common-sanitizer_posix
+    - ports/gcc--gnu/sanitizer-common-sanitizer_posix_libcdep
+    - ports/gcc--gnu/sanitizer-common-sanitizer_printf
+    - ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_bsd
+    - ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_common
+    - ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_linux
+    - ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_mac
+    - ports/gcc--gnu/sanitizer-common-sanitizer_procmaps_solaris
+    - ports/gcc--gnu/sanitizer-common-sanitizer_range
+    - ports/gcc--gnu/sanitizer-common-sanitizer_solaris
+    - ports/gcc--gnu/sanitizer-common-sanitizer_stack_store
+    - ports/gcc--gnu/sanitizer-common-sanitizer_stackdepot
+    - ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace
+    - ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_libcdep
+    - ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_sparc
+    - ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_mac
+    - ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_report
+    - ports/gcc--gnu/sanitizer-common-sanitizer_stacktrace_printer
+    - ports/gcc--gnu/sanitizer-common-sanitizer_stoptheworld_linux_libcdep
+    - ports/gcc--gnu/sanitizer-common-sanitizer_stoptheworld_mac
+    - ports/gcc--gnu/sanitizer-common-sanitizer_suppressions
+    - ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer
+    - ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libbacktrace
+    - ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_libcdep
+    - ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_markup
+    - ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_posix_libcdep
+    - ports/gcc--gnu/sanitizer-common-sanitizer_symbolizer_win
+    - ports/gcc--gnu/sanitizer-common-sanitizer_termination
+    - ports/gcc--gnu/sanitizer-common-sanitizer_thread_arg_retval
+    - ports/gcc--gnu/sanitizer-common-sanitizer_thread_history
+    - ports/gcc--gnu/sanitizer-common-sanitizer_thread_registry
+    - ports/gcc--gnu/sanitizer-common-sanitizer_tls_get_addr
+    - ports/gcc--gnu/sanitizer-common-sanitizer_unwind_linux_libcdep
+    - ports/gcc--gnu/sanitizer-common-sanitizer_unwind_win
+    - ports/gcc--gnu/sanitizer-common-sanitizer_win
+    - ports/gcc--gnu/sanitizer-common-sanitizer_win_interception
+  sanitizer-common-sancov_flags:
     kind: lib
-    subdir: libsanitizer/interception
+    subdir: sanitizer-common
     extract_paths:
-    - libsanitizer/interception
+    - sanitizer-common/sancov_flags.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
     binaries: []
-    include_subdirs: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sancov_flags
+    virtual_files:
+    - lib/libsan_common-sancov_flags.a
+  sanitizer-common-sanitizer_allocator:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_allocator.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_allocator
+    virtual_files:
+    - lib/libsan_common-sanitizer_allocator.a
+  sanitizer-common-sanitizer_allocator_checks:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_allocator_checks.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_allocator_checks
+    virtual_files:
+    - lib/libsan_common-sanitizer_allocator_checks.a
+  sanitizer-common-sanitizer_allocator_report:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_allocator_report.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_allocator_report
+    virtual_files:
+    - lib/libsan_common-sanitizer_allocator_report.a
+  sanitizer-common-sanitizer_common:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_common.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_common
+    virtual_files:
+    - lib/libsan_common-sanitizer_common.a
+  sanitizer-common-sanitizer_common_libcdep:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_common_libcdep.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_common_libcdep
+    virtual_files:
+    - lib/libsan_common-sanitizer_common_libcdep.a
+  sanitizer-common-sanitizer_coverage_libcdep_new:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_coverage_libcdep_new.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_coverage_libcdep_new
+    virtual_files:
+    - lib/libsan_common-sanitizer_coverage_libcdep_new.a
+  sanitizer-common-sanitizer_deadlock_detector1:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_deadlock_detector1.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_deadlock_detector1
+    virtual_files:
+    - lib/libsan_common-sanitizer_deadlock_detector1.a
+  sanitizer-common-sanitizer_deadlock_detector2:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_deadlock_detector2.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_deadlock_detector2
+    virtual_files:
+    - lib/libsan_common-sanitizer_deadlock_detector2.a
+  sanitizer-common-sanitizer_dl:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_dl.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_dl
+    virtual_files:
+    - lib/libsan_common-sanitizer_dl.a
+  sanitizer-common-sanitizer_errno:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_errno.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_errno
+    virtual_files:
+    - lib/libsan_common-sanitizer_errno.a
+  sanitizer-common-sanitizer_file:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_file.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_file
+    virtual_files:
+    - lib/libsan_common-sanitizer_file.a
+  sanitizer-common-sanitizer_flags:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_flags.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_flags
+    virtual_files:
+    - lib/libsan_common-sanitizer_flags.a
+  sanitizer-common-sanitizer_flag_parser:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_flag_parser.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_flag_parser
+    virtual_files:
+    - lib/libsan_common-sanitizer_flag_parser.a
+  sanitizer-common-sanitizer_libc:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_libc.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_libc
+    virtual_files:
+    - lib/libsan_common-sanitizer_libc.a
+  sanitizer-common-sanitizer_libignore:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_libignore.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_libignore
+    virtual_files:
+    - lib/libsan_common-sanitizer_libignore.a
+  sanitizer-common-sanitizer_linux:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_linux.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_linux
+    virtual_files:
+    - lib/libsan_common-sanitizer_linux.a
+  sanitizer-common-sanitizer_linux_libcdep:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_linux_libcdep.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_linux_libcdep
+    virtual_files:
+    - lib/libsan_common-sanitizer_linux_libcdep.a
+  sanitizer-common-sanitizer_linux_s390:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_linux_s390.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_linux_s390
+    virtual_files:
+    - lib/libsan_common-sanitizer_linux_s390.a
+  sanitizer-common-sanitizer_mac:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_mac.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_mac
+    virtual_files:
+    - lib/libsan_common-sanitizer_mac.a
+  sanitizer-common-sanitizer_mac_libcdep:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_mac_libcdep.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_mac_libcdep
+    virtual_files:
+    - lib/libsan_common-sanitizer_mac_libcdep.a
+  sanitizer-common-sanitizer_mutex:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_mutex.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_mutex
+    virtual_files:
+    - lib/libsan_common-sanitizer_mutex.a
+  sanitizer-common-sanitizer_netbsd:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_netbsd.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_netbsd
+    virtual_files:
+    - lib/libsan_common-sanitizer_netbsd.a
+  sanitizer-common-sanitizer_platform_limits_freebsd:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_platform_limits_freebsd.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_platform_limits_freebsd
+    virtual_files:
+    - lib/libsan_common-sanitizer_platform_limits_freebsd.a
+  sanitizer-common-sanitizer_platform_limits_linux:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_platform_limits_linux.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_platform_limits_linux
+    virtual_files:
+    - lib/libsan_common-sanitizer_platform_limits_linux.a
+  sanitizer-common-sanitizer_platform_limits_posix:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_platform_limits_posix.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_platform_limits_posix
+    virtual_files:
+    - lib/libsan_common-sanitizer_platform_limits_posix.a
+  sanitizer-common-sanitizer_platform_limits_solaris:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_platform_limits_solaris.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_platform_limits_solaris
+    virtual_files:
+    - lib/libsan_common-sanitizer_platform_limits_solaris.a
+  sanitizer-common-sanitizer_posix:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_posix.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_posix
+    virtual_files:
+    - lib/libsan_common-sanitizer_posix.a
+  sanitizer-common-sanitizer_posix_libcdep:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_posix_libcdep.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_posix_libcdep
+    virtual_files:
+    - lib/libsan_common-sanitizer_posix_libcdep.a
+  sanitizer-common-sanitizer_printf:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_printf.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_printf
+    virtual_files:
+    - lib/libsan_common-sanitizer_printf.a
+  sanitizer-common-sanitizer_procmaps_bsd:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_procmaps_bsd.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_procmaps_bsd
+    virtual_files:
+    - lib/libsan_common-sanitizer_procmaps_bsd.a
+  sanitizer-common-sanitizer_procmaps_common:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_procmaps_common.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_procmaps_common
+    virtual_files:
+    - lib/libsan_common-sanitizer_procmaps_common.a
+  sanitizer-common-sanitizer_procmaps_linux:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_procmaps_linux.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_procmaps_linux
+    virtual_files:
+    - lib/libsan_common-sanitizer_procmaps_linux.a
+  sanitizer-common-sanitizer_procmaps_mac:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_procmaps_mac.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_procmaps_mac
+    virtual_files:
+    - lib/libsan_common-sanitizer_procmaps_mac.a
+  sanitizer-common-sanitizer_procmaps_solaris:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_procmaps_solaris.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_procmaps_solaris
+    virtual_files:
+    - lib/libsan_common-sanitizer_procmaps_solaris.a
+  sanitizer-common-sanitizer_range:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_range.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_range
+    virtual_files:
+    - lib/libsan_common-sanitizer_range.a
+  sanitizer-common-sanitizer_solaris:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_solaris.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_solaris
+    virtual_files:
+    - lib/libsan_common-sanitizer_solaris.a
+  sanitizer-common-sanitizer_stack_store:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_stack_store.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_stack_store
+    virtual_files:
+    - lib/libsan_common-sanitizer_stack_store.a
+  sanitizer-common-sanitizer_stackdepot:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_stackdepot.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_stackdepot
+    virtual_files:
+    - lib/libsan_common-sanitizer_stackdepot.a
+  sanitizer-common-sanitizer_stacktrace:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_stacktrace.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_stacktrace
+    virtual_files:
+    - lib/libsan_common-sanitizer_stacktrace.a
+  sanitizer-common-sanitizer_stacktrace_libcdep:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_stacktrace_libcdep.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_stacktrace_libcdep
+    virtual_files:
+    - lib/libsan_common-sanitizer_stacktrace_libcdep.a
+  sanitizer-common-sanitizer_stacktrace_sparc:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_stacktrace_sparc.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_stacktrace_sparc
+    virtual_files:
+    - lib/libsan_common-sanitizer_stacktrace_sparc.a
+  sanitizer-common-sanitizer_symbolizer_mac:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_symbolizer_mac.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_symbolizer_mac
+    virtual_files:
+    - lib/libsan_common-sanitizer_symbolizer_mac.a
+  sanitizer-common-sanitizer_symbolizer_report:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_symbolizer_report.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_symbolizer_report
+    virtual_files:
+    - lib/libsan_common-sanitizer_symbolizer_report.a
+  sanitizer-common-sanitizer_stacktrace_printer:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_stacktrace_printer.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_stacktrace_printer
+    virtual_files:
+    - lib/libsan_common-sanitizer_stacktrace_printer.a
+  sanitizer-common-sanitizer_stoptheworld_linux_libcdep:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_stoptheworld_linux_libcdep.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_stoptheworld_linux_libcdep
+    virtual_files:
+    - lib/libsan_common-sanitizer_stoptheworld_linux_libcdep.a
+  sanitizer-common-sanitizer_stoptheworld_mac:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_stoptheworld_mac.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_stoptheworld_mac
+    virtual_files:
+    - lib/libsan_common-sanitizer_stoptheworld_mac.a
+  sanitizer-common-sanitizer_suppressions:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_suppressions.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_suppressions
+    virtual_files:
+    - lib/libsan_common-sanitizer_suppressions.a
+  sanitizer-common-sanitizer_symbolizer:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_symbolizer.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_symbolizer
+    virtual_files:
+    - lib/libsan_common-sanitizer_symbolizer.a
+  sanitizer-common-sanitizer_symbolizer_libbacktrace:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_symbolizer_libbacktrace.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_symbolizer_libbacktrace
+    virtual_files:
+    - lib/libsan_common-sanitizer_symbolizer_libbacktrace.a
+  sanitizer-common-sanitizer_symbolizer_libcdep:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_symbolizer_libcdep.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_symbolizer_libcdep
+    virtual_files:
+    - lib/libsan_common-sanitizer_symbolizer_libcdep.a
+  sanitizer-common-sanitizer_symbolizer_markup:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_symbolizer_markup.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_symbolizer_markup
+    virtual_files:
+    - lib/libsan_common-sanitizer_symbolizer_markup.a
+  sanitizer-common-sanitizer_symbolizer_posix_libcdep:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_symbolizer_posix_libcdep.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_symbolizer_posix_libcdep
+    virtual_files:
+    - lib/libsan_common-sanitizer_symbolizer_posix_libcdep.a
+  sanitizer-common-sanitizer_symbolizer_win:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_symbolizer_win.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_symbolizer_win
+    virtual_files:
+    - lib/libsan_common-sanitizer_symbolizer_win.a
+  sanitizer-common-sanitizer_termination:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_termination.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_termination
+    virtual_files:
+    - lib/libsan_common-sanitizer_termination.a
+  sanitizer-common-sanitizer_thread_arg_retval:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_thread_arg_retval.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_thread_arg_retval
+    virtual_files:
+    - lib/libsan_common-sanitizer_thread_arg_retval.a
+  sanitizer-common-sanitizer_thread_history:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_thread_history.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_thread_history
+    virtual_files:
+    - lib/libsan_common-sanitizer_thread_history.a
+  sanitizer-common-sanitizer_thread_registry:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_thread_registry.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_thread_registry
+    virtual_files:
+    - lib/libsan_common-sanitizer_thread_registry.a
+  sanitizer-common-sanitizer_tls_get_addr:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_tls_get_addr.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_tls_get_addr
+    virtual_files:
+    - lib/libsan_common-sanitizer_tls_get_addr.a
+  sanitizer-common-sanitizer_unwind_linux_libcdep:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_unwind_linux_libcdep.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_unwind_linux_libcdep
+    virtual_files:
+    - lib/libsan_common-sanitizer_unwind_linux_libcdep.a
+  sanitizer-common-sanitizer_unwind_win:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_unwind_win.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_unwind_win
+    virtual_files:
+    - lib/libsan_common-sanitizer_unwind_win.a
+  sanitizer-common-sanitizer_win:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_win.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_win
+    virtual_files:
+    - lib/libsan_common-sanitizer_win.a
+  sanitizer-common-sanitizer_win_interception:
+    kind: lib
+    subdir: sanitizer-common
+    extract_paths:
+    - sanitizer-common/sanitizer_win_interception.cpp
+    - libsanitizer/sanitizer_common/sanitizer_common.h
+    - libsanitizer/sanitizer_common/sanitizer_allocator.h
+    - libsanitizer/sanitizer_common/sanitizer_libc.h
+    - libsanitizer/sanitizer_common/sanitizer_platform.h
+    - libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.h
+    - libsanitizer/sanitizer_common/sanitizer_flag_parser.h
+    - libsanitizer/sanitizer_common/sanitizer_flags.inc
+    - libsanitizer/sanitizer_common/sanitizer_common_interface.inc
+    - libsanitizer/include/sanitizer/common_interface_defs.h
+    - libsanitizer/libbacktrace/backtrace-rename.h
+    - libsanitizer/libbacktrace/backtrace-supported.h.in
+    - libsanitizer/sanitizer_common/sanitizer_common_syscalls.inc
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_common-sanitizer_win_interception
+    virtual_files:
+    - lib/libsan_common-sanitizer_win_interception.a
+  sanitizer-interception:
+    kind: lib-assembled
+    subdir: sanitizer-interception
+    extract_paths:
+    - sanitizer-interception
+    binaries: []
+    include_subdirs:
     lib_subdirs:
     - lib
     libs:
     - san_intc
     virtual_files:
     - lib/libsanitizer_interception.a
+    assembles:
+    - ports/gcc--gnu/sanitizer-interception-interception_linux
+    - ports/gcc--gnu/sanitizer-interception-interception_mac
+    - ports/gcc--gnu/sanitizer-interception-interception_win
+    - ports/gcc--gnu/sanitizer-interception-interception_type_test
+  sanitizer-interception-interception_linux:
+    kind: lib
+    subdir: sanitizer-interception
+    extract_paths:
+    - sanitizer-interception/interception_linux.cpp
+    - libsanitizer/interception/interception.h
+    - libsanitizer/interception/interception_linux.h
+    - libsanitizer/interception/interception_mac.h
+    - libsanitizer/interception/interception_win.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_intc-interception_linux
+    virtual_files:
+    - lib/libsan_intc-interception_linux.a
+  sanitizer-interception-interception_mac:
+    kind: lib
+    subdir: sanitizer-interception
+    extract_paths:
+    - sanitizer-interception/interception_mac.cpp
+    - libsanitizer/interception/interception.h
+    - libsanitizer/interception/interception_linux.h
+    - libsanitizer/interception/interception_mac.h
+    - libsanitizer/interception/interception_win.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_intc-interception_mac
+    virtual_files:
+    - lib/libsan_intc-interception_mac.a
+  sanitizer-interception-interception_win:
+    kind: lib
+    subdir: sanitizer-interception
+    extract_paths:
+    - sanitizer-interception/interception_win.cpp
+    - libsanitizer/interception/interception.h
+    - libsanitizer/interception/interception_linux.h
+    - libsanitizer/interception/interception_mac.h
+    - libsanitizer/interception/interception_win.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_intc-interception_win
+    virtual_files:
+    - lib/libsan_intc-interception_win.a
+  sanitizer-interception-interception_type_test:
+    kind: lib
+    subdir: sanitizer-interception
+    extract_paths:
+    - sanitizer-interception/interception_type_test.cpp
+    - libsanitizer/interception/interception.h
+    - libsanitizer/interception/interception_linux.h
+    - libsanitizer/interception/interception_mac.h
+    - libsanitizer/interception/interception_win.h
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - san_intc-interception_type_test
+    virtual_files:
+    - lib/libsan_intc-interception_type_test.a
   libasan:
     kind: lib
     subdir: libsanitizer/asan
