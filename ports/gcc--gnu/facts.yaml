@@ -1045,7 +1045,7 @@ components:
     virtual_files:
     - lib/libcpp.a
   libdecnumber:
-    kind: lib
+    kind: lib-assembled
     subdir: libdecnumber
     extract_paths:
     - libdecnumber
@@ -1058,6 +1058,432 @@ components:
     - decnumber
     virtual_files:
     - lib/libdecnumber.a
+    assembles:
+    - ports/gcc--gnu/libdecnumber-decNumber
+    - ports/gcc--gnu/libdecnumber-decContext
+    - ports/gcc--gnu/libdecnumber-decimal32-dpd
+    - ports/gcc--gnu/libdecnumber-decimal64-dpd
+    - ports/gcc--gnu/libdecnumber-decimal128-dpd
+  libdecnumber-decNumber:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber/decNumber.c
+    - libdecnumber/dconfig.h
+    - libdecnumber/decContext.h
+    - libdecnumber/decContextSymbols.h
+    - libdecnumber/decDPD.h
+    - libdecnumber/decDPDSymbols.h
+    - libdecnumber/decNumber.h
+    - libdecnumber/decNumberLocal.h
+    - libdecnumber/decNumberSymbols.h
+    - libdecnumber/dpd/decimal32.h
+    - libdecnumber/dpd/decimal32Symbols.h
+    - libdecnumber/dpd/decimal64.h
+    - libdecnumber/dpd/decimal64Symbols.h
+    - libdecnumber/dpd/decimal128.h
+    - libdecnumber/dpd/decimal128Symbols.h
+    - libdecnumber/dpd/decimal128Local.h
+    - libdecnumber/bid/bid-dpd.h
+    - libdecnumber/bid/bid2dpd_dpd2bid.h
+    - libdecnumber/bid/decimal32.h
+    - libdecnumber/bid/decimal64.h
+    - libdecnumber/bid/decimal128.h
+    - libdecnumber/bid/decimal128Local.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber-decNumber
+    virtual_files:
+    - lib/libdecnumber-decNumber.a
+  libdecnumber-decContext:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber/decContext.c
+    - libdecnumber/dconfig.h
+    - libdecnumber/decContext.h
+    - libdecnumber/decContextSymbols.h
+    - libdecnumber/decDPD.h
+    - libdecnumber/decDPDSymbols.h
+    - libdecnumber/decNumber.h
+    - libdecnumber/decNumberLocal.h
+    - libdecnumber/decNumberSymbols.h
+    - libdecnumber/dpd/decimal32.h
+    - libdecnumber/dpd/decimal32Symbols.h
+    - libdecnumber/dpd/decimal64.h
+    - libdecnumber/dpd/decimal64Symbols.h
+    - libdecnumber/dpd/decimal128.h
+    - libdecnumber/dpd/decimal128Symbols.h
+    - libdecnumber/dpd/decimal128Local.h
+    - libdecnumber/bid/bid-dpd.h
+    - libdecnumber/bid/bid2dpd_dpd2bid.h
+    - libdecnumber/bid/decimal32.h
+    - libdecnumber/bid/decimal64.h
+    - libdecnumber/bid/decimal128.h
+    - libdecnumber/bid/decimal128Local.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber-decContext
+    virtual_files:
+    - lib/libdecnumber-decContext.a
+  libdecnumber-decimal32-dpd:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber/dpd/decimal32.c
+    - libdecnumber/dconfig.h
+    - libdecnumber/decContext.h
+    - libdecnumber/decContextSymbols.h
+    - libdecnumber/decDPD.h
+    - libdecnumber/decDPDSymbols.h
+    - libdecnumber/decNumber.h
+    - libdecnumber/decNumberLocal.h
+    - libdecnumber/decNumberSymbols.h
+    - libdecnumber/dpd/decimal32.h
+    - libdecnumber/dpd/decimal32Symbols.h
+    - libdecnumber/dpd/decimal64.h
+    - libdecnumber/dpd/decimal64Symbols.h
+    - libdecnumber/dpd/decimal128.h
+    - libdecnumber/dpd/decimal128Symbols.h
+    - libdecnumber/dpd/decimal128Local.h
+    - libdecnumber/bid/bid-dpd.h
+    - libdecnumber/bid/bid2dpd_dpd2bid.h
+    - libdecnumber/bid/decimal32.h
+    - libdecnumber/bid/decimal64.h
+    - libdecnumber/bid/decimal128.h
+    - libdecnumber/bid/decimal128Local.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber-decimal32-dpd
+    virtual_files:
+    - lib/libdecnumber-decimal32-dpd.a
+  libdecnumber-decimal64-dpd:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber/dpd/decimal64.c
+    - libdecnumber/dconfig.h
+    - libdecnumber/decContext.h
+    - libdecnumber/decContextSymbols.h
+    - libdecnumber/decDPD.h
+    - libdecnumber/decDPDSymbols.h
+    - libdecnumber/decNumber.h
+    - libdecnumber/decNumberLocal.h
+    - libdecnumber/decNumberSymbols.h
+    - libdecnumber/dpd/decimal32.h
+    - libdecnumber/dpd/decimal32Symbols.h
+    - libdecnumber/dpd/decimal64.h
+    - libdecnumber/dpd/decimal64Symbols.h
+    - libdecnumber/dpd/decimal128.h
+    - libdecnumber/dpd/decimal128Symbols.h
+    - libdecnumber/dpd/decimal128Local.h
+    - libdecnumber/bid/bid-dpd.h
+    - libdecnumber/bid/bid2dpd_dpd2bid.h
+    - libdecnumber/bid/decimal32.h
+    - libdecnumber/bid/decimal64.h
+    - libdecnumber/bid/decimal128.h
+    - libdecnumber/bid/decimal128Local.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber-decimal64-dpd
+    virtual_files:
+    - lib/libdecnumber-decimal64-dpd.a
+  libdecnumber-decimal128-dpd:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber/dpd/decimal128.c
+    - libdecnumber/dconfig.h
+    - libdecnumber/decContext.h
+    - libdecnumber/decContextSymbols.h
+    - libdecnumber/decDPD.h
+    - libdecnumber/decDPDSymbols.h
+    - libdecnumber/decNumber.h
+    - libdecnumber/decNumberLocal.h
+    - libdecnumber/decNumberSymbols.h
+    - libdecnumber/dpd/decimal32.h
+    - libdecnumber/dpd/decimal32Symbols.h
+    - libdecnumber/dpd/decimal64.h
+    - libdecnumber/dpd/decimal64Symbols.h
+    - libdecnumber/dpd/decimal128.h
+    - libdecnumber/dpd/decimal128Symbols.h
+    - libdecnumber/dpd/decimal128Local.h
+    - libdecnumber/bid/bid-dpd.h
+    - libdecnumber/bid/bid2dpd_dpd2bid.h
+    - libdecnumber/bid/decimal32.h
+    - libdecnumber/bid/decimal64.h
+    - libdecnumber/bid/decimal128.h
+    - libdecnumber/bid/decimal128Local.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber-decimal128-dpd
+    virtual_files:
+    - lib/libdecnumber-decimal128-dpd.a
+  libdecnumber-decimal32-bid:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber/bid/decimal32.c
+    - libdecnumber/dconfig.h
+    - libdecnumber/decContext.h
+    - libdecnumber/decContextSymbols.h
+    - libdecnumber/decDPD.h
+    - libdecnumber/decDPDSymbols.h
+    - libdecnumber/decNumber.h
+    - libdecnumber/decNumberLocal.h
+    - libdecnumber/decNumberSymbols.h
+    - libdecnumber/dpd/decimal32.h
+    - libdecnumber/dpd/decimal32Symbols.h
+    - libdecnumber/dpd/decimal64.h
+    - libdecnumber/dpd/decimal64Symbols.h
+    - libdecnumber/dpd/decimal128.h
+    - libdecnumber/dpd/decimal128Symbols.h
+    - libdecnumber/dpd/decimal128Local.h
+    - libdecnumber/bid/bid-dpd.h
+    - libdecnumber/bid/bid2dpd_dpd2bid.h
+    - libdecnumber/bid/decimal32.h
+    - libdecnumber/bid/decimal64.h
+    - libdecnumber/bid/decimal128.h
+    - libdecnumber/bid/decimal128Local.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber-decimal32-bid
+    virtual_files:
+    - lib/libdecnumber-decimal32-bid.a
+  libdecnumber-decimal64-bid:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber/bid/decimal64.c
+    - libdecnumber/dconfig.h
+    - libdecnumber/decContext.h
+    - libdecnumber/decContextSymbols.h
+    - libdecnumber/decDPD.h
+    - libdecnumber/decDPDSymbols.h
+    - libdecnumber/decNumber.h
+    - libdecnumber/decNumberLocal.h
+    - libdecnumber/decNumberSymbols.h
+    - libdecnumber/dpd/decimal32.h
+    - libdecnumber/dpd/decimal32Symbols.h
+    - libdecnumber/dpd/decimal64.h
+    - libdecnumber/dpd/decimal64Symbols.h
+    - libdecnumber/dpd/decimal128.h
+    - libdecnumber/dpd/decimal128Symbols.h
+    - libdecnumber/dpd/decimal128Local.h
+    - libdecnumber/bid/bid-dpd.h
+    - libdecnumber/bid/bid2dpd_dpd2bid.h
+    - libdecnumber/bid/decimal32.h
+    - libdecnumber/bid/decimal64.h
+    - libdecnumber/bid/decimal128.h
+    - libdecnumber/bid/decimal128Local.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber-decimal64-bid
+    virtual_files:
+    - lib/libdecnumber-decimal64-bid.a
+  libdecnumber-decimal128-bid:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber/bid/decimal128.c
+    - libdecnumber/dconfig.h
+    - libdecnumber/decContext.h
+    - libdecnumber/decContextSymbols.h
+    - libdecnumber/decDPD.h
+    - libdecnumber/decDPDSymbols.h
+    - libdecnumber/decNumber.h
+    - libdecnumber/decNumberLocal.h
+    - libdecnumber/decNumberSymbols.h
+    - libdecnumber/dpd/decimal32.h
+    - libdecnumber/dpd/decimal32Symbols.h
+    - libdecnumber/dpd/decimal64.h
+    - libdecnumber/dpd/decimal64Symbols.h
+    - libdecnumber/dpd/decimal128.h
+    - libdecnumber/dpd/decimal128Symbols.h
+    - libdecnumber/dpd/decimal128Local.h
+    - libdecnumber/bid/bid-dpd.h
+    - libdecnumber/bid/bid2dpd_dpd2bid.h
+    - libdecnumber/bid/decimal32.h
+    - libdecnumber/bid/decimal64.h
+    - libdecnumber/bid/decimal128.h
+    - libdecnumber/bid/decimal128Local.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber-decimal128-bid
+    virtual_files:
+    - lib/libdecnumber-decimal128-bid.a
+  libdecnumber-bid2dpd-dpd2bid:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber/bid/bid2dpd_dpd2bid.c
+    - libdecnumber/dconfig.h
+    - libdecnumber/decContext.h
+    - libdecnumber/decContextSymbols.h
+    - libdecnumber/decDPD.h
+    - libdecnumber/decDPDSymbols.h
+    - libdecnumber/decNumber.h
+    - libdecnumber/decNumberLocal.h
+    - libdecnumber/decNumberSymbols.h
+    - libdecnumber/dpd/decimal32.h
+    - libdecnumber/dpd/decimal32Symbols.h
+    - libdecnumber/dpd/decimal64.h
+    - libdecnumber/dpd/decimal64Symbols.h
+    - libdecnumber/dpd/decimal128.h
+    - libdecnumber/dpd/decimal128Symbols.h
+    - libdecnumber/dpd/decimal128Local.h
+    - libdecnumber/bid/bid-dpd.h
+    - libdecnumber/bid/bid2dpd_dpd2bid.h
+    - libdecnumber/bid/decimal32.h
+    - libdecnumber/bid/decimal64.h
+    - libdecnumber/bid/decimal128.h
+    - libdecnumber/bid/decimal128Local.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber-bid2dpd-dpd2bid
+    virtual_files:
+    - lib/libdecnumber-bid2dpd-dpd2bid.a
+  libdecnumber-host-ieee32:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber/bid/host-ieee32.c
+    - libdecnumber/dconfig.h
+    - libdecnumber/decContext.h
+    - libdecnumber/decContextSymbols.h
+    - libdecnumber/decDPD.h
+    - libdecnumber/decDPDSymbols.h
+    - libdecnumber/decNumber.h
+    - libdecnumber/decNumberLocal.h
+    - libdecnumber/decNumberSymbols.h
+    - libdecnumber/dpd/decimal32.h
+    - libdecnumber/dpd/decimal32Symbols.h
+    - libdecnumber/dpd/decimal64.h
+    - libdecnumber/dpd/decimal64Symbols.h
+    - libdecnumber/dpd/decimal128.h
+    - libdecnumber/dpd/decimal128Symbols.h
+    - libdecnumber/dpd/decimal128Local.h
+    - libdecnumber/bid/bid-dpd.h
+    - libdecnumber/bid/bid2dpd_dpd2bid.h
+    - libdecnumber/bid/decimal32.h
+    - libdecnumber/bid/decimal64.h
+    - libdecnumber/bid/decimal128.h
+    - libdecnumber/bid/decimal128Local.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber-host-ieee32
+    virtual_files:
+    - lib/libdecnumber-host-ieee32.a
+  libdecnumber-host-ieee64:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber/bid/host-ieee64.c
+    - libdecnumber/dconfig.h
+    - libdecnumber/decContext.h
+    - libdecnumber/decContextSymbols.h
+    - libdecnumber/decDPD.h
+    - libdecnumber/decDPDSymbols.h
+    - libdecnumber/decNumber.h
+    - libdecnumber/decNumberLocal.h
+    - libdecnumber/decNumberSymbols.h
+    - libdecnumber/dpd/decimal32.h
+    - libdecnumber/dpd/decimal32Symbols.h
+    - libdecnumber/dpd/decimal64.h
+    - libdecnumber/dpd/decimal64Symbols.h
+    - libdecnumber/dpd/decimal128.h
+    - libdecnumber/dpd/decimal128Symbols.h
+    - libdecnumber/dpd/decimal128Local.h
+    - libdecnumber/bid/bid-dpd.h
+    - libdecnumber/bid/bid2dpd_dpd2bid.h
+    - libdecnumber/bid/decimal32.h
+    - libdecnumber/bid/decimal64.h
+    - libdecnumber/bid/decimal128.h
+    - libdecnumber/bid/decimal128Local.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber-host-ieee64
+    virtual_files:
+    - lib/libdecnumber-host-ieee64.a
+  libdecnumber-host-ieee128:
+    kind: lib
+    subdir: libdecnumber
+    extract_paths:
+    - libdecnumber/bid/host-ieee128.c
+    - libdecnumber/dconfig.h
+    - libdecnumber/decContext.h
+    - libdecnumber/decContextSymbols.h
+    - libdecnumber/decDPD.h
+    - libdecnumber/decDPDSymbols.h
+    - libdecnumber/decNumber.h
+    - libdecnumber/decNumberLocal.h
+    - libdecnumber/decNumberSymbols.h
+    - libdecnumber/dpd/decimal32.h
+    - libdecnumber/dpd/decimal32Symbols.h
+    - libdecnumber/dpd/decimal64.h
+    - libdecnumber/dpd/decimal64Symbols.h
+    - libdecnumber/dpd/decimal128.h
+    - libdecnumber/dpd/decimal128Symbols.h
+    - libdecnumber/dpd/decimal128Local.h
+    - libdecnumber/bid/bid-dpd.h
+    - libdecnumber/bid/bid2dpd_dpd2bid.h
+    - libdecnumber/bid/decimal32.h
+    - libdecnumber/bid/decimal64.h
+    - libdecnumber/bid/decimal128.h
+    - libdecnumber/bid/decimal128Local.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - decnumber-host-ieee128
+    virtual_files:
+    - lib/libdecnumber-host-ieee128.a
   libcody:
     kind: lib
     subdir: libcody

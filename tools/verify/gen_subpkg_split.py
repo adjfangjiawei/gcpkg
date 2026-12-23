@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""Generate atomic splits for the remaining gcc--gnu sub-packages (task 6).
+
+Follows tools/verify/gen_libiberty_split.py exactly: 1 file = 1 functional unit =
+1 atom (G1), justified bundles only (G5), nm-oracle frozen edges, thin assembly
+(lib-assembled) keeping the consumer contract. Package registry so each
+sub-package lands incrementally.
+
+Usage:
+  python3 tools/verify/gen_subpkg_split.py            # emit (idempotent)
+  python3 tools/verify/gen_subpkg_split.py --audit    # coverage + edge audit
+
+libdecnumber manifest truth = libdecnumber/Makefile.in (libdecnumber_a_OBJS +
+bid ADDITIONAL_OBJS): decNumber/decContext/decimal32/64/128 built from
+$(enable_decimal_float)/decimalXX.c (dpd|bid variants); top-level decBasic/
+decCommon/decDouble/decQuad/decSingle are include-shared or legacy text NOT in
+the archive; decPacked/decExcept/decRound/decLibrary are not built either.
+"""
+
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+FAMILY = os.path.join(ROOT, "ports", "gcc--gnu")
+FACTS = os.path.join(FAMILY, "facts.yaml")
+PMACROS = os.path.join(FAMILY, "platform_macros.yaml")
+
+GCC_URL = "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+GCC_SHA = "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+
+# ---------------------------------------------------------------- libdecnumber
+
+DECN_MANIFEST = [
+    "decNumber.c", "decContext.c",
+    "dpd/decimal32.c", "dpd/decimal64.c", "dpd/decimal128.c",
+    "bid/decimal32.c", "bid/decimal64.c", "bid/decimal128.c",
+    "bid/bid2dpd_dpd2bid.c", "bid/host-ieee32.c", "bid/host-ieee64.c", "bid/host-ieee128.c",
+]
+
+# (name, description, deps, tus)
+DECN_UNITS = [
+    ("decNumber", "decNumber arbitrary-precision decimal arithmetic (decNumberXXX)", ["decContext"], ["decNumber.c"]),
+    ("decContext", "decimal context/rounding/exception state (decContextXXX)", [], ["decContext.c"]),
+    ("decimal32-dpd", "decimal32 fixed-size decimal type API, DPD encoding (default variant)", ["decContext", "decNumber", "decimal64-dpd"], ["dpd/decimal32.c"]),
+    ("decimal64-dpd", "decimal64 fixed-size decimal type API, DPD encoding (default variant)", ["decContext", "decNumber"], ["dpd/decimal64.c"]),
+    ("decimal128-dpd", "decimal128 fixed-size decimal type API, DPD encoding (default variant)", ["decContext", "decNumber", "decimal64-dpd"], ["dpd/decimal128.c"]),
+    ("decimal32-bid", "decimal32 fixed-size decimal type API, BID encoding (alternative variant)", ["decContext", "decNumber", "decimal64-bid", "bid2dpd-dpd2bid", "host-ieee32"], ["bid/decimal32.c"]),
+    ("decimal64-bid", "decimal64 fixed-size decimal type API, BID encoding (alternative variant)", ["decContext", "decNumber", "bid2dpd-dpd2bid", "host-ieee64"], ["bid/decimal64.c"]),
+    ("decimal128-bid", "decimal128 fixed-size decimal type API, BID encoding (alternative variant)", ["decContext", "decNumber", "decimal64-bid", "bid2dpd-dpd2bid", "host-ieee128"], ["bid/decimal128.c"]),
+    ("bid2dpd-dpd2bid", "BID<->DPD decimal encoding conversion (bid variant support)", [], ["bid/bid2dpd_dpd2bid.c"]),
+    ("host-ieee32", "host IEEE binary32 <-> decimal32 conversion (bid variant support)", [], ["bid/host-ieee32.c"]),
+    ("host-ieee64", "host IEEE binary64 <-> decimal64 conversion (bid variant support)", [], ["bid/host-ieee64.c"]),
+    ("host-ieee128", "host IEEE binary128 <-> decimal128 conversion (bid variant support)", [], ["bid/host-ieee128.c"]),
+]
+
+# frozen nm-oracle edges (variant-consistent resolution of shared API names)
+DECN_EDGES = {
+    "decNumber": {"decContext"},
+    "decimal32-dpd": {"decContext", "decNumber", "decimal64-dpd"},
+    "decimal64-dpd": {"decContext", "decNumber"},
+    "decimal128-dpd": {"decContext", "decNumber", "decimal64-dpd"},
+    "decimal32-bid": {"decContext", "decNumber", "decimal64-bid", "bid2dpd-dpd2bid", "host-ieee32"},
+    "decimal64-bid": {"decContext", "decNumber", "bid2dpd-dpd2bid", "host-ieee64"},
+    "decimal128-bid": {"decContext", "decNumber", "decimal64-bid", "bid2dpd-dpd2bid", "host-ieee128"},
+}
+
+# the assembly keeps the original contract libs:[decnumber] + lib/libdecnumber.a
+# over the default (dpd) members; bid consumers assemble their own combination.
+DECN_ASSEMBLY = ["decNumber", "decContext", "decimal32-dpd", "decimal64-dpd", "decimal128-dpd"]
+
+DECN_HEADERS = [
+    "libdecnumber/dconfig.h", "libdecnumber/decContext.h", "libdecnumber/decContextSymbols.h",
+    "libdecnumber/decDPD.h", "libdecnumber/decDPDSymbols.h", "libdecnumber/decNumber.h",
+    "libdecnumber/decNumberLocal.h", "libdecnumber/decNumberSymbols.h",
+    "libdecnumber/dpd/decimal32.h", "libdecnumber/dpd/decimal32Symbols.h",
+    "libdecnumber/dpd/decimal64.h", "libdecnumber/dpd/decimal64Symbols.h",
+    "libdecnumber/dpd/decimal128.h", "libdecnumber/dpd/decimal128Symbols.h",
+    "libdecnumber/dpd/decimal128Local.h",
+    "libdecnumber/bid/bid-dpd.h", "libdecnumber/bid/bid2dpd_dpd2bid.h",
+    "libdecnumber/bid/decimal32.h", "libdecnumber/bid/decimal64.h", "libdecnumber/bid/decimal128.h",
+    "libdecnumber/bid/decimal128Local.h",
+]
+
+PACKAGES = {
+    "libdecnumber": {
+        "units": DECN_UNITS,
+        "manifest": DECN_MANIFEST,
+        "edges": DECN_EDGES,
+        "assembly": DECN_ASSEMBLY,
+        "contract_lib": "decnumber",
+        "headers": DECN_HEADERS,
+        "desc": "GNU libdecnumber (decimal floating-point support subset)",
+        "manifest_note": "libdecnumber/Makefile.in libdecnumber_a_OBJS + bid ADDITIONAL_OBJS (enable_decimal_float=dpd|bid), split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+}
+
+
+def yaml_escape(s):
+    return s.replace('"', '\\"')
+
+
+def unit_tus(pkg, name):
+    for n, _desc, _deps, tus in PACKAGES[pkg]["units"]:
+        if n == name:
+            return tus
+    raise KeyError(name)
+
+
+def emit_facts_block(pkg):
+    P = PACKAGES[pkg]
+    out = []
+    # assembly key FIRST so the block always starts with "  <pkg>:" (stable anchor)
+    out.append("  %s:" % pkg)
+    out.append("    kind: lib-assembled")
+    out.append("    subdir: %s" % pkg)
+    out.append("    extract_paths:")
+    out.append("    - %s" % pkg)
+    out.append("    binaries: []")
+    out.append("    include_subdirs:")
+    out.append("    - include")
+    out.append("    lib_subdirs:")
+    out.append("    - lib")
+    out.append("    libs:")
+    out.append("    - %s" % P["contract_lib"])
+    out.append("    virtual_files:")
+    out.append("    - lib/lib%s.a" % P["contract_lib"])
+    out.append("    assembles:")
+    for name in P["assembly"]:
+        out.append("    - ports/gcc--gnu/%s-%s" % (pkg, name))
+    for name, _desc, _deps, tus in P["units"]:
+        out.append("  %s-%s:" % (pkg, name))
+        out.append("    kind: lib")
+        out.append("    subdir: %s" % pkg)
+        out.append("    extract_paths:")
+        for t in tus:
+            out.append("    - %s/%s" % (pkg, t))
+        for h in P["headers"]:
+            out.append("    - %s" % h)
+        out.append("    binaries: []")
+        out.append("    include_subdirs:")
+        out.append("    - include")
+        out.append("    lib_subdirs:")
+        out.append("    - lib")
+        out.append("    libs:")
+        out.append("    - %s-%s" % (P["contract_lib"], name))
+        out.append("    virtual_files:")
+        out.append("    - lib/lib%s-%s.a" % (P["contract_lib"], name))
+    return "\n".join(out) + "\n"
+
+
+def emit_component_build_entries(pkg):
+    P = PACKAGES[pkg]
+    out = []
+    out.append("  %s:" % pkg)
+    out.append('    manifest: "%s"' % yaml_escape(P["manifest_note"]))
+    out.append("    sources: []   # the assembly compiles nothing; members live in component_build.%s-<unit>" % pkg)
+    for name, _desc, _deps, tus in P["units"]:
+        out.append("  %s-%s:" % (pkg, name))
+        out.append("    sources:")
+        for t in tus:
+            out.append("    - %s" % t)
+    return "\n".join(out) + "\n"
+
+
+def emit_unit_features(pkg, name, desc, deps):
+    P = PACKAGES[pkg]
+    cons = ['      - "ports/gcc--gnu/config"']
+    for d in deps:
+        cons.append('      - "ports/gcc--gnu/%s-%s"' % (pkg, d))
+    return """\
+schema: 2
+port: ports/gcc--gnu/%(pkg)s-%(name)s
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: %(pkg)s %(desc)s"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "%(url)s"
+      sha256: "%(sha)s"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+%(cons)s
+    runtime_dependencies: []
+features: {}
+""" % {"pkg": pkg, "name": name, "desc": yaml_escape(desc), "url": GCC_URL, "sha": GCC_SHA,
+       "cons": "\n".join(cons)}
+
+
+def emit_assembly_features(pkg):
+    P = PACKAGES[pkg]
+    cons = ['      - "ports/gcc--gnu/config"']
+    for name in P["assembly"]:
+        cons.append('      - "ports/gcc--gnu/%s-%s"' % (pkg, name))
+    return """\
+schema: 2
+port: ports/gcc--gnu/%(pkg)s
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: %(pkg)s thin assembly (lib%(lib)s.a over the default-variant unit atoms)"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "%(url)s"
+      sha256: "%(sha)s"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+%(cons)s
+    runtime_dependencies: []
+features: {}
+""" % {"pkg": pkg, "lib": P["contract_lib"], "url": GCC_URL, "sha": GCC_SHA,
+       "cons": "\n".join(cons)}
+
+
+BUILD_LUA = "return load_local(\"../_common.lua\").component()\n"
+
+USE_LUA = """\
+-- Active dual-contract use.lua (consume=dev/build, activate=runtime only; ZERO static values!)
+local util = require("gcpkg.util")
+return {
+    consume = function(ctx, env, m)
+        m = m or (ctx and ctx.manifest) or {}
+        if not m.prefix then return end
+        util.prepend(env, "CPATH", m.includes)
+        util.prepend(env, "LIBRARY_PATH", m.libdirs)
+    end,
+    activate = function(ctx, env, m)
+        m = m or (ctx and ctx.manifest) or {}
+        if not m.prefix then return end
+        if m.linkage == "shared" or m.scope == "system" then
+            local key = "LD_LIBRARY_PATH"
+            util.prepend(env, key, m.libdirs)
+        end
+    end,
+}
+"""
+
+
+def replace_between(text, start, end, repl):
+    i = text.index(start)
+    j = text.index(end, i) if end else len(text)
+    return text[:i] + repl + text[j:]
+
+
+def upsert_component_build(pm_text, pkg, entries):
+    """Insert/refresh this package's component_build entries without clobbering others."""
+    lines = pm_text.split("\n")
+    try:
+        cb = lines.index("component_build:")
+    except ValueError:
+        return pm_text + "component_build:\n" + entries
+    # drop existing entries of this package (idempotent regen)
+    out = lines[: cb + 1]
+    skip = False
+    for ln in lines[cb + 1:]:
+        if ln.startswith("  ") and ln.endswith(":") and not ln.startswith("    "):
+            key = ln.strip()[:-1]
+            skip = (key == pkg or key.startswith(pkg + "-"))
+        if not skip:
+            out.append(ln)
+    while out and out[-1] == "":
+        out.pop()
+    return "\n".join(out) + "\n" + entries
+
+
+def emit():
+    for pkg in PACKAGES:
+        P = PACKAGES[pkg]
+        facts = open(FACTS).read()
+        # package block sits between its own key and the next known sibling key
+        nxt = {"libdecnumber": "  libcody:"}[pkg]
+        facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
+        open(FACTS, "w").write(facts)
+
+        pm = open(PMACROS).read()
+        pm = upsert_component_build(pm, pkg, emit_component_build_entries(pkg))
+        open(PMACROS, "w").write(pm)
+
+        for name, desc, deps, _tus in P["units"]:
+            d = os.path.join(FAMILY, "%s-%s" % (pkg, name))
+            os.makedirs(d, exist_ok=True)
+            open(os.path.join(d, "build.lua"), "w").write(BUILD_LUA)
+            open(os.path.join(d, "features.yaml"), "w").write(emit_unit_features(pkg, name, desc, deps))
+            open(os.path.join(d, "use.lua"), "w").write(USE_LUA)
+
+        d = os.path.join(FAMILY, pkg)
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, "build.lua"), "w").write(BUILD_LUA)
+        open(os.path.join(d, "features.yaml"), "w").write(emit_assembly_features(pkg))
+        open(os.path.join(d, "use.lua"), "w").write(USE_LUA)
+        print("emitted %s: %d unit atoms + assembly -> %s" % (pkg, len(P["units"]), FAMILY))
+
+
+def audit():
+    ok = True
+    for pkg, P in PACKAGES.items():
+        claimed = []
+        for name, _d, _deps, tus in P["units"]:
+            claimed.extend(tus)
+        dup = sorted({t for t in claimed if claimed.count(t) > 1})
+        missing = sorted(set(P["manifest"]) - set(claimed))
+        extra = sorted(set(claimed) - set(P["manifest"]))
+        if dup:
+            print("FAIL %s multi-claim: %s" % (pkg, dup))
+            ok = False
+        if missing:
+            print("FAIL %s unclaimed manifest TUs: %s" % (pkg, missing))
+            ok = False
+        if extra:
+            print("FAIL %s claimed non-manifest TUs: %s" % (pkg, extra))
+            ok = False
+        names = {n for n, _, _, _ in P["units"]}
+        table = {n: set(deps) for n, _d, deps, _t in P["units"]}
+        for caller, callees in P["edges"].items():
+            if table.get(caller) != callees:
+                print("FAIL %s edge mismatch %s: declared %s oracle %s"
+                      % (pkg, caller, sorted(table.get(caller, [])), sorted(callees)))
+                ok = False
+        for caller, callees in table.items():
+            for c in callees:
+                if c not in names:
+                    print("FAIL %s unknown dep: %s -> %s" % (pkg, caller, c))
+                    ok = False
+        for name, _, _, _ in P["units"]:
+            for fn in ("build.lua", "features.yaml", "use.lua"):
+                if not os.path.isfile(os.path.join(FAMILY, "%s-%s" % (pkg, name), fn)):
+                    print("FAIL %s missing port file: %s-%s/%s" % (pkg, pkg, name, fn))
+                    ok = False
+        for name in P["assembly"]:
+            if name not in names:
+                print("FAIL %s assembly member not a unit: %s" % (pkg, name))
+                ok = False
+        if ok:
+            print("%s OK: %d manifest TUs -> %d atoms, %d oracle edges exact, 0 unclaimed 0 multi-claim"
+                  % (pkg, len(P["manifest"]), len(P["units"]), len(P["edges"])))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    if "--audit" in sys.argv:
+        sys.exit(audit())
+    emit()
+    sys.exit(audit())

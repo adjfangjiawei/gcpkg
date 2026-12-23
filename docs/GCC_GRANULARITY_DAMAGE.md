@@ -9,7 +9,7 @@
 | 组件 | kind | TU 数 | 伤情 | 处置 |
 |---|---|---|---|---|
 | **libcpp** | lib | 16（14 真 TU+2 生成器） | 单原子打包 16 TU | **拆 14+2**（生成器=tool） |
-| **libdecnumber** | lib | 9 真 TU（decBasic/decCommon 为内含文本） | 单原子打包 | **拆 5+3 变体**（dpd/bid ALTERNATIVES） |
+| **libdecnumber** | lib | 9 真 TU（decBasic/decCommon 为内含文本） | 单原子打包 | **✅ 已拆 12 原子**（5 核+3×2 变体+4 bid 垫，PROOF OK） |
 | **libcody** | lib | 8 | 单原子打包 | **拆 8**（单 TU 全覆盖） |
 | **libcc1** | lib | 11 | 单原子打包 | **拆 7**（proto 核心簇+双 plugin 入口） |
 | **fixincludes** | tool | 7 | 单原子打包 | **1 tool 原子**（fixincl 二进制=单功能点，G5 内部阶段不拆） |
@@ -31,15 +31,20 @@ mkdeps / pch / symtab / traditional 各为可独立功能点（cpplib.h 逐段�
 构建面缺口（现族亦坏，拆分时修）：cpplib.h 在 **libcpp/include/**（include_subdirs 须含 libcpp/include）；
 macro.cc 需 HAVE_TIME_H/time.h；lex.cc 需 gcc/config/i386/cpuid.h。
 
-### libdecnumber（5 核 + 变体，同 libbacktrace 变体范式）
-Makefile 真实对象为 decNumber/decContext/decimal32/decimal64/decimal128（加 bid 附加）：
+### libdecnumber（✅ 已拆 12 原子，PROOF OK）
+Makefile 真实对象（`libdecnumber_a_OBJS`+bid `ADDITIONAL_OBJS`）为 decNumber/decContext/decimal32/decimal64/
+decimal128，格式 TU 由 `$(enable_decimal_float)` 在 **dpd|bid** 两实现间择一（bid/decimalXX.c = 包含 dpd/decimalXX.c
+的宏包装，API 同面 decimalXXXXX，bid 另带 __dpd64XXX 兼容垫=真变体实证）：
 - **decNumber**（decNumber.c 任意精度）、**decContext**（decContext.c 上下文/舍入/异常）各 1 原子；
-- **decimal32/64/128** 各 1 原子，**ALTERNATIVES: dpd（默认）| bid**（dpd/decimalXX.c | bid/decimalXX.c）；
-- **bid2dpd_dpd2bid、host-ieee32/64/128** = bid 变体专属原子（4 件）；
-- decBasic.c/decCommon.c/decDouble.c/decQuad.c/decSingle.c = **内含共享文本**（宏改名零重复符号），
-  归属引用它的格式单元（锚点/digest 机制同 libbacktrace）。
-nm 真边（冻结）：decNumber 到 decContext；decQuad 到 decContext；decDouble 到 decContext+decQuad；
-decSingle 到 decContext+decQuad；decPacked 到 decContext+decNumber。
+- **decimal32/64/128-{dpd,bid}** 各 1 原子（6 件，变体独立原子=libbacktrace 范式）；
+- **bid2dpd-dpd2bid、host-ieee32/64/128** = bid 变体支持原子（4 件）；
+- 顶层 decBasic/decCommon/decDouble/decQuad/decSingle/decPacked/decExcept/decRound/decLibrary **不进库**
+  （内含共享文本或 legacy 件，Makefile 不编；现行族动态遍历=坏构建实证）。
+装配件 `libdecnumber`（lib-assembled）保消费契约 `libs:[decnumber]`+`lib/libdecnumber.a`，
+默认（dpd）5 员；bid 组合自选。nm 真边（冻结于生成器）：decNumber 到 decContext；decimal32-dpd 到
+decContext+decNumber+decimal64-dpd；decimal64-dpd 到 decContext+decNumber；decimal128-dpd 同 32；
+bid 各件另到 bid2dpd+host-ieeeXX。DECNUMDIGITS 前置宏=头契约（≥34 全格式）；gstdint.h 经
+rendered_headers also_as 渲染。
 
 ### libcody（8 原子，单 TU 全覆盖）
 buffer / packet / fatal / resolver / client（协议）/ netclient（传输）/ server（协议）/ netserver（传输）。

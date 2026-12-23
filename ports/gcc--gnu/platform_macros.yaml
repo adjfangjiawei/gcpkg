@@ -185,6 +185,7 @@ rendered_headers:
       UNSIGNED_64BIT_TYPE: "unsigned long"
       SIGNED_64BIT_TYPE: "long"
   also_as: ["config.h", "bconfig.h"]
+  also_as: ["config.h", "gstdint.h", "cc1plugin-config.h"]   # gstdint.h: libdecnumber; cc1plugin-config.h: libcc1 (generated-header stand-ins)
   config_h_includes:
     - stdio.h
     - sys/types.h
@@ -392,3 +393,42 @@ component_build:
   libiberty-unlink-if-ordinary:
     sources:
     - unlink-if-ordinary.c
+  libdecnumber:
+    manifest: "libdecnumber/Makefile.in libdecnumber_a_OBJS + bid ADDITIONAL_OBJS (enable_decimal_float=dpd|bid), split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libdecnumber-<unit>
+  libdecnumber-decNumber:
+    sources:
+    - decNumber.c
+  libdecnumber-decContext:
+    sources:
+    - decContext.c
+  libdecnumber-decimal32-dpd:
+    sources:
+    - dpd/decimal32.c
+  libdecnumber-decimal64-dpd:
+    sources:
+    - dpd/decimal64.c
+  libdecnumber-decimal128-dpd:
+    sources:
+    - dpd/decimal128.c
+  libdecnumber-decimal32-bid:
+    sources:
+    - bid/decimal32.c
+  libdecnumber-decimal64-bid:
+    sources:
+    - bid/decimal64.c
+  libdecnumber-decimal128-bid:
+    sources:
+    - bid/decimal128.c
+  libdecnumber-bid2dpd-dpd2bid:
+    sources:
+    - bid/bid2dpd_dpd2bid.c
+  libdecnumber-host-ieee32:
+    sources:
+    - bid/host-ieee32.c
+  libdecnumber-host-ieee64:
+    sources:
+    - bid/host-ieee64.c
+  libdecnumber-host-ieee128:
+    sources:
+    - bid/host-ieee128.c

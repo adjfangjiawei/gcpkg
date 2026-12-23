@@ -3,7 +3,7 @@ port: ports/gcc--gnu/libdecnumber
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: IEEE-754 decimal floating-point arithmetic library"
+description: "GNU GCC 16.2.0 functional atom: libdecnumber thin assembly (libdecnumber.a over the default-variant unit atoms)"
 abi_surface: c
 compat_ring: 0
 default_mode: source
@@ -22,5 +22,10 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libdecnumber-decNumber"
+      - "ports/gcc--gnu/libdecnumber-decContext"
+      - "ports/gcc--gnu/libdecnumber-decimal32-dpd"
+      - "ports/gcc--gnu/libdecnumber-decimal64-dpd"
+      - "ports/gcc--gnu/libdecnumber-decimal128-dpd"
     runtime_dependencies: []
 features: {}
