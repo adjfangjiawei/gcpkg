@@ -3,7 +3,7 @@ port: ports/gcc--gnu/libcc1
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: GDB compile-expression bridge library (libcc1)"
+description: "GNU GCC 16.2.0 functional atom: libcc1 thin assembly (libcc1.a over the default-variant unit atoms)"
 abi_surface: c
 compat_ring: 0
 default_mode: source
@@ -22,5 +22,17 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libcc1-proto"
+      - "ports/gcc--gnu/libcc1-names"
+      - "ports/gcc--gnu/libcc1-findcomp"
+      - "ports/gcc--gnu/libcc1-compiler"
+      - "ports/gcc--gnu/libcc1-libcc1"
+      - "ports/gcc--gnu/libcc1-libcp1"
+      - "ports/gcc--gnu/libiberty-concat"
+      - "ports/gcc--gnu/libiberty-hashtab"
+      - "ports/gcc--gnu/libiberty"
+      - "ports/gcc--gnu/libiberty-regex"
+      - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-xstrdup"
     runtime_dependencies: []
 features: {}

@@ -2106,7 +2106,7 @@ components:
     virtual_files:
     - lib/libcody-server.a
   libcc1:
-    kind: lib
+    kind: lib-assembled
     subdir: libcc1
     extract_paths:
     - libcc1
@@ -2119,6 +2119,303 @@ components:
     - cc1
     virtual_files:
     - lib/libcc1.so
+    assembles:
+    - ports/gcc--gnu/libcc1-proto
+    - ports/gcc--gnu/libcc1-names
+    - ports/gcc--gnu/libcc1-findcomp
+    - ports/gcc--gnu/libcc1-compiler
+    - ports/gcc--gnu/libcc1-libcc1
+    - ports/gcc--gnu/libcc1-libcp1
+  libcc1-proto:
+    kind: lib
+    subdir: libcc1
+    extract_paths:
+    - libcc1/callbacks.cc
+    - libcc1/connection.cc
+    - libcc1/marshall.cc
+    - libcc1/callbacks.hh
+    - libcc1/compiler-name.hh
+    - libcc1/compiler.hh
+    - libcc1/connection.hh
+    - libcc1/context.hh
+    - libcc1/deleter.hh
+    - libcc1/findcomp.hh
+    - libcc1/gdbctx.hh
+    - libcc1/marshall-cp.hh
+    - libcc1/marshall.hh
+    - libcc1/names.hh
+    - libcc1/rpc.hh
+    - libcc1/status.hh
+    - libcc1/libcc1.sym
+    - libcc1/libcc1plugin.sym
+    - libcc1/libcp1plugin.sym
+    - include/gcc-c-fe.def
+    - include/gcc-cp-fe.def
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cc1-proto
+    virtual_files:
+    - lib/libcc1-proto.a
+  libcc1-names:
+    kind: lib
+    subdir: libcc1
+    extract_paths:
+    - libcc1/names.cc
+    - libcc1/callbacks.hh
+    - libcc1/compiler-name.hh
+    - libcc1/compiler.hh
+    - libcc1/connection.hh
+    - libcc1/context.hh
+    - libcc1/deleter.hh
+    - libcc1/findcomp.hh
+    - libcc1/gdbctx.hh
+    - libcc1/marshall-cp.hh
+    - libcc1/marshall.hh
+    - libcc1/names.hh
+    - libcc1/rpc.hh
+    - libcc1/status.hh
+    - libcc1/libcc1.sym
+    - libcc1/libcc1plugin.sym
+    - libcc1/libcp1plugin.sym
+    - include/gcc-c-fe.def
+    - include/gcc-cp-fe.def
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cc1-names
+    virtual_files:
+    - lib/libcc1-names.a
+  libcc1-findcomp:
+    kind: lib
+    subdir: libcc1
+    extract_paths:
+    - libcc1/findcomp.cc
+    - libcc1/callbacks.hh
+    - libcc1/compiler-name.hh
+    - libcc1/compiler.hh
+    - libcc1/connection.hh
+    - libcc1/context.hh
+    - libcc1/deleter.hh
+    - libcc1/findcomp.hh
+    - libcc1/gdbctx.hh
+    - libcc1/marshall-cp.hh
+    - libcc1/marshall.hh
+    - libcc1/names.hh
+    - libcc1/rpc.hh
+    - libcc1/status.hh
+    - libcc1/libcc1.sym
+    - libcc1/libcc1plugin.sym
+    - libcc1/libcp1plugin.sym
+    - include/gcc-c-fe.def
+    - include/gcc-cp-fe.def
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cc1-findcomp
+    virtual_files:
+    - lib/libcc1-findcomp.a
+  libcc1-compiler:
+    kind: lib
+    subdir: libcc1
+    extract_paths:
+    - libcc1/compiler.cc
+    - libcc1/callbacks.hh
+    - libcc1/compiler-name.hh
+    - libcc1/compiler.hh
+    - libcc1/connection.hh
+    - libcc1/context.hh
+    - libcc1/deleter.hh
+    - libcc1/findcomp.hh
+    - libcc1/gdbctx.hh
+    - libcc1/marshall-cp.hh
+    - libcc1/marshall.hh
+    - libcc1/names.hh
+    - libcc1/rpc.hh
+    - libcc1/status.hh
+    - libcc1/libcc1.sym
+    - libcc1/libcc1plugin.sym
+    - libcc1/libcp1plugin.sym
+    - include/gcc-c-fe.def
+    - include/gcc-cp-fe.def
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cc1-compiler
+    virtual_files:
+    - lib/libcc1-compiler.a
+  libcc1-libcc1:
+    kind: lib
+    subdir: libcc1
+    extract_paths:
+    - libcc1/libcc1.cc
+    - libcc1/callbacks.hh
+    - libcc1/compiler-name.hh
+    - libcc1/compiler.hh
+    - libcc1/connection.hh
+    - libcc1/context.hh
+    - libcc1/deleter.hh
+    - libcc1/findcomp.hh
+    - libcc1/gdbctx.hh
+    - libcc1/marshall-cp.hh
+    - libcc1/marshall.hh
+    - libcc1/names.hh
+    - libcc1/rpc.hh
+    - libcc1/status.hh
+    - libcc1/libcc1.sym
+    - libcc1/libcc1plugin.sym
+    - libcc1/libcp1plugin.sym
+    - include/gcc-c-fe.def
+    - include/gcc-cp-fe.def
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cc1-libcc1
+    virtual_files:
+    - lib/libcc1-libcc1.a
+  libcc1-libcp1:
+    kind: lib
+    subdir: libcc1
+    extract_paths:
+    - libcc1/libcp1.cc
+    - libcc1/callbacks.hh
+    - libcc1/compiler-name.hh
+    - libcc1/compiler.hh
+    - libcc1/connection.hh
+    - libcc1/context.hh
+    - libcc1/deleter.hh
+    - libcc1/findcomp.hh
+    - libcc1/gdbctx.hh
+    - libcc1/marshall-cp.hh
+    - libcc1/marshall.hh
+    - libcc1/names.hh
+    - libcc1/rpc.hh
+    - libcc1/status.hh
+    - libcc1/libcc1.sym
+    - libcc1/libcc1plugin.sym
+    - libcc1/libcp1plugin.sym
+    - include/gcc-c-fe.def
+    - include/gcc-cp-fe.def
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cc1-libcp1
+    virtual_files:
+    - lib/libcc1-libcp1.a
+  libcc1-context:
+    kind: lib
+    subdir: libcc1
+    extract_paths:
+    - libcc1/context.cc
+    - libcc1/callbacks.hh
+    - libcc1/compiler-name.hh
+    - libcc1/compiler.hh
+    - libcc1/connection.hh
+    - libcc1/context.hh
+    - libcc1/deleter.hh
+    - libcc1/findcomp.hh
+    - libcc1/gdbctx.hh
+    - libcc1/marshall-cp.hh
+    - libcc1/marshall.hh
+    - libcc1/names.hh
+    - libcc1/rpc.hh
+    - libcc1/status.hh
+    - libcc1/libcc1.sym
+    - libcc1/libcc1plugin.sym
+    - libcc1/libcp1plugin.sym
+    - include/gcc-c-fe.def
+    - include/gcc-cp-fe.def
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cc1-context
+    virtual_files:
+    - lib/libcc1-context.a
+  libcc1-libcc1plugin:
+    kind: lib
+    subdir: libcc1
+    extract_paths:
+    - libcc1/libcc1plugin.cc
+    - libcc1/callbacks.hh
+    - libcc1/compiler-name.hh
+    - libcc1/compiler.hh
+    - libcc1/connection.hh
+    - libcc1/context.hh
+    - libcc1/deleter.hh
+    - libcc1/findcomp.hh
+    - libcc1/gdbctx.hh
+    - libcc1/marshall-cp.hh
+    - libcc1/marshall.hh
+    - libcc1/names.hh
+    - libcc1/rpc.hh
+    - libcc1/status.hh
+    - libcc1/libcc1.sym
+    - libcc1/libcc1plugin.sym
+    - libcc1/libcp1plugin.sym
+    - include/gcc-c-fe.def
+    - include/gcc-cp-fe.def
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cc1-libcc1plugin
+    virtual_files:
+    - lib/libcc1-libcc1plugin.a
+  libcc1-libcp1plugin:
+    kind: lib
+    subdir: libcc1
+    extract_paths:
+    - libcc1/libcp1plugin.cc
+    - libcc1/callbacks.hh
+    - libcc1/compiler-name.hh
+    - libcc1/compiler.hh
+    - libcc1/connection.hh
+    - libcc1/context.hh
+    - libcc1/deleter.hh
+    - libcc1/findcomp.hh
+    - libcc1/gdbctx.hh
+    - libcc1/marshall-cp.hh
+    - libcc1/marshall.hh
+    - libcc1/names.hh
+    - libcc1/rpc.hh
+    - libcc1/status.hh
+    - libcc1/libcc1.sym
+    - libcc1/libcc1plugin.sym
+    - libcc1/libcp1plugin.sym
+    - include/gcc-c-fe.def
+    - include/gcc-cp-fe.def
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - cc1-libcp1plugin
+    virtual_files:
+    - lib/libcc1-libcp1plugin.a
   lto-plugin:
     kind: lib
     subdir: lto-plugin

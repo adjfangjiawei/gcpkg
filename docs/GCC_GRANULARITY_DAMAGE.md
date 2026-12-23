@@ -11,7 +11,7 @@
 | **libcpp** | lib | 16（14 真 TU+2 生成器） | 单原子打包 16 TU | **✅ 已拆 14+2**（生成器=kind data，PROOF OK） |
 | **libdecnumber** | lib | 9 真 TU（decBasic/decCommon 为内含文本） | 单原子打包 | **✅ 已拆 12 原子**（5 核+3×2 变体+4 bid 垫，PROOF OK） |
 | **libcody** | lib | 8 | 单原子打包 | **✅ 已拆 8 原子**（PROOF OK） |
-| **libcc1** | lib | 11 | 单原子打包 | **拆 7**（proto 核心簇+双 plugin 入口） |
+| **libcc1** | lib | 11 | 单原子打包 | **✅ 已拆 9 原子**（proto 3TU G5 簇+names+findcomp+compiler+libcc1+libcp1+3 边界 TU，PROOF OK） |
 | **fixincludes** | tool | 7 | 单原子打包 | **1 tool 原子=已合规**（fixincl 二进制=单功能点，G5 内部阶段不拆） |
 | **c++tools** | tool | 2 | 单原子打包 | **1 tool 原子=已合规**（Makefile 实证单产物 g++-mapper-server） |
 | lto-plugin | lib | 1 | 合规 | 不动 |
@@ -60,13 +60,27 @@ HELLO 帧=`BeginLine;AppendWord("HELLO");AppendInteger(Version=1);AppendWord(age
 AppendWord(ident,true,len);EndLine;PrepareToWrite`→DirectProcess。fatal.cc 的 SRCDIR
 经 facts cspec defines 静态化（SRCDIR="libcody"）；Resolver 全虚无纯=可直构冒烟。
 
-### libcc1（11 TU 到 7 原子）
-- **libcc1-proto**（callbacks+marshall+connection+names+context 簇，G5 互调粘合）；
-- **libcc1**（libcc1.cc 客户入口）/**libcp1**（libcp1.cc C++ 变体入口）；
-- **libcc1plugin / libcp1plugin**（cc1/cp1 插件入口，ALTERNATIVES 之形）；
-- **libcc1-findcomp**（findcomp.cc+compiler.cc 定位编译器件）。
-nm 真边：connection 到 callbacks+marshall；libcc1/libcp1 到 callbacks+connection+marshall+names；
-marshall 到 connection。
+### libcc1（✅ 已拆 9 原子，PROOF OK）
+Makefile.am 真构钉死 3 产物：shared_source=callbacks+connection+marshall（G5 互调簇，atom **proto**）；
+libcc1.la=findcomp+libcc1+libcp1+compiler+names+shared（客户端运行库=装配件 6 原子 8 TU）；
+libcc1plugin.la/libcp1plugin.la=各自入口+context+shared（插件侧）。定案：
+- **proto**（callbacks+connection+marshall 3TU 簇）/**names**（协议方法名表）/**findcomp**（编译器定位）/
+  **compiler**（进程管理，nm 边到 findcomp）/**libcc1**/**libcp1**（双前端入口，nm 边到 names+proto）；
+- **context / libcc1plugin / libcp1plugin**（插件侧 3 TU）=**文档化边界**（同 genoptions/genconditions 类）：
+  gcc-plugin.h→system.h→coretypes.h→backend.h→**insn-modes.h**（coretypes.h:498）生成链未完建，
+  事实面完整、编证延后——链条同 libcc1-proto 等共享源集，边界不改全族正确性。
+
+PROOF OK（tools/verify/libcc1_split_proof.py）：8 真 TU 编/装/链/跑全过，冒烟=socketpair 线上
+marshall/unmarshall 回环 42+callbacks 注册+names 表读取+find_compiler/compiler::find 发现链
++双前端 vtable 锚（gcc_c_fe_context/gcc_cp_fe_context）。nm 边冻结（8 清洁 TU）：compiler 到 findcomp；
+libcc1/libcp1 到 names+proto；proto 簇 EXT 到 hashtab+xmalloc；findcomp 到 regex（xregexec，
+**regex.c 经 include/xregex.h 实编**——libiberty regex 单元自此活链）；compiler 到 concat+xstrdup。
+边界 TU 的 libiberty 边按 Makefile LIBADD 冻结为装配级 `ports/gcc--gnu/libiberty` 整口（引擎 ext 透传）。
+嵌入方契约：`<cc1plugin-config.h>` 首含；`../gcc/config.h` 相对解析（-I 面+邻接双不中→inc/../gcc 路由，
+渲染 shim 覆盖）；system.h 无条件 gmp.h（**构建依赖，桩=mpz_t/mpz_ptr+mpz_init/clear 声明**，
+auto_mpz 内联类）；HAVE_STRSIGNAL=1（system.h:556）；std 前置（compiler.hh 有 std::string 成员）。
+装配件 libcc1 契约 `libs:[cc1]`+`virtual_files:[lib/libcc1.so]`（产物 .so 布局由装配 .a 垫放，
+运行时库战役换真链）。
 
 ### fixincludes（7 TU 到 1 tool 原子）
 fixincl 二进制为单功能点（头文件修复工具）；fixfixes/fixtests/fixlib/fixopts/procopen/server 为内部实现阶段

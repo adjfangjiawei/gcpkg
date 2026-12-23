@@ -3215,6 +3215,14 @@ endif()
                 prefix = ctx.prefix,
                 work_subdir = cname,
             })
+            -- Place the assembled archive at the declared virtual_files path
+            -- (e.g. a lib/libcc1.so contract over the static thin assembly).
+            local vfPath = util.join(ctx.prefix, cspec.virtual_files[1])
+            local produced = util.join(ctx.prefix, "lib", "lib" .. asmBase .. ".a")
+            if vfPath ~= produced and ctx.fs.isfile(produced) then
+                ctx.fs.mkdirs(util.dirname(vfPath))
+                ctx.fs.copy(produced, vfPath)
+            end
         elseif cspec.kind == "lib" and #(cspec.virtual_files or {}) > 0 and #tus > 0 then
             -- Real static archive via the atomic compile pipeline (gate 172).
             local libBase = tostring(cspec.virtual_files[1]):match("([^/]+)%.a$") or cname

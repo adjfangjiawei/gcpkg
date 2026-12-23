@@ -187,6 +187,65 @@ CPP_EXTERNAL = {
     "traditional": ["safe-ctype", "xmalloc"],
 }
 
+# --------------------------------------------------------------------- libcc1
+# Oracle = Makefile.am real construction (3 products): shared_source =
+# callbacks+connection+marshall (G5 mutual-call bundle -> atom proto; marshall-cp.hh
+# header only); libcc1plugin.la = libcc1plugin+context+shared; libcp1plugin.la =
+# libcp1plugin+context+shared; libcc1.la = findcomp+libcc1+libcp1+compiler+names+shared.
+# nm-frozen oracle edges (8 clean TUs): compiler->{findcomp}; libcc1->{names,proto};
+# libcp1->{names,proto}; proto/names/findcomp intra-only. findcomp->regex (xregexec)
+# is OUTSIDE iberty_prov.json (regex.c needs xregex.h) - hand-frozen to libiberty-regex.
+# Boundary TU cluster (same class as genoptions/genconditions): context/libcc1plugin/
+# libcp1plugin reach the GENERATED chain gcc-plugin.h->system.h->coretypes.h->
+# backend.h->insn-modes.h; facts-emitted, compile-deferred (damage ledger §compile-deferred).
+CC1_MANIFEST = [
+    "callbacks.cc", "connection.cc", "marshall.cc", "names.cc", "findcomp.cc",
+    "compiler.cc", "libcc1.cc", "libcp1.cc", "context.cc", "libcc1plugin.cc",
+    "libcp1plugin.cc",
+]
+
+CC1_UNITS = [
+    ("proto", "cc1 plugin wire protocol: callbacks+connection+marshall (G5 mutual-call bundle)",
+     [], ["callbacks.cc", "connection.cc", "marshall.cc"]),
+    ("names", "cc1 protocol method-name tables (names.cc, from gcc-c-fe.def)", [], ["names.cc"]),
+    ("findcomp", "compiler executable discovery (findcomp.cc)", [], ["findcomp.cc"]),
+    ("compiler", "compiler process management (compiler.cc)", ["findcomp"], ["compiler.cc"]),
+    ("libcc1", "cc1 client library entry, C frontend vtable (libcc1.cc)", ["names", "proto"], ["libcc1.cc"]),
+    ("libcp1", "cp1 client library entry, C++ frontend vtable (libcp1.cc)", ["names", "proto"], ["libcp1.cc"]),
+    ("context", "plugin context management (context.cc) - boundary TU (insn-modes.h chain)",
+     ["proto"], ["context.cc"]),
+    ("libcc1plugin", "cc1 C plugin entry (libcc1plugin.cc) - boundary TU",
+     ["context", "proto"], ["libcc1plugin.cc"]),
+    ("libcp1plugin", "cp1 C++ plugin entry (libcp1plugin.cc) - boundary TU",
+     ["context", "proto"], ["libcp1plugin.cc"]),
+]
+
+CC1_EDGES = {
+    "compiler": {"findcomp"},
+    "libcc1": {"names", "proto"},
+    "libcp1": {"names", "proto"},
+}
+
+CC1_EXTERNAL = {
+    "proto": ["hashtab", "xmalloc"],
+    "findcomp": ["regex"],
+    "compiler": ["concat", "xstrdup"],
+    # plugin-side boundary TUs link the full libiberty (Makefile LIBADD; per-unit split
+    # not oracle-verifiable) - frozen at the assembly-port level:
+    "context": ["ports/gcc--gnu/libiberty"],
+    "libcc1plugin": ["ports/gcc--gnu/libiberty"],
+    "libcp1plugin": ["ports/gcc--gnu/libiberty"],
+}
+
+CC1_HEADERS = [
+    "libcc1/callbacks.hh", "libcc1/compiler-name.hh", "libcc1/compiler.hh",
+    "libcc1/connection.hh", "libcc1/context.hh", "libcc1/deleter.hh",
+    "libcc1/findcomp.hh", "libcc1/gdbctx.hh", "libcc1/marshall-cp.hh",
+    "libcc1/marshall.hh", "libcc1/names.hh", "libcc1/rpc.hh", "libcc1/status.hh",
+    "libcc1/libcc1.sym", "libcc1/libcc1plugin.sym", "libcc1/libcp1plugin.sym",
+    "include/gcc-c-fe.def", "include/gcc-cp-fe.def",
+]
+
 PACKAGES = {
     "libdecnumber": {
         "units": DECN_UNITS,
@@ -224,6 +283,21 @@ PACKAGES = {
         "desc": "GNU C preprocessor library (cpplib)",
         "manifest_note": "libcpp/Makefile.in objects (14 engine TUs) + 2 build-time generators (makeucnid/makeuname2c, kind data), split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
+    "libcc1": {
+        "units": CC1_UNITS,
+        "manifest": CC1_MANIFEST,
+        "edges": CC1_EDGES,
+        "assembly": ["proto", "names", "findcomp", "compiler", "libcc1", "libcp1"],
+        "contract_lib": "cc1",
+        "assembly_libs": ["cc1"],
+        "assembly_virtual_files": ["lib/libcc1.so"],   # Makefile.am libcc1.la product
+        "headers": CC1_HEADERS,
+        "include_subdirs": ["include"],
+        "external": CC1_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "cc1 client runtime library (libcc1.la core shared by libcc1plugin.la/libcp1plugin.la)",
+        "manifest_note": "libcc1/Makefile.am real construction: shared_source (callbacks+connection+marshall -> atom proto) + libcc1.la objects (findcomp+libcc1+libcp1+compiler+names), 3 plugin-side TUs (context/libcc1plugin/libcp1plugin) boundary catalogued, split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
 }
 
 
@@ -259,7 +333,8 @@ def emit_facts_block(pkg):
     for l in asm_libs:
         out.append("    - %s" % l)
     out.append("    virtual_files:")
-    out.append("    - lib/lib%s.a" % P["contract_lib"])
+    for v in P.get("assembly_virtual_files", ["lib/lib%s.a" % P["contract_lib"]]):
+        out.append("    - %s" % v)
     out.append("    assembles:")
     for name in P["assembly"]:
         out.append("    - ports/gcc--gnu/%s-%s" % (pkg, name))
@@ -328,7 +403,10 @@ def emit_unit_features(pkg, name, desc, deps):
     for d in deps:
         cons.append('      - "ports/gcc--gnu/%s-%s"' % (pkg, d))
     for d in P.get("external", {}).get(name, []):
-        cons.append('      - "ports/gcc--gnu/%s-%s"' % (P["external_family"], d))
+        if "/" in d:
+            cons.append('      - "%s"' % d)   # whole-port edge (boundary units, e.g. libiberty assembly)
+        else:
+            cons.append('      - "ports/gcc--gnu/%s-%s"' % (P["external_family"], d))
     return """\
 schema: 2
 port: ports/gcc--gnu/%(pkg)s-%(name)s
@@ -369,7 +447,10 @@ def emit_assembly_features(pkg):
     for v in P.get("external", {}).values():
         ext.update(v)
     for d in sorted(ext):
-        cons.append('      - "ports/gcc--gnu/%s-%s"' % (P["external_family"], d))
+        if "/" in d:
+            cons.append('      - "%s"' % d)   # whole-port edge (boundary units)
+        else:
+            cons.append('      - "ports/gcc--gnu/%s-%s"' % (P["external_family"], d))
     return """\
 schema: 2
 port: ports/gcc--gnu/%(pkg)s
@@ -488,7 +569,8 @@ def emit():
         P = PACKAGES[pkg]
         facts = open(FACTS).read()
         # package block sits between its own key and the next known sibling key
-        nxt = {"libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:"}[pkg]
+        nxt = {"libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
+               "libcc1": "  lto-plugin:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
         open(FACTS, "w").write(facts)
 

@@ -511,3 +511,35 @@ component_build:
   libcpp-makeuname2c:
     sources:
     - makeuname2c.cc
+  libcc1:
+    manifest: "libcc1/Makefile.am real construction: shared_source (callbacks+connection+marshall -> atom proto) + libcc1.la objects (findcomp+libcc1+libcp1+compiler+names), 3 plugin-side TUs (context/libcc1plugin/libcp1plugin) boundary catalogued, split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libcc1-<unit>
+  libcc1-proto:
+    sources:
+    - callbacks.cc
+    - connection.cc
+    - marshall.cc
+  libcc1-names:
+    sources:
+    - names.cc
+  libcc1-findcomp:
+    sources:
+    - findcomp.cc
+  libcc1-compiler:
+    sources:
+    - compiler.cc
+  libcc1-libcc1:
+    sources:
+    - libcc1.cc
+  libcc1-libcp1:
+    sources:
+    - libcp1.cc
+  libcc1-context:
+    sources:
+    - context.cc
+  libcc1-libcc1plugin:
+    sources:
+    - libcc1plugin.cc
+  libcc1-libcp1plugin:
+    sources:
+    - libcp1plugin.cc
