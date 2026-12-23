@@ -2952,7 +2952,7 @@ components:
     - lib/libstdc++.a
     - include/c++/16.2.0/version
   libgomp:
-    kind: lib
+    kind: lib-assembled
     subdir: libgomp
     extract_paths:
     - libgomp
@@ -2965,7 +2965,1687 @@ components:
     - gomp
     virtual_files:
     - lib/libgomp.so.1
-    - include/omp.h
+    assembles:
+    - ports/gcc--gnu/libgomp-alloc
+    - ports/gcc--gnu/libgomp-atomic
+    - ports/gcc--gnu/libgomp-barrier
+    - ports/gcc--gnu/libgomp-critical
+    - ports/gcc--gnu/libgomp-env
+    - ports/gcc--gnu/libgomp-error
+    - ports/gcc--gnu/libgomp-icv
+    - ports/gcc--gnu/libgomp-icv-device
+    - ports/gcc--gnu/libgomp-iter
+    - ports/gcc--gnu/libgomp-iter_ull
+    - ports/gcc--gnu/libgomp-loop
+    - ports/gcc--gnu/libgomp-loop_ull
+    - ports/gcc--gnu/libgomp-ordered
+    - ports/gcc--gnu/libgomp-parallel
+    - ports/gcc--gnu/libgomp-scope
+    - ports/gcc--gnu/libgomp-sections
+    - ports/gcc--gnu/libgomp-single
+    - ports/gcc--gnu/libgomp-task
+    - ports/gcc--gnu/libgomp-team
+    - ports/gcc--gnu/libgomp-work
+    - ports/gcc--gnu/libgomp-fortran
+    - ports/gcc--gnu/libgomp-target
+    - ports/gcc--gnu/libgomp-splay-tree
+    - ports/gcc--gnu/libgomp-libgomp-plugin
+    - ports/gcc--gnu/libgomp-oacc-parallel
+    - ports/gcc--gnu/libgomp-oacc-host
+    - ports/gcc--gnu/libgomp-oacc-init
+    - ports/gcc--gnu/libgomp-oacc-mem
+    - ports/gcc--gnu/libgomp-oacc-async
+    - ports/gcc--gnu/libgomp-oacc-plugin
+    - ports/gcc--gnu/libgomp-oacc-cuda
+    - ports/gcc--gnu/libgomp-priority_queue
+    - ports/gcc--gnu/libgomp-affinity-fmt
+    - ports/gcc--gnu/libgomp-teams
+    - ports/gcc--gnu/libgomp-simple-allocator
+    - ports/gcc--gnu/libgomp-oacc-profiling
+    - ports/gcc--gnu/libgomp-oacc-target
+    - ports/gcc--gnu/libgomp-target-indirect
+    - ports/gcc--gnu/libgomp-target-cxa-dso-dtor
+    - ports/gcc--gnu/libgomp-lock
+    - ports/gcc--gnu/libgomp-mutex
+    - ports/gcc--gnu/libgomp-proc
+    - ports/gcc--gnu/libgomp-sem
+    - ports/gcc--gnu/libgomp-bar
+    - ports/gcc--gnu/libgomp-ptrlock
+    - ports/gcc--gnu/libgomp-affinity
+    - ports/gcc--gnu/libgomp-allocator
+    - ports/gcc--gnu/libgomp-time
+  libgomp-alloc:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/alloc.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-alloc
+    virtual_files:
+    - lib/libgomp-alloc.a
+  libgomp-atomic:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/atomic.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-atomic
+    virtual_files:
+    - lib/libgomp-atomic.a
+  libgomp-barrier:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/barrier.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-barrier
+    virtual_files:
+    - lib/libgomp-barrier.a
+  libgomp-critical:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/critical.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-critical
+    virtual_files:
+    - lib/libgomp-critical.a
+  libgomp-env:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/env.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-env
+    virtual_files:
+    - lib/libgomp-env.a
+  libgomp-error:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/error.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-error
+    virtual_files:
+    - lib/libgomp-error.a
+  libgomp-icv:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/icv.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-icv
+    virtual_files:
+    - lib/libgomp-icv.a
+  libgomp-icv-device:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/icv-device.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-icv-device
+    virtual_files:
+    - lib/libgomp-icv-device.a
+  libgomp-iter:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/iter.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-iter
+    virtual_files:
+    - lib/libgomp-iter.a
+  libgomp-iter_ull:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/iter_ull.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-iter_ull
+    virtual_files:
+    - lib/libgomp-iter_ull.a
+  libgomp-loop:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/loop.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-loop
+    virtual_files:
+    - lib/libgomp-loop.a
+  libgomp-loop_ull:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/loop_ull.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-loop_ull
+    virtual_files:
+    - lib/libgomp-loop_ull.a
+  libgomp-ordered:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/ordered.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-ordered
+    virtual_files:
+    - lib/libgomp-ordered.a
+  libgomp-parallel:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/parallel.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-parallel
+    virtual_files:
+    - lib/libgomp-parallel.a
+  libgomp-scope:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/scope.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-scope
+    virtual_files:
+    - lib/libgomp-scope.a
+  libgomp-sections:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/sections.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-sections
+    virtual_files:
+    - lib/libgomp-sections.a
+  libgomp-single:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/single.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-single
+    virtual_files:
+    - lib/libgomp-single.a
+  libgomp-task:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/task.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-task
+    virtual_files:
+    - lib/libgomp-task.a
+  libgomp-team:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/team.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-team
+    virtual_files:
+    - lib/libgomp-team.a
+  libgomp-work:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/work.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-work
+    virtual_files:
+    - lib/libgomp-work.a
+  libgomp-fortran:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/fortran.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-fortran
+    virtual_files:
+    - lib/libgomp-fortran.a
+  libgomp-target:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/target.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-target
+    virtual_files:
+    - lib/libgomp-target.a
+  libgomp-splay-tree:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/splay-tree.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-splay-tree
+    virtual_files:
+    - lib/libgomp-splay-tree.a
+  libgomp-libgomp-plugin:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/libgomp-plugin.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-libgomp-plugin
+    virtual_files:
+    - lib/libgomp-libgomp-plugin.a
+  libgomp-oacc-parallel:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/oacc-parallel.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-oacc-parallel
+    virtual_files:
+    - lib/libgomp-oacc-parallel.a
+  libgomp-oacc-host:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/oacc-host.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-oacc-host
+    virtual_files:
+    - lib/libgomp-oacc-host.a
+  libgomp-oacc-init:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/oacc-init.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-oacc-init
+    virtual_files:
+    - lib/libgomp-oacc-init.a
+  libgomp-oacc-mem:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/oacc-mem.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-oacc-mem
+    virtual_files:
+    - lib/libgomp-oacc-mem.a
+  libgomp-oacc-async:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/oacc-async.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-oacc-async
+    virtual_files:
+    - lib/libgomp-oacc-async.a
+  libgomp-oacc-plugin:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/oacc-plugin.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-oacc-plugin
+    virtual_files:
+    - lib/libgomp-oacc-plugin.a
+  libgomp-oacc-cuda:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/oacc-cuda.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-oacc-cuda
+    virtual_files:
+    - lib/libgomp-oacc-cuda.a
+  libgomp-priority_queue:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/priority_queue.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-priority_queue
+    virtual_files:
+    - lib/libgomp-priority_queue.a
+  libgomp-affinity-fmt:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/affinity-fmt.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-affinity-fmt
+    virtual_files:
+    - lib/libgomp-affinity-fmt.a
+  libgomp-teams:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/teams.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-teams
+    virtual_files:
+    - lib/libgomp-teams.a
+  libgomp-simple-allocator:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/simple-allocator.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-simple-allocator
+    virtual_files:
+    - lib/libgomp-simple-allocator.a
+  libgomp-oacc-profiling:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/oacc-profiling.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-oacc-profiling
+    virtual_files:
+    - lib/libgomp-oacc-profiling.a
+  libgomp-oacc-target:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/oacc-target.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-oacc-target
+    virtual_files:
+    - lib/libgomp-oacc-target.a
+  libgomp-target-indirect:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/target-indirect.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-target-indirect
+    virtual_files:
+    - lib/libgomp-target-indirect.a
+  libgomp-target-cxa-dso-dtor:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/target-cxa-dso-dtor.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-target-cxa-dso-dtor
+    virtual_files:
+    - lib/libgomp-target-cxa-dso-dtor.a
+  libgomp-lock:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/config/linux/lock.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-lock
+    virtual_files:
+    - lib/libgomp-lock.a
+  libgomp-mutex:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/config/linux/mutex.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-mutex
+    virtual_files:
+    - lib/libgomp-mutex.a
+  libgomp-proc:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/config/linux/proc.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-proc
+    virtual_files:
+    - lib/libgomp-proc.a
+  libgomp-sem:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/config/linux/sem.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-sem
+    virtual_files:
+    - lib/libgomp-sem.a
+  libgomp-bar:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/config/linux/bar.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-bar
+    virtual_files:
+    - lib/libgomp-bar.a
+  libgomp-ptrlock:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/config/linux/ptrlock.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-ptrlock
+    virtual_files:
+    - lib/libgomp-ptrlock.a
+  libgomp-affinity:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/config/linux/affinity.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-affinity
+    virtual_files:
+    - lib/libgomp-affinity.a
+  libgomp-allocator:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/config/linux/allocator.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-allocator
+    virtual_files:
+    - lib/libgomp-allocator.a
+  libgomp-time:
+    kind: lib
+    subdir: libgomp
+    extract_paths:
+    - libgomp/config/posix/time.c
+    - libgomp/libgomp.h
+    - libgomp/libgomp_g.h
+    - libgomp/libgomp-plugin.h
+    - libgomp/libgomp-plugin.c
+    - libgomp/oacc-int.h
+    - libgomp/oacc-plugin.h
+    - libgomp/omp.h.in
+    - libgomp/libgomp_f.h.in
+    - libgomp/openacc.h
+    - libgomp/acc_prof.h
+    - libgomp/alloc_cache.h
+    - libgomp/hashtab.h
+    - libgomp/priority_queue.h
+    - libgomp/splay-tree.h
+    - libgomp/secure_getenv.h
+    - libgomp/openacc_lib.h
+    - libgomp/config/linux/omp-lock.h
+    - libgomp/config/posix/omp-lock.h
+    - include/gomp-constants.h
+    - include/hashtab.h
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gomp-time
+    virtual_files:
+    - lib/libgomp-time.a
   libatomic:
     kind: lib-assembled
     subdir: libatomic

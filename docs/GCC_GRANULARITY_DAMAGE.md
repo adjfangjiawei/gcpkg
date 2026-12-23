@@ -97,7 +97,7 @@ runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+�
 （sanitizer_common 85+tsan 43+asan 38+hwasan 23 等）、libgo（misc 49+go 45+runtime 35）、libatomic、libitm、
 **libvtv ✅（5 原子，PROOF OK）**、**libobjc ✅（24 原子：16 实证+8 边界，PROOF OK）**、
 **libatomic ✅（21 原子：10 基+11 模板，PROOF OK）**、**libitm ✅（22 原子，PROOF OK）**、
-**libquadmath ✅（114 原子，PROOF OK）**、
+**libquadmath ✅（114 原子，PROOF OK）**、**libgomp ✅（48 原子，PROOF OK）**、
 **libssp ✅（16 原子，PROOF OK）**、libdruntime/libphobos、libgrust 四件、libgcobol、
 libgm2 五件、libga68。处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
 
@@ -181,6 +181,24 @@ libgcc 原子化于本战役后段）。PROOF OK（tools/verify/libquadmath_spli
 sinq/cosq/cabsq/nanq）+printf（quadmath_snprintf `%.2Qf`/`%Qa` 十六进制）+strtod（strtoflt128）。
 **嵌入方契约（实证）**：`quadmath_snprintf("%.1Qf", 3.25Q)`="3.2"（银行家舍入，非库错）；`__float128`
 须 gnu 方言（`-std=gnu11`）。契约面：`libs:[quadmath]`+`lib/libquadmath.so.0` 保形。
+
+### libgomp（✅ 已拆 48 原子，PROOF OK）
+Makefile.am 真构（x86_64-linux，configure.tgt config_path=**"linux/x86 linux posix"**——accel/gcn/nvptx/
+mingw32 设备态目录出界）：libgomp_la_SOURCES **48 名**经 vpath 定真身=39 顶层 .c+**8 config/linux/
+{lock,mutex,proc,sem,bar,ptrlock,affinity,allocator}.c（linux 胜出顶层 lock.c！）**+1 config/posix/time.c；
+taskloop.c=task.c #include 模板（非 TU）、basic-allocator.c=设备态专属（gcn/nvptx 专属 include）。
+USE_FORTRAN 加 openacc.f90（边界：沙盒无 gfortran）；plugin Makefrag 的 nvptx/gcn 插件库（设备靶）出界。
+真构代真件三桩（proof 生成）：omp.h（omp.h.in 替换，公面锁型 40/8、56/8=pthread 稳定 ABI）、
+libgomp_f.h（libgomp_f.h.in 替换，内部锁型 config/linux/omp-lock.h：int=4、{i,i,v*}=16、25 型 4/8）、
+config.h 需 **LIBGOMP_USE_PTHREADS=1**（否则 gomp_thread_destructor/num_teams 皆未声明）+VERSION+
+OFFLOAD_PLUGINS。nm 边冻结（44/48 有内边）：枢纽 **env(25)/team(24)/error(18)/mutex(18)/alloc(18)**；
+叶=time/oacc-target/target-indirect/target-cxa-dso-dtor；其余未定义全 libc/pthread（零跨族边）。
+PROOF OK（tools/verify/libgomp_split_proof.py）：48 单元编/装/链/跑，冒烟="LIBGOMP SMOKE OK 10"——**真
+OpenMP pragma**（`-fopenmp` 编、链时不加防系统 libgomp 抢链）：parallel/atomic/critical/barrier+single/
+reduction/parallel-for 全动+omp_* 直调；nm 证 GOMP_parallel 定义于冒烟体、ldd 无系统 libgomp。
+**嵌入方契约（实证）**：OpenMP 结构化块内禁 return（"invalid branch to/from OpenMP structured
+block"，编译器硬错——改旗位出块再判）；内部锁型≠公面锁型（config/linux/omp-lock.h int=4 vs omp.h 40B，
+Fortran 桥按内部型替）。契约面：`libs:[gomp]`+`lib/libgomp.so.1` 保形。
 
 ### libssp（✅ 已拆 16 原子，PROOF OK）
 Makefile.am 真构 2 产物：libssp.la=ssp.c+14 件 `*-chk.c` 加固包装（逐 TU 原子）；libssp_nonshared.la=

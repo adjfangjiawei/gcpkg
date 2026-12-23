@@ -897,6 +897,186 @@ QUAD_HEADERS = [
     "libquadmath/printf/_i18n_number.h", "libquadmath/printf/printf_fp.c",
 ]
 
+
+# --------------------------------------------------------------------- libgomp
+# Oracle = Makefile.am real construction (x86_64-linux, configure.tgt
+# config_path = "linux/x86 linux posix" - accel/gcn/nvptx/mingw32 device
+# configs out of scope): libgomp_la_SOURCES = 48 names resolved via vpath =
+# 39 top-level .c + 8 config/linux/{lock,mutex,proc,sem,bar,ptrlock,affinity,
+# allocator}.c (linux wins over top lock.c!) + 1 config/posix/time.c.
+# taskloop.c is an #include template (task.c includes it); basic-allocator.c
+# is device-config only (gcn/nvptx) - out of scope. USE_FORTRAN adds
+# openacc.f90 (boundary: no gfortran in the oracle sandbox). plugin Makefrag
+# adds nvptx/gcn plugin libs (device targets - out of scope).
+# Build face: -I gccsrc/include (gomp-constants.h) + generated omp.h from
+# omp.h.in (OMP_LOCK_SIZE=40/ALIGN=8, OMP_NEST_LOCK_SIZE=56/ALIGN=8 on
+# x86_64-linux = public ABI sizes) + generated libgomp_f.h from libgomp_f.h.in
+# (internal lock types from config/linux/omp-lock.h: int=4, {i,i,v*}=16,
+# 25-locks 4/8) + config.h defines LIBGOMP_USE_PTHREADS, VERSION, OFFLOAD_PLUGINS.
+# nm-frozen edges (44/48 have intra edges): hubs env(25) team(24) error(18)
+# mutex(18) alloc(18); leaves time/oacc-target/target-indirect/target-cxa-dso-dtor.
+GOMP_MANIFEST = [
+    "alloc.c",
+    "atomic.c",
+    "barrier.c",
+    "critical.c",
+    "env.c",
+    "error.c",
+    "icv.c",
+    "icv-device.c",
+    "iter.c",
+    "iter_ull.c",
+    "loop.c",
+    "loop_ull.c",
+    "ordered.c",
+    "parallel.c",
+    "scope.c",
+    "sections.c",
+    "single.c",
+    "task.c",
+    "team.c",
+    "work.c",
+    "fortran.c",
+    "target.c",
+    "splay-tree.c",
+    "libgomp-plugin.c",
+    "oacc-parallel.c",
+    "oacc-host.c",
+    "oacc-init.c",
+    "oacc-mem.c",
+    "oacc-async.c",
+    "oacc-plugin.c",
+    "oacc-cuda.c",
+    "priority_queue.c",
+    "affinity-fmt.c",
+    "teams.c",
+    "simple-allocator.c",
+    "oacc-profiling.c",
+    "oacc-target.c",
+    "target-indirect.c",
+    "target-cxa-dso-dtor.c",
+    "config/linux/lock.c",
+    "config/linux/mutex.c",
+    "config/linux/proc.c",
+    "config/linux/sem.c",
+    "config/linux/bar.c",
+    "config/linux/ptrlock.c",
+    "config/linux/affinity.c",
+    "config/linux/allocator.c",
+    "config/posix/time.c",
+]
+
+GOMP_UNITS = [
+    ("alloc", "team memory allocator (alloc.c)", ['error'], ["alloc.c"]),
+    ("atomic", "atomic operations (atomic.c)", ['mutex'], ["atomic.c"]),
+    ("barrier", "barrier entry points (barrier.c)", ['bar', 'team'], ["barrier.c"]),
+    ("critical", "critical section (critical.c)", ['mutex'], ["critical.c"]),
+    ("env", "environment parsing (env.c)", ['affinity', 'affinity-fmt', 'alloc', 'allocator', 'error', 'oacc-init', 'oacc-profiling', 'proc', 'target', 'team'], ["env.c"]),
+    ("error", "error handling (error.c)", ['env'], ["error.c"]),
+    ("icv", "internal control variables (icv.c)", ['affinity', 'env', 'parallel', 'team'], ["icv.c"]),
+    ("icv-device", "device ICVs (icv-device.c)", ['env', 'target', 'team'], ["icv-device.c"]),
+    ("iter", "loop iteration helpers (iter.c)", ['team'], ["iter.c"]),
+    ("iter_ull", "unsigned loop iterations (iter_ull.c)", ['team'], ["iter_ull.c"]),
+    ("loop", "canonical loop runtime (loop.c)", ['alloc', 'env', 'iter', 'mutex', 'ordered', 'parallel', 'ptrlock', 'task', 'team', 'work'], ["loop.c"]),
+    ("loop_ull", "unsigned loop runtime (loop_ull.c)", ['alloc', 'env', 'iter_ull', 'mutex', 'ordered', 'ptrlock', 'task', 'team', 'work'], ["loop_ull.c"]),
+    ("ordered", "ordered construct (ordered.c)", ['alloc', 'sem', 'team'], ["ordered.c"]),
+    ("parallel", "parallel construct (parallel.c)", ['bar', 'env', 'mutex', 'proc', 'task', 'team'], ["parallel.c"]),
+    ("scope", "scope construct (scope.c)", ['ptrlock', 'task', 'team', 'work'], ["scope.c"]),
+    ("sections", "sections construct (sections.c)", ['alloc', 'iter', 'parallel', 'ptrlock', 'task', 'team', 'work'], ["sections.c"]),
+    ("single", "single construct (single.c)", ['bar', 'ptrlock', 'team', 'work'], ["single.c"]),
+    ("task", "task runtime (task.c)", ['alloc', 'bar', 'env', 'error', 'mutex', 'priority_queue', 'sem', 'target', 'team'], ["task.c"]),
+    ("team", "team construction (team.c)", ['affinity', 'affinity-fmt', 'alloc', 'bar', 'env', 'error', 'ptrlock', 'task', 'work'], ["team.c"]),
+    ("work", "work-share runtime (work.c)", ['alloc', 'bar', 'ptrlock', 'team'], ["work.c"]),
+    ("fortran", "Fortran ABI shims (fortran.c)", ['affinity', 'affinity-fmt', 'alloc', 'allocator', 'env', 'icv', 'icv-device', 'lock', 'parallel', 'proc', 'target', 'task', 'team', 'teams', 'time'], ["fortran.c"]),
+    ("target", "target offload runtime (target.c)", ['alloc', 'env', 'error', 'icv-device', 'mutex', 'oacc-async', 'splay-tree', 'task', 'team'], ["target.c"]),
+    ("splay-tree", "splay tree for target data (splay-tree.c)", ['error'], ["splay-tree.c"]),
+    ("libgomp-plugin", "offload plugin loading (libgomp-plugin.c)", ['alloc', 'env', 'error', 'target'], ["libgomp-plugin.c"]),
+    ("oacc-parallel", "OpenACC parallel (oacc-parallel.c)", ['env', 'error', 'mutex', 'oacc-async', 'oacc-init', 'oacc-mem', 'oacc-profiling', 'splay-tree', 'target'], ["oacc-parallel.c"]),
+    ("oacc-host", "OpenACC host (oacc-host.c)", ['alloc', 'oacc-init'], ["oacc-host.c"]),
+    ("oacc-init", "OpenACC init (oacc-init.c)", ['alloc', 'env', 'error', 'mutex', 'oacc-host', 'oacc-profiling', 'target'], ["oacc-init.c"]),
+    ("oacc-mem", "OpenACC memory (oacc-mem.c)", ['error', 'mutex', 'oacc-async', 'oacc-init', 'oacc-profiling', 'splay-tree', 'target'], ["oacc-mem.c"]),
+    ("oacc-async", "OpenACC async (oacc-async.c)", ['alloc', 'error', 'mutex', 'oacc-init', 'oacc-profiling'], ["oacc-async.c"]),
+    ("oacc-plugin", "OpenACC plugin (oacc-plugin.c)", ['env', 'error', 'oacc-init', 'oacc-profiling'], ["oacc-plugin.c"]),
+    ("oacc-cuda", "OpenACC CUDA glue (oacc-cuda.c)", ['env', 'error', 'mutex', 'oacc-async', 'oacc-init', 'oacc-profiling'], ["oacc-cuda.c"]),
+    ("priority_queue", "task priority queue (priority_queue.c)", ['error'], ["priority_queue.c"]),
+    ("affinity-fmt", "affinity formatting (affinity-fmt.c)", ['affinity', 'alloc', 'env', 'error', 'team', 'teams'], ["affinity-fmt.c"]),
+    ("teams", "teams construct (teams.c)", ['env', 'team'], ["teams.c"]),
+    ("simple-allocator", "simple allocator (simple-allocator.c)", ['libgomp-plugin', 'mutex'], ["simple-allocator.c"]),
+    ("oacc-profiling", "OpenACC profiling (oacc-profiling.c)", ['alloc', 'env', 'error', 'mutex', 'oacc-init'], ["oacc-profiling.c"]),
+    ("oacc-target", "OpenACC target (oacc-target.c)", [], ["oacc-target.c"]),
+    ("target-indirect", "indirect call table (target-indirect.c)", [], ["target-indirect.c"]),
+    ("target-cxa-dso-dtor", "CXA DSO destructor registration (target-cxa-dso-dtor.c)", [], ["target-cxa-dso-dtor.c"]),
+    ("lock", "lock ABI (config/linux/lock.c, vpath linux wins over top lock.c)", ['mutex', 'team'], ["config/linux/lock.c"]),
+    ("mutex", "mutex implementation (config/linux/mutex.c, vpath linux)", ['env'], ["config/linux/mutex.c"]),
+    ("proc", "processor detection (config/linux/proc.c, vpath linux)", ['alloc', 'env', 'team'], ["config/linux/proc.c"]),
+    ("sem", "semaphore implementation (config/linux/sem.c, vpath linux)", ['env', 'mutex'], ["config/linux/sem.c"]),
+    ("bar", "barrier implementation (config/linux/bar.c, vpath linux)", ['env', 'mutex', 'task', 'team'], ["config/linux/bar.c"]),
+    ("ptrlock", "pointer lock (config/linux/ptrlock.c, vpath linux)", ['env', 'mutex'], ["config/linux/ptrlock.c"]),
+    ("affinity", "CPU affinity (config/linux/affinity.c, vpath linux)", ['affinity-fmt', 'env', 'error', 'proc', 'team'], ["config/linux/affinity.c"]),
+    ("allocator", "allocator ABI (config/linux/allocator.c, vpath linux)", ['alloc', 'env', 'error', 'simple-allocator', 'target', 'team'], ["config/linux/allocator.c"]),
+    ("time", "wall-clock time (config/posix/time.c, vpath posix)", [], ["config/posix/time.c"]),
+]
+
+GOMP_EDGES = {
+    "affinity": {"affinity-fmt", "env", "error", "proc", "team"},
+    "affinity-fmt": {"affinity", "alloc", "env", "error", "team", "teams"},
+    "alloc": {"error"},
+    "allocator": {"alloc", "env", "error", "simple-allocator", "target", "team"},
+    "atomic": {"mutex"},
+    "bar": {"env", "mutex", "task", "team"},
+    "barrier": {"bar", "team"},
+    "critical": {"mutex"},
+    "env": {"affinity", "affinity-fmt", "alloc", "allocator", "error", "oacc-init", "oacc-profiling", "proc", "target", "team"},
+    "error": {"env"},
+    "fortran": {"affinity", "affinity-fmt", "alloc", "allocator", "env", "icv", "icv-device", "lock", "parallel", "proc", "target", "task", "team", "teams", "time"},
+    "icv": {"affinity", "env", "parallel", "team"},
+    "icv-device": {"env", "target", "team"},
+    "iter": {"team"},
+    "iter_ull": {"team"},
+    "libgomp-plugin": {"alloc", "env", "error", "target"},
+    "lock": {"mutex", "team"},
+    "loop": {"alloc", "env", "iter", "mutex", "ordered", "parallel", "ptrlock", "task", "team", "work"},
+    "loop_ull": {"alloc", "env", "iter_ull", "mutex", "ordered", "ptrlock", "task", "team", "work"},
+    "mutex": {"env"},
+    "oacc-async": {"alloc", "error", "mutex", "oacc-init", "oacc-profiling"},
+    "oacc-cuda": {"env", "error", "mutex", "oacc-async", "oacc-init", "oacc-profiling"},
+    "oacc-host": {"alloc", "oacc-init"},
+    "oacc-init": {"alloc", "env", "error", "mutex", "oacc-host", "oacc-profiling", "target"},
+    "oacc-mem": {"error", "mutex", "oacc-async", "oacc-init", "oacc-profiling", "splay-tree", "target"},
+    "oacc-parallel": {"env", "error", "mutex", "oacc-async", "oacc-init", "oacc-mem", "oacc-profiling", "splay-tree", "target"},
+    "oacc-plugin": {"env", "error", "oacc-init", "oacc-profiling"},
+    "oacc-profiling": {"alloc", "env", "error", "mutex", "oacc-init"},
+    "ordered": {"alloc", "sem", "team"},
+    "parallel": {"bar", "env", "mutex", "proc", "task", "team"},
+    "priority_queue": {"error"},
+    "proc": {"alloc", "env", "team"},
+    "ptrlock": {"env", "mutex"},
+    "scope": {"ptrlock", "task", "team", "work"},
+    "sections": {"alloc", "iter", "parallel", "ptrlock", "task", "team", "work"},
+    "sem": {"env", "mutex"},
+    "simple-allocator": {"libgomp-plugin", "mutex"},
+    "single": {"bar", "ptrlock", "team", "work"},
+    "splay-tree": {"error"},
+    "target": {"alloc", "env", "error", "icv-device", "mutex", "oacc-async", "splay-tree", "task", "team"},
+    "task": {"alloc", "bar", "env", "error", "mutex", "priority_queue", "sem", "target", "team"},
+    "team": {"affinity", "affinity-fmt", "alloc", "bar", "env", "error", "ptrlock", "task", "work"},
+    "teams": {"env", "team"},
+    "work": {"alloc", "bar", "ptrlock", "team"},
+}
+
+GOMP_EXTERNAL = {}   # libc/pthread only
+
+GOMP_HEADERS = [
+    "libgomp/libgomp.h", "libgomp/libgomp_g.h", "libgomp/libgomp-plugin.h",
+    "libgomp/libgomp-plugin.c", "libgomp/oacc-int.h", "libgomp/oacc-plugin.h",
+    "libgomp/omp.h.in", "libgomp/libgomp_f.h.in", "libgomp/openacc.h",
+    "libgomp/acc_prof.h", "libgomp/alloc_cache.h", "libgomp/hashtab.h",
+    "libgomp/priority_queue.h", "libgomp/splay-tree.h", "libgomp/secure_getenv.h",
+    "libgomp/openacc_lib.h",
+    "libgomp/config/linux/omp-lock.h", "libgomp/config/posix/omp-lock.h",
+    "include/gomp-constants.h", "include/hashtab.h",
+]
+
 PACKAGES = {
     "libdecnumber": {
         "units": DECN_UNITS,
@@ -1040,6 +1220,21 @@ PACKAGES = {
         "external_family": "libiberty",
         "desc": "GNU quad-precision math library (libquadmath)",
         "manifest_note": "libquadmath/Makefile.am real construction: single libquadmath.la, 114 TUs = math/*.c (95) + printf/*.c (16) + strtod/*.c (3); strtod/strtod_l.c is an #include template not a TU; -I ../include (gcc include dir); config.h needs USE_LOCALECONV (USE_NL_LANGINFO/USE_I18N_NUMBER_H paths need langinfo.h/i18n machinery - off); -std=gnu11 __float128; split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
+    "libgomp": {
+        "units": GOMP_UNITS,
+        "manifest": GOMP_MANIFEST,
+        "edges": GOMP_EDGES,
+        "assembly": [n for n, _d, _dep, _t in GOMP_UNITS],
+        "contract_lib": "gomp",
+        "assembly_libs": ["gomp"],
+        "assembly_virtual_files": ["lib/libgomp.so.1"],   # preserved consumer contract
+        "headers": GOMP_HEADERS,
+        "include_subdirs": ["include"],
+        "external": GOMP_EXTERNAL,
+        "external_family": "libiberty",
+        "desc": "GNU OpenMP runtime library (libgomp)",
+        "manifest_note": "libgomp/Makefile.am real construction (x86_64-linux, config_path=linux/x86 linux posix): 48 TUs = 39 top-level + 8 config/linux/{lock,mutex,proc,sem,bar,ptrlock,affinity,allocator} + config/posix/time (vpath; linux wins over top lock.c); taskloop.c=include template, basic-allocator.c=device-only; USE_FORTRAN openacc.f90=boundary (no gfortran); build face needs -I include + generated omp.h (40/8, 56/8) + libgomp_f.h (internal lock sizes 4/4, 16/8, 4/4, 8/4) + LIBGOMP_USE_PTHREADS/VERSION/OFFLOAD_PLUGINS config defines; split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
 }
 
@@ -1314,7 +1509,7 @@ def emit():
         # package block sits between its own key and the next known sibling key
         nxt = {"libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
                "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:",
-               "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:"}[pkg]
+               "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:", "libgomp": "  libatomic:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
         open(FACTS, "w").write(facts)
 

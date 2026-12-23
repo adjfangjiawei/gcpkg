@@ -1167,3 +1167,150 @@ component_build:
   libquadmath-tens_in_limb:
     sources:
     - strtod/tens_in_limb.c
+  libgomp:
+    manifest: "libgomp/Makefile.am real construction (x86_64-linux, config_path=linux/x86 linux posix): 48 TUs = 39 top-level + 8 config/linux/{lock,mutex,proc,sem,bar,ptrlock,affinity,allocator} + config/posix/time (vpath; linux wins over top lock.c); taskloop.c=include template, basic-allocator.c=device-only; USE_FORTRAN openacc.f90=boundary (no gfortran); build face needs -I include + generated omp.h (40/8, 56/8) + libgomp_f.h (internal lock sizes 4/4, 16/8, 4/4, 8/4) + LIBGOMP_USE_PTHREADS/VERSION/OFFLOAD_PLUGINS config defines; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libgomp-<unit>
+  libgomp-alloc:
+    sources:
+    - alloc.c
+  libgomp-atomic:
+    sources:
+    - atomic.c
+  libgomp-barrier:
+    sources:
+    - barrier.c
+  libgomp-critical:
+    sources:
+    - critical.c
+  libgomp-env:
+    sources:
+    - env.c
+  libgomp-error:
+    sources:
+    - error.c
+  libgomp-icv:
+    sources:
+    - icv.c
+  libgomp-icv-device:
+    sources:
+    - icv-device.c
+  libgomp-iter:
+    sources:
+    - iter.c
+  libgomp-iter_ull:
+    sources:
+    - iter_ull.c
+  libgomp-loop:
+    sources:
+    - loop.c
+  libgomp-loop_ull:
+    sources:
+    - loop_ull.c
+  libgomp-ordered:
+    sources:
+    - ordered.c
+  libgomp-parallel:
+    sources:
+    - parallel.c
+  libgomp-scope:
+    sources:
+    - scope.c
+  libgomp-sections:
+    sources:
+    - sections.c
+  libgomp-single:
+    sources:
+    - single.c
+  libgomp-task:
+    sources:
+    - task.c
+  libgomp-team:
+    sources:
+    - team.c
+  libgomp-work:
+    sources:
+    - work.c
+  libgomp-fortran:
+    sources:
+    - fortran.c
+  libgomp-target:
+    sources:
+    - target.c
+  libgomp-splay-tree:
+    sources:
+    - splay-tree.c
+  libgomp-libgomp-plugin:
+    sources:
+    - libgomp-plugin.c
+  libgomp-oacc-parallel:
+    sources:
+    - oacc-parallel.c
+  libgomp-oacc-host:
+    sources:
+    - oacc-host.c
+  libgomp-oacc-init:
+    sources:
+    - oacc-init.c
+  libgomp-oacc-mem:
+    sources:
+    - oacc-mem.c
+  libgomp-oacc-async:
+    sources:
+    - oacc-async.c
+  libgomp-oacc-plugin:
+    sources:
+    - oacc-plugin.c
+  libgomp-oacc-cuda:
+    sources:
+    - oacc-cuda.c
+  libgomp-priority_queue:
+    sources:
+    - priority_queue.c
+  libgomp-affinity-fmt:
+    sources:
+    - affinity-fmt.c
+  libgomp-teams:
+    sources:
+    - teams.c
+  libgomp-simple-allocator:
+    sources:
+    - simple-allocator.c
+  libgomp-oacc-profiling:
+    sources:
+    - oacc-profiling.c
+  libgomp-oacc-target:
+    sources:
+    - oacc-target.c
+  libgomp-target-indirect:
+    sources:
+    - target-indirect.c
+  libgomp-target-cxa-dso-dtor:
+    sources:
+    - target-cxa-dso-dtor.c
+  libgomp-lock:
+    sources:
+    - config/linux/lock.c
+  libgomp-mutex:
+    sources:
+    - config/linux/mutex.c
+  libgomp-proc:
+    sources:
+    - config/linux/proc.c
+  libgomp-sem:
+    sources:
+    - config/linux/sem.c
+  libgomp-bar:
+    sources:
+    - config/linux/bar.c
+  libgomp-ptrlock:
+    sources:
+    - config/linux/ptrlock.c
+  libgomp-affinity:
+    sources:
+    - config/linux/affinity.c
+  libgomp-allocator:
+    sources:
+    - config/linux/allocator.c
+  libgomp-time:
+    sources:
+    - config/posix/time.c
