@@ -1,0 +1,75 @@
+# gcc--gnu 残余组件粒度损伤清查（⑥）
+
+> 范式依据 `docs/ATOMIC_GRANULARITY.md`：1 文件 = 1 功能单位 = 1 原子；G1 可独立功能点 / G5 反过度拆分
+> （内部实现阶段≠功能点、互调粘合体合并、生成器/工具各自 kind）。
+> libbacktrace（36 原子）与 libiberty（58 原子）已达标；本文清查其余组件全部多 TU 伤面。
+
+## 1. 损伤总表
+
+| 组件 | kind | TU 数 | 伤情 | 处置 |
+|---|---|---|---|---|
+| **libcpp** | lib | 16（14 真 TU+2 生成器） | 单原子打包 16 TU | **拆 14+2**（生成器=tool） |
+| **libdecnumber** | lib | 9 真 TU（decBasic/decCommon 为内含文本） | 单原子打包 | **拆 5+3 变体**（dpd/bid ALTERNATIVES） |
+| **libcody** | lib | 8 | 单原子打包 | **拆 8**（单 TU 全覆盖） |
+| **libcc1** | lib | 11 | 单原子打包 | **拆 7**（proto 核心簇+双 plugin 入口） |
+| **fixincludes** | tool | 7 | 单原子打包 | **1 tool 原子**（fixincl 二进制=单功能点，G5 内部阶段不拆） |
+| **c++tools** | tool | 2 | 待判（resolver/server 双件） | 按构建产物判 |
+| lto-plugin | lib | 1 | 合规 | 不动 |
+| gcc-common（common/） | lib | 约 120 | 单原子打包 | 逐 TU 拆（大件） |
+| gcc-{diagnostics,text-art} | lib | 约 30/15 | 单原子打包 | 逐 TU 拆 |
+| gcc-c-family | lib | 6 | 单原子打包 | 拆 6 |
+| gcc-{c,cp,fortran,objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离 |
+| gcc-{jit,analyzer,rtl-ssa,sym-exec} | lib | 数十/件 | 单原子打包 | 逐 TU 拆 |
+| 运行时库族（见 §4） | lib | 35-621/件 | 单原子打包 | 逐 TU 拆（长战役） |
+
+## 2. 子包单元定案（nm oracle 边已实证，样本位 /tmp/subpkgnm）
+
+### libcpp（14 真 TU 到 14 原子 + 2 生成器工具）
+charset / directives / errors / expr / files / identifiers / init / lex / line-map / macro /
+mkdeps / pch / symtab / traditional 各为可独立功能点（cpplib.h 逐段公共 API）；
+**makeucnid.cc / makeuname2c.cc = 构建期生成器**（产出 ucnid.h/uname2c.h）各自 kind:tool。
+构建面缺口（现族亦坏，拆分时修）：cpplib.h 在 **libcpp/include/**（include_subdirs 须含 libcpp/include）；
+macro.cc 需 HAVE_TIME_H/time.h；lex.cc 需 gcc/config/i386/cpuid.h。
+
+### libdecnumber（5 核 + 变体，同 libbacktrace 变体范式）
+Makefile 真实对象为 decNumber/decContext/decimal32/decimal64/decimal128（加 bid 附加）：
+- **decNumber**（decNumber.c 任意精度）、**decContext**（decContext.c 上下文/舍入/异常）各 1 原子；
+- **decimal32/64/128** 各 1 原子，**ALTERNATIVES: dpd（默认）| bid**（dpd/decimalXX.c | bid/decimalXX.c）；
+- **bid2dpd_dpd2bid、host-ieee32/64/128** = bid 变体专属原子（4 件）；
+- decBasic.c/decCommon.c/decDouble.c/decQuad.c/decSingle.c = **内含共享文本**（宏改名零重复符号），
+  归属引用它的格式单元（锚点/digest 机制同 libbacktrace）。
+nm 真边（冻结）：decNumber 到 decContext；decQuad 到 decContext；decDouble 到 decContext+decQuad；
+decSingle 到 decContext+decQuad；decPacked 到 decContext+decNumber。
+
+### libcody（8 原子，单 TU 全覆盖）
+buffer / packet / fatal / resolver / client（协议）/ netclient（传输）/ server（协议）/ netserver（传输）。
+与 cpp/cc1/fix 跨包边为零（mangled 名 oracle 实证）。
+
+### libcc1（11 TU 到 7 原子）
+- **libcc1-proto**（callbacks+marshall+connection+names+context 簇，G5 互调粘合）；
+- **libcc1**（libcc1.cc 客户入口）/**libcp1**（libcp1.cc C++ 变体入口）；
+- **libcc1plugin / libcp1plugin**（cc1/cp1 插件入口，ALTERNATIVES 之形）；
+- **libcc1-findcomp**（findcomp.cc+compiler.cc 定位编译器件）。
+nm 真边：connection 到 callbacks+marshall；libcc1/libcp1 到 callbacks+connection+marshall+names；
+marshall 到 connection。
+
+### fixincludes（7 TU 到 1 tool 原子）
+fixincl 二进制为单功能点（头文件修复工具）；fixfixes/fixtests/fixlib/fixopts/procopen/server 为内部实现阶段
+（G5 判据：无他人使用即粘合）。nm 真边（内部结构记录）：fixincl 到全六件；fixfixes/fixtests 到 fixlib；
+fixlib 到 fixopts；server 到 procopen。
+
+## 3. 工具型补遗
+makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、
+cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。
+
+## 4. 运行时库族损伤（tarball 实数，排除 testsuite）
+libstdc++-v3（src 138+libsupc++ 64+config 49）、libgcc/soft-fp 134、libgfortran（generated 621+intrinsics 59+
+runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+运行时约 40）、libsanitizer
+（sanitizer_common 85+tsan 43+asan 38+hwasan 23 等）、libgo（misc 49+go 45+runtime 35）、libatomic、libitm、
+libvtv、libobjc、libssp、libdruntime/libphobos、libgrust 四件、libgcobol、libgm2 五件、libga68。
+处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
+
+## 5. 证据位与判据
+nm oracle 实编位=/tmp/subpkgnm（易失，结论冻结本文）。真 TU/内含件判据：libdecnumber Makefile.in
+`libdecnumber_a_OBJS` 对象表 + decDouble.c:145-146 `#include "decCommon.c"/"decBasic.c"` 内含拓扑。
+C++ 包 nm 边须用 mangled 名解析（demangle 空格会碎符号列）并滤 vague-linkage（弱符号/多定名）。
