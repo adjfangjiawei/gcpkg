@@ -47,23 +47,23 @@ ATOMS = {
         deps=["headers"]),
     "alloc": dict(
         files=["alloc.c"],
-        desc="state memory allocation (malloc-based variant)",
+        desc="state memory allocation (malloc-based variant, upstream alloc.c \"without mmap\")",
         deps=["headers", "state"]),
     "alloc-mmap": dict(
         files=["mmap.c"],
-        desc="state memory allocation (mmap-based variant)",
+        desc="state memory allocation (mmap-based variant, upstream mmap.c)",
         deps=["headers", "state"]),
     "alloc-instrumented": dict(
         files=["instrumented_alloc.c"],
-        desc="state memory allocation (leak-instrumented build variant)",
+        desc="state memory allocation (instrumented variant: wraps alloc.c with malloc/realloc redefinition)",
         deps=["headers", "state"]),
     "view": dict(
         files=["read.c"],
-        desc="file byte-range views (read()-based variant)",
+        desc="file byte-range views (read()-based variant, upstream read.c \"without mmap\")",
         deps=["headers", "state", "alloc"]),
     "view-mmapio": dict(
         files=["mmapio.c"],
-        desc="file byte-range views (mmap-based variant)",
+        desc="file byte-range views (mmap-based variant, upstream mmapio.c)",
         deps=["headers", "state", "alloc"]),
     "posix-io": dict(
         files=["posix.c"],

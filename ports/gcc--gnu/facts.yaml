@@ -138,8 +138,827 @@ components:
     virtual_files:
     - include/auto-host.h
     - include/bconfig.h
-  libiberty:
+  libiberty-xexit:
     kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/xexit.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-xexit
+    virtual_files:
+    - lib/libiberty-xexit.a
+  libiberty-xatexit:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/xatexit.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-xatexit
+    virtual_files:
+    - lib/libiberty-xatexit.a
+  libiberty-xmalloc:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/xmalloc.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-xmalloc
+    virtual_files:
+    - lib/libiberty-xmalloc.a
+  libiberty-xmemdup:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/xmemdup.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-xmemdup
+    virtual_files:
+    - lib/libiberty-xmemdup.a
+  libiberty-xstrdup:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/xstrdup.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-xstrdup
+    virtual_files:
+    - lib/libiberty-xstrdup.a
+  libiberty-xstrndup:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/xstrndup.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-xstrndup
+    virtual_files:
+    - lib/libiberty-xstrndup.a
+  libiberty-strerror:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/strerror.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-strerror
+    virtual_files:
+    - lib/libiberty-strerror.a
+  libiberty-xstrerror:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/xstrerror.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-xstrerror
+    virtual_files:
+    - lib/libiberty-xstrerror.a
+  libiberty-vprintf-support:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/vprintf-support.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-vprintf-support
+    virtual_files:
+    - lib/libiberty-vprintf-support.a
+  libiberty-xvasprintf:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/xvasprintf.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-xvasprintf
+    virtual_files:
+    - lib/libiberty-xvasprintf.a
+  libiberty-xasprintf:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/xasprintf.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-xasprintf
+    virtual_files:
+    - lib/libiberty-xasprintf.a
+  libiberty-safe-ctype:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/safe-ctype.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-safe-ctype
+    virtual_files:
+    - lib/libiberty-safe-ctype.a
+  libiberty-regex:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/regex.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-regex
+    virtual_files:
+    - lib/libiberty-regex.a
+  libiberty-md5:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/md5.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-md5
+    virtual_files:
+    - lib/libiberty-md5.a
+  libiberty-sha1:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/sha1.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-sha1
+    virtual_files:
+    - lib/libiberty-sha1.a
+  libiberty-crc32:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/crc32.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-crc32
+    virtual_files:
+    - lib/libiberty-crc32.a
+  libiberty-alloca:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/alloca.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-alloca
+    virtual_files:
+    - lib/libiberty-alloca.a
+  libiberty-argv:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/argv.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-argv
+    virtual_files:
+    - lib/libiberty-argv.a
+  libiberty-bsearch-r:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/bsearch_r.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-bsearch-r
+    virtual_files:
+    - lib/libiberty-bsearch-r.a
+  libiberty-choose-temp:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/choose-temp.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-choose-temp
+    virtual_files:
+    - lib/libiberty-choose-temp.a
+  libiberty-concat:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/concat.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-concat
+    virtual_files:
+    - lib/libiberty-concat.a
+  libiberty-dyn-string:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/dyn-string.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-dyn-string
+    virtual_files:
+    - lib/libiberty-dyn-string.a
+  libiberty-cp-demangle:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/cp-demangle.c
+    - libiberty/cp-demint.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-cp-demangle
+    virtual_files:
+    - lib/libiberty-cp-demangle.a
+  libiberty-d-demangle:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/d-demangle.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-d-demangle
+    virtual_files:
+    - lib/libiberty-d-demangle.a
+  libiberty-rust-demangle:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/rust-demangle.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-rust-demangle
+    virtual_files:
+    - lib/libiberty-rust-demangle.a
+  libiberty-cplus-dem:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/cplus-dem.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-cplus-dem
+    virtual_files:
+    - lib/libiberty-cplus-dem.a
+  libiberty-dwarfnames:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/dwarfnames.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-dwarfnames
+    virtual_files:
+    - lib/libiberty-dwarfnames.a
+  libiberty-fdmatch:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/fdmatch.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-fdmatch
+    virtual_files:
+    - lib/libiberty-fdmatch.a
+  libiberty-fibheap:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/fibheap.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-fibheap
+    virtual_files:
+    - lib/libiberty-fibheap.a
+  libiberty-filedescriptor:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/filedescriptor.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-filedescriptor
+    virtual_files:
+    - lib/libiberty-filedescriptor.a
+  libiberty-filename-cmp:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/filename_cmp.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-filename-cmp
+    virtual_files:
+    - lib/libiberty-filename-cmp.a
+  libiberty-floatformat:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/floatformat.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-floatformat
+    virtual_files:
+    - lib/libiberty-floatformat.a
+  libiberty-fnmatch:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/fnmatch.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-fnmatch
+    virtual_files:
+    - lib/libiberty-fnmatch.a
+  libiberty-fopen-unlocked:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/fopen_unlocked.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-fopen-unlocked
+    virtual_files:
+    - lib/libiberty-fopen-unlocked.a
+  libiberty-getopt:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/getopt.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-getopt
+    virtual_files:
+    - lib/libiberty-getopt.a
+  libiberty-getopt-long:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/getopt1.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-getopt-long
+    virtual_files:
+    - lib/libiberty-getopt-long.a
+  libiberty-getpwd:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/getpwd.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-getpwd
+    virtual_files:
+    - lib/libiberty-getpwd.a
+  libiberty-getruntime:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/getruntime.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-getruntime
+    virtual_files:
+    - lib/libiberty-getruntime.a
+  libiberty-hashtab:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/hashtab.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-hashtab
+    virtual_files:
+    - lib/libiberty-hashtab.a
+  libiberty-hex:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/hex.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-hex
+    virtual_files:
+    - lib/libiberty-hex.a
+  libiberty-lbasename:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/lbasename.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-lbasename
+    virtual_files:
+    - lib/libiberty-lbasename.a
+  libiberty-ldirname:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/ldirname.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-ldirname
+    virtual_files:
+    - lib/libiberty-ldirname.a
+  libiberty-lrealpath:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/lrealpath.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-lrealpath
+    virtual_files:
+    - lib/libiberty-lrealpath.a
+  libiberty-make-relative-prefix:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/make-relative-prefix.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-make-relative-prefix
+    virtual_files:
+    - lib/libiberty-make-relative-prefix.a
+  libiberty-make-temp-file:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/make-temp-file.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-make-temp-file
+    virtual_files:
+    - lib/libiberty-make-temp-file.a
+  libiberty-objalloc:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/objalloc.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-objalloc
+    virtual_files:
+    - lib/libiberty-objalloc.a
+  libiberty-obstack:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/obstack.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-obstack
+    virtual_files:
+    - lib/libiberty-obstack.a
+  libiberty-partition:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/partition.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-partition
+    virtual_files:
+    - lib/libiberty-partition.a
+  libiberty-pex:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/pex-common.c
+    - libiberty/pex-one.c
+    - libiberty/pex-unix.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-pex
+    virtual_files:
+    - lib/libiberty-pex.a
+  libiberty-pexecute:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/pexecute.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-pexecute
+    virtual_files:
+    - lib/libiberty-pexecute.a
+  libiberty-physmem:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/physmem.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-physmem
+    virtual_files:
+    - lib/libiberty-physmem.a
+  libiberty-simple-object:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/simple-object.c
+    - libiberty/simple-object-coff.c
+    - libiberty/simple-object-elf.c
+    - libiberty/simple-object-mach-o.c
+    - libiberty/simple-object-xcoff.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-simple-object
+    virtual_files:
+    - lib/libiberty-simple-object.a
+  libiberty-sort:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/sort.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-sort
+    virtual_files:
+    - lib/libiberty-sort.a
+  libiberty-spaces:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/spaces.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-spaces
+    virtual_files:
+    - lib/libiberty-spaces.a
+  libiberty-splay-tree:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/splay-tree.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-splay-tree
+    virtual_files:
+    - lib/libiberty-splay-tree.a
+  libiberty-stack-limit:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/stack-limit.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-stack-limit
+    virtual_files:
+    - lib/libiberty-stack-limit.a
+  libiberty-timeval-utils:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/timeval-utils.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-timeval-utils
+    virtual_files:
+    - lib/libiberty-timeval-utils.a
+  libiberty-unlink-if-ordinary:
+    kind: lib
+    subdir: libiberty
+    extract_paths:
+    - libiberty/unlink-if-ordinary.c
+    binaries: []
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - iberty-unlink-if-ordinary
+    virtual_files:
+    - lib/libiberty-unlink-if-ordinary.a
+  libiberty:
+    kind: lib-assembled
     subdir: libiberty
     extract_paths:
     - libiberty
@@ -152,6 +971,65 @@ components:
     - iberty
     virtual_files:
     - lib/libiberty.a
+    assembles:
+    - ports/gcc--gnu/libiberty-xexit
+    - ports/gcc--gnu/libiberty-xatexit
+    - ports/gcc--gnu/libiberty-xmalloc
+    - ports/gcc--gnu/libiberty-xmemdup
+    - ports/gcc--gnu/libiberty-xstrdup
+    - ports/gcc--gnu/libiberty-xstrndup
+    - ports/gcc--gnu/libiberty-strerror
+    - ports/gcc--gnu/libiberty-xstrerror
+    - ports/gcc--gnu/libiberty-vprintf-support
+    - ports/gcc--gnu/libiberty-xvasprintf
+    - ports/gcc--gnu/libiberty-xasprintf
+    - ports/gcc--gnu/libiberty-safe-ctype
+    - ports/gcc--gnu/libiberty-regex
+    - ports/gcc--gnu/libiberty-md5
+    - ports/gcc--gnu/libiberty-sha1
+    - ports/gcc--gnu/libiberty-crc32
+    - ports/gcc--gnu/libiberty-alloca
+    - ports/gcc--gnu/libiberty-argv
+    - ports/gcc--gnu/libiberty-bsearch-r
+    - ports/gcc--gnu/libiberty-choose-temp
+    - ports/gcc--gnu/libiberty-concat
+    - ports/gcc--gnu/libiberty-dyn-string
+    - ports/gcc--gnu/libiberty-cp-demangle
+    - ports/gcc--gnu/libiberty-d-demangle
+    - ports/gcc--gnu/libiberty-rust-demangle
+    - ports/gcc--gnu/libiberty-cplus-dem
+    - ports/gcc--gnu/libiberty-dwarfnames
+    - ports/gcc--gnu/libiberty-fdmatch
+    - ports/gcc--gnu/libiberty-fibheap
+    - ports/gcc--gnu/libiberty-filedescriptor
+    - ports/gcc--gnu/libiberty-filename-cmp
+    - ports/gcc--gnu/libiberty-floatformat
+    - ports/gcc--gnu/libiberty-fnmatch
+    - ports/gcc--gnu/libiberty-fopen-unlocked
+    - ports/gcc--gnu/libiberty-getopt
+    - ports/gcc--gnu/libiberty-getopt-long
+    - ports/gcc--gnu/libiberty-getpwd
+    - ports/gcc--gnu/libiberty-getruntime
+    - ports/gcc--gnu/libiberty-hashtab
+    - ports/gcc--gnu/libiberty-hex
+    - ports/gcc--gnu/libiberty-lbasename
+    - ports/gcc--gnu/libiberty-ldirname
+    - ports/gcc--gnu/libiberty-lrealpath
+    - ports/gcc--gnu/libiberty-make-relative-prefix
+    - ports/gcc--gnu/libiberty-make-temp-file
+    - ports/gcc--gnu/libiberty-objalloc
+    - ports/gcc--gnu/libiberty-obstack
+    - ports/gcc--gnu/libiberty-partition
+    - ports/gcc--gnu/libiberty-pex
+    - ports/gcc--gnu/libiberty-pexecute
+    - ports/gcc--gnu/libiberty-physmem
+    - ports/gcc--gnu/libiberty-simple-object
+    - ports/gcc--gnu/libiberty-sort
+    - ports/gcc--gnu/libiberty-spaces
+    - ports/gcc--gnu/libiberty-splay-tree
+    - ports/gcc--gnu/libiberty-stack-limit
+    - ports/gcc--gnu/libiberty-timeval-utils
+    - ports/gcc--gnu/libiberty-unlink-if-ordinary
   libcpp:
     kind: lib
     subdir: libcpp

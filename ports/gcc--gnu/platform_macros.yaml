@@ -209,71 +209,186 @@ acquire:
 # cspec.subdir; `pex-unix.c` is the POSIX resolution of Makefile.in's @pexecute@.
 component_build:
   libiberty:
-    manifest: "libiberty/Makefile.in REQUIRED_OFILES (posix @pexecute@ -> pex-unix.c)"
+    manifest: "libiberty/Makefile.in REQUIRED_OFILES (posix @pexecute@ -> pex-unix.c), split per G1 unit by tools/verify/gen_libiberty_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libiberty-<unit>
+  libiberty-xexit:
     sources:
-      - regex.c
-      - cplus-dem.c
-      - cp-demangle.c
-      - md5.c
-      - sha1.c
-      - alloca.c
-      - argv.c
-      - bsearch_r.c
-      - choose-temp.c
-      - concat.c
-      - cp-demint.c
-      - crc32.c
-      - d-demangle.c
-      - dwarfnames.c
-      - dyn-string.c
-      - fdmatch.c
-      - fibheap.c
-      - filedescriptor.c
-      - filename_cmp.c
-      - floatformat.c
-      - fnmatch.c
-      - fopen_unlocked.c
-      - getopt.c
-      - getopt1.c
-      - getpwd.c
-      - getruntime.c
-      - hashtab.c
-      - hex.c
-      - lbasename.c
-      - ldirname.c
-      - lrealpath.c
-      - make-relative-prefix.c
-      - make-temp-file.c
-      - objalloc.c
-      - obstack.c
-      - partition.c
-      - pexecute.c
-      - physmem.c
-      - pex-common.c
-      - pex-one.c
-      - pex-unix.c
-      - vprintf-support.c
-      - rust-demangle.c
-      - safe-ctype.c
-      - simple-object.c
-      - simple-object-coff.c
-      - simple-object-elf.c
-      - simple-object-mach-o.c
-      - simple-object-xcoff.c
-      - sort.c
-      - spaces.c
-      - splay-tree.c
-      - stack-limit.c
-      - strerror.c
-      # strsignal.c excluded on glibc hosts (configure only adds it when the libc lacks strsignal)
-      - timeval-utils.c
-      - unlink-if-ordinary.c
-      - xasprintf.c
-      - xatexit.c
-      - xexit.c
-      - xmalloc.c
-      - xmemdup.c
-      - xstrdup.c
-      - xstrerror.c
-      - xstrndup.c
-      - xvasprintf.c
+    - xexit.c
+  libiberty-xatexit:
+    sources:
+    - xatexit.c
+  libiberty-xmalloc:
+    sources:
+    - xmalloc.c
+  libiberty-xmemdup:
+    sources:
+    - xmemdup.c
+  libiberty-xstrdup:
+    sources:
+    - xstrdup.c
+  libiberty-xstrndup:
+    sources:
+    - xstrndup.c
+  libiberty-strerror:
+    sources:
+    - strerror.c
+  libiberty-xstrerror:
+    sources:
+    - xstrerror.c
+  libiberty-vprintf-support:
+    sources:
+    - vprintf-support.c
+  libiberty-xvasprintf:
+    sources:
+    - xvasprintf.c
+  libiberty-xasprintf:
+    sources:
+    - xasprintf.c
+  libiberty-safe-ctype:
+    sources:
+    - safe-ctype.c
+  libiberty-regex:
+    sources:
+    - regex.c
+  libiberty-md5:
+    sources:
+    - md5.c
+  libiberty-sha1:
+    sources:
+    - sha1.c
+  libiberty-crc32:
+    sources:
+    - crc32.c
+  libiberty-alloca:
+    sources:
+    - alloca.c
+  libiberty-argv:
+    sources:
+    - argv.c
+  libiberty-bsearch-r:
+    sources:
+    - bsearch_r.c
+  libiberty-choose-temp:
+    sources:
+    - choose-temp.c
+  libiberty-concat:
+    sources:
+    - concat.c
+  libiberty-dyn-string:
+    sources:
+    - dyn-string.c
+  libiberty-cp-demangle:
+    sources:
+    - cp-demangle.c
+    - cp-demint.c
+  libiberty-d-demangle:
+    sources:
+    - d-demangle.c
+  libiberty-rust-demangle:
+    sources:
+    - rust-demangle.c
+  libiberty-cplus-dem:
+    sources:
+    - cplus-dem.c
+  libiberty-dwarfnames:
+    sources:
+    - dwarfnames.c
+  libiberty-fdmatch:
+    sources:
+    - fdmatch.c
+  libiberty-fibheap:
+    sources:
+    - fibheap.c
+  libiberty-filedescriptor:
+    sources:
+    - filedescriptor.c
+  libiberty-filename-cmp:
+    sources:
+    - filename_cmp.c
+  libiberty-floatformat:
+    sources:
+    - floatformat.c
+  libiberty-fnmatch:
+    sources:
+    - fnmatch.c
+  libiberty-fopen-unlocked:
+    sources:
+    - fopen_unlocked.c
+  libiberty-getopt:
+    sources:
+    - getopt.c
+  libiberty-getopt-long:
+    sources:
+    - getopt1.c
+  libiberty-getpwd:
+    sources:
+    - getpwd.c
+  libiberty-getruntime:
+    sources:
+    - getruntime.c
+  libiberty-hashtab:
+    sources:
+    - hashtab.c
+  libiberty-hex:
+    sources:
+    - hex.c
+  libiberty-lbasename:
+    sources:
+    - lbasename.c
+  libiberty-ldirname:
+    sources:
+    - ldirname.c
+  libiberty-lrealpath:
+    sources:
+    - lrealpath.c
+  libiberty-make-relative-prefix:
+    sources:
+    - make-relative-prefix.c
+  libiberty-make-temp-file:
+    sources:
+    - make-temp-file.c
+  libiberty-objalloc:
+    sources:
+    - objalloc.c
+  libiberty-obstack:
+    sources:
+    - obstack.c
+  libiberty-partition:
+    sources:
+    - partition.c
+  libiberty-pex:
+    sources:
+    - pex-common.c
+    - pex-one.c
+    - pex-unix.c
+  libiberty-pexecute:
+    sources:
+    - pexecute.c
+  libiberty-physmem:
+    sources:
+    - physmem.c
+  libiberty-simple-object:
+    sources:
+    - simple-object.c
+    - simple-object-coff.c
+    - simple-object-elf.c
+    - simple-object-mach-o.c
+    - simple-object-xcoff.c
+  libiberty-sort:
+    sources:
+    - sort.c
+  libiberty-spaces:
+    sources:
+    - spaces.c
+  libiberty-splay-tree:
+    sources:
+    - splay-tree.c
+  libiberty-stack-limit:
+    sources:
+    - stack-limit.c
+  libiberty-timeval-utils:
+    sources:
+    - timeval-utils.c
+  libiberty-unlink-if-ordinary:
+    sources:
+    - unlink-if-ordinary.c

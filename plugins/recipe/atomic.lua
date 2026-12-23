@@ -3183,7 +3183,29 @@ endif()
         local osName = (ctx.target_facts and ctx.target_facts.os) or ((macros.abi_defaults or {}).default_os)
         local privDir = render_private_headers(ctx, macros, facts, util.join(ctx.build_dir, "priv_include"))
         local bins, binMap = {}, {}
-        if cspec.kind == "lib" and #(cspec.virtual_files or {}) > 0 and #tus > 0 then
+        if cspec.kind == "lib-assembled" then
+            -- §7.0.4 thin assembly: merge the member component archives into
+            -- `virtual_files[1]` (e.g. lib/libiberty.a). The consumer contract
+            -- (`libs`, `virtual_files`) stays the family's public face; each
+            -- member is its own compiled atom (gate 172 pattern).
+            local archives = {}
+            for _, depId in ipairs(cspec.assembles or {}) do
+                local d = assert(ctx.dep(depId), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing assembly member " .. tostring(depId))
+                local lp = assert(M.find_dep_lib(d, d.libs or {}, { static_only = true, fs = ctx.fs }),
+                    "missing member archive for " .. tostring(depId))
+                archives[#archives + 1] = lp
+            end
+            assert(#archives > 0, "lib-assembled " .. cname .. ": empty assembles list")
+            local asmBase = tostring(cspec.virtual_files[1]):match("([^/]+)%.a$") or cname
+            asmBase = asmBase:gsub("^lib", "")
+            atomic.assemble_library(ctx, {
+                lib_name = asmBase,
+                atom_archives = archives,
+                shared = false,
+                prefix = ctx.prefix,
+                work_subdir = cname,
+            })
+        elseif cspec.kind == "lib" and #(cspec.virtual_files or {}) > 0 and #tus > 0 then
             -- Real static archive via the atomic compile pipeline (gate 172).
             local libBase = tostring(cspec.virtual_files[1]):match("([^/]+)%.a$") or cname
             libBase = libBase:gsub("^lib", "")
@@ -3226,7 +3248,8 @@ endif()
         end
         local incs, libdirs = stage_libs(ctx, facts, cspec)
         return {
-            scope = "store", portable = true, linkage = (cspec.kind == "lib") and "shared" or nil,
+            scope = "store", portable = true,
+            linkage = ((cspec.kind == "lib") or (cspec.kind == "lib-assembled")) and "shared" or nil,
             binaries = bins, bin_map = binMap, includes = incs, libdirs = libdirs, runtime_libdirs = libdirs,
             libs = cspec.libs or {}, exports_link_artifacts = (cspec.kind ~= "tool"),
         }
@@ -3253,7 +3276,8 @@ endif()
             isolation_flags = facts.configure_isolation_flags or {},
         }, "ok")
         return {
-            scope = "store", portable = true, linkage = (cspec.kind == "lib") and "shared" or nil,
+            scope = "store", portable = true,
+            linkage = ((cspec.kind == "lib") or (cspec.kind == "lib-assembled")) and "shared" or nil,
             binaries = bins, bin_map = binMap, includes = incs, libdirs = libdirs, runtime_libdirs = libdirs,
             libs = cspec.libs or {}, exports_link_artifacts = (cspec.kind ~= "tool"),
         }
