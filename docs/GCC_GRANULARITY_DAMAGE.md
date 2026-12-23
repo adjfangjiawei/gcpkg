@@ -97,6 +97,7 @@ runtime 21+io 17）、libquadmath（math 95+printf 16）、libgomp（config 60+�
 （sanitizer_common 85+tsan 43+asan 38+hwasan 23 等）、libgo（misc 49+go 45+runtime 35）、libatomic、libitm、
 **libvtv ✅（5 原子，PROOF OK）**、**libobjc ✅（24 原子：16 实证+8 边界，PROOF OK）**、
 **libatomic ✅（21 原子：10 基+11 模板，PROOF OK）**、**libitm ✅（22 原子，PROOF OK）**、
+**libquadmath ✅（114 原子，PROOF OK）**、
 **libssp ✅（16 原子，PROOF OK）**、libdruntime/libphobos、libgrust 四件、libgcobol、
 libgm2 五件、libga68。处置为逐 TU 原子化（nm oracle 边+装配件+直证），沿 gen_libiberty_split.py 范式分批推进。
 
@@ -167,6 +168,19 @@ sjlj→{beginend}；aatree/query/tls 叶。剩余未定义=libc/pthread/C++ 运�
 _ITM_beginTransaction/_ITM_commitTransaction`）。**嵌入方契约（实证）**：事务内禁 volatile 左值
 （"invalid use of volatile lvalue inside transaction"，编译器硬错）；`_ITM_beginTransaction(uint32_t, ...)`
 变参；事务块内 C++ 赋值经 `_ITM_R*/_ITM_W*` 变体分发。契约面：`libs:[itm]`+`lib/libitm.so.1` 保形。
+
+### libquadmath（✅ 已拆 114 原子，PROOF OK）
+Makefile.am 真构：单 libquadmath.la 全 **114 TU=math/*.c（95）+printf/*.c（16）+strtod/*.c（3）**；
+strtod/strtod_l.c 为 #include 模板非 TU。编译面=`-I ../include`（gcc include 目录）+`-std=gnu11`（__float128）
+；config.h 桩必须 **USE_LOCALECONV 开、USE_NL_LANGINFO/USE_I18N_NUMBER_H 关**（`#ifdef` 语义——置 0 仍算定义，
+须删行，否则需 langinfo.h/i18n 机械）。nm 边冻结（73/114 有内边）：**fabsq 扇入 38**、copysignq 20、
+isinfq/nanq 14=全库叶助手；printf/ 的 mpn 簇（add_n/cmp/mul/mul_1/mul_n/sub_n/submul_1/divrem）兼服
+strtoflt128（跨目录真边）；剩余未定义=libc errno+**libgcc `__*tf3` soft-fp 内建**（TFmode 四精度，
+libgcc 原子化于本战役后段）。PROOF OK（tools/verify/libquadmath_split_proof.py）：114 单元编/装/链/跑，
+冒烟="LIBQUADMATH SMOKE OK 22"——三簇全动：math（sqrtq/expq/logq/fmaq/powq/copysignq/isnanq/isinfq/
+sinq/cosq/cabsq/nanq）+printf（quadmath_snprintf `%.2Qf`/`%Qa` 十六进制）+strtod（strtoflt128）。
+**嵌入方契约（实证）**：`quadmath_snprintf("%.1Qf", 3.25Q)`="3.2"（银行家舍入，非库错）；`__float128`
+须 gnu 方言（`-std=gnu11`）。契约面：`libs:[quadmath]`+`lib/libquadmath.so.0` 保形。
 
 ### libssp（✅ 已拆 16 原子，PROOF OK）
 Makefile.am 真构 2 产物：libssp.la=ssp.c+14 件 `*-chk.c` 加固包装（逐 TU 原子）；libssp_nonshared.la=

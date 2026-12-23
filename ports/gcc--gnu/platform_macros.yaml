@@ -822,3 +822,348 @@ component_build:
   libitm-futex:
     sources:
     - config/linux/futex.cc
+  libquadmath:
+    manifest: "libquadmath/Makefile.am real construction: single libquadmath.la, 114 TUs = math/*.c (95) + printf/*.c (16) + strtod/*.c (3); strtod/strtod_l.c is an #include template not a TU; -I ../include (gcc include dir); config.h needs USE_LOCALECONV (USE_NL_LANGINFO/USE_I18N_NUMBER_H paths need langinfo.h/i18n machinery - off); -std=gnu11 __float128; split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libquadmath-<unit>
+  libquadmath-x2y2m1q:
+    sources:
+    - math/x2y2m1q.c
+  libquadmath-acoshq:
+    sources:
+    - math/acoshq.c
+  libquadmath-fmodq:
+    sources:
+    - math/fmodq.c
+  libquadmath-acosq:
+    sources:
+    - math/acosq.c
+  libquadmath-frexpq:
+    sources:
+    - math/frexpq.c
+  libquadmath-rem_pio2q:
+    sources:
+    - math/rem_pio2q.c
+  libquadmath-asinhq:
+    sources:
+    - math/asinhq.c
+  libquadmath-hypotq:
+    sources:
+    - math/hypotq.c
+  libquadmath-remainderq:
+    sources:
+    - math/remainderq.c
+  libquadmath-asinq:
+    sources:
+    - math/asinq.c
+  libquadmath-rintq:
+    sources:
+    - math/rintq.c
+  libquadmath-atan2q:
+    sources:
+    - math/atan2q.c
+  libquadmath-isinfq:
+    sources:
+    - math/isinfq.c
+  libquadmath-roundq:
+    sources:
+    - math/roundq.c
+  libquadmath-atanhq:
+    sources:
+    - math/atanhq.c
+  libquadmath-isnanq:
+    sources:
+    - math/isnanq.c
+  libquadmath-scalblnq:
+    sources:
+    - math/scalblnq.c
+  libquadmath-atanq:
+    sources:
+    - math/atanq.c
+  libquadmath-j0q:
+    sources:
+    - math/j0q.c
+  libquadmath-scalbnq:
+    sources:
+    - math/scalbnq.c
+  libquadmath-cbrtq:
+    sources:
+    - math/cbrtq.c
+  libquadmath-j1q:
+    sources:
+    - math/j1q.c
+  libquadmath-signbitq:
+    sources:
+    - math/signbitq.c
+  libquadmath-ceilq:
+    sources:
+    - math/ceilq.c
+  libquadmath-jnq:
+    sources:
+    - math/jnq.c
+  libquadmath-sincos_table:
+    sources:
+    - math/sincos_table.c
+  libquadmath-complex:
+    sources:
+    - math/complex.c
+  libquadmath-ldexpq:
+    sources:
+    - math/ldexpq.c
+  libquadmath-sincosq:
+    sources:
+    - math/sincosq.c
+  libquadmath-copysignq:
+    sources:
+    - math/copysignq.c
+  libquadmath-lgammaq:
+    sources:
+    - math/lgammaq.c
+  libquadmath-sincosq_kernel:
+    sources:
+    - math/sincosq_kernel.c
+  libquadmath-coshq:
+    sources:
+    - math/coshq.c
+  libquadmath-llroundq:
+    sources:
+    - math/llroundq.c
+  libquadmath-sinhq:
+    sources:
+    - math/sinhq.c
+  libquadmath-cosq:
+    sources:
+    - math/cosq.c
+  libquadmath-log10q:
+    sources:
+    - math/log10q.c
+  libquadmath-sinq:
+    sources:
+    - math/sinq.c
+  libquadmath-cosq_kernel:
+    sources:
+    - math/cosq_kernel.c
+  libquadmath-log1pq:
+    sources:
+    - math/log1pq.c
+  libquadmath-sinq_kernel:
+    sources:
+    - math/sinq_kernel.c
+  libquadmath-erfq:
+    sources:
+    - math/erfq.c
+  libquadmath-logq:
+    sources:
+    - math/logq.c
+  libquadmath-sqrtq:
+    sources:
+    - math/sqrtq.c
+  libquadmath-expm1q:
+    sources:
+    - math/expm1q.c
+  libquadmath-lroundq:
+    sources:
+    - math/lroundq.c
+  libquadmath-tanhq:
+    sources:
+    - math/tanhq.c
+  libquadmath-expq:
+    sources:
+    - math/expq.c
+  libquadmath-modfq:
+    sources:
+    - math/modfq.c
+  libquadmath-tanq:
+    sources:
+    - math/tanq.c
+  libquadmath-fabsq:
+    sources:
+    - math/fabsq.c
+  libquadmath-nanq:
+    sources:
+    - math/nanq.c
+  libquadmath-tgammaq:
+    sources:
+    - math/tgammaq.c
+  libquadmath-finiteq:
+    sources:
+    - math/finiteq.c
+  libquadmath-nextafterq:
+    sources:
+    - math/nextafterq.c
+  libquadmath-truncq:
+    sources:
+    - math/truncq.c
+  libquadmath-floorq:
+    sources:
+    - math/floorq.c
+  libquadmath-powq:
+    sources:
+    - math/powq.c
+  libquadmath-fmaq:
+    sources:
+    - math/fmaq.c
+  libquadmath-logbq:
+    sources:
+    - math/logbq.c
+  libquadmath-exp2q:
+    sources:
+    - math/exp2q.c
+  libquadmath-issignalingq:
+    sources:
+    - math/issignalingq.c
+  libquadmath-lgammaq_neg:
+    sources:
+    - math/lgammaq_neg.c
+  libquadmath-lgammaq_product:
+    sources:
+    - math/lgammaq_product.c
+  libquadmath-tanq_kernel:
+    sources:
+    - math/tanq_kernel.c
+  libquadmath-tgammaq_product:
+    sources:
+    - math/tgammaq_product.c
+  libquadmath-casinhq_kernel:
+    sources:
+    - math/casinhq_kernel.c
+  libquadmath-cacoshq:
+    sources:
+    - math/cacoshq.c
+  libquadmath-cacosq:
+    sources:
+    - math/cacosq.c
+  libquadmath-casinhq:
+    sources:
+    - math/casinhq.c
+  libquadmath-casinq:
+    sources:
+    - math/casinq.c
+  libquadmath-catanhq:
+    sources:
+    - math/catanhq.c
+  libquadmath-catanq:
+    sources:
+    - math/catanq.c
+  libquadmath-cimagq:
+    sources:
+    - math/cimagq.c
+  libquadmath-conjq:
+    sources:
+    - math/conjq.c
+  libquadmath-cprojq:
+    sources:
+    - math/cprojq.c
+  libquadmath-crealq:
+    sources:
+    - math/crealq.c
+  libquadmath-fdimq:
+    sources:
+    - math/fdimq.c
+  libquadmath-fmaxq:
+    sources:
+    - math/fmaxq.c
+  libquadmath-fminq:
+    sources:
+    - math/fminq.c
+  libquadmath-ilogbq:
+    sources:
+    - math/ilogbq.c
+  libquadmath-llrintq:
+    sources:
+    - math/llrintq.c
+  libquadmath-log2q:
+    sources:
+    - math/log2q.c
+  libquadmath-lrintq:
+    sources:
+    - math/lrintq.c
+  libquadmath-nearbyintq:
+    sources:
+    - math/nearbyintq.c
+  libquadmath-remquoq:
+    sources:
+    - math/remquoq.c
+  libquadmath-ccoshq:
+    sources:
+    - math/ccoshq.c
+  libquadmath-cexpq:
+    sources:
+    - math/cexpq.c
+  libquadmath-clog10q:
+    sources:
+    - math/clog10q.c
+  libquadmath-clogq:
+    sources:
+    - math/clogq.c
+  libquadmath-csinq:
+    sources:
+    - math/csinq.c
+  libquadmath-csinhq:
+    sources:
+    - math/csinhq.c
+  libquadmath-csqrtq:
+    sources:
+    - math/csqrtq.c
+  libquadmath-ctanq:
+    sources:
+    - math/ctanq.c
+  libquadmath-ctanhq:
+    sources:
+    - math/ctanhq.c
+  libquadmath-addmul_1:
+    sources:
+    - printf/addmul_1.c
+  libquadmath-add_n:
+    sources:
+    - printf/add_n.c
+  libquadmath-cmp:
+    sources:
+    - printf/cmp.c
+  libquadmath-divrem:
+    sources:
+    - printf/divrem.c
+  libquadmath-flt1282mpn:
+    sources:
+    - printf/flt1282mpn.c
+  libquadmath-fpioconst:
+    sources:
+    - printf/fpioconst.c
+  libquadmath-lshift:
+    sources:
+    - printf/lshift.c
+  libquadmath-mul_1:
+    sources:
+    - printf/mul_1.c
+  libquadmath-mul_n:
+    sources:
+    - printf/mul_n.c
+  libquadmath-mul:
+    sources:
+    - printf/mul.c
+  libquadmath-printf_fphex:
+    sources:
+    - printf/printf_fphex.c
+  libquadmath-printf_fp:
+    sources:
+    - printf/printf_fp.c
+  libquadmath-quadmath-printf:
+    sources:
+    - printf/quadmath-printf.c
+  libquadmath-rshift:
+    sources:
+    - printf/rshift.c
+  libquadmath-submul_1:
+    sources:
+    - printf/submul_1.c
+  libquadmath-sub_n:
+    sources:
+    - printf/sub_n.c
+  libquadmath-strtoflt128:
+    sources:
+    - strtod/strtoflt128.c
+  libquadmath-mpn2flt128:
+    sources:
+    - strtod/mpn2flt128.c
+  libquadmath-tens_in_limb:
+    sources:
+    - strtod/tens_in_limb.c

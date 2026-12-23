@@ -3422,20 +3422,2641 @@ components:
     virtual_files:
     - lib/libatomic-tas.a
   libquadmath:
-    kind: lib
+    kind: lib-assembled
     subdir: libquadmath
     extract_paths:
     - libquadmath
     binaries: []
     include_subdirs:
-    - include
     lib_subdirs:
     - lib
     libs:
     - quadmath
     virtual_files:
     - lib/libquadmath.so.0
-    - include/quadmath.h
+    assembles:
+    - ports/gcc--gnu/libquadmath-x2y2m1q
+    - ports/gcc--gnu/libquadmath-acoshq
+    - ports/gcc--gnu/libquadmath-fmodq
+    - ports/gcc--gnu/libquadmath-acosq
+    - ports/gcc--gnu/libquadmath-frexpq
+    - ports/gcc--gnu/libquadmath-rem_pio2q
+    - ports/gcc--gnu/libquadmath-asinhq
+    - ports/gcc--gnu/libquadmath-hypotq
+    - ports/gcc--gnu/libquadmath-remainderq
+    - ports/gcc--gnu/libquadmath-asinq
+    - ports/gcc--gnu/libquadmath-rintq
+    - ports/gcc--gnu/libquadmath-atan2q
+    - ports/gcc--gnu/libquadmath-isinfq
+    - ports/gcc--gnu/libquadmath-roundq
+    - ports/gcc--gnu/libquadmath-atanhq
+    - ports/gcc--gnu/libquadmath-isnanq
+    - ports/gcc--gnu/libquadmath-scalblnq
+    - ports/gcc--gnu/libquadmath-atanq
+    - ports/gcc--gnu/libquadmath-j0q
+    - ports/gcc--gnu/libquadmath-scalbnq
+    - ports/gcc--gnu/libquadmath-cbrtq
+    - ports/gcc--gnu/libquadmath-j1q
+    - ports/gcc--gnu/libquadmath-signbitq
+    - ports/gcc--gnu/libquadmath-ceilq
+    - ports/gcc--gnu/libquadmath-jnq
+    - ports/gcc--gnu/libquadmath-sincos_table
+    - ports/gcc--gnu/libquadmath-complex
+    - ports/gcc--gnu/libquadmath-ldexpq
+    - ports/gcc--gnu/libquadmath-sincosq
+    - ports/gcc--gnu/libquadmath-copysignq
+    - ports/gcc--gnu/libquadmath-lgammaq
+    - ports/gcc--gnu/libquadmath-sincosq_kernel
+    - ports/gcc--gnu/libquadmath-coshq
+    - ports/gcc--gnu/libquadmath-llroundq
+    - ports/gcc--gnu/libquadmath-sinhq
+    - ports/gcc--gnu/libquadmath-cosq
+    - ports/gcc--gnu/libquadmath-log10q
+    - ports/gcc--gnu/libquadmath-sinq
+    - ports/gcc--gnu/libquadmath-cosq_kernel
+    - ports/gcc--gnu/libquadmath-log1pq
+    - ports/gcc--gnu/libquadmath-sinq_kernel
+    - ports/gcc--gnu/libquadmath-erfq
+    - ports/gcc--gnu/libquadmath-logq
+    - ports/gcc--gnu/libquadmath-sqrtq
+    - ports/gcc--gnu/libquadmath-expm1q
+    - ports/gcc--gnu/libquadmath-lroundq
+    - ports/gcc--gnu/libquadmath-tanhq
+    - ports/gcc--gnu/libquadmath-expq
+    - ports/gcc--gnu/libquadmath-modfq
+    - ports/gcc--gnu/libquadmath-tanq
+    - ports/gcc--gnu/libquadmath-fabsq
+    - ports/gcc--gnu/libquadmath-nanq
+    - ports/gcc--gnu/libquadmath-tgammaq
+    - ports/gcc--gnu/libquadmath-finiteq
+    - ports/gcc--gnu/libquadmath-nextafterq
+    - ports/gcc--gnu/libquadmath-truncq
+    - ports/gcc--gnu/libquadmath-floorq
+    - ports/gcc--gnu/libquadmath-powq
+    - ports/gcc--gnu/libquadmath-fmaq
+    - ports/gcc--gnu/libquadmath-logbq
+    - ports/gcc--gnu/libquadmath-exp2q
+    - ports/gcc--gnu/libquadmath-issignalingq
+    - ports/gcc--gnu/libquadmath-lgammaq_neg
+    - ports/gcc--gnu/libquadmath-lgammaq_product
+    - ports/gcc--gnu/libquadmath-tanq_kernel
+    - ports/gcc--gnu/libquadmath-tgammaq_product
+    - ports/gcc--gnu/libquadmath-casinhq_kernel
+    - ports/gcc--gnu/libquadmath-cacoshq
+    - ports/gcc--gnu/libquadmath-cacosq
+    - ports/gcc--gnu/libquadmath-casinhq
+    - ports/gcc--gnu/libquadmath-casinq
+    - ports/gcc--gnu/libquadmath-catanhq
+    - ports/gcc--gnu/libquadmath-catanq
+    - ports/gcc--gnu/libquadmath-cimagq
+    - ports/gcc--gnu/libquadmath-conjq
+    - ports/gcc--gnu/libquadmath-cprojq
+    - ports/gcc--gnu/libquadmath-crealq
+    - ports/gcc--gnu/libquadmath-fdimq
+    - ports/gcc--gnu/libquadmath-fmaxq
+    - ports/gcc--gnu/libquadmath-fminq
+    - ports/gcc--gnu/libquadmath-ilogbq
+    - ports/gcc--gnu/libquadmath-llrintq
+    - ports/gcc--gnu/libquadmath-log2q
+    - ports/gcc--gnu/libquadmath-lrintq
+    - ports/gcc--gnu/libquadmath-nearbyintq
+    - ports/gcc--gnu/libquadmath-remquoq
+    - ports/gcc--gnu/libquadmath-ccoshq
+    - ports/gcc--gnu/libquadmath-cexpq
+    - ports/gcc--gnu/libquadmath-clog10q
+    - ports/gcc--gnu/libquadmath-clogq
+    - ports/gcc--gnu/libquadmath-csinq
+    - ports/gcc--gnu/libquadmath-csinhq
+    - ports/gcc--gnu/libquadmath-csqrtq
+    - ports/gcc--gnu/libquadmath-ctanq
+    - ports/gcc--gnu/libquadmath-ctanhq
+    - ports/gcc--gnu/libquadmath-addmul_1
+    - ports/gcc--gnu/libquadmath-add_n
+    - ports/gcc--gnu/libquadmath-cmp
+    - ports/gcc--gnu/libquadmath-divrem
+    - ports/gcc--gnu/libquadmath-flt1282mpn
+    - ports/gcc--gnu/libquadmath-fpioconst
+    - ports/gcc--gnu/libquadmath-lshift
+    - ports/gcc--gnu/libquadmath-mul_1
+    - ports/gcc--gnu/libquadmath-mul_n
+    - ports/gcc--gnu/libquadmath-mul
+    - ports/gcc--gnu/libquadmath-printf_fphex
+    - ports/gcc--gnu/libquadmath-printf_fp
+    - ports/gcc--gnu/libquadmath-quadmath-printf
+    - ports/gcc--gnu/libquadmath-rshift
+    - ports/gcc--gnu/libquadmath-submul_1
+    - ports/gcc--gnu/libquadmath-sub_n
+    - ports/gcc--gnu/libquadmath-strtoflt128
+    - ports/gcc--gnu/libquadmath-mpn2flt128
+    - ports/gcc--gnu/libquadmath-tens_in_limb
+  libquadmath-x2y2m1q:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/x2y2m1q.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-x2y2m1q
+    virtual_files:
+    - lib/libquadmath-x2y2m1q.a
+  libquadmath-acoshq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/acoshq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-acoshq
+    virtual_files:
+    - lib/libquadmath-acoshq.a
+  libquadmath-fmodq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/fmodq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-fmodq
+    virtual_files:
+    - lib/libquadmath-fmodq.a
+  libquadmath-acosq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/acosq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-acosq
+    virtual_files:
+    - lib/libquadmath-acosq.a
+  libquadmath-frexpq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/frexpq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-frexpq
+    virtual_files:
+    - lib/libquadmath-frexpq.a
+  libquadmath-rem_pio2q:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/rem_pio2q.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-rem_pio2q
+    virtual_files:
+    - lib/libquadmath-rem_pio2q.a
+  libquadmath-asinhq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/asinhq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-asinhq
+    virtual_files:
+    - lib/libquadmath-asinhq.a
+  libquadmath-hypotq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/hypotq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-hypotq
+    virtual_files:
+    - lib/libquadmath-hypotq.a
+  libquadmath-remainderq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/remainderq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-remainderq
+    virtual_files:
+    - lib/libquadmath-remainderq.a
+  libquadmath-asinq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/asinq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-asinq
+    virtual_files:
+    - lib/libquadmath-asinq.a
+  libquadmath-rintq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/rintq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-rintq
+    virtual_files:
+    - lib/libquadmath-rintq.a
+  libquadmath-atan2q:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/atan2q.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-atan2q
+    virtual_files:
+    - lib/libquadmath-atan2q.a
+  libquadmath-isinfq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/isinfq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-isinfq
+    virtual_files:
+    - lib/libquadmath-isinfq.a
+  libquadmath-roundq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/roundq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-roundq
+    virtual_files:
+    - lib/libquadmath-roundq.a
+  libquadmath-atanhq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/atanhq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-atanhq
+    virtual_files:
+    - lib/libquadmath-atanhq.a
+  libquadmath-isnanq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/isnanq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-isnanq
+    virtual_files:
+    - lib/libquadmath-isnanq.a
+  libquadmath-scalblnq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/scalblnq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-scalblnq
+    virtual_files:
+    - lib/libquadmath-scalblnq.a
+  libquadmath-atanq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/atanq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-atanq
+    virtual_files:
+    - lib/libquadmath-atanq.a
+  libquadmath-j0q:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/j0q.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-j0q
+    virtual_files:
+    - lib/libquadmath-j0q.a
+  libquadmath-scalbnq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/scalbnq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-scalbnq
+    virtual_files:
+    - lib/libquadmath-scalbnq.a
+  libquadmath-cbrtq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/cbrtq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-cbrtq
+    virtual_files:
+    - lib/libquadmath-cbrtq.a
+  libquadmath-j1q:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/j1q.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-j1q
+    virtual_files:
+    - lib/libquadmath-j1q.a
+  libquadmath-signbitq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/signbitq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-signbitq
+    virtual_files:
+    - lib/libquadmath-signbitq.a
+  libquadmath-ceilq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/ceilq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-ceilq
+    virtual_files:
+    - lib/libquadmath-ceilq.a
+  libquadmath-jnq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/jnq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-jnq
+    virtual_files:
+    - lib/libquadmath-jnq.a
+  libquadmath-sincos_table:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/sincos_table.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-sincos_table
+    virtual_files:
+    - lib/libquadmath-sincos_table.a
+  libquadmath-complex:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/complex.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-complex
+    virtual_files:
+    - lib/libquadmath-complex.a
+  libquadmath-ldexpq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/ldexpq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-ldexpq
+    virtual_files:
+    - lib/libquadmath-ldexpq.a
+  libquadmath-sincosq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/sincosq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-sincosq
+    virtual_files:
+    - lib/libquadmath-sincosq.a
+  libquadmath-copysignq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/copysignq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-copysignq
+    virtual_files:
+    - lib/libquadmath-copysignq.a
+  libquadmath-lgammaq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/lgammaq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-lgammaq
+    virtual_files:
+    - lib/libquadmath-lgammaq.a
+  libquadmath-sincosq_kernel:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/sincosq_kernel.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-sincosq_kernel
+    virtual_files:
+    - lib/libquadmath-sincosq_kernel.a
+  libquadmath-coshq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/coshq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-coshq
+    virtual_files:
+    - lib/libquadmath-coshq.a
+  libquadmath-llroundq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/llroundq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-llroundq
+    virtual_files:
+    - lib/libquadmath-llroundq.a
+  libquadmath-sinhq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/sinhq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-sinhq
+    virtual_files:
+    - lib/libquadmath-sinhq.a
+  libquadmath-cosq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/cosq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-cosq
+    virtual_files:
+    - lib/libquadmath-cosq.a
+  libquadmath-log10q:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/log10q.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-log10q
+    virtual_files:
+    - lib/libquadmath-log10q.a
+  libquadmath-sinq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/sinq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-sinq
+    virtual_files:
+    - lib/libquadmath-sinq.a
+  libquadmath-cosq_kernel:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/cosq_kernel.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-cosq_kernel
+    virtual_files:
+    - lib/libquadmath-cosq_kernel.a
+  libquadmath-log1pq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/log1pq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-log1pq
+    virtual_files:
+    - lib/libquadmath-log1pq.a
+  libquadmath-sinq_kernel:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/sinq_kernel.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-sinq_kernel
+    virtual_files:
+    - lib/libquadmath-sinq_kernel.a
+  libquadmath-erfq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/erfq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-erfq
+    virtual_files:
+    - lib/libquadmath-erfq.a
+  libquadmath-logq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/logq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-logq
+    virtual_files:
+    - lib/libquadmath-logq.a
+  libquadmath-sqrtq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/sqrtq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-sqrtq
+    virtual_files:
+    - lib/libquadmath-sqrtq.a
+  libquadmath-expm1q:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/expm1q.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-expm1q
+    virtual_files:
+    - lib/libquadmath-expm1q.a
+  libquadmath-lroundq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/lroundq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-lroundq
+    virtual_files:
+    - lib/libquadmath-lroundq.a
+  libquadmath-tanhq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/tanhq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-tanhq
+    virtual_files:
+    - lib/libquadmath-tanhq.a
+  libquadmath-expq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/expq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-expq
+    virtual_files:
+    - lib/libquadmath-expq.a
+  libquadmath-modfq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/modfq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-modfq
+    virtual_files:
+    - lib/libquadmath-modfq.a
+  libquadmath-tanq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/tanq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-tanq
+    virtual_files:
+    - lib/libquadmath-tanq.a
+  libquadmath-fabsq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/fabsq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-fabsq
+    virtual_files:
+    - lib/libquadmath-fabsq.a
+  libquadmath-nanq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/nanq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-nanq
+    virtual_files:
+    - lib/libquadmath-nanq.a
+  libquadmath-tgammaq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/tgammaq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-tgammaq
+    virtual_files:
+    - lib/libquadmath-tgammaq.a
+  libquadmath-finiteq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/finiteq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-finiteq
+    virtual_files:
+    - lib/libquadmath-finiteq.a
+  libquadmath-nextafterq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/nextafterq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-nextafterq
+    virtual_files:
+    - lib/libquadmath-nextafterq.a
+  libquadmath-truncq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/truncq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-truncq
+    virtual_files:
+    - lib/libquadmath-truncq.a
+  libquadmath-floorq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/floorq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-floorq
+    virtual_files:
+    - lib/libquadmath-floorq.a
+  libquadmath-powq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/powq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-powq
+    virtual_files:
+    - lib/libquadmath-powq.a
+  libquadmath-fmaq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/fmaq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-fmaq
+    virtual_files:
+    - lib/libquadmath-fmaq.a
+  libquadmath-logbq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/logbq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-logbq
+    virtual_files:
+    - lib/libquadmath-logbq.a
+  libquadmath-exp2q:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/exp2q.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-exp2q
+    virtual_files:
+    - lib/libquadmath-exp2q.a
+  libquadmath-issignalingq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/issignalingq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-issignalingq
+    virtual_files:
+    - lib/libquadmath-issignalingq.a
+  libquadmath-lgammaq_neg:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/lgammaq_neg.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-lgammaq_neg
+    virtual_files:
+    - lib/libquadmath-lgammaq_neg.a
+  libquadmath-lgammaq_product:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/lgammaq_product.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-lgammaq_product
+    virtual_files:
+    - lib/libquadmath-lgammaq_product.a
+  libquadmath-tanq_kernel:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/tanq_kernel.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-tanq_kernel
+    virtual_files:
+    - lib/libquadmath-tanq_kernel.a
+  libquadmath-tgammaq_product:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/tgammaq_product.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-tgammaq_product
+    virtual_files:
+    - lib/libquadmath-tgammaq_product.a
+  libquadmath-casinhq_kernel:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/casinhq_kernel.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-casinhq_kernel
+    virtual_files:
+    - lib/libquadmath-casinhq_kernel.a
+  libquadmath-cacoshq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/cacoshq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-cacoshq
+    virtual_files:
+    - lib/libquadmath-cacoshq.a
+  libquadmath-cacosq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/cacosq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-cacosq
+    virtual_files:
+    - lib/libquadmath-cacosq.a
+  libquadmath-casinhq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/casinhq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-casinhq
+    virtual_files:
+    - lib/libquadmath-casinhq.a
+  libquadmath-casinq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/casinq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-casinq
+    virtual_files:
+    - lib/libquadmath-casinq.a
+  libquadmath-catanhq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/catanhq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-catanhq
+    virtual_files:
+    - lib/libquadmath-catanhq.a
+  libquadmath-catanq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/catanq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-catanq
+    virtual_files:
+    - lib/libquadmath-catanq.a
+  libquadmath-cimagq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/cimagq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-cimagq
+    virtual_files:
+    - lib/libquadmath-cimagq.a
+  libquadmath-conjq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/conjq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-conjq
+    virtual_files:
+    - lib/libquadmath-conjq.a
+  libquadmath-cprojq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/cprojq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-cprojq
+    virtual_files:
+    - lib/libquadmath-cprojq.a
+  libquadmath-crealq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/crealq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-crealq
+    virtual_files:
+    - lib/libquadmath-crealq.a
+  libquadmath-fdimq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/fdimq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-fdimq
+    virtual_files:
+    - lib/libquadmath-fdimq.a
+  libquadmath-fmaxq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/fmaxq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-fmaxq
+    virtual_files:
+    - lib/libquadmath-fmaxq.a
+  libquadmath-fminq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/fminq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-fminq
+    virtual_files:
+    - lib/libquadmath-fminq.a
+  libquadmath-ilogbq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/ilogbq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-ilogbq
+    virtual_files:
+    - lib/libquadmath-ilogbq.a
+  libquadmath-llrintq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/llrintq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-llrintq
+    virtual_files:
+    - lib/libquadmath-llrintq.a
+  libquadmath-log2q:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/log2q.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-log2q
+    virtual_files:
+    - lib/libquadmath-log2q.a
+  libquadmath-lrintq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/lrintq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-lrintq
+    virtual_files:
+    - lib/libquadmath-lrintq.a
+  libquadmath-nearbyintq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/nearbyintq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-nearbyintq
+    virtual_files:
+    - lib/libquadmath-nearbyintq.a
+  libquadmath-remquoq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/remquoq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-remquoq
+    virtual_files:
+    - lib/libquadmath-remquoq.a
+  libquadmath-ccoshq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/ccoshq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-ccoshq
+    virtual_files:
+    - lib/libquadmath-ccoshq.a
+  libquadmath-cexpq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/cexpq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-cexpq
+    virtual_files:
+    - lib/libquadmath-cexpq.a
+  libquadmath-clog10q:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/clog10q.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-clog10q
+    virtual_files:
+    - lib/libquadmath-clog10q.a
+  libquadmath-clogq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/clogq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-clogq
+    virtual_files:
+    - lib/libquadmath-clogq.a
+  libquadmath-csinq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/csinq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-csinq
+    virtual_files:
+    - lib/libquadmath-csinq.a
+  libquadmath-csinhq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/csinhq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-csinhq
+    virtual_files:
+    - lib/libquadmath-csinhq.a
+  libquadmath-csqrtq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/csqrtq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-csqrtq
+    virtual_files:
+    - lib/libquadmath-csqrtq.a
+  libquadmath-ctanq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/ctanq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-ctanq
+    virtual_files:
+    - lib/libquadmath-ctanq.a
+  libquadmath-ctanhq:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/math/ctanhq.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-ctanhq
+    virtual_files:
+    - lib/libquadmath-ctanhq.a
+  libquadmath-addmul_1:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/addmul_1.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-addmul_1
+    virtual_files:
+    - lib/libquadmath-addmul_1.a
+  libquadmath-add_n:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/add_n.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-add_n
+    virtual_files:
+    - lib/libquadmath-add_n.a
+  libquadmath-cmp:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/cmp.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-cmp
+    virtual_files:
+    - lib/libquadmath-cmp.a
+  libquadmath-divrem:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/divrem.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-divrem
+    virtual_files:
+    - lib/libquadmath-divrem.a
+  libquadmath-flt1282mpn:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/flt1282mpn.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-flt1282mpn
+    virtual_files:
+    - lib/libquadmath-flt1282mpn.a
+  libquadmath-fpioconst:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/fpioconst.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-fpioconst
+    virtual_files:
+    - lib/libquadmath-fpioconst.a
+  libquadmath-lshift:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/lshift.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-lshift
+    virtual_files:
+    - lib/libquadmath-lshift.a
+  libquadmath-mul_1:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/mul_1.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-mul_1
+    virtual_files:
+    - lib/libquadmath-mul_1.a
+  libquadmath-mul_n:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/mul_n.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-mul_n
+    virtual_files:
+    - lib/libquadmath-mul_n.a
+  libquadmath-mul:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/mul.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-mul
+    virtual_files:
+    - lib/libquadmath-mul.a
+  libquadmath-printf_fphex:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/printf_fphex.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-printf_fphex
+    virtual_files:
+    - lib/libquadmath-printf_fphex.a
+  libquadmath-printf_fp:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/printf_fp.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-printf_fp
+    virtual_files:
+    - lib/libquadmath-printf_fp.a
+  libquadmath-quadmath-printf:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/quadmath-printf.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-quadmath-printf
+    virtual_files:
+    - lib/libquadmath-quadmath-printf.a
+  libquadmath-rshift:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/rshift.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-rshift
+    virtual_files:
+    - lib/libquadmath-rshift.a
+  libquadmath-submul_1:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/submul_1.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-submul_1
+    virtual_files:
+    - lib/libquadmath-submul_1.a
+  libquadmath-sub_n:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/printf/sub_n.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-sub_n
+    virtual_files:
+    - lib/libquadmath-sub_n.a
+  libquadmath-strtoflt128:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/strtod/strtoflt128.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-strtoflt128
+    virtual_files:
+    - lib/libquadmath-strtoflt128.a
+  libquadmath-mpn2flt128:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/strtod/mpn2flt128.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-mpn2flt128
+    virtual_files:
+    - lib/libquadmath-mpn2flt128.a
+  libquadmath-tens_in_limb:
+    kind: lib
+    subdir: libquadmath
+    extract_paths:
+    - libquadmath/strtod/tens_in_limb.c
+    - libquadmath/quadmath.h
+    - libquadmath/quadmath_weak.h
+    - libquadmath/quadmath-imp.h
+    - libquadmath/quadmath-rounding-mode.h
+    - libquadmath/sfp-machine.h
+    - libquadmath/quadmath.map
+    - libquadmath/strtod/strtod_l.c
+    - libquadmath/printf/_i18n_number.h
+    - libquadmath/printf/printf_fp.c
+    binaries: []
+    include_subdirs:
+    lib_subdirs:
+    - lib
+    libs:
+    - quadmath-tens_in_limb
+    virtual_files:
+    - lib/libquadmath-tens_in_limb.a
   libgfortran:
     kind: lib
     subdir: libgfortran
