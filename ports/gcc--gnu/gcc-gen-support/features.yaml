@@ -3,7 +3,7 @@ port: ports/gcc--gnu/gcc-gen-support
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: Shared machine-description generator kernel (gensupport, genattr-common, read-md)"
+description: "GNU GCC 16.2.0 functional atom: Shared machine-description generator kernel (gensupport, read-md)"
 abi_surface: tool
 compat_ring: 0
 exports_link_artifacts: false

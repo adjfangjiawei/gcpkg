@@ -2277,7 +2277,6 @@ components:
     subdir: gcc
     extract_paths:
     - gcc/conditions.h
-    - gcc/genattr-common.cc
     - gcc/gensupport.cc
     - gcc/gensupport.h
     - gcc/read-md.cc
@@ -4748,6 +4747,16 @@ components:
     - gcc/selftest-xml.h
     - gcc/selftest.cc
     - gcc/selftest.h
+    binaries: []
+    include_subdirs: []
+    lib_subdirs: []
+    libs: []
+    virtual_files: []
+  gcc-genattr-common:
+    kind: data
+    subdir: gcc
+    extract_paths:
+    - gcc/genattr-common.cc
     binaries: []
     include_subdirs: []
     lib_subdirs: []

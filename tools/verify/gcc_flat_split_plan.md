@@ -86,3 +86,21 @@ gcc-mirror tree `releases/gcc-16.2.0`:
 **终值审计**：expanded owned 24,789 / **OVERLAP 0** / **flat-root 1,047 uncovered 0**。
 
 **注意**：多核 canon 过滤在核太少时静默漏过滤——执行侧需分批核（"1" 与批量 2 核混跑）；单点核=非批量。
+
+---
+
+## Phase 3 结果（2026-12-22，gcc_flat_buildcheck.py 真编扩面）
+
+**生成器工具真编（原子边界口径）**：`tools/verify/gcc_flat_buildcheck.py` 从原子归属文件出发（gen 工具 = 本原子 .cc + gcc-gen-support 内核 + 基建 TU）真编全部 gen 工具：
+
+- **build 27/28 OK**（genmodes/gengenrtl/gencodes/genconstants/genattr/genattr-common/genattrtab/genautomata/gencheck/genchecksum/genconditions/genconfig/genemit/genenums/genextract/genflags/genhooks/genmatch*/genmddeps/genmddump/genopinit/genoutput/genpeep/genpreds/genrecog/gentarget-def/genversion）。唯一 FAIL = **gcc-genmatch：`builtins.h` → `<mpc.h>`（GMP/MPFR/MPC 源镜像死路，不可得）**——源级交付 + 文档化边界。
+- **KAT 16/17 OK**（真输入 `common.md + config/i386/i386.md + insn-conditions.md`，输出 md5 确定性校验；genopinit 走 `-h/-c` 双文件产出校验）。KNOWN-ISSUE：**genrecog 在 shim 挂载下运行期 segfault**（-O0/-O2 同现；构建 OK，疑似 harness 侧；待查）。
+- **支撑容器库 .a + nm 审计**：10 OK（alloc-pool/bitmap/lockfile/memory-block/sbitmap/sparseset/splay-tree/tristate 等）+ 5 PARTIAL（context/graph/hash/tree-ir/vec）+ 9 待续（input/json/mem-stats/pex/pretty-print/statistics/stor-layout/stringpool/timevar/wide-int/xml）——TU 面继续扩。
+
+**真编实证的边界更正/事实**（已修入库）：
+1. **genattr-common.cc = 独立生成器工具**（自带 main，产 insn-attr-common.h）——从 gcc-gen-support 分立出 **gcc-genattr-common** 原子（facts 323→**324** 组件、原子目录 173→**174**）。
+2. **生成器内核实测** = gensupport.cc + read-md.cc（gen-support）+ read-rtl.cc + rtl.cc（gcc-rtl-core）+ ggc-none.cc（gcc-ggc）+ hash-table.cc（gcc-hash）+ vec.cc（gcc-vec）+ sort.cc（gcc-sort）+ print-rtl.cc（gcc-rtl-core）+ errors.cc（gcc-params）+ libiberty.a + min-insn-modes.cc（genmodes -m 产物）——跨原子 consume 面共 6 个上游原子。
+3. **自举序列**（复刻 Makefile.s-*）：genmodes（-DEXTRA_MODES_FILE=i386-modes.def 经 bconfig 注入）→ insn-modes*.h/min-insn-modes.cc → gengenrtl → genrtl.h；genconstants → insn-constants.h；gencheck → tree-check.h；genpreds -h/-c → tm-preds.h/tm-constrs.h；genconditions → gencondmd.cc → 编译运行 → insn-conditions.md（两段式）；tm.h = options.h（opt-*.awk 真管线）+ insn-constants.h + i386.h/gnu-user-common/x86-64/linux-common/linux/glibc-stdint/defaults 全链。
+4. **md 口径**：`md_file = common.md + config/<cpu>/<cpu>.md`（common.md 定义标准约束 m/p/q；缺它 genoutput 报 undefined constraint、genrecog 段错误）。
+5. gtype-desc.h/gt-*.h = gengtype 产物（flex 生成词法，沙箱无 flex）→ 最小桩（coretypes 有 gt_pointer_operator 三参 typedef；input.h 需 string_concat_db 三原型）。
+6. gmp/mpfr/mpc 头桩仅供编译面（system.h auto_mpz）；`__gmp*/mpfr_*/mpc_*` 链接面放行——三库源不可得为全族已知边界。
