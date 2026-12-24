@@ -181,6 +181,13 @@ def build_env():
               "gt-c-c-typeck.h", "gt-c-c-convert.h", "gt-c-c-fold.h", "gt-c-c-objc-common.h",
               "gt-c-c-aux-info.h", "gt-c-gimple-parser.h", "gt-c-gccspec.h"]:
         open(os.path.join(SHIM, h), "w").write("/* stub %s (not exercised) */\n" % h)
+    # sync c/ gengtype stubs into the GLOBAL shim (BC.CXX_LIB -I is frozen at import time to the global SHIM)
+    import shutil as _sh
+    _gshim = "/home/user/work/flatbuild/shim"
+    for _f in ["gtype-c.h", "gt-c-c-decl.h", "gt-c-c-parser.h", "gt-c-c-lang.h", "gt-c-c-errors.h",
+               "gt-c-c-typeck.h", "gt-c-c-convert.h", "gt-c-c-fold.h", "gt-c-c-objc-common.h",
+               "gt-c-c-aux-info.h", "gt-c-gimple-parser.h", "gt-c-gccspec.h"]:
+        _sh.copy(os.path.join(SHIM, _f), os.path.join(_gshim, _f))
     opt_files = ["common.opt", "params.opt", "c-family/c.opt", "analyzer/analyzer.opt",
                  "config/i386/i386.opt", "config/linux.opt", "config/linux-android.opt"]
     opt_files = [f for f in opt_files if os.path.exists(os.path.join(GCC, f))]
@@ -253,7 +260,7 @@ def build_env():
         if not os.path.exists(dst):
             open(dst, "w").write("/* stub %s: gengtype-generated GC registration (not exercised) */\n" % h)
     open(os.path.join(SHIM, "configargs.h"), "w").write(
-        '/* Generated automatically. */\nstatic const char configuration_arguments[] = '
+        '#include <stddef.h>\n/* Generated automatically. */\nstatic const char configuration_arguments[] = '
         '"gcpkg shim build (gcc-16.2.0 C front end atom proof)";\nstatic const char thread_model[] = "posix";\n\n'
         'static const struct {\n  const char *name, *value;\n} configure_default_options[] = { { NULL, NULL } };\n')
     vbin = os.path.join(GEN, "genversion")
@@ -283,6 +290,31 @@ def main():
     BC.GCC = os.path.join(gsrc, "gcc")
     BC.WORK = os.path.join(work, "flatbuild")
     BC.SHIM = os.path.join(BC.WORK, "shim")
+    # GCPKG_SHIM_REANCHOR: re-anchor BC.CXX_LIB/-I to this proof work shim (global SHIM frozen at import)
+    _gshim_frozen = "/home/user/work/flatbuild/shim"
+    BC.CXX_LIB = [("-I" + BC.SHIM) if x == ("-I" + _gshim_frozen) else x for x in BC.CXX_LIB]
+    BC.CXX = [("-I" + BC.SHIM) if x == ("-I" + _gshim_frozen) else x for x in BC.CXX]
+    # GCPKG_SHIM_SYNC_GLOBAL: global shim is the superset of all campaign stubs - sync into work shim
+    import shutil as _gshutil
+    for _gf in os.listdir(_gshim_frozen):
+        if True:  # sync all shim files (.h/.def etc.) except buildcheck-generated ones
+            # GCPKG_SHIM_SYNC_SKIP_GEN: buildcheck self-generates these into work shim/gen; syncing them
+            # makes build_genmodes_and_rtl skip building the genmodes binary itself -> GEN/genmodes missing.
+            if _gf in ("insn-modes.h", "insn-modes-inline.h", "insn-opinit.h", "insn-attr.h",
+                       "insn-attr-common.h", "insn-config.h", "insn-flags.h", "insn-target-def.h",
+                       "insn-codes.h", "insn-predicates.h", "insn-constants.h",
+                       "genrtl.h", "options.h", "auto-host.h", "bconfig.h",
+                       "config.h", "bversion.h"):
+                continue
+            _gp = os.path.join(_gshim_frozen, _gf)
+            _wp = os.path.join(BC.SHIM, _gf)
+            if os.path.isfile(_gp) and (not os.path.exists(_wp) or _gf in ("gmp.h", "mpfr.h", "mpc.h", "zlib.h", "configargs.h")):
+                # GCPKG_SHIM_SYNC_FORCE_MATH: global math/zlib stubs are the campaign superset face - always win
+                try:
+                    os.makedirs(BC.SHIM, exist_ok=True)
+                    _gshutil.copy(_gp, _wp)
+                except OSError:
+                    pass
     BC.GEN = os.path.join(BC.WORK, "gen")
     BC.LIB = os.path.join(BC.WORK, "lib")
     BC.OUT = os.path.join(BC.WORK, "out")

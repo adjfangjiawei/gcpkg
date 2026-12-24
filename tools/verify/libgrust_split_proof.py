@@ -75,6 +75,10 @@ typedef struct { int _; } __mpfr_struct;
 typedef __mpfr_struct mpfr_t[1];
 typedef __mpfr_struct *mpfr_ptr;
 typedef const __mpfr_struct *mpfr_srcptr;
+#define GMP_RNDN MPFR_RNDN
+#define GMP_RNDZ MPFR_RNDZ
+#define GMP_RNDU MPFR_RNDU
+#define GMP_RNDD MPFR_RNDD
 typedef enum { MPFR_RNDN=0, MPFR_RNDZ, MPFR_RNDU, MPFR_RNDD, MPFR_RNDA, MPFR_RNDF } mpfr_rnd_t;
 static inline void mpfr_init (mpfr_ptr) {}
 static inline void mpfr_init2 (mpfr_ptr, mpfr_prec_t) {}
@@ -284,6 +288,29 @@ static inline int mpfr_lgamma (mpfr_ptr, int *, mpfr_srcptr, mpfr_rnd_t) { retur
 static inline int mpfr_ui_pow (mpfr_ptr, unsigned long, mpfr_srcptr, mpfr_rnd_t) { return 0; }
 static inline int mpfr_setsign (mpfr_ptr, mpfr_srcptr, int, mpfr_rnd_t) { return 0; }
 static inline int mpfr_neg2 (mpfr_ptr, mpfr_srcptr, mpfr_rnd_t);
+
+/* GCPKG campaign completeness stub face (precise) */
+static inline void mpz_set_f (mpz_ptr, mpfr_srcptr) {}
+
+static inline void mpfr_clear_flags (void) {}
+static inline void mpfr_clear_overflow (void) {}
+static inline void mpfr_free_str (char *) {}
+static inline int mpfr_from_real (mpfr_ptr, const void *, mpfr_rnd_t) { return 0; }
+static inline double mpfr_get_d_2exp (long *, mpfr_srcptr, mpfr_rnd_t) { return 0; }
+static inline const char *mpfr_get_version (void) { return "4.2.0"; }
+static inline int mpfr_init_set_str (mpfr_ptr, const char *, int, mpfr_rnd_t) { return 0; }
+static inline void mpfr_inits2 (mpfr_prec_t, ...) {}
+static inline int mpfr_integer_p (mpfr_srcptr) { return 0; }
+static inline int mpfr_modf (mpfr_ptr, mpfr_ptr, mpfr_srcptr, mpfr_rnd_t) { return 0; }
+static inline int mpfr_overflow_p (void) { return 0; }
+static inline int mpfr_underflow_p (void) { return 0; }
+static inline int mpfr_prec_round (mpfr_ptr, mpfr_prec_t, mpfr_rnd_t) { return 0; }
+static inline int mpfr_remquo (mpfr_ptr, long *, mpfr_srcptr, mpfr_srcptr, mpfr_rnd_t) { return 0; }
+static inline int mpfr_set_si_2exp (mpfr_ptr, long, mpfr_exp_t, mpfr_rnd_t) { return 0; }
+static inline int mpfr_set_ui_2exp (mpfr_ptr, unsigned long, mpfr_exp_t, mpfr_rnd_t) { return 0; }
+static inline int mpfr_sin_cos (mpfr_ptr, mpfr_ptr, mpfr_srcptr, mpfr_rnd_t) { return 0; }
+static inline int mpfr_sqrt_ui (mpfr_ptr, unsigned long, mpfr_rnd_t) { return 0; }
+
 #endif
 """
 MPC_FULL = r"""#ifndef GCPKG_SHIM_MPC_H
@@ -385,6 +412,12 @@ static inline int mpc_swap (mpc_ptr, mpc_ptr) { return 0; }
 static inline int mpc_set_fr_fr3 (mpc_ptr, mpfr_srcptr, mpfr_srcptr, mpfr_rnd_t, mpfr_rnd_t) { return 0; }
 static inline int mpc_cmp_si_si (mpc_srcptr, long, long) { return 0; }
 static inline int mpc_pow_z (mpc_ptr, mpc_srcptr, mpz_srcptr, mpc_rnd_t) { return 0; }
+
+/* GCPKG campaign completeness stub face (precise) */
+
+static inline int mpc_cmp_si (mpc_srcptr, long) { return 0; }
+static inline const char *mpc_get_version (void) { return "1.3.1"; }
+
 #endif
 """
 GMP_FULL = r"""#ifndef GCPKG_SHIM_GMP_H
@@ -539,6 +572,11 @@ static inline int gmp_vsnprintf (char *, size_t, const char *, va_list) { return
 #define __GMP_DEFINE_REALLOC_FUNC(f) 0
 #define mp_set_memory_functions(a,b,c) ((void)0)
 #define mp_get_memory_functions(a,b,c) ((void)0)
+
+/* GCPKG campaign completeness stub face (precise) */
+
+static inline void mpz_swap (mpz_ptr, mpz_ptr) {}
+
 #endif
 """
 MPFR_H = r"""#ifndef GCPKG_SHIM_MPFR_H
@@ -695,9 +733,11 @@ def build_env():
         if not os.path.exists(dst):
             open(dst, "w").write("/* stub %s: gengtype-generated GC registration (not exercised) */\n" % h)
     open(os.path.join(SHIM, "configargs.h"), "w").write(
-        '/* Generated automatically. */\nstatic const char configuration_arguments[] = '
+        '#include <stddef.h>\n/* Generated automatically. */\nstatic const char configuration_arguments[] = '
         '"gcpkg shim build (gcc-16.2.0 C++ front end atom proof)";\nstatic const char thread_model[] = "posix";\n\n'
-        'static const struct {\n  const char *name, *value;\n} configure_default_options[] = { { NULL, NULL } };\n')
+        'static const struct {\n  const char *name, *value;\n} configure_default_options[] = { { NULL, NULL } };\n'
+        '#define DEFAULT_TARGET_VERSION "16.2.0"\n#define DEFAULT_TARGET_MACHINE "x86_64-pc-linux-gnu"\n'
+        '#define DEFAULT_REAL_TARGET_MACHINE "x86_64-pc-linux-gnu"\n')
     vbin = os.path.join(GEN, "genversion")
     if not os.path.exists(vbin):
         sh(BC.CXX + ["-o", vbin, os.path.join(GCC, "genversion.cc")] + BC.INFRA_CC + [LIBIBERTY])
@@ -725,6 +765,31 @@ def main():
     BC.GCC = os.path.join(gsrc, "gcc")
     BC.WORK = os.path.join(work, "flatbuild")
     BC.SHIM = os.path.join(BC.WORK, "shim")
+    # GCPKG_SHIM_REANCHOR: re-anchor BC.CXX_LIB/-I to this proof work shim (global SHIM frozen at import)
+    _gshim_frozen = "/home/user/work/flatbuild/shim"
+    BC.CXX_LIB = [("-I" + BC.SHIM) if x == ("-I" + _gshim_frozen) else x for x in BC.CXX_LIB]
+    BC.CXX = [("-I" + BC.SHIM) if x == ("-I" + _gshim_frozen) else x for x in BC.CXX]
+    # GCPKG_SHIM_SYNC_GLOBAL: global shim is the superset of all campaign stubs - sync into work shim
+    import shutil as _gshutil
+    for _gf in os.listdir(_gshim_frozen):
+        if True:  # sync all shim files (.h/.def etc.) except buildcheck-generated ones
+            # GCPKG_SHIM_SYNC_SKIP_GEN: buildcheck self-generates these into work shim/gen; syncing them
+            # makes build_genmodes_and_rtl skip building the genmodes binary itself -> GEN/genmodes missing.
+            if _gf in ("insn-modes.h", "insn-modes-inline.h", "insn-opinit.h", "insn-attr.h",
+                       "insn-attr-common.h", "insn-config.h", "insn-flags.h", "insn-target-def.h",
+                       "insn-codes.h", "insn-predicates.h", "insn-constants.h",
+                       "genrtl.h", "options.h", "auto-host.h", "bconfig.h",
+                       "config.h", "bversion.h"):
+                continue
+            _gp = os.path.join(_gshim_frozen, _gf)
+            _wp = os.path.join(BC.SHIM, _gf)
+            if os.path.isfile(_gp) and (not os.path.exists(_wp) or _gf in ("gmp.h", "mpfr.h", "mpc.h", "zlib.h", "configargs.h")):
+                # GCPKG_SHIM_SYNC_FORCE_MATH: global math/zlib stubs are the campaign superset face - always win
+                try:
+                    os.makedirs(BC.SHIM, exist_ok=True)
+                    _gshutil.copy(_gp, _wp)
+                except OSError:
+                    pass
     BC.GEN = os.path.join(BC.WORK, "gen")
     BC.LIB = os.path.join(BC.WORK, "lib")
     BC.OUT = os.path.join(BC.WORK, "out")

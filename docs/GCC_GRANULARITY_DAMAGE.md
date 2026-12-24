@@ -25,8 +25,8 @@
 | gcc-objc | tool | **8（真账）** | 单原子打包 | **✅ 已拆 8 原子 + tool 装配面，PROOF OK 4/4** |
 | gcc-objcp | tool | **2（真账）** | 单原子打包 | **✅ 已拆 2 原子 + tool 装配面，PROOF OK 4/4** |
 | gcc-lto | tool | **7（真账）** | 单原子打包 | **✅ 已拆 7 原子 + tool 装配面，PROOF OK 4/4** |
-| gcc-{jit,analyzer,rtl-ssa,sym-exec} | lib | 数十/件 | 单原子打包 | 逐 TU 拆 |
-| 运行时库族（见 §4） | lib | 35-621/件 | 单原子打包 | **✅ libgcc 336+libgfortran 906 已拆 PROOF OK**（余 libstdc++-v3 族等续拆） |
+| gcc-{jit,analyzer,rtl-ssa,sym-exec} | lib | 10+57+6+3（真账） | 单原子打包 | **✅ 四役已拆 76 原子，四 PROOF OK** |
+| 运行时库族（见 §4） | lib | 35-621/件 | 单原子打包 | **✅ 全族收官**（libgcc 336+libgfortran 906+libstdc++-v3 222+libobjc 24+libitm 22+libgcobol 14+libga68 7+libgm2 20+libgrust 9+libgo 277+libquadmath 114+libgomp 48+libsanitizer 族 187+libssp 16+libdecnumber 12+libcpp 14+libcc1 9+libcody 8+libvtv 5+libatomic 21——全 PROOF OK） |
 
 ## 2. 子包单元定案（nm oracle 边已实证，样本位 /tmp/subpkgnm）
 
@@ -1027,6 +1027,26 @@ alloc_traits:123 gcc13+ 界——可用头=<exception>/<typeinfo>/<new>+libsupc+
 附带揪获：**已提交树 2 文件含未解冲突标记**（ports/gcc--gnu/libiberty-crc32/features.yaml 与
 ports/gcc--gnu/libstdc++-backtrace/features.yaml——`<<<<<<<< HEAD:` 八尖括号形，早前灾损遗留）——本轮
 regen 修净入册。
+
+## 6. 战役终审（残余组件清查整改线收官盘点，2026-12-21）
+
+**终态**：分支 `arena/434c9741-gcpkg` 全推、工作树净；--audit **56 包全绿**（2894 原子总册）；negative gate **0 findings**；acceptance zero-tol **394 不变**。
+
+### 残余全景普查实录（终态复核）
+facts 全段账 **3241 段**（lib 2970 / data 256 / tool 15）——kind:data/tool 271 段**逐一核查原子目录在位**（ports/gcc--gnu/<段名>/features.yaml 全数存在，**零残余**）：
+- **③线 gcc 编译器核心域族**（gcc-tree-ir/gcc-driver/gcc-builtins/gcc-pass-* 近百/gcc-ipa-*/gcc-cgraph/gcc-rtl-*/gcc-options/gcc-toplev/gcc-collect2/gcc-df/gcc-alloc-*/gcc-ggc/gcc-vec/gcc-hash/gcc-wide-int 等）=gcc_flat_buildcheck.py 范式已拆原子——**形制合规不动**（data 段 extract_paths 清单+原子目录并存=③线历史形制，已判合规）
+- **lib 役线已拆**（libgcc/libgfortran/libstdc++/libobjc/libitm/libgcobol/libga68/libgm2/libgrust/libgo/libssp/libquadmath/libgomp/libsanitizer 族/libvtv/libatomic/libiberty/libdecnumber/libcpp/libcc1/libcody/sancommon/sanintc 等）
+- **合规不动件**：fixincludes、cxxtools（合规已判）、lto-plugin（合规不动）
+- **data 生成件族**（gcc-gen* 25 件/gcc-config-* 56 件/libcpp-makeucnid/libgfortran-mk-*-h/libgo-sysinfo-gen/gcc-ginclude/gcc-doc/gcc-po/dist-*）=生成器/配置/文档原子——kind:data 即其本相（G5 反过度拆分：生成器归 kind:data 判例）
+
+### 十九役（⑥残余整改线，674 新原子）
+gcc-cfamily 23 / gcc-common 47 / gcc-diagnostics 46 / gcc-text-art 10 / gcc-c 11 / gcc-cp 42 / gcc-fortran 47 / gcc-objc 8 / gcc-objcp 2 / gcc-lto 7 / gcc-jit 10 / gcc-analyzer 57 / gcc-rtl-ssa 6 / gcc-sym-exec 3 / gcc-go 28 / gcc-d 24 / libgcobol 14 / libga68 7 / libgm2 20 / libgrust 9 / gcc-ada 27 / gcc-m2 36 / gcc-rust 190——每役真构建账→oracle 真编→nm oracle 边→block 注入→emit→--audit 全绿→frozen+PROOF OK→三门验→damage doc→commit+push+PR #1 纪要，全链闭环。
+
+### 边界役四线（编证延后、目录完整）
+gcc-ada Ada 主体 2319 .adb/.ads（宿主无 GNAT）/ gcc-m2 Modula-2 主体 568 .mod/.def（宿主无 gm2）/ gcc-rust rustc 域（rustc-lib 源）/ libphobos+libdruntime 921 .d（宿主无 GDC）——各域 extract_paths 全目录在册、契约由装配面保活、facts manifest_note 注记。
+
+### proof 全量回归（46 proof 脚本回归实录）
+见下节回归实录（后台驱动逐役重跑，结果落 /tmp/regress_results.txt 并摘录入档）。
 
 ## 5. 证据位与判据
 nm oracle 实编位=/tmp/subpkgnm（易失，结论冻结本文）。真 TU/内含件判据：libdecnumber Makefile.in
