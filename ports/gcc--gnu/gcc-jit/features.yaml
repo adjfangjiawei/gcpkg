@@ -3,7 +3,7 @@ port: ports/gcc--gnu/gcc-jit
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: libgccjit embeddable JIT compiler library"
+description: "GNU GCC 16.2.0 functional atom: gcc-jit thin assembly (libgcc_jit.a over the default-variant unit atoms)"
 abi_surface: c
 compat_ring: 0
 default_mode: source
@@ -22,10 +22,23 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
-      - "ports/gcc--gnu/libiberty"
-      - "ports/gcc--gnu/libcpp"
-      - "ports/gcc--gnu/gcc-common"
-      - "ports/gcc--gnu/gcc-diagnostics"
-      - "ports/gcc--gnu/gcc-c-family"
+      - "ports/gcc--gnu/gcc-jit-dummy-frontend"
+      - "ports/gcc--gnu/gcc-jit-jit-builtins"
+      - "ports/gcc--gnu/gcc-jit-jit-logging"
+      - "ports/gcc--gnu/gcc-jit-jit-playback"
+      - "ports/gcc--gnu/gcc-jit-jit-recording"
+      - "ports/gcc--gnu/gcc-jit-jit-result"
+      - "ports/gcc--gnu/gcc-jit-jit-spec"
+      - "ports/gcc--gnu/gcc-jit-jit-target"
+      - "ports/gcc--gnu/gcc-jit-jit-tempdir"
+      - "ports/gcc--gnu/gcc-jit-libgccjit"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
+      - "ports/gcc--gnu/libiberty-concat"
+      - "ports/gcc--gnu/libiberty-hashtab"
+      - "ports/gcc--gnu/libiberty-safe-ctype"
+      - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-xstrdup"
+      - "ports/gcc--gnu/libiberty-xstrerror"
     runtime_dependencies: []
 features: {}

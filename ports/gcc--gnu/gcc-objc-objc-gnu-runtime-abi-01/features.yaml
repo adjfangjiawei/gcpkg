@@ -26,13 +26,13 @@ modes:
       - "ports/gcc--gnu/gcc-objc-objc-encoding"
       - "ports/gcc--gnu/gcc-objc-objc-lang"
       - "ports/gcc--gnu/gcc-objc-objc-runtime-shared-support"
+      - "ports/gcc--gnu/gcc-c-c-convert"
+      - "ports/gcc--gnu/gcc-c-family-c-semantics"
+      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
       - "ports/gcc--gnu/gcc-c-family-c-common"
       - "ports/gcc--gnu/gcc-cp-semantics"
-      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
-      - "ports/gcc--gnu/gcc-cp-cvt"
-      - "ports/gcc--gnu/gcc-c-family-c-semantics"
-      - "ports/gcc--gnu/gcc-c-c-convert"
       - "ports/gcc--gnu/gcc-cp-typeck"
+      - "ports/gcc--gnu/gcc-cp-cvt"
       - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}

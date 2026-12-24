@@ -27,14 +27,14 @@ modes:
       - "ports/gcc--gnu/gcc-fortran-scanner"
       - "ports/gcc--gnu/gcc-fortran-trans-types"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libcpp-init"
       - "ports/gcc--gnu/libcpp-lex"
       - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
-      - "ports/gcc--gnu/libcpp-init"
-      - "ports/gcc--gnu/libiberty-xstrerror"
-      - "ports/gcc--gnu/libiberty-fopen-unlocked"
-      - "ports/gcc--gnu/libcpp-files"
       - "ports/gcc--gnu/gcc-diagnostics-buffering"
+      - "ports/gcc--gnu/libcpp-files"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-fopen-unlocked"
       - "ports/gcc--gnu/libiberty-xstrdup"
+      - "ports/gcc--gnu/libiberty-xstrerror"
     runtime_dependencies: []
 features: {}

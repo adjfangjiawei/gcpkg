@@ -389,6 +389,36 @@ gcc_assert saved_attributes != NULL，lto-lang init 自首输入文件 fetch—�
 "gcc-lto OK: 7 manifest TUs -> 7 atoms, 6 oracle edges exact, 0 unclaimed 0 multi-claim"。直含闭包 44-128 头/TU
 入 unit_headers。**tool 族（gcc-c/gcc-cp/gcc-fortran/gcc-objc/gcc-objcp/gcc-lto）六役全毕！**
 
+### gcc-jit / gcc-analyzer / gcc-rtl-ssa / gcc-sym-exec（✅ 已拆 10+57+6+3 原子 + lib 装配面，四 PROOF OK）
+真构精账（gcc 16.2.0 源，x86_64-linux）：四件皆 kind:lib 契约形（伞 optional 子件）——**jit**=libgccjit（JIT
+编译器库，libgccjit.so+include/libgccjit.h 虚拟面）**实数 11 .cc 但本域 10**：jit-w32 系 mingw 条件件
+（Make-lang.in: ifneq (,$(findstring mingw,$(target))) JIT_OBJS += jit/jit-w32.o）——linux 目标不编，边界记录；
+**analyzer**=静态分析器（-fanalyzer 引擎，libgcc_anlz.a）**57 .cc**；**rtl-ssa**=RTL SSA 基建（libgcc_rtlssa.a）
+**6 .cc**；**sym-exec**=符号执行引擎（libgcc_symex.a）**3 .cc**。**oracle 四件全编**：10/10+57/57+6/6+3/3
+（-std=c++14 -DIN_GCC+gen 链+gt-*-*/gtype-*.h 桩+gcc-driver-name.h 桩+gt_ggc_m_9tree_node 声明桩+
+**zlib.h 全桩 gzFile/gz* 流 14 函数**（analyzer engine.cc 需）——vmalloc/vec_prefix 记录桩面实录）。**nm oracle**：
+jit 内 8/23（0 强双 4754 弱）外 332、rtl-ssa 内 5/9（2262 弱）外 140、sym-exec 内 2/3（438 弱）外 28、
+analyzer 内 50/380（49438 弱——inline 模板重度）外 469——**跨族真边**：jit 8 目标（diagnostics 2+libiberty 6）、
+rtl-ssa 2（libiberty obstack/xmalloc 各 5 TU）、sym-exec 2（xmalloc+hashtab——hash_table_higher_prime_index
+dem 后回查补归判例）、analyzer 10（diagnostics 4 含 context 55 TU/diagnostic-global-context 24 TU/
+gcc-rich-location 3 TU+libiberty 5 xmalloc 55 TU+libcpp-charset cpp_wcwidth）。**拆形（lib 判例）**：10+57+6+3
+TU 原子 kind:lib+装配件 kind:lib+libs+virtual_files 契约（gccjit/libgccjit.so、gcc_anlz/libgcc_anlz.a、
+gcc_rtlssa/libgcc_rtlssa.a、gcc_symex/libgcc_symex.a）+assembles 全原子+extract_paths:[]。**四 PROOF OK**：
+jit 10/10+jit-logging 冒烟 4/4（**decref 归零 delete this——logger 必须堆分配实录**）；rtl-ssa 6/6+movement 冒烟
+3/3（**fake rtx+fake insn_info 布局写入+双桩三态实录**——control_flow 真短路不触 may_trap、双 false 返 movable；
+头序坑录：INCLUDE_FUNCTIONAL+df.h 先含+diagnostic-core.h→diagnostics/context.h 序）；sym-exec 3/3+sym-exec-
+expression 冒烟 6/6（**dump_flags=dump_flags_t(TDF_NONE=0) gcc16 形实录**+print() guarded 双态+写 [3]）；
+analyzer 57/57+bar-chart 冒烟 4/4（**text-art pp 桩范式复用**——pp_string 记录渲染文本，alpha/beta/# 实录）。
+审计：**四十七包全绿**——"gcc-jit OK: 10 atoms, 8 oracle edges exact"+"gcc-analyzer OK: 57 atoms, 50 oracle
+edges exact"+"gcc-rtl-ssa OK: 6 atoms, 5 oracle edges exact"+"gcc-sym-exec OK: 3 atoms, 2 oracle edges exact"。
+**灾八中途重置实录（本役）**：沙箱重置重现——九役（226+17 原子）全保于远端 origin/arena/434c9741-gcpkg
+（5d28bfe→dff0125→98d1c6c），四役未提交成果（数据块注入/原子 port/oracle 件）全失——按既定恢复法
+（reset --mixed origin→checkout -- .→tarball 重下 sha256 efcf9975 吻合→symlink→buildcheck 基座重建
+（**gtype-desc.h 预置坑：gen 工具编译需它而 gen_gtype_headers 在后**）→insn-* 全套照 fortran proof 序列重产
+（**MD_FILES 空致产物残缺坑：genpreds/genattr 全家须带 common.md+i386.md 实参**）→options.h 重生成含
+fortran/lang.opt+lto/lang.opt→proof 产物 work 版 shim 须 cp 同步全局（**编译旗固化 -I/home/user/work/
+flatbuild/shim 实录**）→zlib.h 全桩重建（rebuild_run 薄桩覆盖坑））后四役整役重做，战果与灾前 nm 账逐数一致。
+
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、
 cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。

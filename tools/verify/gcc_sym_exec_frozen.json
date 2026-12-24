@@ -1,0 +1,31 @@
+{
+ "tus": {
+  "sym-exec-condition": "sym-exec/sym-exec-condition.cc",
+  "sym-exec-expression": "sym-exec/sym-exec-expression.cc",
+  "sym-exec-state": "sym-exec/sym-exec-state.cc"
+ },
+ "order": [
+  "sym-exec-condition",
+  "sym-exec-expression",
+  "sym-exec-state"
+ ],
+ "assembly": [
+  "sym-exec-condition",
+  "sym-exec-expression",
+  "sym-exec-state"
+ ],
+ "nm_edges": {
+  "sym-exec-condition": [
+   "sym-exec-expression"
+  ],
+  "sym-exec-state": [
+   "sym-exec-condition",
+   "sym-exec-expression"
+  ]
+ },
+ "expected_compiled": 3,
+ "expected_guarded": 0,
+ "expected_edge_source_keys": 2,
+ "expected_directed_pairs": 3,
+ "smoke_checks": 6
+}

@@ -99,7 +99,7 @@ int main() {
   int st = 0; waitpid(pid, &st, 0);
   ck(WIFEXITED(st) && WEXITSTATUS(st) == 0, "lto_obj_file_open() on a bad path reaches fatal_error() (noreturn, exit 0 in child)");
   // 造一个非 ELF 文本文件 -> open 读 -> simple_object_start_read 失败 -> error() 桩触返 NULL
-  const char *txt = "/tmp/clto/smoke/notelf.txt";
+  const char *txt = "/tmp/gcpkg_lto_notelf.txt";
   FILE *fp = fopen(txt, "w"); fputs("NOT AN ELF FILE", fp); fclose(fp);
   cnt_error = 0;
   lto_file *g = lto_obj_file_open(txt, false);
@@ -670,14 +670,14 @@ def build_env():
     import glob
     import re
     needs = set()
-    for f in glob.glob(GCC + "/cp/*.cc") + glob.glob(GCC + "/objc/*.cc"):
-        for m in re.finditer(r'#include "(gt-(cp|fortran)-[\w.-]+\.h)"', open(f, errors="ignore").read()):
+    for f in glob.glob(GCC + "/cp/*.cc") + glob.glob(GCC + "/objc/*.cc") + glob.glob(GCC + "/lto/*.cc"):
+        for m in re.finditer(r'#include "(gt-(cp|fortran|objc|lto)-[\w.-]+\.h)"', open(f, errors="ignore").read()):
             needs.add(m.group(1))
     for h in sorted(needs):
         open(os.path.join(SHIM, h), "w").write("/* stub %s (not exercised) */\n" % h)
     opt_files = ["common.opt", "params.opt", "c-family/c.opt", "analyzer/analyzer.opt",
                  "config/i386/i386.opt", "config/linux.opt", "config/linux-android.opt",
-                 "objc/lang.opt"]
+                 "fortran/lang.opt", "lto/lang.opt"]
     opt_files = [f for f in opt_files if os.path.exists(os.path.join(GCC, f))]
     url_files = [f + ".urls" for f in opt_files if os.path.exists(os.path.join(GCC, f + ".urls"))]
     r1 = sh(["awk", "-f", os.path.join(GCC, "opt-gather.awk")] +

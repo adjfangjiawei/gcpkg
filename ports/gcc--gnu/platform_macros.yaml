@@ -658,6 +658,246 @@ component_build:
   libdecnumber-host-ieee128:
     sources:
     - bid/host-ieee128.c
+  gcc-jit:
+    manifest: "10 TUs (gcc 16.2.0): gcc/jit/*.cc = libgccjit (GCC JIT compiler library, libgccjit.so). jit-w32 is a mingw-conditional TU (Make-lang.in: ifneq (,$(findstring mingw,$(target))) JIT_OBJS += jit/jit-w32.o) - NOT built on linux, recorded boundary. Oracle 10/10 real-compiled (-std=c++14 -DIN_GCC + gen chain + gcc-driver-name.h stub + gt_ggc_m_9tree_node decl stub). nm oracle 8 internal edge source keys / 23 directed pairs (0 strong duplicates, 4754 weak COMDAT) + external undefined 332 unique (gcc-core body face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 8 target atoms - gcc-diagnostics 2 + libiberty 6 (xmalloc 5, concat 2, hashtab 3, safe-ctype 2, xstrdup 2, xstrerror 2). Assembly face keeps the lib contract: kind:lib libs [gccjit] + virtual_files [lib/libgccjit.so, include/libgccjit.h] + assembles all 10 atoms + empty extract_paths (TUs live in atoms). PROOF: 10/10 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_jit_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-jit-<unit>
+  gcc-jit-dummy-frontend:
+    sources:
+    - jit/dummy-frontend.cc
+  gcc-jit-jit-builtins:
+    sources:
+    - jit/jit-builtins.cc
+  gcc-jit-jit-logging:
+    sources:
+    - jit/jit-logging.cc
+  gcc-jit-jit-playback:
+    sources:
+    - jit/jit-playback.cc
+  gcc-jit-jit-recording:
+    sources:
+    - jit/jit-recording.cc
+  gcc-jit-jit-result:
+    sources:
+    - jit/jit-result.cc
+  gcc-jit-jit-spec:
+    sources:
+    - jit/jit-spec.cc
+  gcc-jit-jit-target:
+    sources:
+    - jit/jit-target.cc
+  gcc-jit-jit-tempdir:
+    sources:
+    - jit/jit-tempdir.cc
+  gcc-jit-libgccjit:
+    sources:
+    - jit/libgccjit.cc
+  gcc-rtl-ssa:
+    manifest: "6 TUs (gcc 16.2.0): gcc/rtl-ssa/*.cc = RTL SSA infrastructure (libgcc_rtlssa). Oracle 6/6 real-compiled (-std=c++14 -DIN_GCC + gen chain). nm oracle 5 internal edge source keys / 9 directed pairs (0 strong duplicates, 2262 weak COMDAT) + external undefined 140 unique (gcc-core body face: bitmap_*/insn/rtx face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 2 target atoms - libiberty-obstack 5 TUs + libiberty-xmalloc 5 TUs. Assembly face keeps the lib contract: kind:lib libs [gcc_rtlssa] + virtual_files [lib/libgcc_rtlssa.a] + assembles all 6 atoms + empty extract_paths (TUs live in atoms). PROOF: 6/6 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_rtl_ssa_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-rtl-ssa-<unit>
+  gcc-rtl-ssa-accesses:
+    sources:
+    - rtl-ssa/accesses.cc
+  gcc-rtl-ssa-blocks:
+    sources:
+    - rtl-ssa/blocks.cc
+  gcc-rtl-ssa-changes:
+    sources:
+    - rtl-ssa/changes.cc
+  gcc-rtl-ssa-functions:
+    sources:
+    - rtl-ssa/functions.cc
+  gcc-rtl-ssa-insns:
+    sources:
+    - rtl-ssa/insns.cc
+  gcc-rtl-ssa-movement:
+    sources:
+    - rtl-ssa/movement.cc
+  gcc-sym-exec:
+    manifest: "3 TUs (gcc 16.2.0): gcc/sym-exec/*.cc = symbolic execution engine (libgcc_symex). Oracle 3/3 real-compiled (-std=c++14 -DIN_GCC + gen chain). nm oracle 2 internal edge source keys / 3 directed pairs (0 strong duplicates, 438 weak COMDAT) + external undefined 28 unique (gcc-core body face: tree_to_shwi/uhwi/print_generic_expr/ggc face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 2 target atoms - libiberty-xmalloc + libiberty-hashtab (hash_table_higher_prime_index). Assembly face keeps the lib contract: kind:lib libs [gcc_symex] + virtual_files [lib/libgcc_symex.a] + assembles all 3 atoms + empty extract_paths (TUs live in atoms). PROOF: 3/3 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_sym_exec_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-sym-exec-<unit>
+  gcc-sym-exec-sym-exec-condition:
+    sources:
+    - sym-exec/sym-exec-condition.cc
+  gcc-sym-exec-sym-exec-expression:
+    sources:
+    - sym-exec/sym-exec-expression.cc
+  gcc-sym-exec-sym-exec-state:
+    sources:
+    - sym-exec/sym-exec-state.cc
+  gcc-analyzer:
+    manifest: "57 TUs (gcc 16.2.0): gcc/analyzer/*.cc = static analyzer (libgcc_anlz, -fanalyzer engine). Oracle 57/57 real-compiled (-std=c++14 -DIN_GCC + gen chain + gt-analyzer-*/gtype-analyzer.h stubs + zlib.h full stub face for engine.cc gz* streaming). nm oracle 50 internal edge source keys / 380 directed pairs (0 strong duplicates, 49438 weak COMDAT - inline-heavy) + external undefined 469 unique (gcc-core body face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 10 target atoms - gcc-diagnostics 4 (context 55 TUs, diagnostic-global-context 24 TUs, gcc-rich-location 3 TUs, buffering) + libiberty 5 (xmalloc 55 TUs, xstrdup 13, hashtab 6, concat 2, safe-ctype, xasprintf) + libcpp-charset (cpp_wcwidth). Assembly face keeps the lib contract: kind:lib libs [gcc_anlz] + virtual_files [lib/libgcc_anlz.a] + assembles all 57 atoms + empty extract_paths (TUs live in atoms). PROOF: 57/57 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_analyzer_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-analyzer-<unit>
+  gcc-analyzer-access-diagram:
+    sources:
+    - analyzer/access-diagram.cc
+  gcc-analyzer-ana-state-to-diagnostic-state:
+    sources:
+    - analyzer/ana-state-to-diagnostic-state.cc
+  gcc-analyzer-analysis-plan:
+    sources:
+    - analyzer/analysis-plan.cc
+  gcc-analyzer-analyzer:
+    sources:
+    - analyzer/analyzer.cc
+  gcc-analyzer-analyzer-language:
+    sources:
+    - analyzer/analyzer-language.cc
+  gcc-analyzer-analyzer-logging:
+    sources:
+    - analyzer/analyzer-logging.cc
+  gcc-analyzer-analyzer-pass:
+    sources:
+    - analyzer/analyzer-pass.cc
+  gcc-analyzer-analyzer-selftests:
+    sources:
+    - analyzer/analyzer-selftests.cc
+  gcc-analyzer-bar-chart:
+    sources:
+    - analyzer/bar-chart.cc
+  gcc-analyzer-bounds-checking:
+    sources:
+    - analyzer/bounds-checking.cc
+  gcc-analyzer-call-details:
+    sources:
+    - analyzer/call-details.cc
+  gcc-analyzer-call-info:
+    sources:
+    - analyzer/call-info.cc
+  gcc-analyzer-call-string:
+    sources:
+    - analyzer/call-string.cc
+  gcc-analyzer-call-summary:
+    sources:
+    - analyzer/call-summary.cc
+  gcc-analyzer-checker-event:
+    sources:
+    - analyzer/checker-event.cc
+  gcc-analyzer-checker-path:
+    sources:
+    - analyzer/checker-path.cc
+  gcc-analyzer-complexity:
+    sources:
+    - analyzer/complexity.cc
+  gcc-analyzer-constraint-manager:
+    sources:
+    - analyzer/constraint-manager.cc
+  gcc-analyzer-diagnostic-manager:
+    sources:
+    - analyzer/diagnostic-manager.cc
+  gcc-analyzer-engine:
+    sources:
+    - analyzer/engine.cc
+  gcc-analyzer-feasible-graph:
+    sources:
+    - analyzer/feasible-graph.cc
+  gcc-analyzer-function-set:
+    sources:
+    - analyzer/function-set.cc
+  gcc-analyzer-infinite-loop:
+    sources:
+    - analyzer/infinite-loop.cc
+  gcc-analyzer-infinite-recursion:
+    sources:
+    - analyzer/infinite-recursion.cc
+  gcc-analyzer-kf:
+    sources:
+    - analyzer/kf.cc
+  gcc-analyzer-kf-analyzer:
+    sources:
+    - analyzer/kf-analyzer.cc
+  gcc-analyzer-kf-lang-cp:
+    sources:
+    - analyzer/kf-lang-cp.cc
+  gcc-analyzer-known-function-manager:
+    sources:
+    - analyzer/known-function-manager.cc
+  gcc-analyzer-ops:
+    sources:
+    - analyzer/ops.cc
+  gcc-analyzer-pending-diagnostic:
+    sources:
+    - analyzer/pending-diagnostic.cc
+  gcc-analyzer-program-point:
+    sources:
+    - analyzer/program-point.cc
+  gcc-analyzer-program-state:
+    sources:
+    - analyzer/program-state.cc
+  gcc-analyzer-ranges:
+    sources:
+    - analyzer/ranges.cc
+  gcc-analyzer-record-layout:
+    sources:
+    - analyzer/record-layout.cc
+  gcc-analyzer-region:
+    sources:
+    - analyzer/region.cc
+  gcc-analyzer-region-model:
+    sources:
+    - analyzer/region-model.cc
+  gcc-analyzer-region-model-asm:
+    sources:
+    - analyzer/region-model-asm.cc
+  gcc-analyzer-region-model-manager:
+    sources:
+    - analyzer/region-model-manager.cc
+  gcc-analyzer-region-model-reachability:
+    sources:
+    - analyzer/region-model-reachability.cc
+  gcc-analyzer-sm:
+    sources:
+    - analyzer/sm.cc
+  gcc-analyzer-sm-fd:
+    sources:
+    - analyzer/sm-fd.cc
+  gcc-analyzer-sm-file:
+    sources:
+    - analyzer/sm-file.cc
+  gcc-analyzer-sm-malloc:
+    sources:
+    - analyzer/sm-malloc.cc
+  gcc-analyzer-sm-pattern-test:
+    sources:
+    - analyzer/sm-pattern-test.cc
+  gcc-analyzer-sm-sensitive:
+    sources:
+    - analyzer/sm-sensitive.cc
+  gcc-analyzer-sm-signal:
+    sources:
+    - analyzer/sm-signal.cc
+  gcc-analyzer-sm-taint:
+    sources:
+    - analyzer/sm-taint.cc
+  gcc-analyzer-state-purge:
+    sources:
+    - analyzer/state-purge.cc
+  gcc-analyzer-store:
+    sources:
+    - analyzer/store.cc
+  gcc-analyzer-supergraph:
+    sources:
+    - analyzer/supergraph.cc
+  gcc-analyzer-supergraph-fixup-locations:
+    sources:
+    - analyzer/supergraph-fixup-locations.cc
+  gcc-analyzer-supergraph-simplify:
+    sources:
+    - analyzer/supergraph-simplify.cc
+  gcc-analyzer-supergraph-sorting:
+    sources:
+    - analyzer/supergraph-sorting.cc
+  gcc-analyzer-svalue:
+    sources:
+    - analyzer/svalue.cc
+  gcc-analyzer-symbol:
+    sources:
+    - analyzer/symbol.cc
+  gcc-analyzer-trimmed-graph:
+    sources:
+    - analyzer/trimmed-graph.cc
+  gcc-analyzer-varargs:
+    sources:
+    - analyzer/varargs.cc
   gcc-lto:
     manifest: "7 TUs (gcc 16.2.0): gcc/lto/*.cc = LTO front end proper (lto1/lto-dump/lto-wrapper). Real construction (lto/Make-lang.in): LTO_OBJS = lto-lang+lto+lto-object+attribs+lto-partition+lto-symtab+lto-common -> lto1 binary; LTO_DUMP_OBJS = ...lto-dump -> lto-dump binary; binaries contract [lto1, lto-wrapper] (umbrella optional subport). NOTE lto/common.cc is NOT in LTO_OBJS/LTO_DUMP_OBJS - it belongs to the lto-plugin domain (already ruled compliant, untouched); lto/common.h (static lto_resolution_str) vs lto/common.cc (global) cannot co-compile in one TU, confirming the real construction separation - 7 TUs in this domain. Oracle 7/7 real-compiled (-std=c++14 -DIN_GCC + gen chain + gt-lto-*/gtype-lto.h stubs + lto/lang.opt folded into options.h via the real opt-*.awk pipeline - flag_wpa/flag_ltrans/OPT_fwpa/OPT_fresolution_ face). nm oracle 6 internal edge source keys / 14 directed pairs + external undefined 449 unique (gcc-core body face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 9 target atoms - gcc-diagnostics-context 6 TUs + libiberty 8 (xmalloc 6, xstrdup 4, hashtab 2, obstack, splay-tree, fopen-unlocked, filename-cmp, xstrerror). 2 strong duplicate pairs lto_main/lto_option_lang_mask (lto.cc + lto-dump.cc) are the REAL dual-build-domain face: LTO_OBJS links lto/lto.o (lto1 main) while LTO_DUMP_OBJS links lto/lto-dump.o (lto-dump main) - mutually exclusive domains, not a link conflict. Assembly face keeps the tool contract: kind:tool binaries [lto1, lto-wrapper] + assembles all 7 atoms + empty extract_paths (TUs live in atoms). PROOF: 7/7 real compile + per-atom archives + nm audit + lto-object fail-path smoke 4/4 (tools/verify/gcc_lto_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-lto-<unit>

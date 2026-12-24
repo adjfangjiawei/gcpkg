@@ -1,0 +1,84 @@
+{
+ "tus": {
+  "dummy-frontend": "jit/dummy-frontend.cc",
+  "jit-builtins": "jit/jit-builtins.cc",
+  "jit-logging": "jit/jit-logging.cc",
+  "jit-playback": "jit/jit-playback.cc",
+  "jit-recording": "jit/jit-recording.cc",
+  "jit-result": "jit/jit-result.cc",
+  "jit-spec": "jit/jit-spec.cc",
+  "jit-target": "jit/jit-target.cc",
+  "jit-tempdir": "jit/jit-tempdir.cc",
+  "libgccjit": "jit/libgccjit.cc"
+ },
+ "order": [
+  "dummy-frontend",
+  "jit-builtins",
+  "jit-logging",
+  "jit-playback",
+  "jit-recording",
+  "jit-result",
+  "jit-spec",
+  "jit-target",
+  "jit-tempdir",
+  "libgccjit"
+ ],
+ "assembly": [
+  "dummy-frontend",
+  "jit-builtins",
+  "jit-logging",
+  "jit-playback",
+  "jit-recording",
+  "jit-result",
+  "jit-spec",
+  "jit-target",
+  "jit-tempdir",
+  "libgccjit"
+ ],
+ "nm_edges": {
+  "dummy-frontend": [
+   "jit-logging",
+   "jit-playback",
+   "jit-recording"
+  ],
+  "jit-builtins": [
+   "jit-recording"
+  ],
+  "jit-playback": [
+   "dummy-frontend",
+   "jit-builtins",
+   "jit-logging",
+   "jit-recording",
+   "jit-result",
+   "jit-target",
+   "jit-tempdir"
+  ],
+  "jit-recording": [
+   "dummy-frontend",
+   "jit-builtins",
+   "jit-logging",
+   "jit-playback"
+  ],
+  "jit-result": [
+   "jit-logging",
+   "jit-tempdir"
+  ],
+  "jit-target": [
+   "jit-playback"
+  ],
+  "jit-tempdir": [
+   "jit-logging"
+  ],
+  "libgccjit": [
+   "jit-logging",
+   "jit-recording",
+   "jit-result",
+   "jit-target"
+  ]
+ },
+ "expected_compiled": 10,
+ "expected_guarded": 0,
+ "expected_edge_source_keys": 8,
+ "expected_directed_pairs": 23,
+ "smoke_checks": 4
+}
