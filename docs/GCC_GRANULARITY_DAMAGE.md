@@ -15,9 +15,9 @@
 | **fixincludes** | tool | 7 | 单原子打包 | **1 tool 原子=已合规**（fixincl 二进制=单功能点，G5 内部阶段不拆） |
 | **c++tools** | tool | 2 | 单原子打包 | **1 tool 原子=已合规**（Makefile 实证单产物 g++-mapper-server） |
 | lto-plugin | lib | 1 | 合规 | 不动 |
-| gcc-common（common/） | lib | 约 120 | 单原子打包 | 逐 TU 拆（大件） |
+| gcc-common（common/） | lib | 约 120 | 单原子打包 | 逐 TU 拆（大件）——下一手 |
 | gcc-{diagnostics,text-art} | lib | 约 30/15 | 单原子打包 | 逐 TU 拆 |
-| gcc-c-family | lib | 6 | 单原子打包 | 拆 6 |
+| gcc-c-family | lib | **23（真账）** | 单原子打包 | **✅ 已拆 23 原子 + 装配，PROOF OK 8/8** |
 | gcc-{c,cp,fortran,objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离 |
 | gcc-{jit,analyzer,rtl-ssa,sym-exec} | lib | 数十/件 | 单原子打包 | 逐 TU 拆 |
 | 运行时库族（见 §4） | lib | 35-621/件 | 单原子打包 | **✅ libgcc 336+libgfortran 906 已拆 PROOF OK**（余 libstdc++-v3 族等续拆） |
@@ -86,6 +86,47 @@ auto_mpz 内联类）；HAVE_STRSIGNAL=1（system.h:556）；std 前置（compil
 fixincl 二进制为单功能点（头文件修复工具）；fixfixes/fixtests/fixlib/fixopts/procopen/server 为内部实现阶段
 （G5 判据：无他人使用即粘合）。nm 真边（内部结构记录）：fixincl 到全六件；fixfixes/fixtests 到 fixlib；
 fixlib 到 fixopts；server 到 procopen。
+
+### gcc-c-family（✅ 已拆 23 原子 + 装配，PROOF OK 8/8）
+真构精账（gcc 16.2.0 源，x86_64-linux）：**gcc/Makefile.in C_COMMON_OBJS 21 TU**（c-common/c-cppbuiltin/
+c-dump/c-format/c-gimplify/c-indentation/c-lex/c-omp/c-opts/c-pch/c-ppoutput/c-pragma/c-pretty-print/
+c-semantics/c-ada-spec/c-ubsan/known-headers/c-attribs/c-warn/c-spellcheck/c-type-mismatch——"shared by
+all C-family front ends"）+**c-family/stub-objc.o**（c/Make-lang.in C_OBJS 与 cp/Make-lang.in CXX_OBJS
+同列）+**c-family/cppspec.o**（gcc/Makefile.in:1941,2367 cpp 驱动规则）= **23 TU 真账**（damage doc 旧估 6
+系 flat-cluster 抽样失真——c-family 目录 23 个 .cc 全在编）。装配面=cc1（C_AND_OBJC_OBJS 含 C_COMMON_OBJS）
+/cc1plus（CXX_C_OBJS 含）/cc1obj——libgcc_cfam.a 消费契约（libs:[gcc_cfam]+lib/libgcc_cfam.a）零他人引用。
+**oracle 23/23 全可编**（g++12.2.0 宿主 stand-in；gcc-16.2.0 需 C++14——configure.ac:1584
+`CXX="$CXX -std=c++14"` + AX_CXX_COMPILE_STDCXX(14)，buildcheck 旧 -std=c++11 致 diagnostics/context.h:576
+auto 返回型败）：shim 生成头链全真法（flat-root 判例 gcc_flat_buildcheck.py 基建）——options.h=真 opt-*.awk
+管线（common/params/c-family/analyzer/i386/**linux**——缺 config/linux.opt 则 x_linux_libc 无成员、缺 flag-types
+枚举则 LIBC_* 无定义）/insn-modes·insn-constants·insn-attr·insn-attr-common·insn-config·insn-flags·
+insn-target-def·insn-codes·insn-opinit·genrtl·tree-check=**真 gen 工具跑真 md**（common.md+config/i386/i386.md；
+MD_FILES 含空格当单参传致 attr 空账坑——分参后 insn-attr.h 12KB 含 enum attr_cpu）/tm.h=mkconfig.sh 语义真
+x86_64-linux tm_file 链（i386/unix.h att.h elfos.h gnu-user.h glibc-stdint.h x86-64.h gnu-user-common.h
+gnu-user64.h linux.h linux-android.h linux-common.h linux64.h **insn-flags.h** defaults.h——insn-flags.h
+须先于 defaults.h 否则 TARGET_VTABLE_USES_DESCRIPTORS 在 `#ifdef GCC_INSN_FLAGS_H` 段内不可见）+**真
+tm_defines**（LIBC_GLIBC=1 LIBC_UCLIBC=2 LIBC_BIONIC=3 LIBC_MUSL=4 DEFAULT_LIBC=LIBC_GLIBC，config.gcc:749/977）
+/configargs.h/version.h/bversion.h/gtype-desc.h/all-tree.def/gt-*.h=configure·Makefile 生成面（gengtype GC
+登记桩面未触）/libiberty.a 同源树配建。**config.h 桩外科坑**：config.in 454 宏 vs 原 BCONFIG 122 供——
+批量补真值反噬（HAVE_SYS_LOCKING_H 非 Linux 有→system.h:369 全败）；法=最小真值集（ENABLE_DECIMAL_FLOAT=1
+x86_64-linux 真值 dfp.m4、ENABLE_LTO/PLUGIN/ANALYZER/LIBQUADMATH/MULTIARCH/STDLIB_OPTION/DEFAULT_SSP/
+DEFAULT_PIE/FIXED_POINT、TARGET_GLIBC 2.36、TARGET_LIBC_*、HAVE_GAS_*·HAVE_AS_IX86_*·HAVE_LD_* gas/ld 能力面）。
+**nm oracle**：23 对象 0 强双定义（2742 弱 COMDAT 头内联=正常 C++ 形）；内边 **45 有向符号边**（c-common 枢纽
+被 19 件引用——c-cppbuiltin/c-dump/c-indentation/c-lex/c-omp/c-pch/c-pretty-print/c-semantics/c-ada-spec/
+c-ubsan/known-headers 等全指 c-common；c-opts→c-common+c-cppbuiltin+c-lex+c-pch+c-ppoutput+c-pragma 六边为最
+宽）；外部未定义面 742 唯一符（602 gcc-core C++ mangled+119 libc+19 gcc-core C+2 libgcc 内部）=编译器本体核面
+（cc1/cc1plus/cc1obj 链时解）非跨族 port 边。直含闭包 23 件 4-39 头/TU（c-common 39 最宽）入 unit_headers。
+**PROOF OK（tools/verify/gcc_cfamily_split_proof.py + gcc_cfamily_frozen.json 自含）**：真 gen 模式建生成头
+链→**23/23 真编**→23 原子档+libgcc_cfam.a 装配→nm 审 0 强双定义→**known-headers 冒烟 8/8
+"GCC-CFAMILY SMOKE OK 8/8"**（libcc1 冒烟桩范式：gcc-core 桩 cxx_dialect=cxx11/flag_isoc99=1/line_table/
+cl_options/inform 双形/maybe_add_include_fixit/rich_location ctor 含 m_line_table const 成员初始化坑）——
+get_c_stdlib_header_for_name(printf)==<stdio.h>/(malloc)==<stdlib.h>/(unknown)==NULL、get_cp_stdlib_header_for_name
+(printf)==<cstdio>/(CHAR_BIT)==<climits>、get_c_stdlib_header_for_string_macro_name(PRId64)==<inttypes.h>/
+(unknown)==NULL、get_cp_stdlib_header_for_string_macro_name(PRId64)==<cinttypes>。冒烟头链坑：known-headers.h
+须先含 c-common.h+name-hint.h（deferred_diagnostic 基类）+diagnostics/option-id.h（diagnostics::option_id）。
+审计：三十四包全绿——"gcc-c-family OK: 23 manifest TUs -> 23 atoms, 17 oracle edges exact, 0 unclaimed 0 multi-claim"。
+管线编译面注记：gcc 生成头链（tm.h/options.h/insn-*.h）不可静态渲染（真 gen 工具跑 md 生成）——原子携真 defines
+（-DHAVE_CONFIG_H -DIN_GCC）+cflags（-std=c++14）+直含闭包，生成头链编证在 PROOF 脚本（libgcc 判例同形）。
 
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、

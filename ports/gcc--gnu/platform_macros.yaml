@@ -658,6 +658,78 @@ component_build:
   libdecnumber-host-ieee128:
     sources:
     - bid/host-ieee128.c
+  gcc-c-family:
+    manifest: "gcc/Makefile.in C_COMMON_OBJS (21 TUs shared by all C-family front ends: c-common/c-cppbuiltin/c-dump/c-format/c-gimplify/c-indentation/c-lex/c-omp/c-opts/c-pch/c-ppoutput/c-pragma/c-pretty-print/c-semantics/c-ada-spec/c-ubsan/known-headers/c-attribs/c-warn/c-spellcheck/c-type-mismatch) + c-family/stub-objc.o (c/Make-lang.in C_OBJS + cp/Make-lang.in CXX_OBJS) + c-family/cppspec.o (gcc/Makefile.in:1941,2367 cpp driver rule) = 23 TUs; real construction x86_64-linux gcc 16.2.0; oracle: 23/23 real-compiled with -std=c++14 -DIN_GCC plus the real gcc generated-header chain (config.h/bconfig.h/tm.h/options.h/insn-constants.h/insn-modes.h/insn-flags.h/insn-attr.h/insn-attr-common.h/insn-config.h/insn-codes.h/insn-opinit.h/insn-target-def.h/genrtl.h/tree-check.h/configargs.h/version.h/gt-*.h stand-ins rendered or gen-mode generated); nm oracle 45 internal edges (0 strong duplicate symbols, 476 weak COMDAT header-inline); external undefined surface 742 unique (602 gcc-core C++ mangled + 119 libc + 19 gcc-core C + 2 libgcc internal) is the compiler-proper core face resolved at cc1/cc1plus/cc1obj link time, not a cross-family port edge; PROOF: 23/23 real compile + libgcc_cfam.a assembly + known-headers smoke 8/8 (tools/verify/gcc_cfamily_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-c-family-<unit>
+  gcc-c-family-c-common:
+    sources:
+    - c-family/c-common.cc
+  gcc-c-family-c-cppbuiltin:
+    sources:
+    - c-family/c-cppbuiltin.cc
+  gcc-c-family-c-dump:
+    sources:
+    - c-family/c-dump.cc
+  gcc-c-family-c-format:
+    sources:
+    - c-family/c-format.cc
+  gcc-c-family-c-gimplify:
+    sources:
+    - c-family/c-gimplify.cc
+  gcc-c-family-c-indentation:
+    sources:
+    - c-family/c-indentation.cc
+  gcc-c-family-c-lex:
+    sources:
+    - c-family/c-lex.cc
+  gcc-c-family-c-omp:
+    sources:
+    - c-family/c-omp.cc
+  gcc-c-family-c-opts:
+    sources:
+    - c-family/c-opts.cc
+  gcc-c-family-c-pch:
+    sources:
+    - c-family/c-pch.cc
+  gcc-c-family-c-ppoutput:
+    sources:
+    - c-family/c-ppoutput.cc
+  gcc-c-family-c-pragma:
+    sources:
+    - c-family/c-pragma.cc
+  gcc-c-family-c-pretty-print:
+    sources:
+    - c-family/c-pretty-print.cc
+  gcc-c-family-c-semantics:
+    sources:
+    - c-family/c-semantics.cc
+  gcc-c-family-c-ada-spec:
+    sources:
+    - c-family/c-ada-spec.cc
+  gcc-c-family-c-ubsan:
+    sources:
+    - c-family/c-ubsan.cc
+  gcc-c-family-known-headers:
+    sources:
+    - c-family/known-headers.cc
+  gcc-c-family-c-attribs:
+    sources:
+    - c-family/c-attribs.cc
+  gcc-c-family-c-warn:
+    sources:
+    - c-family/c-warn.cc
+  gcc-c-family-c-spellcheck:
+    sources:
+    - c-family/c-spellcheck.cc
+  gcc-c-family-c-type-mismatch:
+    sources:
+    - c-family/c-type-mismatch.cc
+  gcc-c-family-stub-objc:
+    sources:
+    - c-family/stub-objc.cc
+  gcc-c-family-cppspec:
+    sources:
+    - c-family/cppspec.cc
   libcody:
     manifest: "libcody/Makefile.in objects (buffer/client/fatal/netclient/netserver/packet/resolver/server), split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.libcody-<unit>

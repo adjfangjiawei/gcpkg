@@ -3,7 +3,7 @@ port: ports/gcc--gnu/gcc-c-family
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: Shared C/C++/ObjC frontend attributes, pragmas & warnings"
+description: "GNU GCC 16.2.0 functional atom: gcc-c-family thin assembly (libgcc_cfam.a over the default-variant unit atoms)"
 abi_surface: c
 compat_ring: 0
 default_mode: source
@@ -22,5 +22,28 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/gcc-c-family-c-common"
+      - "ports/gcc--gnu/gcc-c-family-c-cppbuiltin"
+      - "ports/gcc--gnu/gcc-c-family-c-dump"
+      - "ports/gcc--gnu/gcc-c-family-c-format"
+      - "ports/gcc--gnu/gcc-c-family-c-gimplify"
+      - "ports/gcc--gnu/gcc-c-family-c-indentation"
+      - "ports/gcc--gnu/gcc-c-family-c-lex"
+      - "ports/gcc--gnu/gcc-c-family-c-omp"
+      - "ports/gcc--gnu/gcc-c-family-c-opts"
+      - "ports/gcc--gnu/gcc-c-family-c-pch"
+      - "ports/gcc--gnu/gcc-c-family-c-ppoutput"
+      - "ports/gcc--gnu/gcc-c-family-c-pragma"
+      - "ports/gcc--gnu/gcc-c-family-c-pretty-print"
+      - "ports/gcc--gnu/gcc-c-family-c-semantics"
+      - "ports/gcc--gnu/gcc-c-family-c-ada-spec"
+      - "ports/gcc--gnu/gcc-c-family-c-ubsan"
+      - "ports/gcc--gnu/gcc-c-family-known-headers"
+      - "ports/gcc--gnu/gcc-c-family-c-attribs"
+      - "ports/gcc--gnu/gcc-c-family-c-warn"
+      - "ports/gcc--gnu/gcc-c-family-c-spellcheck"
+      - "ports/gcc--gnu/gcc-c-family-c-type-mismatch"
+      - "ports/gcc--gnu/gcc-c-family-stub-objc"
+      - "ports/gcc--gnu/gcc-c-family-cppspec"
     runtime_dependencies: []
 features: {}

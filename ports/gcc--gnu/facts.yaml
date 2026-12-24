@@ -2532,12 +2532,14 @@ components:
     virtual_files:
     - lib/libgcc_art.a
   gcc-c-family:
-    kind: lib
+    kind: lib-assembled
     subdir: gcc/c-family
     extract_paths:
     - gcc/c-family
     binaries: []
     include_subdirs:
+    - c-family
+    - .
     - include
     lib_subdirs:
     - lib
@@ -2545,6 +2547,828 @@ components:
     - gcc_cfam
     virtual_files:
     - lib/libgcc_cfam.a
+    assembles:
+    - ports/gcc--gnu/gcc-c-family-c-common
+    - ports/gcc--gnu/gcc-c-family-c-cppbuiltin
+    - ports/gcc--gnu/gcc-c-family-c-dump
+    - ports/gcc--gnu/gcc-c-family-c-format
+    - ports/gcc--gnu/gcc-c-family-c-gimplify
+    - ports/gcc--gnu/gcc-c-family-c-indentation
+    - ports/gcc--gnu/gcc-c-family-c-lex
+    - ports/gcc--gnu/gcc-c-family-c-omp
+    - ports/gcc--gnu/gcc-c-family-c-opts
+    - ports/gcc--gnu/gcc-c-family-c-pch
+    - ports/gcc--gnu/gcc-c-family-c-ppoutput
+    - ports/gcc--gnu/gcc-c-family-c-pragma
+    - ports/gcc--gnu/gcc-c-family-c-pretty-print
+    - ports/gcc--gnu/gcc-c-family-c-semantics
+    - ports/gcc--gnu/gcc-c-family-c-ada-spec
+    - ports/gcc--gnu/gcc-c-family-c-ubsan
+    - ports/gcc--gnu/gcc-c-family-known-headers
+    - ports/gcc--gnu/gcc-c-family-c-attribs
+    - ports/gcc--gnu/gcc-c-family-c-warn
+    - ports/gcc--gnu/gcc-c-family-c-spellcheck
+    - ports/gcc--gnu/gcc-c-family-c-type-mismatch
+    - ports/gcc--gnu/gcc-c-family-stub-objc
+    - ports/gcc--gnu/gcc-c-family-cppspec
+  gcc-c-family-c-common:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-common.cc
+    - gcc/attribs.h
+    - gcc/builtin-attrs.def
+    - gcc/builtin-types.def
+    - gcc/builtins.def
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-objc.h
+    - gcc/c-family/c-spellcheck.h
+    - gcc/calls.h
+    - gcc/cgraph.h
+    - gcc/common/common-target.h
+    - gcc/coretypes.h
+    - gcc/debug.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/diagnostics-selftests.h
+    - gcc/function.h
+    - gcc/gcc-rich-location.h
+    - gcc/gcc-urlifier.h
+    - gcc/gimple-expr.h
+    - gcc/gimplify.h
+    - gcc/intl.h
+    - gcc/langhooks.h
+    - gcc/memmodel.h
+    - gcc/opts.h
+    - gcc/selftest.h
+    - gcc/spellcheck.h
+    - gcc/stor-layout.h
+    - gcc/stringpool.h
+    - gcc/substring-locations.h
+    - gcc/system.h
+    - gcc/target.h
+    - gcc/toplev.h
+    - gcc/trans-mem.h
+    - gcc/tree-inline.h
+    - gcc/tree-iterator.h
+    - gcc/tree-pretty-print-markup.h
+    - gcc/tree-vector-builder.h
+    - gcc/tree.h
+    - gcc/varasm.h
+    - gcc/vec-perm-indices.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-common
+    virtual_files:
+    - lib/libgcc_cfam-c-common.a
+  gcc-c-family-c-cppbuiltin:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-cppbuiltin.cc
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-pragma.h
+    - gcc/common/common-target.h
+    - gcc/coretypes.h
+    - gcc/cppbuiltin.h
+    - gcc/debug.h
+    - gcc/flags.h
+    - gcc/memmodel.h
+    - gcc/output.h
+    - gcc/stor-layout.h
+    - gcc/stringpool.h
+    - gcc/system.h
+    - gcc/target.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-cppbuiltin
+    virtual_files:
+    - lib/libgcc_cfam-c-cppbuiltin.a
+  gcc-c-family-c-dump:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-dump.cc
+    - gcc/c-family/c-common.h
+    - gcc/coretypes.h
+    - gcc/system.h
+    - gcc/tree-dump.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-dump
+    virtual_files:
+    - lib/libgcc_cfam-c-dump.a
+  gcc-c-family-c-format:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-format.cc
+    - gcc/alloc-pool.h
+    - gcc/attribs.h
+    - gcc/builtins.h
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-format.h
+    - gcc/c-family/c-objc.h
+    - gcc/c-family/c-target.h
+    - gcc/c-family/c-type-mismatch.h
+    - gcc/coretypes.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/file-cache.h
+    - gcc/diagnostics/selftest-context.h
+    - gcc/intl.h
+    - gcc/langhooks.h
+    - gcc/selftest.h
+    - gcc/stringpool.h
+    - gcc/substring-locations.h
+    - gcc/system.h
+    - gcc/tree-pretty-print-markup.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-format
+    virtual_files:
+    - lib/libgcc_cfam-c-format.a
+  gcc-c-family-c-gimplify:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-gimplify.cc
+    - gcc/basic-block.h
+    - gcc/c-family/c-pretty-print.h
+    - gcc/c-family/c-ubsan.h
+    - gcc/cgraph.h
+    - gcc/context.h
+    - gcc/coretypes.h
+    - gcc/dumpfile.h
+    - gcc/function.h
+    - gcc/gimple.h
+    - gcc/gimplify.h
+    - gcc/internal-fn.h
+    - gcc/langhooks.h
+    - gcc/omp-general.h
+    - gcc/predict.h
+    - gcc/system.h
+    - gcc/tree-iterator.h
+    - gcc/tree-nested.h
+    - gcc/tree-pass.h
+    - gcc/tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-gimplify
+    virtual_files:
+    - lib/libgcc_cfam-c-gimplify.a
+  gcc-c-family-c-indentation:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-indentation.cc
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-indentation.h
+    - gcc/coretypes.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/file-cache.h
+    - gcc/selftest.h
+    - gcc/system.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-indentation
+    virtual_files:
+    - lib/libgcc_cfam-c-indentation.a
+  gcc-c-family-c-lex:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-lex.cc
+    - gcc/attribs.h
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-pragma.h
+    - gcc/coretypes.h
+    - gcc/debug.h
+    - gcc/file-prefix-map.h
+    - gcc/flags.h
+    - gcc/langhooks.h
+    - gcc/stor-layout.h
+    - gcc/stringpool.h
+    - gcc/system.h
+    - gcc/target.h
+    - gcc/timevar.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-lex
+    virtual_files:
+    - lib/libgcc_cfam-c-lex.a
+  gcc-c-family-c-omp:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-omp.cc
+    - gcc/attribs.h
+    - gcc/bitmap.h
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-pragma.h
+    - gcc/coretypes.h
+    - gcc/gimple-expr.h
+    - gcc/gimplify.h
+    - gcc/langhooks.h
+    - gcc/memmodel.h
+    - gcc/omp-general.h
+    - gcc/stringpool.h
+    - gcc/system.h
+    - gcc/tree-iterator.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-omp
+    virtual_files:
+    - lib/libgcc_cfam-c-omp.a
+  gcc-c-family-c-opts:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-opts.cc
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-pragma.h
+    - gcc/c-family/c-target.h
+    - gcc/context.h
+    - gcc/coretypes.h
+    - gcc/cppdefault.h
+    - gcc/debug.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/macro-unwinding.h
+    - gcc/diagnostics/text-sink.h
+    - gcc/dumpfile.h
+    - gcc/file-prefix-map.h
+    - gcc/flags.h
+    - gcc/incpath.h
+    - gcc/intl.h
+    - gcc/langhooks.h
+    - gcc/memmodel.h
+    - gcc/opts.h
+    - gcc/plugin.h
+    - gcc/system.h
+    - gcc/target.h
+    - gcc/toplev.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-opts
+    virtual_files:
+    - lib/libgcc_cfam-c-opts.a
+  gcc-c-family-c-pch:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-pch.cc
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-pragma.h
+    - gcc/coretypes.h
+    - gcc/debug.h
+    - gcc/diagnostic.h
+    - gcc/flags.h
+    - gcc/hosthooks.h
+    - gcc/langhooks.h
+    - gcc/system.h
+    - gcc/target.h
+    - gcc/timevar.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-pch
+    virtual_files:
+    - lib/libgcc_cfam-c-pch.a
+  gcc-c-family-c-ppoutput:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-ppoutput.cc
+    - gcc/../libcpp/internal.h
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-pragma.h
+    - gcc/coretypes.h
+    - gcc/file-prefix-map.h
+    - gcc/langhooks.h
+    - gcc/system.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-ppoutput
+    virtual_files:
+    - lib/libgcc_cfam-c-ppoutput.a
+  gcc-c-family-c-pragma:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-pragma.cc
+    - gcc/attribs.h
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-pragma.h
+    - gcc/cgraph.h
+    - gcc/coretypes.h
+    - gcc/diagnostic.h
+    - gcc/function.h
+    - gcc/memmodel.h
+    - gcc/opt-suggestions.h
+    - gcc/opts.h
+    - gcc/plugin.h
+    - gcc/stringpool.h
+    - gcc/system.h
+    - gcc/target.h
+    - gcc/varasm.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-pragma
+    virtual_files:
+    - lib/libgcc_cfam-c-pragma.a
+  gcc-c-family-c-pretty-print:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-pretty-print.cc
+    - gcc/attribs.h
+    - gcc/basic-block.h
+    - gcc/c-family/c-pretty-print.h
+    - gcc/coretypes.h
+    - gcc/diagnostic.h
+    - gcc/function.h
+    - gcc/gimple-pretty-print.h
+    - gcc/gimple.h
+    - gcc/internal-fn.h
+    - gcc/intl.h
+    - gcc/langhooks.h
+    - gcc/selftest.h
+    - gcc/stor-layout.h
+    - gcc/stringpool.h
+    - gcc/system.h
+    - gcc/tree-pretty-print.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-pretty-print
+    virtual_files:
+    - lib/libgcc_cfam-c-pretty-print.a
+  gcc-c-family-c-semantics:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-semantics.cc
+    - gcc/c-family/c-common.h
+    - gcc/coretypes.h
+    - gcc/system.h
+    - gcc/tree-iterator.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-semantics
+    virtual_files:
+    - lib/libgcc_cfam-c-semantics.a
+  gcc-c-family-c-ada-spec:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-ada-spec.cc
+    - gcc/attribs.h
+    - gcc/bitmap.h
+    - gcc/c-family/c-ada-spec.h
+    - gcc/c-family/c-pragma.h
+    - gcc/coretypes.h
+    - gcc/diagnostic.h
+    - gcc/fold-const.h
+    - gcc/stringpool.h
+    - gcc/system.h
+    - gcc/tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-ada-spec
+    virtual_files:
+    - lib/libgcc_cfam-c-ada-spec.a
+  gcc-c-family-c-ubsan:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-ubsan.cc
+    - gcc/asan.h
+    - gcc/attribs.h
+    - gcc/builtins.h
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-ubsan.h
+    - gcc/coretypes.h
+    - gcc/gimplify.h
+    - gcc/langhooks.h
+    - gcc/stor-layout.h
+    - gcc/stringpool.h
+    - gcc/system.h
+    - gcc/ubsan.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-ubsan
+    virtual_files:
+    - lib/libgcc_cfam-c-ubsan.a
+  gcc-c-family-known-headers:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/known-headers.cc
+    - gcc/c-family/c-common.h
+    - gcc/c-family/known-headers.h
+    - gcc/c-family/name-hint.h
+    - gcc/coretypes.h
+    - gcc/gcc-rich-location.h
+    - gcc/opts.h
+    - gcc/system.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-known-headers
+    virtual_files:
+    - lib/libgcc_cfam-known-headers.a
+  gcc-c-family-c-attribs:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-attribs.cc
+    - gcc/attr-callback.h
+    - gcc/attribs.h
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-objc.h
+    - gcc/calls.h
+    - gcc/cgraph.h
+    - gcc/common/common-target.h
+    - gcc/coretypes.h
+    - gcc/diagnostic.h
+    - gcc/function.h
+    - gcc/gcc-rich-location.h
+    - gcc/gcc-urlifier.h
+    - gcc/gimple-expr.h
+    - gcc/gimplify.h
+    - gcc/intl.h
+    - gcc/ipa-strub.h
+    - gcc/langhooks.h
+    - gcc/memmodel.h
+    - gcc/opts.h
+    - gcc/stor-layout.h
+    - gcc/stringpool.h
+    - gcc/system.h
+    - gcc/target.h
+    - gcc/toplev.h
+    - gcc/trans-mem.h
+    - gcc/tree-inline.h
+    - gcc/tree-iterator.h
+    - gcc/tree-pretty-print.h
+    - gcc/tree.h
+    - gcc/varasm.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-attribs
+    virtual_files:
+    - lib/libgcc_cfam-c-attribs.a
+  gcc-c-family-c-warn:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-warn.cc
+    - gcc/asan.h
+    - gcc/attribs.h
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-indentation.h
+    - gcc/c-family/c-spellcheck.h
+    - gcc/c-family/c-type-mismatch.h
+    - gcc/calls.h
+    - gcc/coretypes.h
+    - gcc/diagnostic.h
+    - gcc/function.h
+    - gcc/gcc-urlifier.h
+    - gcc/gimplify.h
+    - gcc/intl.h
+    - gcc/langhooks.h
+    - gcc/memmodel.h
+    - gcc/stor-layout.h
+    - gcc/stringpool.h
+    - gcc/system.h
+    - gcc/target.h
+    - gcc/tree-pretty-print.h
+    - gcc/tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-warn
+    virtual_files:
+    - lib/libgcc_cfam-c-warn.a
+  gcc-c-family-c-spellcheck:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-spellcheck.cc
+    - gcc/c-family/c-spellcheck.h
+    - gcc/coretypes.h
+    - gcc/selftest.h
+    - gcc/spellcheck-tree.h
+    - gcc/system.h
+    - gcc/tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-spellcheck
+    virtual_files:
+    - lib/libgcc_cfam-c-spellcheck.a
+  gcc-c-family-c-type-mismatch:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/c-type-mismatch.cc
+    - gcc/alias.h
+    - gcc/c-family/c-type-mismatch.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic-highlight-colors.h
+    - gcc/diagnostic.h
+    - gcc/hash-set.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/pretty-print.h
+    - gcc/print-tree.h
+    - gcc/system.h
+    - gcc/tree-core.h
+    - gcc/tree.h
+    - gcc/vec.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-c-type-mismatch
+    virtual_files:
+    - lib/libgcc_cfam-c-type-mismatch.a
+  gcc-c-family-stub-objc:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/stub-objc.cc
+    - gcc/c-family/c-common.h
+    - gcc/c-family/c-objc.h
+    - gcc/coretypes.h
+    - gcc/system.h
+    - gcc/tree.h
+    - gcc/vec.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-stub-objc
+    virtual_files:
+    - lib/libgcc_cfam-stub-objc.a
+  gcc-c-family-cppspec:
+    kind: lib
+    subdir: gcc/c-family
+    extract_paths:
+    - c-family/cppspec.cc
+    - gcc/coretypes.h
+    - gcc/gcc.h
+    - gcc/opt-suggestions.h
+    - gcc/opts.h
+    - gcc/system.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_cfam-cppspec
+    virtual_files:
+    - lib/libgcc_cfam-cppspec.a
   gcc-c:
     kind: tool
     subdir: gcc/c
