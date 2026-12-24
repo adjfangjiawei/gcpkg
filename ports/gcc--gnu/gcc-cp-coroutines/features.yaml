@@ -44,11 +44,11 @@ modes:
       - "ports/gcc--gnu/gcc-cp-tree"
       - "ports/gcc--gnu/gcc-cp-typeck"
       - "ports/gcc--gnu/gcc-cp-typeck2"
-      - "ports/gcc--gnu/libiberty-concat"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
-      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/gcc-c-family-c-semantics"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/gcc-c-family-c-pretty-print"
+      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/gcc-c-family-c-common"
+      - "ports/gcc--gnu/libiberty-concat"
     runtime_dependencies: []
 features: {}

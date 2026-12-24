@@ -38917,8 +38917,7 @@ components:
   gcc-m2:
     kind: tool
     subdir: gcc/m2
-    extract_paths:
-    - gcc/m2
+    extract_paths: []
     binaries:
     - gm2
     - cc1gm2
@@ -38926,6 +38925,1236 @@ components:
     lib_subdirs: []
     libs: []
     virtual_files: []
+    assembles:
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_init
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2assert
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2block
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2builtins
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2color
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2configure
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2convert
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2decl
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2except
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2expr
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2linemap
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2misc
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2pp
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2spellcheck
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2statement
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2top
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2tree
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2treelib
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_m2type
+    - ports/gcc--gnu/gcc-m2-gm2-gcc_rtegraph
+    - ports/gcc--gnu/gcc-m2-gm2-ici_m2linemap
+    - ports/gcc--gnu/gcc-m2-gm2-libs-ch_M2LINK
+    - ports/gcc--gnu/gcc-m2-gm2-libs-ch_RTcodummy
+    - ports/gcc--gnu/gcc-m2-gm2-libs-ch_RTintdummy
+    - ports/gcc--gnu/gcc-m2-gm2-libs-ch_Selective
+    - ports/gcc--gnu/gcc-m2-gm2-libs-ch_SysExceptions
+    - ports/gcc--gnu/gcc-m2-gm2-libs-ch_cgetopt
+    - ports/gcc--gnu/gcc-m2-gm2-libs-ch_dtoa
+    - ports/gcc--gnu/gcc-m2-gm2-libs-ch_errno
+    - ports/gcc--gnu/gcc-m2-gm2-libs-ch_host
+    - ports/gcc--gnu/gcc-m2-gm2-libs-ch_ldtoa
+    - ports/gcc--gnu/gcc-m2-gm2-libs-ch_tools
+    - ports/gcc--gnu/gcc-m2-gm2-libs-ch_wrapc
+    - ports/gcc--gnu/gcc-m2-gm2-libs-log_Break
+    - ports/gcc--gnu/gcc-m2-gm2-libs-min_libc
+    - ports/gcc--gnu/gcc-m2-m2_gm2-lang
+    - ports/gcc--gnu/gcc-m2-m2_gm2spec
+  gcc-m2-gm2-gcc_init:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/init.cc
+    - gcc/m2/gm2-gcc/init.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_init
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_init.a
+  gcc-m2-gm2-gcc_m2assert:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2assert.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2options.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2assert
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2assert.a
+  gcc-m2-gm2-gcc_m2block:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2block.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2block.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2options.h
+    - gcc/m2/gm2-gcc/m2pp.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/gm2-gcc/m2treelib.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2block
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2block.a
+  gcc-m2-gm2-gcc_m2builtins:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2builtins.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2block.h
+    - gcc/m2/gm2-gcc/m2builtins.h
+    - gcc/m2/gm2-gcc/m2configure.h
+    - gcc/m2/gm2-gcc/m2convert.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2statement.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/gm2-gcc/m2treelib.h
+    - gcc/m2/gm2-gcc/m2type.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2builtins
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2builtins.a
+  gcc-m2-gm2-gcc_m2color:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2color.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2color.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2color
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2color.a
+  gcc-m2-gm2-gcc_m2configure:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2configure.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2builtins.h
+    - gcc/m2/gm2-gcc/m2configure.h
+    - gcc/m2/gm2-gcc/m2convert.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2options.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/gm2version.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2configure
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2configure.a
+  gcc-m2-gm2-gcc_m2convert:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2convert.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2block.h
+    - gcc/m2/gm2-gcc/m2convert.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2statement.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/gm2-gcc/m2treelib.h
+    - gcc/m2/gm2-gcc/m2type.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2convert
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2convert.a
+  gcc-m2-gm2-gcc_m2decl:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2decl.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2block.h
+    - gcc/m2/gm2-gcc/m2convert.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/gm2-gcc/m2treelib.h
+    - gcc/m2/gm2-gcc/m2type.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2decl
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2decl.a
+  gcc-m2-gm2-gcc_m2except:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2except.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2block.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2except.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2statement.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/gm2-gcc/m2treelib.h
+    - gcc/m2/gm2-gcc/m2type.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2except
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2except.a
+  gcc-m2-gm2-gcc_m2expr:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2expr.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2builtins.h
+    - gcc/m2/gm2-gcc/m2convert.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2linemap.h
+    - gcc/m2/gm2-gcc/m2options.h
+    - gcc/m2/gm2-gcc/m2range.h
+    - gcc/m2/gm2-gcc/m2statement.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/gm2-gcc/m2treelib.h
+    - gcc/m2/gm2-gcc/m2type.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2expr
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2expr.a
+  gcc-m2-gm2-gcc_m2linemap:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2linemap.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2block.h
+    - gcc/m2/gm2-gcc/m2color.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2linemap.h
+    - gcc/m2/gm2-gcc/m2options.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/gm2-gcc/m2type.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2linemap
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2linemap.a
+  gcc-m2-gm2-gcc_m2misc:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2misc.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2block.h
+    - gcc/m2/gm2-gcc/m2misc.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2misc
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2misc.a
+  gcc-m2-gm2-gcc_m2pp:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2pp.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2langdump.h
+    - gcc/m2/gm2-gcc/m2options.h
+    - gcc/m2/gm2-gcc/m2pp.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/gm2-gcc/m2type.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2pp
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2pp.a
+  gcc-m2-gm2-gcc_m2spellcheck:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2spellcheck.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2builtins.h
+    - gcc/m2/gm2-gcc/m2convert.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2spellcheck.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2spellcheck
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2spellcheck.a
+  gcc-m2-gm2-gcc_m2statement:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2statement.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2block.h
+    - gcc/m2/gm2-gcc/m2builtins.h
+    - gcc/m2/gm2-gcc/m2convert.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2pp.h
+    - gcc/m2/gm2-gcc/m2statement.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/gm2-gcc/m2treelib.h
+    - gcc/m2/gm2-gcc/m2type.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2statement
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2statement.a
+  gcc-m2-gm2-gcc_m2top:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2top.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2block.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2top.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/gm2-gcc/m2type.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2top
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2top.a
+  gcc-m2-gm2-gcc_m2tree:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2tree.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2tree
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2tree.a
+  gcc-m2-gm2-gcc_m2treelib:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2treelib.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2block.h
+    - gcc/m2/gm2-gcc/m2convert.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2statement.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/gm2-gcc/m2treelib.h
+    - gcc/m2/gm2-gcc/m2type.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2treelib
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2treelib.a
+  gcc-m2-gm2-gcc_m2type:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/m2type.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/m2assert.h
+    - gcc/m2/gm2-gcc/m2block.h
+    - gcc/m2/gm2-gcc/m2builtins.h
+    - gcc/m2/gm2-gcc/m2configure.h
+    - gcc/m2/gm2-gcc/m2convert.h
+    - gcc/m2/gm2-gcc/m2decl.h
+    - gcc/m2/gm2-gcc/m2except.h
+    - gcc/m2/gm2-gcc/m2expr.h
+    - gcc/m2/gm2-gcc/m2linemap.h
+    - gcc/m2/gm2-gcc/m2options.h
+    - gcc/m2/gm2-gcc/m2tree.h
+    - gcc/m2/gm2-gcc/m2treelib.h
+    - gcc/m2/gm2-gcc/m2type.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_m2type
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_m2type.a
+  gcc-m2-gm2-gcc_rtegraph:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-gcc/rtegraph.cc
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-gcc_rtegraph
+    virtual_files:
+    - lib/libgcc_m2-gm2-gcc_rtegraph.a
+  gcc-m2-gm2-ici_m2linemap:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-ici/m2linemap.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-ici_m2linemap
+    virtual_files:
+    - lib/libgcc_m2-gm2-ici_m2linemap.a
+  gcc-m2-gm2-libs-ch_M2LINK:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-ch/M2LINK.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-ch_M2LINK
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-ch_M2LINK.a
+  gcc-m2-gm2-libs-ch_RTcodummy:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-ch/RTcodummy.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-ch_RTcodummy
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-ch_RTcodummy.a
+  gcc-m2-gm2-libs-ch_RTintdummy:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-ch/RTintdummy.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-ch_RTintdummy
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-ch_RTintdummy.a
+  gcc-m2-gm2-libs-ch_Selective:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-ch/Selective.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-ch_Selective
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-ch_Selective.a
+  gcc-m2-gm2-libs-ch_SysExceptions:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-ch/SysExceptions.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-ch_SysExceptions
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-ch_SysExceptions.a
+  gcc-m2-gm2-libs-ch_cgetopt:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-ch/cgetopt.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-ch_cgetopt
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-ch_cgetopt.a
+  gcc-m2-gm2-libs-ch_dtoa:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-ch/dtoa.cc
+    - gcc/m2/gm2-libs-ch/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-ch_dtoa
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-ch_dtoa.a
+  gcc-m2-gm2-libs-ch_errno:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-ch/errno.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-ch_errno
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-ch_errno.a
+  gcc-m2-gm2-libs-ch_host:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-ch/host.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-ch_host
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-ch_host.a
+  gcc-m2-gm2-libs-ch_ldtoa:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-ch/ldtoa.cc
+    - gcc/m2/gm2-libs-ch/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-ch_ldtoa
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-ch_ldtoa.a
+  gcc-m2-gm2-libs-ch_tools:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-ch/tools.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-ch_tools
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-ch_tools.a
+  gcc-m2-gm2-libs-ch_wrapc:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-ch/wrapc.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-ch_wrapc
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-ch_wrapc.a
+  gcc-m2-gm2-libs-log_Break:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-log/Break.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-log_Break
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-log_Break.a
+  gcc-m2-gm2-libs-min_libc:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-libs-min/libc.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-gm2-libs-min_libc
+    virtual_files:
+    - lib/libgcc_m2-gm2-libs-min_libc.a
+  gcc-m2-m2_gm2-lang:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2-lang.cc
+    - gcc/m2/gm2-gcc/dynamicstrings.h
+    - gcc/m2/gm2-gcc/gcc-consolidation.h
+    - gcc/m2/gm2-gcc/init.h
+    - gcc/m2/gm2-gcc/m2block.h
+    - gcc/m2/gm2-gcc/m2convert.h
+    - gcc/m2/gm2-gcc/m2linemap.h
+    - gcc/m2/gm2-gcc/m2options.h
+    - gcc/m2/gm2-gcc/rtegraph.h
+    - gcc/m2/gm2-lang.h
+    - gcc/m2/m2-tree.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-m2_gm2-lang
+    virtual_files:
+    - lib/libgcc_m2-m2_gm2-lang.a
+  gcc-m2-m2_gm2spec:
+    kind: lib
+    subdir: gcc/m2
+    extract_paths:
+    - gcc/m2/gm2spec.cc
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    - GATHER_STATISTICS=0
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - gm2-gcc
+    - gm2-libs-ch
+    - gm2-ici
+    - gm2-libs-log
+    - gm2-libs-min
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_m2-m2_gm2spec
+    virtual_files:
+    - lib/libgcc_m2-m2_gm2spec.a
   gcc-rust:
     kind: tool
     subdir: gcc/rust

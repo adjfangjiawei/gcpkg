@@ -26,7 +26,7 @@ modes:
       - "ports/gcc--gnu/gcc-jit-jit-recording"
       - "ports/gcc--gnu/gcc-jit-jit-result"
       - "ports/gcc--gnu/gcc-jit-jit-target"
-      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-safe-ctype"
+      - "ports/gcc--gnu/libiberty-xmalloc"
     runtime_dependencies: []
 features: {}

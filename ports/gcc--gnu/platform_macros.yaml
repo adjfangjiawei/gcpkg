@@ -1066,6 +1066,120 @@ component_build:
   gcc-ada-version:
     sources:
     - version.c
+  gcc-m2:
+    manifest: "38 C/C++ TUs (gcc 16.2.0): gcc/m2/ glue face - gm2 compiler C/C++ side top-level {gm2-lang.cc gm2spec.cc driver spec} + gm2-gcc 20 .cc (m2 gcc-side glue) + gm2-libs-ch 14 (Modula-2 libs C glue) + gm2-ici/m2linemap.c + gm2-libs-log/min C glue. gm2spec.cc = gm2 driver spec (standalone atom, gospec/gccspec/d-spec precedent). BOUNDARY: Modula-2 source body 568 .mod/.def (gm2-compiler 72+77, gm2-libs 52+67, gm2-libs-iso 76+81, gm2-libs-log 24+25, gm2-libs-min 2+3, gm2-libs-coroutines 3+4, gm2-gcc 20 .def, gm2-ici 1+1, gm2-libiberty 2, gm2-libs-ch 16 G*.h generated from .def) are gm2-domain (host has no gm2) - build-proof deferred, directory complete per standard policy. 4 boundary TUs: UnixArgs/choosetemp/termios (G*.h generated headers from Modula-2 .def - gm2-domain) + xlibc (xstrdup conflict). Oracle 38/41 real-compiled (gnu++14 -fpermissive -DGATHER_STATISTICS=0 + gt-m2-*.h stubs + gm2config.h/gm2-libs-host.h generated-header stubs + m2/lang.opt in options.h + STANDARD_LIBEXEC_PREFIX/LIBSUBDIR config macros + gm2-libs-ch g++ compile without IN_GCC (system.h poison malloc avoidance) + m2linemap g++). nm oracle: internal edges verified (0 strong duplicates) + external undefined 500 unique - libc/libstdc++/abi + M2 compiler-domain body face (M2Options_*/M2Comp_*/_M2_*_init Modula-2 module init symbols - .mod domain boundary) + 255 gcc-core API symbols: 18 TUs -> 12 target atom families real edges (gcc-common gcc-diagnostics gcc-diagnostics-color gcc-fold gcc-function gcc-options gcc-text-art gcc-wide-int gcc-builtins gcc-cgraph libcpp-include libcpp-line-map per gcc-d precedent) + 101 unmapped = gcc-core global/hook body face (hook_*/global_dc/global_options/diagnostics::/error_at/input_location - not claimed). Assembly face keeps the tool contract: kind:tool binaries [gm2 cc1gm2] + assembles all 38 atoms + empty extract_paths (TUs live in atoms). PROOF: 38/41 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_m2_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-m2-<unit>
+  gcc-m2-gm2-gcc_init:
+    sources:
+    - gm2-gcc/init.cc
+  gcc-m2-gm2-gcc_m2assert:
+    sources:
+    - gm2-gcc/m2assert.cc
+  gcc-m2-gm2-gcc_m2block:
+    sources:
+    - gm2-gcc/m2block.cc
+  gcc-m2-gm2-gcc_m2builtins:
+    sources:
+    - gm2-gcc/m2builtins.cc
+  gcc-m2-gm2-gcc_m2color:
+    sources:
+    - gm2-gcc/m2color.cc
+  gcc-m2-gm2-gcc_m2configure:
+    sources:
+    - gm2-gcc/m2configure.cc
+  gcc-m2-gm2-gcc_m2convert:
+    sources:
+    - gm2-gcc/m2convert.cc
+  gcc-m2-gm2-gcc_m2decl:
+    sources:
+    - gm2-gcc/m2decl.cc
+  gcc-m2-gm2-gcc_m2except:
+    sources:
+    - gm2-gcc/m2except.cc
+  gcc-m2-gm2-gcc_m2expr:
+    sources:
+    - gm2-gcc/m2expr.cc
+  gcc-m2-gm2-gcc_m2linemap:
+    sources:
+    - gm2-gcc/m2linemap.cc
+  gcc-m2-gm2-gcc_m2misc:
+    sources:
+    - gm2-gcc/m2misc.cc
+  gcc-m2-gm2-gcc_m2pp:
+    sources:
+    - gm2-gcc/m2pp.cc
+  gcc-m2-gm2-gcc_m2spellcheck:
+    sources:
+    - gm2-gcc/m2spellcheck.cc
+  gcc-m2-gm2-gcc_m2statement:
+    sources:
+    - gm2-gcc/m2statement.cc
+  gcc-m2-gm2-gcc_m2top:
+    sources:
+    - gm2-gcc/m2top.cc
+  gcc-m2-gm2-gcc_m2tree:
+    sources:
+    - gm2-gcc/m2tree.cc
+  gcc-m2-gm2-gcc_m2treelib:
+    sources:
+    - gm2-gcc/m2treelib.cc
+  gcc-m2-gm2-gcc_m2type:
+    sources:
+    - gm2-gcc/m2type.cc
+  gcc-m2-gm2-gcc_rtegraph:
+    sources:
+    - gm2-gcc/rtegraph.cc
+  gcc-m2-gm2-ici_m2linemap:
+    sources:
+    - gm2-ici/m2linemap.c
+  gcc-m2-gm2-libs-ch_M2LINK:
+    sources:
+    - gm2-libs-ch/M2LINK.c
+  gcc-m2-gm2-libs-ch_RTcodummy:
+    sources:
+    - gm2-libs-ch/RTcodummy.c
+  gcc-m2-gm2-libs-ch_RTintdummy:
+    sources:
+    - gm2-libs-ch/RTintdummy.c
+  gcc-m2-gm2-libs-ch_Selective:
+    sources:
+    - gm2-libs-ch/Selective.c
+  gcc-m2-gm2-libs-ch_SysExceptions:
+    sources:
+    - gm2-libs-ch/SysExceptions.c
+  gcc-m2-gm2-libs-ch_cgetopt:
+    sources:
+    - gm2-libs-ch/cgetopt.c
+  gcc-m2-gm2-libs-ch_dtoa:
+    sources:
+    - gm2-libs-ch/dtoa.cc
+  gcc-m2-gm2-libs-ch_errno:
+    sources:
+    - gm2-libs-ch/errno.c
+  gcc-m2-gm2-libs-ch_host:
+    sources:
+    - gm2-libs-ch/host.c
+  gcc-m2-gm2-libs-ch_ldtoa:
+    sources:
+    - gm2-libs-ch/ldtoa.cc
+  gcc-m2-gm2-libs-ch_tools:
+    sources:
+    - gm2-libs-ch/tools.c
+  gcc-m2-gm2-libs-ch_wrapc:
+    sources:
+    - gm2-libs-ch/wrapc.c
+  gcc-m2-gm2-libs-log_Break:
+    sources:
+    - gm2-libs-log/Break.c
+  gcc-m2-gm2-libs-min_libc:
+    sources:
+    - gm2-libs-min/libc.c
+  gcc-m2-m2_gm2-lang:
+    sources:
+    - gm2-lang.cc
+  gcc-m2-m2_gm2spec:
+    sources:
+    - gm2spec.cc
   gcc-jit:
     manifest: "10 TUs (gcc 16.2.0): gcc/jit/*.cc = libgccjit (GCC JIT compiler library, libgccjit.so). jit-w32 is a mingw-conditional TU (Make-lang.in: ifneq (,$(findstring mingw,$(target))) JIT_OBJS += jit/jit-w32.o) - NOT built on linux, recorded boundary. Oracle 10/10 real-compiled (-std=c++14 -DIN_GCC + gen chain + gcc-driver-name.h stub + gt_ggc_m_9tree_node decl stub). nm oracle 8 internal edge source keys / 23 directed pairs (0 strong duplicates, 4754 weak COMDAT) + external undefined 332 unique (gcc-core body face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 8 target atoms - gcc-diagnostics 2 + libiberty 6 (xmalloc 5, concat 2, hashtab 3, safe-ctype 2, xstrdup 2, xstrerror 2). Assembly face keeps the lib contract: kind:lib libs [gccjit] + virtual_files [lib/libgccjit.so, include/libgccjit.h] + assembles all 10 atoms + empty extract_paths (TUs live in atoms). PROOF: 10/10 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_jit_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-jit-<unit>

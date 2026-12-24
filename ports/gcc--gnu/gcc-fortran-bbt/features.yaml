@@ -23,7 +23,7 @@ modes:
     consume_dependencies:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-fortran-error"
-      - "ports/gcc--gnu/gcc-diagnostics-buffering"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-diagnostics-buffering"
     runtime_dependencies: []
 features: {}

@@ -25,7 +25,7 @@ modes:
       - "ports/gcc--gnu/gcc-cp-constraint"
       - "ports/gcc--gnu/gcc-cp-tree"
       - "ports/gcc--gnu/gcc-c-family-c-attribs"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}
