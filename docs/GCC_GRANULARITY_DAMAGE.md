@@ -20,7 +20,8 @@
 | gcc-text-art | lib | **10（真账）** | 单原子打包 | **✅ 已拆 10 原子 + 装配，PROOF OK 10/10** |
 | gcc-c-family | lib | **23（真账）** | 单原子打包 | **✅ 已拆 23 原子 + 装配，PROOF OK 8/8** |
 | gcc-c | tool | **11（真账）** | 单原子打包 | **✅ 已拆 11 原子 + tool 装配面，PROOF OK 4/4** |
-| gcc-{cp,fortran,objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离——下一手 |
+| gcc-cp | tool | **42（真账）** | 单原子打包 | **✅ 已拆 42 原子 + tool 装配面，PROOF OK 4/4** |
+| gcc-{fortran,objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离——下一手 |
 | gcc-{jit,analyzer,rtl-ssa,sym-exec} | lib | 数十/件 | 单原子打包 | 逐 TU 拆 |
 | 运行时库族（见 §4） | lib | 35-621/件 | 单原子打包 | **✅ libgcc 336+libgfortran 906 已拆 PROOF OK**（余 libstdc++-v3 族等续拆） |
 
@@ -280,6 +281,34 @@ outfiles==0、lang_specific_driver() 调用不改 argv（ENABLE_SHARED_LIBGCC �
 gccspec 42 最窄）入 unit_headers。**灾八复发恢复实录**：沙箱重置至 base 3c2d56e→git fetch+reset --mixed
 origin/arena/434c9741-gcpkg+checkout -- . 恢复 HEAD=134ad56 全工作；源树重下（sha256 efcf9975 吻合）+
 flatbuild 基建全重建（build_env 自建 69 秒真 gen 链）——恢复法三验全通。
+
+### gcc-cp（✅ 已拆 42 原子 + tool 装配面，PROOF OK 4/4）
+真构精账（gcc 16.2.0 源，x86_64-linux）：**cp/ 实数 42 .cc**（C++ 前端 proper——cc1plus 最大件）。真构建账
+（cp/Make-lang.in）：CXX_AND_OBJCXX_OBJS=40 cp/*.o+CXX_C_OBJS（attribs.o+C_COMMON_OBJS+CXX_TARGET_OBJS）→
+**cc1plus 二进制**；g++spec.o 链 g++ 驱动（GXX_OBJS=GCC_OBJS cp/g++spec.o，cp/Make-lang.in:80）——tool 形契约
+binaries [g++, cc1plus]。**oracle 42/42 全可编**（-std=c++14 -DIN_GCC+真 gen 头链含 genhooks+真 pass-
+instances.def+诊断三宏+mpfr/mpc 桩+**gt-cp-*.h 28 桩+gtype-cp.h 桩**；module.cc 需 **zlib.h 面**（crc32/crc32_
+combine——真 libiberty/crc32.c 供 crc32 符号）+**HOST_MACHINE/TARGET_MACHINE 编旗**（cp/Make-lang.in:57）；
+mapper-client/mapper-resolver/module 需 **libcody 的 cody.hh**——libcody port 源面实引）。**nm oracle**：
+内边 **40 源键/716 有向对**（0 强双、12711 弱 COMDAT——重度互调：parser→semantics 140 符/pt 66、pt→semantics
+122/decl 51、decl→pt 49/name-lookup 42、error→cxx-pretty-print 26…）；外边 1291 唯一符——gcc 本体全域面
+（tree/gimple/ggc/global_*/mode_*/bitmap_*/pretty_printer/pp_*（gcc-pretty-print 系 kind:data）/line_table/
+linemap_*（gcc-input 系 kind:data）——本体面判例）+C++/libc/abi+**真跨族 port 边 38 目标原子（四役连锁在最大件
+全现形）**：gcc-c-family **20 原子全被引**（CXX_C_OBJS=C_COMMON_OBJS 真构建铁证——c-common 34/42 TU 引、
+c-semantics 15、stub-objc 10、c-attribs/c-warn 10、c-omp/c-lex/c-pragma 5、c-gimplify/c-opts/c-ubsan 4、
+c-pretty-print 3、c-pch/known-headers/c-type-mismatch 2、c-ada-spec/c-cppbuiltin/c-dump/c-indentation/
+c-spellcheck 1）+gcc-diagnostics 4（**context 39/42 TU**（内联 COMDAT 通性）、diagnostic-global-context 21、
+color、option-classifier）+libcpp 6（identifiers/init/files/line-map/mkdeps/directives）+libiberty 8
+（xmalloc 30/42 TU、concat、obstack、splay-tree、hashtab、safe-ctype、argv、xstrdup）。**拆形（tool 判例
+复用）**：42 TU 原子 gcc-cp-<unit> kind:lib+gcc-cp 装配件 kind:tool+binaries:[g++, cc1plus]+assembles 全 42+
+extract_paths:[]。**PROOF OK（tools/verify/gcc_cp_split_proof.py+gcc_cp_frozen.json 自含）**：42/42 真编+42
+原子档+0 强双+内边 40/716 复核+**g++spec 冒烟 4/4 "GCC-CP SMOKE OK 4/4"**（真 libiberty.a+generate_option/
+generate_option_input_file 记录桩——gcc/opts.cc 本体面）：lang_specific_pre_link()==0、lang_specific_extra_
+outfiles==0、bare g++ argv 后 count==1 且 argv[0] 保留（driver 内部新数组分配——真行为实录）、无输入文件
+不加库（generate_option 零调用）。外科坑账：TU 名 os.path.basename 剥 .o 用 [:-2]（[:-3] 截断坑实录）；
+generate_option 真签名 void 返回+HOST_WIDE_INT（opts.h:413）——桩照抄。审计：**三十九包全绿**——"gcc-cp OK:
+42 manifest TUs -> 42 atoms, 40 oracle edges exact, 0 unclaimed 0 multi-claim"。直含闭包 42 件 10-137 头/TU
+（decl 137 最宽）入 unit_headers。
 
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、

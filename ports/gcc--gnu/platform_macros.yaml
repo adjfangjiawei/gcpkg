@@ -658,6 +658,135 @@ component_build:
   libdecnumber-host-ieee128:
     sources:
     - bid/host-ieee128.c
+  gcc-cp:
+    manifest: "42 TUs (gcc 16.2.0): gcc/cp/*.cc = C++ front end proper (cc1plus). Real construction (cp/Make-lang.in): CXX_AND_OBJCXX_OBJS = 40 cp/*.o + CXX_C_OBJS (attribs.o + C_COMMON_OBJS + CXX_TARGET_OBJS) -> cc1plus binary, g++spec.o links the g++ driver (GXX_OBJS = GCC_OBJS cp/g++spec.o, cp/Make-lang.in:80); module.cc needs the zlib.h face (crc32/crc32_combine - real libiberty/crc32.c provides crc32) + HOST_MACHINE/TARGET_MACHINE defines (cp/Make-lang.in:57), mapper-client/mapper-resolver/module need libcody's cody.hh (the libcody port source). Oracle 42/42 real-compiled (-std=c++14 -DIN_GCC + real gen header chain incl. genhooks + real pass-instances.def + diagnostics configure macros + mpfr/mpc stubs + gt-cp-*.h/gtype-cp.h stubs). nm oracle 40 internal edge source keys / 716 directed pairs (0 strong duplicates, 12711 weak COMDAT) + external undefined 1291 unique (gcc-core face: tree/gimple/ggc/global_*/mode_*/bitmap_*/pretty_printer/output_buffer/pp_* = gcc-pretty-print kind:data + line_table/linemap_* = gcc-input kind:data -> body face per text-art precedent; C++/libc/abi) with REAL cross-family port edges to kind:lib atoms (text-art precedent): 38 target atoms - gcc-c-family 20 atoms ALL referenced (CXX_C_OBJS = C_COMMON_OBJS real construction), gcc-diagnostics 4 atoms (context 39/42 TUs inline-COMDAT reach, diagnostic-global-context 21, color, option-classifier), libcpp 6 atoms (identifiers/init/files/line-map/mkdeps/directives), libiberty 8 atoms (xmalloc 30/42 TUs reach, concat, obstack, splay-tree, hashtab, safe-ctype, argv, xstrdup). Assembly face keeps the tool contract: kind:tool binaries [g++, cc1plus] (umbrella core subport) + assembles all 42 atoms + empty extract_paths (TUs live in atoms). PROOF: 42/42 real compile + per-atom archives + nm audit + g++spec zero-undef smoke (tools/verify/gcc_cp_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-cp-<unit>
+  gcc-cp-call:
+    sources:
+    - cp/call.cc
+  gcc-cp-class:
+    sources:
+    - cp/class.cc
+  gcc-cp-constexpr:
+    sources:
+    - cp/constexpr.cc
+  gcc-cp-constraint:
+    sources:
+    - cp/constraint.cc
+  gcc-cp-contracts:
+    sources:
+    - cp/contracts.cc
+  gcc-cp-coroutines:
+    sources:
+    - cp/coroutines.cc
+  gcc-cp-cp-gimplify:
+    sources:
+    - cp/cp-gimplify.cc
+  gcc-cp-cp-lang:
+    sources:
+    - cp/cp-lang.cc
+  gcc-cp-cp-objcp-common:
+    sources:
+    - cp/cp-objcp-common.cc
+  gcc-cp-cp-ubsan:
+    sources:
+    - cp/cp-ubsan.cc
+  gcc-cp-cvt:
+    sources:
+    - cp/cvt.cc
+  gcc-cp-cxx-pretty-print:
+    sources:
+    - cp/cxx-pretty-print.cc
+  gcc-cp-decl:
+    sources:
+    - cp/decl.cc
+  gcc-cp-decl2:
+    sources:
+    - cp/decl2.cc
+  gcc-cp-dump:
+    sources:
+    - cp/dump.cc
+  gcc-cp-error:
+    sources:
+    - cp/error.cc
+  gcc-cp-except:
+    sources:
+    - cp/except.cc
+  gcc-cp-expr:
+    sources:
+    - cp/expr.cc
+  gcc-cp-friend:
+    sources:
+    - cp/friend.cc
+  gcc-cp-g++spec:
+    sources:
+    - cp/g++spec.cc
+  gcc-cp-init:
+    sources:
+    - cp/init.cc
+  gcc-cp-lambda:
+    sources:
+    - cp/lambda.cc
+  gcc-cp-lex:
+    sources:
+    - cp/lex.cc
+  gcc-cp-logic:
+    sources:
+    - cp/logic.cc
+  gcc-cp-mangle:
+    sources:
+    - cp/mangle.cc
+  gcc-cp-mapper-client:
+    sources:
+    - cp/mapper-client.cc
+  gcc-cp-mapper-resolver:
+    sources:
+    - cp/mapper-resolver.cc
+  gcc-cp-method:
+    sources:
+    - cp/method.cc
+  gcc-cp-module:
+    sources:
+    - cp/module.cc
+  gcc-cp-name-lookup:
+    sources:
+    - cp/name-lookup.cc
+  gcc-cp-optimize:
+    sources:
+    - cp/optimize.cc
+  gcc-cp-parser:
+    sources:
+    - cp/parser.cc
+  gcc-cp-pt:
+    sources:
+    - cp/pt.cc
+  gcc-cp-ptree:
+    sources:
+    - cp/ptree.cc
+  gcc-cp-reflect:
+    sources:
+    - cp/reflect.cc
+  gcc-cp-rtti:
+    sources:
+    - cp/rtti.cc
+  gcc-cp-search:
+    sources:
+    - cp/search.cc
+  gcc-cp-semantics:
+    sources:
+    - cp/semantics.cc
+  gcc-cp-tree:
+    sources:
+    - cp/tree.cc
+  gcc-cp-typeck:
+    sources:
+    - cp/typeck.cc
+  gcc-cp-typeck2:
+    sources:
+    - cp/typeck2.cc
+  gcc-cp-vtable-class-hierarchy:
+    sources:
+    - cp/vtable-class-hierarchy.cc
   gcc-c:
     manifest: "11 TUs (gcc 16.2.0): gcc/c/*.cc (c-aux-info/c-convert/c-decl/c-errors/c-fold/c-lang/c-objc-common/c-parser/c-typeck/gccspec/gimple-parser) = C front end proper. Real construction (c/Make-lang.in): C_AND_OBJC_OBJS shared with objc, C_OBJS = c/c-lang.o c-family/stub-objc.o C_AND_OBJC_OBJS, c_OBJS = C_OBJS cc1-checksum.o c/gccspec.o -> cc1 binary, gccspec.o also links the xgcc driver (Makefile.in:2358). Oracle 11/11 real-compiled (-std=c++14 -DIN_GCC + real gen header chain incl. genhooks + real pass-instances.def via gen-pass-instances.awk + diagnostics configure macros + mpfr/mpc stubs). nm oracle 8 internal edge source keys / 34 directed pairs (0 strong duplicate symbols) + external undefined 922 unique (gcc-core face: tree/gimple/ggc/global_*/mode_*/real_*/bitmap_*/pretty_printer/output_buffer = gcc-pretty-print kind:data + line_table/input_location/make_location = gcc-input kind:data -> body face per text-art precedent; C++/libc/abi) with REAL cross-family port edges to kind:lib atoms (text-art precedent: kind:lib atom = real link target, kind:data atom = body face): ports/gcc--gnu/libiberty (xmalloc/xrealloc/xcalloc->libiberty-xmalloc, xstrdup->libiberty-xstrdup, concat/reconcat->libiberty-concat, _obstack_*->libiberty-obstack, splay_tree_new/delete->libiberty-splay-tree, iterative_hash->libiberty-hashtab, _sch_istable->libiberty-safe-ctype), ports/gcc--gnu/gcc-c-family (c_common_reswords/c_global_trees/ridpointers/flag_isoc*/flag_hosted/flag_cond_mismatch/parse_in/pch_file/make_fname_decl/g_string_concat_db/c_inhibit_evaluation_warnings/c_default_pointer_mode->gcc-c-family-c-common, cpp_opts->gcc-c-family-c-opts, c_common_*_attribute_table->gcc-c-family-c-attribs, c_omp_directives->gcc-c-family-c-omp, c_gimplify_expr->gcc-c-family-c-gimplify, c_dump_tree->gcc-c-family-c-dump, dump_ada_specs->gcc-c-family-c-ada-spec, objc_is_public/objc_check_decl->gcc-c-family-stub-objc), ports/gcc--gnu/libcpp (cpp_lookup->libcpp-identifiers, cpp_destroy->libcpp-init, cpp_push_buffer->libcpp-files), ports/gcc--gnu/gcc-diagnostics (colorize_start/colorize_stop->gcc-diagnostics-color, diagnostics::context::dump+counters::dump->gcc-diagnostics-context, global_dc->gcc-diagnostics-diagnostic-global-context). Assembly face keeps the tool contract: kind:tool binaries [gcc, cpp, cc1, gcc-ar, gcc-nm, gcc-ranlib] (umbrella core subport, facts artifacts.umbrella_subports.core) + assembles all 11 atoms + empty extract_paths (TUs live in atoms, no fake per-binary recompiles). PROOF: 11/11 real compile + per-atom archives + nm audit + c-parser/c-typeck smoke (tools/verify/gcc_c_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-c-<unit>
