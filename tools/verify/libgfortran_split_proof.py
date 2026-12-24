@@ -60,7 +60,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-GCCSRC = os.path.join(ROOT, ".granularity", "gccsrc")
+GCCSRC = os.path.join(ROOT, ".granularity", "gccsrc", "gcc-src")
 SRC = os.path.join(GCCSRC, "libgfortran")
 WORK = "/tmp/lgfproof"
 

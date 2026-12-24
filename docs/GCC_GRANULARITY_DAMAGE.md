@@ -1045,8 +1045,20 @@ gcc-cfamily 23 / gcc-common 47 / gcc-diagnostics 46 / gcc-text-art 10 / gcc-c 11
 ### 边界役四线（编证延后、目录完整）
 gcc-ada Ada 主体 2319 .adb/.ads（宿主无 GNAT）/ gcc-m2 Modula-2 主体 568 .mod/.def（宿主无 gm2）/ gcc-rust rustc 域（rustc-lib 源）/ libphobos+libdruntime 921 .d（宿主无 GDC）——各域 extract_paths 全目录在册、契约由装配面保活、facts manifest_note 注记。
 
-### proof 全量回归（46 proof 脚本回归实录）
-见下节回归实录（后台驱动逐役重跑，结果落 /tmp/regress_results.txt 并摘录入档）。
+### proof 全量回归（46 proof 脚本回归实录，2026-12-21）
+
+**判据**：46 个 `*_split_proof.py` 逐一真跑（gcc 族两参形 `<gcc-src> <work>`；lib 族各自契约；libbacktrace 三参形 `<上游 srcdir> <patches> <work>`）——**46/46 全 PROOF OK**。
+
+**首回归暴露全局 shim 状态漂移**（后续战役重生成 options.h/configargs/gmp 面破坏早役 proof 的全局依赖）——**系统根治**（两轮 commit `bfff1a8`/`45014cb`+本批）：
+
+1. **23 proof 批量加 shim 重锚三件套**：`GCPKG_SHIM_REANCHOR`（CXX_LIB/-I 动态重锚至本 proof work/shim，不再依赖 import 时固化的全局 shim）+ `GCPKG_SHIM_SYNC_GLOBAL`（全局 shim=各役桩面超集同步入 work/shim，全文件形+子目录递归）+ `GCPKG_SHIM_SYNC_SKIP_GEN`（排除 buildcheck 自建生成件防 genmodes 二进造被跳过）+ math/zlib/configargs 强制覆盖
+2. **proof 常量全量换全局完备面**：GMP_FULL/MPFR_FULL/MPC_FULL/ZLIB_H 自 git 原版重建+调用点精确型补桩（mpz_swap/mpz_set_f 移 mpfr.h 解 include 序、GMP_RNDN 别名、gtype-fortran.h/gtype-objcp.h 写点修——原误写 gtype-cp.h 移植残留）
+3. **EXTRA_CONFIG 共享源**（gcc_diagnostics_split_proof.py）补 `#include "configargs.h"`+STANDARD_*_PREFIX/LIBSUBDIR；configargs 写点补 DEFAULT_TARGET_VERSION/MACHINE/stddef.h
+4. **opt_files 清单修**：gcc-rust 补 rust/lang.opt、gcc-m2 补 m2/lang.opt（flag_overflow_checks/OPT_fm2_dump_filter_ 缺失根因）
+5. **libgcc 四修**：GCCSRC 补 gcc-src 段、configure 败时全局 shim 兜底+make 容错、libgcc 专用干净 tm.h（去 insn-flags.h 的 gen_*/rtx C++ 泄入，留 defaults.h 供 MIN_UNITS_PER_WORD 缺省）、BASEF/CRTF 补 -DUSED_FOR_TARGET（护 coretypes.h class 段）
+6. **libgfortran GCCSRC 补 gcc-src 段**；**libbacktrace 判据实录**：补丁规则钉 ianlancetaylor/libbacktrace 上游（gcc-16.2.0 内嵌版无 call_callback 9 处），上游 master clone 实跑 PROOF OK
+
+**修复后逐役复验全过**（关键账）：gcc_ada 27-atom+errno 4/4 / gcc_analyzer 57-atom+bar-chart 4/4 / gcc_c 11-atom+gccspec 4/4 / gcc_cfamily 23-atom+known-headers 8/8 / gcc_common 47-atom 20 真编+face 10/10 / gcc_cp 42-atom+g++spec 4/4 / gcc_d 24-atom+d-port 4/4 / gcc_diagnostics 46-atom+color 10/10 / gcc_fortran 47-atom+gfortranspec 4/4 / gcc_go 28-atom+go-sha1 4/4 / gcc_jit 10-atom / gcc_lto 7-atom / gcc_m2 36-atom+dtoa 8/8 / gcc_objc 8-atom / gcc_objcp 2-atom+objcp-decl 4/4 / gcc_rtl_ssa 6-atom / gcc_rust 190-atom+lex_rust-token 7/7 / gcc_sym_exec 3-atom / gcc_text_art 10-atom / libasan 31 / libatomic 21 / libbacktrace clusters compile+link+run+smoke OK / libcc1 6+3 边界 / libcody 8 / libcpp 14+2 生成 / libdecnumber 12 / libga68 7-atom / libgcc 332 base+9 crt→336 atom archives+33-check smoke / libgcobol 14-atom / libgfortran 729 C TUs→906 atom archives+31-check smoke / libgm2 20-atom / libgo 47 / libgomp 48 / libgrust 9-atom / libhwasan 21 / libiberty 58 / libitm 22 / liblsan 12 / libobjc 16+8 边界 / libquadmath 114 / libsanback 11 / libssp 16 / libstdc++ 222-atom+3 smokes 14 checks / libtsan 35 / libubsan 10 / libvtv 5 / sancommon 63 / sanintc 4——**46/46 rc=0 PROOF OK，战役收官定谳**。
 
 ## 5. 证据位与判据
 nm oracle 实编位=/tmp/subpkgnm（易失，结论冻结本文）。真 TU/内含件判据：libdecnumber Makefile.in

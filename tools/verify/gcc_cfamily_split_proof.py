@@ -433,6 +433,15 @@ def main():
     # GCPKG_SHIM_SYNC_GLOBAL: global shim is the superset of all campaign stubs - sync into work shim
     import shutil as _gshutil
     for _gf in os.listdir(_gshim_frozen):
+        # GCPKG_SHIM_SYNC_SUBDIRS: recurse stub subdirs (m2/, c-family/, common/)
+        _gsub = os.path.join(_gshim_frozen, _gf)
+        if os.path.isdir(_gsub):
+            _wsub = os.path.join(BC.SHIM, _gf)
+            try:
+                _gshutil.copytree(_gsub, _wsub, dirs_exist_ok=True)
+            except OSError:
+                pass
+            continue
         if True:  # sync all shim files (.h/.def etc.) except buildcheck-generated ones
             # GCPKG_SHIM_SYNC_SKIP_GEN: buildcheck self-generates these into work shim/gen; syncing them
             # makes build_genmodes_and_rtl skip building the genmodes binary itself -> GEN/genmodes missing.

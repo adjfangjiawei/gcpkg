@@ -112,6 +112,24 @@ int main() {
 
 EXTRA_CONFIG = r"""
 #include "configargs.h"
+#ifndef STANDARD_LIBEXEC_PREFIX
+#define STANDARD_LIBEXEC_PREFIX "/usr/local/libexec/gcc/"
+#endif
+#ifndef STANDARD_EXEC_PREFIX
+#define STANDARD_EXEC_PREFIX "/usr/local/bin/"
+#endif
+#ifndef STANDARD_STARTFILE_PREFIX
+#define STANDARD_STARTFILE_PREFIX "/usr/local/lib/gcc/"
+#endif
+#ifndef STANDARD_STARTFILE_PREFIX_1
+#define STANDARD_STARTFILE_PREFIX_1 "/lib/"
+#endif
+#ifndef STANDARD_STARTFILE_PREFIX_2
+#define STANDARD_STARTFILE_PREFIX_2 "/usr/lib/"
+#endif
+#ifndef LIBSUBDIR
+#define LIBSUBDIR "lib/gcc/"
+#endif
 #define ENABLE_DECIMAL_FLOAT 1
 #define ENABLE_LTO 1
 #define ENABLE_PLUGIN 1
@@ -438,6 +456,15 @@ def main():
     # GCPKG_SHIM_SYNC_GLOBAL: global shim is the superset of all campaign stubs - sync into work shim
     import shutil as _gshutil
     for _gf in os.listdir(_gshim_frozen):
+        # GCPKG_SHIM_SYNC_SUBDIRS: recurse stub subdirs (m2/, c-family/, common/)
+        _gsub = os.path.join(_gshim_frozen, _gf)
+        if os.path.isdir(_gsub):
+            _wsub = os.path.join(BC.SHIM, _gf)
+            try:
+                _gshutil.copytree(_gsub, _wsub, dirs_exist_ok=True)
+            except OSError:
+                pass
+            continue
         if True:  # sync all shim files (.h/.def etc.) except buildcheck-generated ones
             # GCPKG_SHIM_SYNC_SKIP_GEN: buildcheck self-generates these into work shim/gen; syncing them
             # makes build_genmodes_and_rtl skip building the genmodes binary itself -> GEN/genmodes missing.

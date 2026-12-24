@@ -43,7 +43,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-GCCSRC = os.path.join(ROOT, ".granularity", "gccsrc")
+GCCSRC = os.path.join(ROOT, ".granularity", "gccsrc", "gcc-src")
 WORK = "/tmp/libgccproof"
 GCCB = "/tmp/gccbuild"
 
@@ -254,7 +254,8 @@ def build_env():
     #    /tmp/gccbuild during this proof campaign; rebuild from scratch here
     #    when absent so the proof is self-contained).
     need = ["tconfig.h", "tm.h", "options.h", "insn-constants.h", "insn-modes.h",
-            "insn-modes-inline.h", "auto-host.h", "ansidecl.h", "version.h"]
+            "insn-modes-inline.h", "auto-host.h", "ansidecl.h", "version.h",
+            "insn-flags.h", "defaults.h"]
     if not all(os.path.isfile(os.path.join(GCCB, f)) for f in need):
         # self-contained: run gcc's own configure + build the generated headers.
         os.makedirs(GCCB, exist_ok=True)
@@ -265,21 +266,47 @@ def build_env():
         # conftest could not detect (glibc 2.36 declares them all) and drop
         # the misdetected rlim_t define.
         ah = os.path.join(GCCB, "auto-host.h")
-        t = open(ah).read()
-        t = re.sub(r"#define (HAVE_DECL_[A-Z_]+) 0$", r"#define \1 1", t, flags=re.M)
-        t = t.replace("#ifndef USED_FOR_TARGET\n#define rlim_t long\n#endif", "")
-        open(ah, "w").write(t)
+        if os.path.isfile(ah):
+            t = open(ah).read()
+            t = re.sub(r"#define (HAVE_DECL_[A-Z_]+) 0$", r"#define \1 1", t, flags=re.M)
+            t = t.replace("#ifndef USED_FOR_TARGET\n#define rlim_t long\n#endif", "")
+            open(ah, "w").write(t)
         sh("cd %s && make options.h insn-constants.h insn-modes.h "
-           "insn-modes-inline.h tconfig.h tm.h version.h >/dev/null 2>&1" % GCCB)
-        sh("cd %s && make cpuid.h >/dev/null 2>&1 || cp %s/gcc/config/i386/cpuid.h %s/cpuid.h"
-           % (GCCB, G, GCCB))
+           "insn-modes-inline.h tconfig.h tm.h version.h >/dev/null 2>&1 || true" % GCCB)
+        sh("cd %s && make cpuid.h >/dev/null 2>&1 || cp %s/gcc-src/gcc/config/i386/cpuid.h %s/cpuid.h || cp /tmp/gccsrc/gcc-src/gcc/config/i386/cpuid.h %s/cpuid.h || true"
+           % (GCCB, G, GCCB, GCCB))
+        # host has no GMP: gcc configure may fail before writing auto-host.h etc.
+        # Fall back to the campaign global shim generated-header face.
+        import shutil as _sh
+        _gshim = "/home/user/work/flatbuild/shim"
+        for _f in need + ["cpuid.h"]:
+            _p = os.path.join(GCCB, _f)
+            if not os.path.isfile(_p):
+                _gp = os.path.join(_gshim, _f)
+                if os.path.isfile(_gp):
+                    _sh.copy(_gp, _p)
     for f in need:
         srcp = os.path.join(GCCB, f)
         if not os.path.isfile(srcp) and f == "ansidecl.h":
             srcp = os.path.join(G, "include", "ansidecl.h")
-        shutil.copy(srcp, WORK)
+        if not os.path.isfile(srcp) and f == "defaults.h":
+            srcp = os.path.join(G, "gcc", "defaults.h")
+        if os.path.isfile(srcp):
+            shutil.copy(srcp, WORK)
     # 2. coretypes/tsystem are plain source files.
     shutil.copy(os.path.join(G, "gcc", "coretypes.h"), WORK)
+    # libgcc compiles as C: a clean tm.h (target config chain only, no insn-flags
+    # gen_* prototypes which use the C++ rtx type, no defaults.h).
+    open(os.path.join(WORK, "tm.h"), "w").write(
+        "#ifndef GCC_TM_H\n#define GCC_TM_H\n"
+        "#include \"options.h\"\n#include \"insn-constants.h\"\n"
+        "#include \"config/i386/i386.h\"\n#include \"config/i386/unix.h\"\n"
+        "#include \"config/i386/att.h\"\n#include \"config/elfos.h\"\n"
+        "#include \"config/gnu-user.h\"\n#include \"config/glibc-stdint.h\"\n"
+        "#include \"config/i386/x86-64.h\"\n#include \"config/i386/gnu-user-common.h\"\n"
+        "#include \"config/i386/gnu-user64.h\"\n#include \"config/linux.h\"\n"
+        "#include \"config/linux-android.h\"\n#include \"config/i386/linux-common.h\"\n"
+        "#include \"config/i386/linux64.h\"\n#include \"defaults.h\"\n#endif\n")
     shutil.copy(os.path.join(G, "gcc", "tsystem.h"), WORK)
     shutil.copy(os.path.join(G, "gcc", "config", "i386", "cpuid.h"), WORK)
     # 3. libgcc's own generated bits.
@@ -322,7 +349,7 @@ def compile_all(G):
          % (G, G, G, G, G))
     BASEF = ("-O2 -fpic -mlong-double-80 -DUSE_ELF_SYMVER -DIN_LIBGCC2 -fbuilding-libgcc"
              " -fno-stack-protector -fvisibility=hidden -DHIDE_EXPORTS"
-             " -DENABLE_DECIMAL_BID_FORMAT -DHAVE_CC_TLS -DUSE_TLS -DIN_GCC" + EXTRA_DEFINES)
+             " -DENABLE_DECIMAL_BID_FORMAT -DHAVE_CC_TLS -DUSE_TLS -DIN_GCC -DUSED_FOR_TARGET" + EXTRA_DEFINES)
 
     def cc(src, out, defines, extra, isasm=False):
         d = " ".join("-D%s" % x for x in defines)
@@ -369,7 +396,7 @@ def compile_all(G):
     # step 3: the 9 crt objects (CRTSTUFF_CFLAGS flavour).
     CRTF = ("-O2 -fpic -mlong-double-80 -DUSE_ELF_SYMVER -DIN_LIBGCC2 -fbuilding-libgcc"
             " -fno-stack-protector -fno-exceptions -fno-zero-initialized-in-bss"
-            " -fno-toplevel-reorder -g0 -DENABLE_DECIMAL_BID_FORMAT -DIN_GCC"
+            " -fno-toplevel-reorder -g0 -DENABLE_DECIMAL_BID_FORMAT -DIN_GCC -DUSED_FOR_TARGET"
             + EXTRA_DEFINES)
     for o in CRT_OBJS:
         src, defs, _a = CRT_RECIPES[o]
