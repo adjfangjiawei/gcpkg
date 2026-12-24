@@ -21,7 +21,8 @@
 | gcc-c-family | lib | **23（真账）** | 单原子打包 | **✅ 已拆 23 原子 + 装配，PROOF OK 8/8** |
 | gcc-c | tool | **11（真账）** | 单原子打包 | **✅ 已拆 11 原子 + tool 装配面，PROOF OK 4/4** |
 | gcc-cp | tool | **42（真账）** | 单原子打包 | **✅ 已拆 42 原子 + tool 装配面，PROOF OK 4/4** |
-| gcc-{fortran,objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离——下一手 |
+| gcc-fortran | tool | **47（真账）** | 单原子打包 | **✅ 已拆 47 原子 + tool 装配面，PROOF OK 4/4** |
+| gcc-{objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离——下一手 |
 | gcc-{jit,analyzer,rtl-ssa,sym-exec} | lib | 数十/件 | 单原子打包 | 逐 TU 拆 |
 | 运行时库族（见 §4） | lib | 35-621/件 | 单原子打包 | **✅ libgcc 336+libgfortran 906 已拆 PROOF OK**（余 libstdc++-v3 族等续拆） |
 
@@ -309,6 +310,36 @@ outfiles==0、bare g++ argv 后 count==1 且 argv[0] 保留（driver 内部新�
 generate_option 真签名 void 返回+HOST_WIDE_INT（opts.h:413）——桩照抄。审计：**三十九包全绿**——"gcc-cp OK:
 42 manifest TUs -> 42 atoms, 40 oracle edges exact, 0 unclaimed 0 multi-claim"。直含闭包 42 件 10-137 头/TU
 （decl 137 最宽）入 unit_headers。
+
+### gcc-fortran（✅ 已拆 47 原子 + tool 装配面，PROOF OK 4/4）
+真构精账（gcc 16.2.0 源，x86_64-linux）：**fortran/ 实数 47 .cc**（Fortran 前端 proper——f951）。真构建账
+（fortran/Make-lang.in）：F95_PARSER_OBJS 31（arith..target-memory）+trans*/convert/dependency/f95-lang/
+gfortranspec/frontend-passes→**f951 二进制**；gfortranspec.o 链 gfortran 驱动（GFC_OBJS=GCC_OBJS
+gfortranspec.o）——tool 形契约 binaries [gfortran, f951]（umbrella optional 子件）。**oracle 47/47 全可编**
+（-std=c++14 -DIN_GCC+真 gen 头链含 genhooks+真 pass-instances.def+诊断三宏+**fortran/lang.opt 折入
+options.h（真 opt-*.awk 管线）**+gt-fortran-*.h 桩+**GMP/MPFR/MPC 桩全函数形战役**——gfortran 的
+arith/expr/simplify 系 GMP 重度用户：mpz_*/mpfr_*/mpc_* 全族真签名桩（mpfr_acosu cycles 形（第三参
+unsigned long）、mpfr_atan2u 5 参形、mpfr_acospi 3 参形、mpfr_get_str 返 char*、mpc_rnd_t=mpfr_rnd_t typedef
+兼容——真 MPC 库实证：gfortran 传 GFC_RND_MODE/MPFR_RNDN 给 mpc_set_si_si，frontend-passes.cc:4295）；
+外科实录：mpc_realref 宏返成员 lvalue、mpfr_get_str 返回型 char*、*pi 系列 3 参/5 参形分家）。**nm oracle**：
+内边 **46 源键/654 有向对**（0 强双、2215 弱 COMDAT——intrinsic→iresolve 232/simplify 210/check 205、
+parse→openmp 110/decl 57/match 57、decl→symbol 84、trans-intrinsic→trans-decl 77、trans-expr→trans-array 75）；
+外边 504 唯一符——gcc 本体全域面（tree/gimple/ggc/mode_*/real_*/wi::/lhd_*/hook_*/omp_*/oacc_*/pretty_printer/
+pp_*+line_table/input_location=gcc-input kind:data）+C++/libc/abi+**真跨族 port 边 20 目标原子**：
+gcc-diagnostics 6（context+buffering **46/47 TU** 内联 COMDAT 通性、diagnostic-global-context 4（error_at/
+fatal_error/inform/sorry/warning/warning_at/diagnostic_set_info 全族）、color、gcc-rich-location、
+option-classifier）+libcpp 3（files/init/lex）+libiberty 11（xmalloc **39/47 TU**、safe-ctype 14、
+xasprintf 10、xstrdup 7、fopen-unlocked/hashtab/xstrerror/splay-tree/concat/lbasename/filename-cmp）——
+**gcc-c-family 零边（真账吻合）**：gfortran 系独立前端域（F95_PARSER_OBJS 不含 C_COMMON_OBJS——对照
+gcc-c/gcc-cp 因 C_OBJS/CXX_C_OBJS 含 C_COMMON_OBJS 而 c-family 全引，nm oracle 与真构建互相印证）。
+**拆形（tool 判例复用）**：47 TU 原子 gcc-fortran-<unit> kind:lib+gcc-fortran 装配件 kind:tool+binaries:
+[gfortran, f951]+assembles 全 47+extract_paths:[]。**PROOF OK（tools/verify/gcc_fortran_split_proof.py+
+gcc_fortran_frozen.json 自含）**：47/47 真编+47 原子档+0 强双+内边 46/654 复核+**gfortranspec 冒烟 4/4
+"GCC-FORTRAN SMOKE OK 4/4"**（真 libiberty.a+gcc-core 记录桩 fatal_error/do_spec/generate_option/
+input_location）：lang_specific_pre_link()==0、lang_specific_extra_outfiles==0、gfortran foo.f90 后 count==2
+输入保留、纯源 argv 不加库不 fatal 不 do_spec（无 -l/-nostdlib 触发——gfortranspec.cc 设计注释实录）。审计：
+**四十包全绿**——"gcc-fortran OK: 47 manifest TUs -> 47 atoms, 46 oracle edges exact, 0 unclaimed 0 multi-
+claim"。直含闭包 47 件 48-99 头/TU 入 unit_headers。
 
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、

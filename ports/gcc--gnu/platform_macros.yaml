@@ -658,6 +658,150 @@ component_build:
   libdecnumber-host-ieee128:
     sources:
     - bid/host-ieee128.c
+  gcc-fortran:
+    manifest: "47 TUs (gcc 16.2.0): gcc/fortran/*.cc = Fortran front end proper (f951). Real construction (fortran/Make-lang.in): F95_PARSER_OBJS (31: arith..target-memory) + trans*/convert/dependency/f95-lang/gfortranspec/frontend-passes -> f951 binary, gfortranspec.o links the gfortran driver (GFC_OBJS = GCC_OBJS gfortranspec.o). Oracle 47/47 real-compiled (-std=c++14 -DIN_GCC + real gen header chain incl. genhooks + real pass-instances.def + diagnostics configure macros + fortran/lang.opt in options.h + gt-fortran-*.h stubs + FULL GMP/MPFR/MPC shim function faces - gfortran's arith/expr/simplify are GMP-heavy with real signatures: mpfr_acosu cycles form, mpfr_atan2u 5-arg form, mpc_rnd_t=mpfr_rnd_t typedef compat proven from the real MPC library). nm oracle 46 internal edge source keys / 654 directed pairs (0 strong duplicates, 2215 weak COMDAT) + external undefined 504 unique (gcc-core body face: tree/gimple/ggc/mode_*/real_*/wi::/lhd_*/hook_*/omp_*/oacc_*/pretty_printer/pp_* + line_table/input_location = gcc-input kind:data + C++/libc/abi) with REAL cross-family port edges to kind:lib atoms (text-art precedent): 20 target atoms - gcc-diagnostics 6 (context+buffering 46/47 TUs inline-COMDAT reach, diagnostic-global-context 4, color, gcc-rich-location, option-classifier), libcpp 3 (files/init/lex), libiberty 11 (xmalloc 39/47 TUs, safe-ctype 14, xasprintf 10, xstrdup 7, fopen-unlocked/hashtab/xstrerror/splay-tree/concat/lbasename/filename-cmp). ZERO gcc-c-family edges - gfortran is an independent frontend domain (F95_PARSER_OBJS contains no C_COMMON_OBJS): the nm oracle confirms the real construction (c-family present in gcc-c/gcc-cp because C_OBJS/CXX_C_OBJS include C_COMMON_OBJS, absent here). Assembly face keeps the tool contract: kind:tool binaries [gfortran, f951] (umbrella optional subport) + assembles all 47 atoms + empty extract_paths (TUs live in atoms). PROOF: 47/47 real compile + per-atom archives + nm audit + gfortranspec zero-undef smoke (tools/verify/gcc_fortran_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-fortran-<unit>
+  gcc-fortran-arith:
+    sources:
+    - fortran/arith.cc
+  gcc-fortran-array:
+    sources:
+    - fortran/array.cc
+  gcc-fortran-bbt:
+    sources:
+    - fortran/bbt.cc
+  gcc-fortran-check:
+    sources:
+    - fortran/check.cc
+  gcc-fortran-class:
+    sources:
+    - fortran/class.cc
+  gcc-fortran-coarray:
+    sources:
+    - fortran/coarray.cc
+  gcc-fortran-constructor:
+    sources:
+    - fortran/constructor.cc
+  gcc-fortran-convert:
+    sources:
+    - fortran/convert.cc
+  gcc-fortran-cpp:
+    sources:
+    - fortran/cpp.cc
+  gcc-fortran-data:
+    sources:
+    - fortran/data.cc
+  gcc-fortran-decl:
+    sources:
+    - fortran/decl.cc
+  gcc-fortran-dependency:
+    sources:
+    - fortran/dependency.cc
+  gcc-fortran-dump-parse-tree:
+    sources:
+    - fortran/dump-parse-tree.cc
+  gcc-fortran-error:
+    sources:
+    - fortran/error.cc
+  gcc-fortran-expr:
+    sources:
+    - fortran/expr.cc
+  gcc-fortran-f95-lang:
+    sources:
+    - fortran/f95-lang.cc
+  gcc-fortran-frontend-passes:
+    sources:
+    - fortran/frontend-passes.cc
+  gcc-fortran-gfortranspec:
+    sources:
+    - fortran/gfortranspec.cc
+  gcc-fortran-interface:
+    sources:
+    - fortran/interface.cc
+  gcc-fortran-intrinsic:
+    sources:
+    - fortran/intrinsic.cc
+  gcc-fortran-io:
+    sources:
+    - fortran/io.cc
+  gcc-fortran-iresolve:
+    sources:
+    - fortran/iresolve.cc
+  gcc-fortran-match:
+    sources:
+    - fortran/match.cc
+  gcc-fortran-matchexp:
+    sources:
+    - fortran/matchexp.cc
+  gcc-fortran-misc:
+    sources:
+    - fortran/misc.cc
+  gcc-fortran-module:
+    sources:
+    - fortran/module.cc
+  gcc-fortran-openmp:
+    sources:
+    - fortran/openmp.cc
+  gcc-fortran-options:
+    sources:
+    - fortran/options.cc
+  gcc-fortran-parse:
+    sources:
+    - fortran/parse.cc
+  gcc-fortran-primary:
+    sources:
+    - fortran/primary.cc
+  gcc-fortran-resolve:
+    sources:
+    - fortran/resolve.cc
+  gcc-fortran-scanner:
+    sources:
+    - fortran/scanner.cc
+  gcc-fortran-simplify:
+    sources:
+    - fortran/simplify.cc
+  gcc-fortran-st:
+    sources:
+    - fortran/st.cc
+  gcc-fortran-symbol:
+    sources:
+    - fortran/symbol.cc
+  gcc-fortran-target-memory:
+    sources:
+    - fortran/target-memory.cc
+  gcc-fortran-trans:
+    sources:
+    - fortran/trans.cc
+  gcc-fortran-trans-array:
+    sources:
+    - fortran/trans-array.cc
+  gcc-fortran-trans-common:
+    sources:
+    - fortran/trans-common.cc
+  gcc-fortran-trans-const:
+    sources:
+    - fortran/trans-const.cc
+  gcc-fortran-trans-decl:
+    sources:
+    - fortran/trans-decl.cc
+  gcc-fortran-trans-expr:
+    sources:
+    - fortran/trans-expr.cc
+  gcc-fortran-trans-intrinsic:
+    sources:
+    - fortran/trans-intrinsic.cc
+  gcc-fortran-trans-io:
+    sources:
+    - fortran/trans-io.cc
+  gcc-fortran-trans-openmp:
+    sources:
+    - fortran/trans-openmp.cc
+  gcc-fortran-trans-stmt:
+    sources:
+    - fortran/trans-stmt.cc
+  gcc-fortran-trans-types:
+    sources:
+    - fortran/trans-types.cc
   gcc-cp:
     manifest: "42 TUs (gcc 16.2.0): gcc/cp/*.cc = C++ front end proper (cc1plus). Real construction (cp/Make-lang.in): CXX_AND_OBJCXX_OBJS = 40 cp/*.o + CXX_C_OBJS (attribs.o + C_COMMON_OBJS + CXX_TARGET_OBJS) -> cc1plus binary, g++spec.o links the g++ driver (GXX_OBJS = GCC_OBJS cp/g++spec.o, cp/Make-lang.in:80); module.cc needs the zlib.h face (crc32/crc32_combine - real libiberty/crc32.c provides crc32) + HOST_MACHINE/TARGET_MACHINE defines (cp/Make-lang.in:57), mapper-client/mapper-resolver/module need libcody's cody.hh (the libcody port source). Oracle 42/42 real-compiled (-std=c++14 -DIN_GCC + real gen header chain incl. genhooks + real pass-instances.def + diagnostics configure macros + mpfr/mpc stubs + gt-cp-*.h/gtype-cp.h stubs). nm oracle 40 internal edge source keys / 716 directed pairs (0 strong duplicates, 12711 weak COMDAT) + external undefined 1291 unique (gcc-core face: tree/gimple/ggc/global_*/mode_*/bitmap_*/pretty_printer/output_buffer/pp_* = gcc-pretty-print kind:data + line_table/linemap_* = gcc-input kind:data -> body face per text-art precedent; C++/libc/abi) with REAL cross-family port edges to kind:lib atoms (text-art precedent): 38 target atoms - gcc-c-family 20 atoms ALL referenced (CXX_C_OBJS = C_COMMON_OBJS real construction), gcc-diagnostics 4 atoms (context 39/42 TUs inline-COMDAT reach, diagnostic-global-context 21, color, option-classifier), libcpp 6 atoms (identifiers/init/files/line-map/mkdeps/directives), libiberty 8 atoms (xmalloc 30/42 TUs reach, concat, obstack, splay-tree, hashtab, safe-ctype, argv, xstrdup). Assembly face keeps the tool contract: kind:tool binaries [g++, cc1plus] (umbrella core subport) + assembles all 42 atoms + empty extract_paths (TUs live in atoms). PROOF: 42/42 real compile + per-atom archives + nm audit + g++spec zero-undef smoke (tools/verify/gcc_cp_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-cp-<unit>

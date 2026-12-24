@@ -30,9 +30,9 @@ modes:
       - "ports/gcc--gnu/gcc-cp-name-lookup"
       - "ports/gcc--gnu/gcc-cp-semantics"
       - "ports/gcc--gnu/gcc-cp-typeck"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-c-family-c-semantics"
       - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/gcc-c-family-c-gimplify"
-      - "ports/gcc--gnu/gcc-c-family-c-semantics"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}

@@ -23,7 +23,7 @@ modes:
     consume_dependencies:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-diagnostics-context"
-      - "ports/gcc--gnu/gcc-c-family-c-common"
       - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
+      - "ports/gcc--gnu/gcc-c-family-c-common"
     runtime_dependencies: []
 features: {}

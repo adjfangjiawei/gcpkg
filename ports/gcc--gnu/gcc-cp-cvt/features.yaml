@@ -42,8 +42,8 @@ modes:
       - "ports/gcc--gnu/gcc-cp-tree"
       - "ports/gcc--gnu/gcc-cp-typeck"
       - "ports/gcc--gnu/gcc-cp-typeck2"
-      - "ports/gcc--gnu/gcc-c-family-c-warn"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-c-family-c-warn"
       - "ports/gcc--gnu/gcc-c-family-c-common"
     runtime_dependencies: []
 features: {}
