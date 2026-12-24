@@ -3,10 +3,9 @@ port: ports/gcc--gnu/libgcobol
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: COBOL runtime library (libgcobol)"
+description: "GNU GCC 16.2.0 functional atom: libgcobol thin assembly (libgcobol.a over the default-variant unit atoms)"
 abi_surface: c
 compat_ring: 0
-exports_link_artifacts: true
 default_mode: source
 modes:
   source:
@@ -23,5 +22,19 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libgcobol-charmaps"
+      - "ports/gcc--gnu/libgcobol-constants"
+      - "ports/gcc--gnu/libgcobol-errno"
+      - "ports/gcc--gnu/libgcobol-gfileio"
+      - "ports/gcc--gnu/libgcobol-gmath"
+      - "ports/gcc--gnu/libgcobol-inspect"
+      - "ports/gcc--gnu/libgcobol-intrinsic"
+      - "ports/gcc--gnu/libgcobol-io"
+      - "ports/gcc--gnu/libgcobol-libgcobol"
+      - "ports/gcc--gnu/libgcobol-localtime"
+      - "ports/gcc--gnu/libgcobol-open"
+      - "ports/gcc--gnu/libgcobol-stat"
+      - "ports/gcc--gnu/libgcobol-stringbin"
+      - "ports/gcc--gnu/libgcobol-valconv"
     runtime_dependencies: []
 features: {}

@@ -28,10 +28,10 @@ modes:
       - "ports/gcc--gnu/gcc-fortran-options"
       - "ports/gcc--gnu/libiberty-xstrdup"
       - "ports/gcc--gnu/libiberty-filename-cmp"
+      - "ports/gcc--gnu/gcc-diagnostics-buffering"
       - "ports/gcc--gnu/libiberty-xstrerror"
       - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-safe-ctype"
-      - "ports/gcc--gnu/gcc-diagnostics-buffering"
       - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}

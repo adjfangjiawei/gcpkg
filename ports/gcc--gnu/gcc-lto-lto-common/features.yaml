@@ -25,13 +25,13 @@ modes:
       - "ports/gcc--gnu/gcc-lto-lto-lang"
       - "ports/gcc--gnu/gcc-lto-lto-object"
       - "ports/gcc--gnu/gcc-lto-lto-symtab"
-      - "ports/gcc--gnu/libiberty-filename-cmp"
+      - "ports/gcc--gnu/libiberty-xstrdup"
+      - "ports/gcc--gnu/libiberty-splay-tree"
       - "ports/gcc--gnu/libiberty-obstack"
       - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/libiberty-splay-tree"
-      - "ports/gcc--gnu/libiberty-xstrdup"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
-      - "ports/gcc--gnu/libiberty-hashtab"
       - "ports/gcc--gnu/libiberty-fopen-unlocked"
+      - "ports/gcc--gnu/libiberty-filename-cmp"
+      - "ports/gcc--gnu/libiberty-hashtab"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}

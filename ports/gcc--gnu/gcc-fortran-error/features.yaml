@@ -26,9 +26,9 @@ modes:
       - "ports/gcc--gnu/gcc-fortran-scanner"
       - "ports/gcc--gnu/gcc-diagnostics-gcc-rich-location"
       - "ports/gcc--gnu/libiberty-concat"
-      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/gcc-diagnostics-buffering"
       - "ports/gcc--gnu/gcc-diagnostics-color"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
     runtime_dependencies: []
 features: {}

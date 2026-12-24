@@ -142942,105 +142942,422 @@ components:
   libgcobol:
     kind: lib
     subdir: libgcobol
-    extract_paths:
-    - libgcobol
+    extract_paths: []
     binaries: []
-    include_subdirs:
-    - include
+    include_subdirs: []
     lib_subdirs:
     - lib
     libs:
     - gcobol
     virtual_files:
     - lib/libgcobol.so
-  libgm2-pim:
+    assembles:
+    - ports/gcc--gnu/libgcobol-charmaps
+    - ports/gcc--gnu/libgcobol-constants
+    - ports/gcc--gnu/libgcobol-errno
+    - ports/gcc--gnu/libgcobol-gfileio
+    - ports/gcc--gnu/libgcobol-gmath
+    - ports/gcc--gnu/libgcobol-inspect
+    - ports/gcc--gnu/libgcobol-intrinsic
+    - ports/gcc--gnu/libgcobol-io
+    - ports/gcc--gnu/libgcobol-libgcobol
+    - ports/gcc--gnu/libgcobol-localtime
+    - ports/gcc--gnu/libgcobol-open
+    - ports/gcc--gnu/libgcobol-stat
+    - ports/gcc--gnu/libgcobol-stringbin
+    - ports/gcc--gnu/libgcobol-valconv
+  libgcobol-charmaps:
     kind: lib
-    subdir: libgm2/libm2pim
+    subdir: libgcobol
     extract_paths:
-    - libgm2/libm2pim
+    - charmaps.cc
+    - libgcobol/charmaps.h
+    - libgcobol/common-defs.h
+    - libgcobol/ec.h
+    - libgcobol/encodings.h
+    - libgcobol/gcobolio.h
+    - libgcobol/io.h
+    - libgcobol/valconv.h
     binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
+    - .
     lib_subdirs:
     - lib
     libs:
-    - m2pim
+    - gcobol-charmaps
     virtual_files:
-    - lib/libm2pim.a
-  libgm2-iso:
+    - lib/libgcobol-charmaps.a
+  libgcobol-constants:
     kind: lib
-    subdir: libgm2/libm2iso
+    subdir: libgcobol
     extract_paths:
-    - libgm2/libm2iso
+    - constants.cc
+    - libgcobol/common-defs.h
+    - libgcobol/ec.h
+    - libgcobol/encodings.h
+    - libgcobol/gcobolio.h
+    - libgcobol/io.h
     binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
+    - .
     lib_subdirs:
     - lib
     libs:
-    - m2iso
+    - gcobol-constants
     virtual_files:
-    - lib/libm2iso.a
-  libgm2-cor:
+    - lib/libgcobol-constants.a
+  libgcobol-errno:
     kind: lib
-    subdir: libgm2/libm2cor
+    subdir: libgcobol
     extract_paths:
-    - libgm2/libm2cor
+    - posix/shim/errno.cc
+    - gcc/coretypes.h
     binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
+    - .
     lib_subdirs:
     - lib
     libs:
-    - m2cor
+    - gcobol-errno
     virtual_files:
-    - lib/libm2cor.a
-  libgm2-log:
+    - lib/libgcobol-errno.a
+  libgcobol-gfileio:
     kind: lib
-    subdir: libgm2/libm2log
+    subdir: libgcobol
     extract_paths:
-    - libgm2/libm2log
+    - gfileio.cc
+    - libgcobol/charmaps.h
+    - libgcobol/common-defs.h
+    - libgcobol/ec.h
+    - libgcobol/encodings.h
+    - libgcobol/gcobolio.h
+    - libgcobol/gfileio.h
+    - libgcobol/io.h
+    - libgcobol/libgcobol-fp.h
+    - libgcobol/libgcobol.h
     binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
+    - .
     lib_subdirs:
     - lib
     libs:
-    - m2log
+    - gcobol-gfileio
     virtual_files:
-    - lib/libm2log.a
-  libgm2-min:
+    - lib/libgcobol-gfileio.a
+  libgcobol-gmath:
     kind: lib
-    subdir: libgm2/libm2min
+    subdir: libgcobol
     extract_paths:
-    - libgm2/libm2min
+    - gmath.cc
+    - libgcobol/common-defs.h
+    - libgcobol/ec.h
+    - libgcobol/encodings.h
+    - libgcobol/gcobolio.h
+    - libgcobol/gmath.h
+    - libgcobol/io.h
+    - libgcobol/libgcobol-fp.h
+    - libgcobol/libgcobol.h
     binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
+    - .
     lib_subdirs:
     - lib
     libs:
-    - m2min
+    - gcobol-gmath
     virtual_files:
-    - lib/libm2min.a
-  libgm2:
-    kind: data
-    subdir: libgm2
+    - lib/libgcobol-gmath.a
+  libgcobol-inspect:
+    kind: lib
+    subdir: libgcobol
     extract_paths:
-    - libgm2/ChangeLog
-    - libgm2/Makefile.am
-    - libgm2/Makefile.in
-    - libgm2/acinclude.m4
-    - libgm2/aclocal.m4
-    - libgm2/config.h.in
-    - libgm2/configure
-    - libgm2/configure.ac
-    - libgm2/configure.host
+    - inspect.cc
+    - libgcobol/charmaps.h
+    - libgcobol/common-defs.h
+    - libgcobol/ec.h
+    - libgcobol/encodings.h
+    - libgcobol/exceptl.h
+    - libgcobol/gcobolio.h
+    - libgcobol/gfileio.h
+    - libgcobol/io.h
+    - libgcobol/libgcobol-fp.h
+    - libgcobol/libgcobol.h
+    - libgcobol/stringbin.h
+    - libgcobol/valconv.h
     binaries: []
-    include_subdirs: []
-    lib_subdirs: []
-    libs: []
-    virtual_files: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcobol-inspect
+    virtual_files:
+    - lib/libgcobol-inspect.a
+  libgcobol-intrinsic:
+    kind: lib
+    subdir: libgcobol
+    extract_paths:
+    - intrinsic.cc
+    - libgcobol/charmaps.h
+    - libgcobol/common-defs.h
+    - libgcobol/ec.h
+    - libgcobol/encodings.h
+    - libgcobol/gcobolio.h
+    - libgcobol/io.h
+    - libgcobol/libgcobol-fp.h
+    - libgcobol/libgcobol.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcobol-intrinsic
+    virtual_files:
+    - lib/libgcobol-intrinsic.a
+  libgcobol-io:
+    kind: lib
+    subdir: libgcobol
+    extract_paths:
+    - io.cc
+    - libgcobol/io.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcobol-io
+    virtual_files:
+    - lib/libgcobol-io.a
+  libgcobol-libgcobol:
+    kind: lib
+    subdir: libgcobol
+    extract_paths:
+    - libgcobol.cc
+    - libgcobol/charmaps.h
+    - libgcobol/common-defs.h
+    - libgcobol/ec.h
+    - libgcobol/encodings.h
+    - libgcobol/exceptl.h
+    - libgcobol/gcobolio.h
+    - libgcobol/gfileio.h
+    - libgcobol/io.h
+    - libgcobol/libgcobol-fp.h
+    - libgcobol/libgcobol.h
+    - libgcobol/stringbin.h
+    - libgcobol/valconv.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcobol-libgcobol
+    virtual_files:
+    - lib/libgcobol-libgcobol.a
+  libgcobol-localtime:
+    kind: lib
+    subdir: libgcobol
+    extract_paths:
+    - posix/shim/localtime.cc
+    - libgcobol/posix/shim/tm.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcobol-localtime
+    virtual_files:
+    - lib/libgcobol-localtime.a
+  libgcobol-open:
+    kind: lib
+    subdir: libgcobol
+    extract_paths:
+    - posix/shim/open.cc
+    - libgcobol/posix/shim/stat.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcobol-open
+    virtual_files:
+    - lib/libgcobol-open.a
+  libgcobol-stat:
+    kind: lib
+    subdir: libgcobol
+    extract_paths:
+    - posix/shim/stat.cc
+    - libgcobol/posix/shim/stat.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcobol-stat
+    virtual_files:
+    - lib/libgcobol-stat.a
+  libgcobol-stringbin:
+    kind: lib
+    subdir: libgcobol
+    extract_paths:
+    - stringbin.cc
+    - libgcobol/charmaps.h
+    - libgcobol/common-defs.h
+    - libgcobol/ec.h
+    - libgcobol/encodings.h
+    - libgcobol/exceptl.h
+    - libgcobol/gcobolio.h
+    - libgcobol/gfileio.h
+    - libgcobol/io.h
+    - libgcobol/libgcobol-fp.h
+    - libgcobol/libgcobol.h
+    - libgcobol/stringbin.h
+    - libgcobol/valconv.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcobol-stringbin
+    virtual_files:
+    - lib/libgcobol-stringbin.a
+  libgcobol-valconv:
+    kind: lib
+    subdir: libgcobol
+    extract_paths:
+    - valconv.cc
+    - libgcobol/charmaps.h
+    - libgcobol/common-defs.h
+    - libgcobol/ec.h
+    - libgcobol/encodings.h
+    - libgcobol/exceptl.h
+    - libgcobol/valconv.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    - -DUSE_QUADMATH=1
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcobol-valconv
+    virtual_files:
+    - lib/libgcobol-valconv.a
   libga68:
     kind: lib
     subdir: libga68

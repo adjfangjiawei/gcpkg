@@ -820,6 +820,51 @@ component_build:
   gcc-d-types:
     sources:
     - d/types.cc
+  libgcobol:
+    manifest: "15 TUs (gcc 16.2.0): libgcobol/*.cc 10 (charmaps constants gfileio gmath inspect intrinsic io libgcobol stringbin valconv) + libgcobol/posix/shim/*.cc 4 (errno localtime open stat) = libgcobol_la_SOURCES (Makefile.am 15 entries). BOUNDARY (recorded): xmlparse.cc is a libxml2-dependent TU (libxml/SAX2.h) - host has no libxml2 -> NOT compiled here, recorded boundary (build-proof deferred, directory complete). Oracle 15/15 real-compiled (-std=gnu++14 -fpermissive -DUSE_QUADMATH=1 + quadmath.h full q-function stub face (acosq..tanhq/modfq(__float128,__float128*)/strtoflt128/quadmath_snprintf - libgcobol-fp.h FP128_FUNC macro family) + operatorq gnu++ literal support + libgcobol-fp.h USE_QUADMATH include trigger). nm oracle: internal edges 7 source keys / 16 directed pairs (0 strong duplicates) + external undefined 192 unique - ALL runtime/library body face (libc/libstdc++/abi 152 + compiler-rt soft-fp __*tf3/__*ti3/operator new/delete/__assert_fail 40) - ZERO gcc-domain cross-port edges (runtime library precedent, libobjc/libitm family: body face recorded). Assembly face keeps the lib contract: kind:lib libs [gcobol] + virtual_files [lib/libgcobol.so] + assembles all 15 atoms + empty extract_paths (TUs live in atoms). PROOF: 15/15 real compile + per-atom archives + nm audit + smoke (tools/verify/libgcobol_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libgcobol-<unit>
+  libgcobol-charmaps:
+    sources:
+    - charmaps.cc
+  libgcobol-constants:
+    sources:
+    - constants.cc
+  libgcobol-errno:
+    sources:
+    - posix/shim/errno.cc
+  libgcobol-gfileio:
+    sources:
+    - gfileio.cc
+  libgcobol-gmath:
+    sources:
+    - gmath.cc
+  libgcobol-inspect:
+    sources:
+    - inspect.cc
+  libgcobol-intrinsic:
+    sources:
+    - intrinsic.cc
+  libgcobol-io:
+    sources:
+    - io.cc
+  libgcobol-libgcobol:
+    sources:
+    - libgcobol.cc
+  libgcobol-localtime:
+    sources:
+    - posix/shim/localtime.cc
+  libgcobol-open:
+    sources:
+    - posix/shim/open.cc
+  libgcobol-stat:
+    sources:
+    - posix/shim/stat.cc
+  libgcobol-stringbin:
+    sources:
+    - stringbin.cc
+  libgcobol-valconv:
+    sources:
+    - valconv.cc
   gcc-jit:
     manifest: "10 TUs (gcc 16.2.0): gcc/jit/*.cc = libgccjit (GCC JIT compiler library, libgccjit.so). jit-w32 is a mingw-conditional TU (Make-lang.in: ifneq (,$(findstring mingw,$(target))) JIT_OBJS += jit/jit-w32.o) - NOT built on linux, recorded boundary. Oracle 10/10 real-compiled (-std=c++14 -DIN_GCC + gen chain + gcc-driver-name.h stub + gt_ggc_m_9tree_node decl stub). nm oracle 8 internal edge source keys / 23 directed pairs (0 strong duplicates, 4754 weak COMDAT) + external undefined 332 unique (gcc-core body face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 8 target atoms - gcc-diagnostics 2 + libiberty 6 (xmalloc 5, concat 2, hashtab 3, safe-ctype 2, xstrdup 2, xstrerror 2). Assembly face keeps the lib contract: kind:lib libs [gccjit] + virtual_files [lib/libgccjit.so, include/libgccjit.h] + assembles all 10 atoms + empty extract_paths (TUs live in atoms). PROOF: 10/10 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_jit_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-jit-<unit>

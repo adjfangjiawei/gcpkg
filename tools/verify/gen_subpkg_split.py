@@ -25488,6 +25488,183 @@ GD_UNIT_HEADERS = {
     ],
 }
 
+# --------------------------------------------------------------------- libgcobol
+# Real ledger: 15 TUs (gcc 16.2.0): libgcobol/*.cc 10 (charmaps constants gfileio gmath inspect intrinsic io
+# libgcobol stringbin valconv) + libgcobol/posix/shim/*.cc 4 (errno localtime open stat) = libgcobol_la_SOURCES
+# (Makefile.am 15 entries). BOUNDARY (recorded): xmlparse.cc is a libxml2-dependent TU (libxml/SAX2.h) -
+# host has no libxml2 -> NOT compiled here, recorded boundary (build-proof deferred, directory complete).
+# Oracle 15/15 real-compiled (-std=gnu++14 -fpermissive -DUSE_QUADMATH=1 + quadmath.h full q-function stub face
+# (acosq..tanhq/modfq(__float128,__float128*)/strtoflt128/quadmath_snprintf - libgcobol-fp.h FP128_FUNC
+# macro family) + operator""q gnu++ literal support + libgcobol-fp.h USE_QUADMATH include trigger).
+# nm oracle: internal edges 7 source keys / 16 directed pairs (0 strong duplicates) + external undefined
+# 192 unique - ALL runtime/library body face (libc/libstdc++/abi 152 + compiler-rt soft-fp __*tf3/__*ti3
+# /operator new/delete/__assert_fail 40) - ZERO gcc-domain cross-port edges (runtime library precedent,
+# libobjc/libitm family: body face recorded).
+# PROOF: real compile + per-atom archives + nm audit + smoke (tools/verify/libgcobol_split_proof.py).
+GCOBOL_MANIFEST = [
+    "charmaps.cc",
+    "constants.cc",
+    "posix/shim/errno.cc",
+    "gfileio.cc",
+    "gmath.cc",
+    "inspect.cc",
+    "intrinsic.cc",
+    "io.cc",
+    "libgcobol.cc",
+    "posix/shim/localtime.cc",
+    "posix/shim/open.cc",
+    "posix/shim/stat.cc",
+    "stringbin.cc",
+    "valconv.cc",
+]
+
+GCOBOL_UNITS = [
+    ("charmaps", "gcobol unit charmaps", [], ["charmaps.cc"]),
+    ("constants", "gcobol unit constants", [], ["constants.cc"]),
+    ("errno", "gcobol unit errno", [], ["posix/shim/errno.cc"]),
+    ("gfileio", "gcobol unit gfileio", ['charmaps', 'io', 'libgcobol'], ["gfileio.cc"]),
+    ("gmath", "gcobol unit gmath", ['libgcobol'], ["gmath.cc"]),
+    ("inspect", "gcobol unit inspect", ['charmaps', 'libgcobol'], ["inspect.cc"]),
+    ("intrinsic", "gcobol unit intrinsic", ['charmaps', 'libgcobol'], ["intrinsic.cc"]),
+    ("io", "gcobol unit io", [], ["io.cc"]),
+    ("libgcobol", "gcobol unit libgcobol", ['charmaps', 'constants', 'gfileio', 'stringbin', 'valconv'], ["libgcobol.cc"]),
+    ("localtime", "gcobol unit localtime", [], ["posix/shim/localtime.cc"]),
+    ("open", "gcobol unit open", [], ["posix/shim/open.cc"]),
+    ("stat", "gcobol unit stat", [], ["posix/shim/stat.cc"]),
+    ("stringbin", "gcobol unit stringbin", ['charmaps', 'libgcobol'], ["stringbin.cc"]),
+    ("valconv", "gcobol unit valconv", ['charmaps'], ["valconv.cc"]),
+]
+
+GCOBOL_EDGES = {
+    "gfileio": {'charmaps', 'io', 'libgcobol'},
+    "gmath": {'libgcobol'},
+    "inspect": {'charmaps', 'libgcobol'},
+    "intrinsic": {'charmaps', 'libgcobol'},
+    "libgcobol": {'charmaps', 'constants', 'gfileio', 'stringbin', 'valconv'},
+    "stringbin": {'charmaps', 'libgcobol'},
+    "valconv": {'charmaps'},
+}
+
+GCOBOL_EXTERNAL = {}
+
+GCOBOL_HEADERS = [
+    "gcc/coretypes.h",
+]
+
+GCOBOL_UNIT_HEADERS = {
+    "charmaps": [
+        "libgcobol/charmaps.h",
+        "libgcobol/common-defs.h",
+        "libgcobol/ec.h",
+        "libgcobol/encodings.h",
+        "libgcobol/gcobolio.h",
+        "libgcobol/io.h",
+        "libgcobol/valconv.h",
+    ],
+    "constants": [
+        "libgcobol/common-defs.h",
+        "libgcobol/ec.h",
+        "libgcobol/encodings.h",
+        "libgcobol/gcobolio.h",
+        "libgcobol/io.h",
+    ],
+    "errno": [
+    ],
+    "gfileio": [
+        "libgcobol/charmaps.h",
+        "libgcobol/common-defs.h",
+        "libgcobol/ec.h",
+        "libgcobol/encodings.h",
+        "libgcobol/gcobolio.h",
+        "libgcobol/gfileio.h",
+        "libgcobol/io.h",
+        "libgcobol/libgcobol-fp.h",
+        "libgcobol/libgcobol.h",
+    ],
+    "gmath": [
+        "libgcobol/common-defs.h",
+        "libgcobol/ec.h",
+        "libgcobol/encodings.h",
+        "libgcobol/gcobolio.h",
+        "libgcobol/gmath.h",
+        "libgcobol/io.h",
+        "libgcobol/libgcobol-fp.h",
+        "libgcobol/libgcobol.h",
+    ],
+    "inspect": [
+        "libgcobol/charmaps.h",
+        "libgcobol/common-defs.h",
+        "libgcobol/ec.h",
+        "libgcobol/encodings.h",
+        "libgcobol/exceptl.h",
+        "libgcobol/gcobolio.h",
+        "libgcobol/gfileio.h",
+        "libgcobol/io.h",
+        "libgcobol/libgcobol-fp.h",
+        "libgcobol/libgcobol.h",
+        "libgcobol/stringbin.h",
+        "libgcobol/valconv.h",
+    ],
+    "intrinsic": [
+        "libgcobol/charmaps.h",
+        "libgcobol/common-defs.h",
+        "libgcobol/ec.h",
+        "libgcobol/encodings.h",
+        "libgcobol/gcobolio.h",
+        "libgcobol/io.h",
+        "libgcobol/libgcobol-fp.h",
+        "libgcobol/libgcobol.h",
+    ],
+    "io": [
+        "libgcobol/io.h",
+    ],
+    "libgcobol": [
+        "libgcobol/charmaps.h",
+        "libgcobol/common-defs.h",
+        "libgcobol/ec.h",
+        "libgcobol/encodings.h",
+        "libgcobol/exceptl.h",
+        "libgcobol/gcobolio.h",
+        "libgcobol/gfileio.h",
+        "libgcobol/io.h",
+        "libgcobol/libgcobol-fp.h",
+        "libgcobol/libgcobol.h",
+        "libgcobol/stringbin.h",
+        "libgcobol/valconv.h",
+    ],
+    "localtime": [
+        "libgcobol/posix/shim/tm.h",
+    ],
+    "open": [
+        "libgcobol/posix/shim/stat.h",
+    ],
+    "stat": [
+        "libgcobol/posix/shim/stat.h",
+    ],
+    "stringbin": [
+        "libgcobol/charmaps.h",
+        "libgcobol/common-defs.h",
+        "libgcobol/ec.h",
+        "libgcobol/encodings.h",
+        "libgcobol/exceptl.h",
+        "libgcobol/gcobolio.h",
+        "libgcobol/gfileio.h",
+        "libgcobol/io.h",
+        "libgcobol/libgcobol-fp.h",
+        "libgcobol/libgcobol.h",
+        "libgcobol/stringbin.h",
+        "libgcobol/valconv.h",
+    ],
+    "valconv": [
+        "libgcobol/charmaps.h",
+        "libgcobol/common-defs.h",
+        "libgcobol/ec.h",
+        "libgcobol/encodings.h",
+        "libgcobol/exceptl.h",
+        "libgcobol/valconv.h",
+    ],
+}
+
 # --------------------------------------------------------------------- gcc-lto
 # Real ledger: 7 TUs (gcc 16.2.0): gcc/lto/*.cc = LTO front end proper (lto1/lto-dump/lto-wrapper).
 # Real construction (lto/Make-lang.in): LTO_OBJS = lto-lang+lto+lto-object+attribs+lto-partition+
@@ -61312,6 +61489,31 @@ PACKAGES = {
         "desc": "GNU GCC D front end (D_OBJS 23 + d-spec driver spec; D_FRONTEND_OBJS 114 recorded boundary)",
         "manifest_note": "24 TUs (gcc 16.2.0): gcc/d/*.cc = D_OBJS (23: d-attribs d-builtins d-codegen d-compiler d-convert d-ctfloat d-diagnostic d-frontend d-gimplify d-incpath d-lang d-longdouble d-port d-target decl expr imports intrinsics modules runtime toir typeinfo types) + d-spec.cc = gdc driver spec (GDC_OBJS = GCC_OBJS d/d-spec.o; gospec/gccspec precedent: standalone atom gcc-d-d-spec). BOUNDARY (recorded): D_FRONTEND_OBJS (114: dmd/* front end, d/access.o..d/visitor-transitive.o) are built from d/dmd/*.d D-language sources via d21 bootstrap - host has no GDC/D compiler -> NOT compiled here, recorded boundary (build-proof deferred, directory complete per standard policy; dmd frontend symbols referenced by d/*.cc recorded as body face). Oracle 24/24 real-compiled (-std=c++14 -DIN_GCC + d/dmd/*.h C++ header chain + gt-d-*.h stubs + gtype-d.h stub + d/lang.opt in options.h (OPT_Wcast_result/OPT_dstartfiles/OPT_nophoboslib/flag_weak_templates/flag_building_libphobos_tests lang.opt vars)). nm oracle: internal edges 21 source keys / 115 directed pairs (0 strong duplicates) + external undefined 780 unique (gcc-core body face + dmd frontend symbols (D_FRONTEND_OBJS body face - boundary) + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms: 23 source TUs -> 15 target atom families (gcc-builtins gcc-cgraph gcc-fold gcc-function gcc-ggc gcc-gimplify gcc-langhooks gcc-options gcc-passes gcc-stor-layout gcc-tree-ir gcc-varasm gcc-wide-int libcpp-line-map libiberty-lbasename/xmalloc/xstrdup/xstrerror/xvasprintf). PROOF: 24/24 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_d_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
+    "libgcobol": {
+        "units": GCOBOL_UNITS,
+        "manifest": GCOBOL_MANIFEST,
+        "edges": GCOBOL_EDGES,
+        "assembly": [n for n, _d, _dep, _t in GCOBOL_UNITS],
+        "contract_lib": "gcobol",
+        "headers": GCOBOL_HEADERS,
+        "unit_headers": GCOBOL_UNIT_HEADERS,
+        "subdir": "libgcobol",
+        "assembly_subdir": "libgcobol",
+        "assembly_kind": "lib",
+        "assembly_binaries": [],
+        "assembly_empty_extract": True,
+        "assembly_include_subdirs": [],
+        "assembly_lib_subdirs": ["lib"],
+        "assembly_libs": ["gcobol"],
+        "assembly_virtual_files": ["lib/libgcobol.so"],
+        "include_subdirs": ["include", "."],
+        "tus_are_full_paths": True,
+        "cspec_defines": ["HAVE_CONFIG_H", "IN_GCC"],
+        "cspec_cflags": ["-std=gnu++14", "-fpermissive", "-DUSE_QUADMATH=1"],
+        "external": GCOBOL_EXTERNAL,
+        "desc": "GNU GCC COBOL runtime library (libgcobol.so)",
+        "manifest_note": "15 TUs (gcc 16.2.0): libgcobol/*.cc 10 (charmaps constants gfileio gmath inspect intrinsic io libgcobol stringbin valconv) + libgcobol/posix/shim/*.cc 4 (errno localtime open stat) = libgcobol_la_SOURCES (Makefile.am 15 entries). BOUNDARY (recorded): xmlparse.cc is a libxml2-dependent TU (libxml/SAX2.h) - host has no libxml2 -> NOT compiled here, recorded boundary (build-proof deferred, directory complete). Oracle 15/15 real-compiled (-std=gnu++14 -fpermissive -DUSE_QUADMATH=1 + quadmath.h full q-function stub face (acosq..tanhq/modfq(__float128,__float128*)/strtoflt128/quadmath_snprintf - libgcobol-fp.h FP128_FUNC macro family) + operator""q gnu++ literal support + libgcobol-fp.h USE_QUADMATH include trigger). nm oracle: internal edges 7 source keys / 16 directed pairs (0 strong duplicates) + external undefined 192 unique - ALL runtime/library body face (libc/libstdc++/abi 152 + compiler-rt soft-fp __*tf3/__*ti3/operator new/delete/__assert_fail 40) - ZERO gcc-domain cross-port edges (runtime library precedent, libobjc/libitm family: body face recorded). Assembly face keeps the lib contract: kind:lib libs [gcobol] + virtual_files [lib/libgcobol.so] + assembles all 15 atoms + empty extract_paths (TUs live in atoms). PROOF: 15/15 real compile + per-atom archives + nm audit + smoke (tools/verify/libgcobol_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
     "gcc-jit": {
         "units": GJIT_UNITS,
         "manifest": GJIT_MANIFEST,
@@ -62357,7 +62559,7 @@ def emit():
         P = PACKAGES[pkg]
         facts = open(FACTS).read()
         # package block sits between its own key and the next known sibling key
-        nxt = {"gcc-jit": "  gcc-analyzer:", "gcc-analyzer": "  gcc-rtl-ssa:", "gcc-rtl-ssa": "  gcc-sym-exec:", "gcc-sym-exec": "  gcc-ada:", "gcc-go": "  gcc-m2:", "gcc-d": "  gcc-go:", "gcc-lto": "  gcc-jit:", "gcc-objcp": "  gcc-lto:", "gcc-objc": "  gcc-objcp:", "gcc-fortran": "  gcc-objc:", "gcc-cp": "  gcc-fortran:", "gcc-c": "  gcc-cp:", "gcc-text-art": "  gcc-c-family:", "gcc-diagnostics": "  gcc-text-art:", "gcc-common": "  gcc-diagnostics:", "gcc-c-family": "  gcc-c:", "libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
+        nxt = {"gcc-jit": "  gcc-analyzer:", "gcc-analyzer": "  gcc-rtl-ssa:", "gcc-rtl-ssa": "  gcc-sym-exec:", "gcc-sym-exec": "  gcc-ada:", "gcc-go": "  gcc-m2:", "gcc-d": "  gcc-go:", "libgcobol": "  libga68:", "gcc-lto": "  gcc-jit:", "gcc-objcp": "  gcc-lto:", "gcc-objc": "  gcc-objcp:", "gcc-fortran": "  gcc-objc:", "gcc-cp": "  gcc-fortran:", "gcc-c": "  gcc-cp:", "gcc-text-art": "  gcc-c-family:", "gcc-diagnostics": "  gcc-text-art:", "gcc-common": "  gcc-diagnostics:", "gcc-c-family": "  gcc-c:", "libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
                "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:",
                "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:", "libgomp": "  libatomic:", "sanitizer-common": "  sanitizer-interception:", "sanitizer-interception": "  libasan:", "liblsan": "  libhwasan:", "libasan": "  libubsan:", "libubsan": "  libtsan:", "libtsan": "  liblsan:", "libhwasan": "  libgo:", "libsanitizer-backtrace": "  gcc-ginclude:", "libgo": "  libdruntime:", "libgcc": "  libstdc++-cxx98:", "libgfortran": "  libitm:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
