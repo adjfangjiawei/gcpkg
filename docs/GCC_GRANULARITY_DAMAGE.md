@@ -587,6 +587,13 @@ manifest TUs -> 190 atoms, 165 oracle edges exact, 0 unclaimed 0 multi-claim"。
 gnu++14 下 `static constexpr std::initializer_list` 成员=每 TU 强定义致 19 文件强双——**gnu++17 inline variable
 语义解**（gccrs 真构建随 gcc 16 默认 gnu++17）；EDGES set 形正则键名含 `.`（*-2.0）须 `[a-zA-Z0-9_.-]`。
 
+### libphobos / libdruntime（📕 边界役：D 域记录，编证延后目录完整）
+真构建账（gcc 16.2.0 源，x86_64-linux）：libphobos/ **921 .d 源**——libdruntime 561（core/etc/gcc 子目录）+
+libphobos/src 173+testsuite 余=SUBDIRS = libdruntime src testsuite。**宿主无 GDC/D 编译器**——D 语言源不可
+直编——**边界记录**：编证延后、目录完整（extract_paths 全目录已在 facts；libgdruntime.so/libgphobos.so 契约由
+装配面保活）——沿 gcc-ada Ada 主体/gcc-m2 Modula-2 主体/gcc-rust rustc 域边界判例同口径。facts 两段
+manifest_note 已落边界注记。--audit 56 包全绿不受影响。
+
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、
 cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。
