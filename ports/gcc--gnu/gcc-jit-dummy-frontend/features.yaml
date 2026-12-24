@@ -25,9 +25,9 @@ modes:
       - "ports/gcc--gnu/gcc-jit-jit-logging"
       - "ports/gcc--gnu/gcc-jit-jit-playback"
       - "ports/gcc--gnu/gcc-jit-jit-recording"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-hashtab"
     runtime_dependencies: []
 features: {}

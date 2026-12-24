@@ -24,9 +24,9 @@ modes:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-analyzer-call-string"
       - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
-      - "ports/gcc--gnu/gcc-diagnostics-gcc-rich-location"
       - "ports/gcc--gnu/libiberty-hashtab"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-diagnostics-gcc-rich-location"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}

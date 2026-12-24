@@ -29,11 +29,11 @@ modes:
       - "ports/gcc--gnu/gcc-jit-jit-result"
       - "ports/gcc--gnu/gcc-jit-jit-target"
       - "ports/gcc--gnu/gcc-jit-jit-tempdir"
-      - "ports/gcc--gnu/libiberty-hashtab"
       - "ports/gcc--gnu/libiberty-xstrerror"
-      - "ports/gcc--gnu/libiberty-concat"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-xstrdup"
+      - "ports/gcc--gnu/libiberty-hashtab"
+      - "ports/gcc--gnu/libiberty-concat"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}

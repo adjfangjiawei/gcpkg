@@ -142925,59 +142925,43 @@ components:
     virtual_files:
     - lib/libgrust_proc_macro_internal.a
   libgrust:
-    kind: data
-    subdir: libgrust
-    extract_paths:
-    - libgrust/ChangeLog
-    - libgrust/Makefile.am
-    - libgrust/Makefile.in
-    - libgrust/aclocal.m4
-    - libgrust/configure
-    - libgrust/configure.ac
-    binaries: []
-    include_subdirs: []
-    lib_subdirs: []
-    libs: []
-    virtual_files: []
-  libgcobol:
     kind: lib
-    subdir: libgcobol
+    subdir: libgrust
     extract_paths: []
     binaries: []
     include_subdirs: []
     lib_subdirs:
     - lib
     libs:
-    - gcobol
+    - proc_macro_internal
     virtual_files:
-    - lib/libgcobol.so
+    - lib/libproc_macro_internal.a
     assembles:
-    - ports/gcc--gnu/libgcobol-charmaps
-    - ports/gcc--gnu/libgcobol-constants
-    - ports/gcc--gnu/libgcobol-errno
-    - ports/gcc--gnu/libgcobol-gfileio
-    - ports/gcc--gnu/libgcobol-gmath
-    - ports/gcc--gnu/libgcobol-inspect
-    - ports/gcc--gnu/libgcobol-intrinsic
-    - ports/gcc--gnu/libgcobol-io
-    - ports/gcc--gnu/libgcobol-libgcobol
-    - ports/gcc--gnu/libgcobol-localtime
-    - ports/gcc--gnu/libgcobol-open
-    - ports/gcc--gnu/libgcobol-stat
-    - ports/gcc--gnu/libgcobol-stringbin
-    - ports/gcc--gnu/libgcobol-valconv
-  libgcobol-charmaps:
+    - ports/gcc--gnu/libgrust-proc_macro
+    - ports/gcc--gnu/libgrust-span
+    - ports/gcc--gnu/libgrust-literal
+    - ports/gcc--gnu/libgrust-group
+    - ports/gcc--gnu/libgrust-ident
+    - ports/gcc--gnu/libgrust-punct
+    - ports/gcc--gnu/libgrust-tokenstream
+    - ports/gcc--gnu/libgrust-tokentree
+    - ports/gcc--gnu/libgrust-ffistring
+  libgrust-proc_macro:
     kind: lib
-    subdir: libgcobol
+    subdir: libgrust
     extract_paths:
-    - charmaps.cc
-    - libgcobol/charmaps.h
-    - libgcobol/common-defs.h
-    - libgcobol/ec.h
-    - libgcobol/encodings.h
-    - libgcobol/gcobolio.h
-    - libgcobol/io.h
-    - libgcobol/valconv.h
+    - libgrust/libproc_macro_internal/proc_macro.cc
+    - libgrust/libproc_macro_internal/bridge.h
+    - libgrust/libproc_macro_internal/ffistring.h
+    - libgrust/libproc_macro_internal/group.h
+    - libgrust/libproc_macro_internal/ident.h
+    - libgrust/libproc_macro_internal/literal.h
+    - libgrust/libproc_macro_internal/proc_macro.h
+    - libgrust/libproc_macro_internal/punct.h
+    - libgrust/libproc_macro_internal/registration.h
+    - libgrust/libproc_macro_internal/span.h
+    - libgrust/libproc_macro_internal/tokenstream.h
+    - libgrust/libproc_macro_internal/tokentree.h
     binaries: []
     defines:
     - HAVE_CONFIG_H
@@ -142985,26 +142969,21 @@ components:
     cflags:
     - -std=gnu++14
     - -fpermissive
-    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
     - .
     lib_subdirs:
     - lib
     libs:
-    - gcobol-charmaps
+    - grust-proc_macro
     virtual_files:
-    - lib/libgcobol-charmaps.a
-  libgcobol-constants:
+    - lib/libgrust-proc_macro.a
+  libgrust-span:
     kind: lib
-    subdir: libgcobol
+    subdir: libgrust
     extract_paths:
-    - constants.cc
-    - libgcobol/common-defs.h
-    - libgcobol/ec.h
-    - libgcobol/encodings.h
-    - libgcobol/gcobolio.h
-    - libgcobol/io.h
+    - libgrust/libproc_macro_internal/span.cc
+    - libgrust/libproc_macro_internal/span.h
     binaries: []
     defines:
     - HAVE_CONFIG_H
@@ -143012,22 +142991,26 @@ components:
     cflags:
     - -std=gnu++14
     - -fpermissive
-    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
     - .
     lib_subdirs:
     - lib
     libs:
-    - gcobol-constants
+    - grust-span
     virtual_files:
-    - lib/libgcobol-constants.a
-  libgcobol-errno:
+    - lib/libgrust-span.a
+  libgrust-literal:
     kind: lib
-    subdir: libgcobol
+    subdir: libgrust
     extract_paths:
-    - posix/shim/errno.cc
-    - gcc/coretypes.h
+    - libgrust/libproc_macro_internal/literal.cc
+    - libgrust/libproc_macro_internal/bridge.h
+    - libgrust/libproc_macro_internal/ffistring.h
+    - libgrust/libproc_macro_internal/literal.h
+    - libgrust/libproc_macro_internal/registration.h
+    - libgrust/libproc_macro_internal/span.h
+    - libgrust/libproc_macro_internal/tokenstream.h
     binaries: []
     defines:
     - HAVE_CONFIG_H
@@ -143035,30 +143018,24 @@ components:
     cflags:
     - -std=gnu++14
     - -fpermissive
-    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
     - .
     lib_subdirs:
     - lib
     libs:
-    - gcobol-errno
+    - grust-literal
     virtual_files:
-    - lib/libgcobol-errno.a
-  libgcobol-gfileio:
+    - lib/libgrust-literal.a
+  libgrust-group:
     kind: lib
-    subdir: libgcobol
+    subdir: libgrust
     extract_paths:
-    - gfileio.cc
-    - libgcobol/charmaps.h
-    - libgcobol/common-defs.h
-    - libgcobol/ec.h
-    - libgcobol/encodings.h
-    - libgcobol/gcobolio.h
-    - libgcobol/gfileio.h
-    - libgcobol/io.h
-    - libgcobol/libgcobol-fp.h
-    - libgcobol/libgcobol.h
+    - libgrust/libproc_macro_internal/group.cc
+    - libgrust/libproc_macro_internal/ffistring.h
+    - libgrust/libproc_macro_internal/group.h
+    - libgrust/libproc_macro_internal/span.h
+    - libgrust/libproc_macro_internal/tokenstream.h
     binaries: []
     defines:
     - HAVE_CONFIG_H
@@ -143066,29 +143043,23 @@ components:
     cflags:
     - -std=gnu++14
     - -fpermissive
-    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
     - .
     lib_subdirs:
     - lib
     libs:
-    - gcobol-gfileio
+    - grust-group
     virtual_files:
-    - lib/libgcobol-gfileio.a
-  libgcobol-gmath:
+    - lib/libgrust-group.a
+  libgrust-ident:
     kind: lib
-    subdir: libgcobol
+    subdir: libgrust
     extract_paths:
-    - gmath.cc
-    - libgcobol/common-defs.h
-    - libgcobol/ec.h
-    - libgcobol/encodings.h
-    - libgcobol/gcobolio.h
-    - libgcobol/gmath.h
-    - libgcobol/io.h
-    - libgcobol/libgcobol-fp.h
-    - libgcobol/libgcobol.h
+    - libgrust/libproc_macro_internal/ident.cc
+    - libgrust/libproc_macro_internal/ffistring.h
+    - libgrust/libproc_macro_internal/ident.h
+    - libgrust/libproc_macro_internal/span.h
     binaries: []
     defines:
     - HAVE_CONFIG_H
@@ -143096,33 +143067,22 @@ components:
     cflags:
     - -std=gnu++14
     - -fpermissive
-    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
     - .
     lib_subdirs:
     - lib
     libs:
-    - gcobol-gmath
+    - grust-ident
     virtual_files:
-    - lib/libgcobol-gmath.a
-  libgcobol-inspect:
+    - lib/libgrust-ident.a
+  libgrust-punct:
     kind: lib
-    subdir: libgcobol
+    subdir: libgrust
     extract_paths:
-    - inspect.cc
-    - libgcobol/charmaps.h
-    - libgcobol/common-defs.h
-    - libgcobol/ec.h
-    - libgcobol/encodings.h
-    - libgcobol/exceptl.h
-    - libgcobol/gcobolio.h
-    - libgcobol/gfileio.h
-    - libgcobol/io.h
-    - libgcobol/libgcobol-fp.h
-    - libgcobol/libgcobol.h
-    - libgcobol/stringbin.h
-    - libgcobol/valconv.h
+    - libgrust/libproc_macro_internal/punct.cc
+    - libgrust/libproc_macro_internal/punct.h
+    - libgrust/libproc_macro_internal/span.h
     binaries: []
     defines:
     - HAVE_CONFIG_H
@@ -143130,29 +143090,30 @@ components:
     cflags:
     - -std=gnu++14
     - -fpermissive
-    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
     - .
     lib_subdirs:
     - lib
     libs:
-    - gcobol-inspect
+    - grust-punct
     virtual_files:
-    - lib/libgcobol-inspect.a
-  libgcobol-intrinsic:
+    - lib/libgrust-punct.a
+  libgrust-tokenstream:
     kind: lib
-    subdir: libgcobol
+    subdir: libgrust
     extract_paths:
-    - intrinsic.cc
-    - libgcobol/charmaps.h
-    - libgcobol/common-defs.h
-    - libgcobol/ec.h
-    - libgcobol/encodings.h
-    - libgcobol/gcobolio.h
-    - libgcobol/io.h
-    - libgcobol/libgcobol-fp.h
-    - libgcobol/libgcobol.h
+    - libgrust/libproc_macro_internal/tokenstream.cc
+    - libgrust/libproc_macro_internal/bridge.h
+    - libgrust/libproc_macro_internal/ffistring.h
+    - libgrust/libproc_macro_internal/group.h
+    - libgrust/libproc_macro_internal/ident.h
+    - libgrust/libproc_macro_internal/literal.h
+    - libgrust/libproc_macro_internal/punct.h
+    - libgrust/libproc_macro_internal/registration.h
+    - libgrust/libproc_macro_internal/span.h
+    - libgrust/libproc_macro_internal/tokenstream.h
+    - libgrust/libproc_macro_internal/tokentree.h
     binaries: []
     defines:
     - HAVE_CONFIG_H
@@ -143160,22 +143121,28 @@ components:
     cflags:
     - -std=gnu++14
     - -fpermissive
-    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
     - .
     lib_subdirs:
     - lib
     libs:
-    - gcobol-intrinsic
+    - grust-tokenstream
     virtual_files:
-    - lib/libgcobol-intrinsic.a
-  libgcobol-io:
+    - lib/libgrust-tokenstream.a
+  libgrust-tokentree:
     kind: lib
-    subdir: libgcobol
+    subdir: libgrust
     extract_paths:
-    - io.cc
-    - libgcobol/io.h
+    - libgrust/libproc_macro_internal/tokentree.cc
+    - libgrust/libproc_macro_internal/ffistring.h
+    - libgrust/libproc_macro_internal/group.h
+    - libgrust/libproc_macro_internal/ident.h
+    - libgrust/libproc_macro_internal/literal.h
+    - libgrust/libproc_macro_internal/punct.h
+    - libgrust/libproc_macro_internal/span.h
+    - libgrust/libproc_macro_internal/tokenstream.h
+    - libgrust/libproc_macro_internal/tokentree.h
     binaries: []
     defines:
     - HAVE_CONFIG_H
@@ -143183,33 +143150,21 @@ components:
     cflags:
     - -std=gnu++14
     - -fpermissive
-    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
     - .
     lib_subdirs:
     - lib
     libs:
-    - gcobol-io
+    - grust-tokentree
     virtual_files:
-    - lib/libgcobol-io.a
-  libgcobol-libgcobol:
+    - lib/libgrust-tokentree.a
+  libgrust-ffistring:
     kind: lib
-    subdir: libgcobol
+    subdir: libgrust
     extract_paths:
-    - libgcobol.cc
-    - libgcobol/charmaps.h
-    - libgcobol/common-defs.h
-    - libgcobol/ec.h
-    - libgcobol/encodings.h
-    - libgcobol/exceptl.h
-    - libgcobol/gcobolio.h
-    - libgcobol/gfileio.h
-    - libgcobol/io.h
-    - libgcobol/libgcobol-fp.h
-    - libgcobol/libgcobol.h
-    - libgcobol/stringbin.h
-    - libgcobol/valconv.h
+    - libgrust/libproc_macro_internal/ffistring.cc
+    - libgrust/libproc_macro_internal/ffistring.h
     binaries: []
     defines:
     - HAVE_CONFIG_H
@@ -143217,147 +143172,15 @@ components:
     cflags:
     - -std=gnu++14
     - -fpermissive
-    - -DUSE_QUADMATH=1
     include_subdirs:
     - include
     - .
     lib_subdirs:
     - lib
     libs:
-    - gcobol-libgcobol
+    - grust-ffistring
     virtual_files:
-    - lib/libgcobol-libgcobol.a
-  libgcobol-localtime:
-    kind: lib
-    subdir: libgcobol
-    extract_paths:
-    - posix/shim/localtime.cc
-    - libgcobol/posix/shim/tm.h
-    binaries: []
-    defines:
-    - HAVE_CONFIG_H
-    - IN_GCC
-    cflags:
-    - -std=gnu++14
-    - -fpermissive
-    - -DUSE_QUADMATH=1
-    include_subdirs:
-    - include
-    - .
-    lib_subdirs:
-    - lib
-    libs:
-    - gcobol-localtime
-    virtual_files:
-    - lib/libgcobol-localtime.a
-  libgcobol-open:
-    kind: lib
-    subdir: libgcobol
-    extract_paths:
-    - posix/shim/open.cc
-    - libgcobol/posix/shim/stat.h
-    binaries: []
-    defines:
-    - HAVE_CONFIG_H
-    - IN_GCC
-    cflags:
-    - -std=gnu++14
-    - -fpermissive
-    - -DUSE_QUADMATH=1
-    include_subdirs:
-    - include
-    - .
-    lib_subdirs:
-    - lib
-    libs:
-    - gcobol-open
-    virtual_files:
-    - lib/libgcobol-open.a
-  libgcobol-stat:
-    kind: lib
-    subdir: libgcobol
-    extract_paths:
-    - posix/shim/stat.cc
-    - libgcobol/posix/shim/stat.h
-    binaries: []
-    defines:
-    - HAVE_CONFIG_H
-    - IN_GCC
-    cflags:
-    - -std=gnu++14
-    - -fpermissive
-    - -DUSE_QUADMATH=1
-    include_subdirs:
-    - include
-    - .
-    lib_subdirs:
-    - lib
-    libs:
-    - gcobol-stat
-    virtual_files:
-    - lib/libgcobol-stat.a
-  libgcobol-stringbin:
-    kind: lib
-    subdir: libgcobol
-    extract_paths:
-    - stringbin.cc
-    - libgcobol/charmaps.h
-    - libgcobol/common-defs.h
-    - libgcobol/ec.h
-    - libgcobol/encodings.h
-    - libgcobol/exceptl.h
-    - libgcobol/gcobolio.h
-    - libgcobol/gfileio.h
-    - libgcobol/io.h
-    - libgcobol/libgcobol-fp.h
-    - libgcobol/libgcobol.h
-    - libgcobol/stringbin.h
-    - libgcobol/valconv.h
-    binaries: []
-    defines:
-    - HAVE_CONFIG_H
-    - IN_GCC
-    cflags:
-    - -std=gnu++14
-    - -fpermissive
-    - -DUSE_QUADMATH=1
-    include_subdirs:
-    - include
-    - .
-    lib_subdirs:
-    - lib
-    libs:
-    - gcobol-stringbin
-    virtual_files:
-    - lib/libgcobol-stringbin.a
-  libgcobol-valconv:
-    kind: lib
-    subdir: libgcobol
-    extract_paths:
-    - valconv.cc
-    - libgcobol/charmaps.h
-    - libgcobol/common-defs.h
-    - libgcobol/ec.h
-    - libgcobol/encodings.h
-    - libgcobol/exceptl.h
-    - libgcobol/valconv.h
-    binaries: []
-    defines:
-    - HAVE_CONFIG_H
-    - IN_GCC
-    cflags:
-    - -std=gnu++14
-    - -fpermissive
-    - -DUSE_QUADMATH=1
-    include_subdirs:
-    - include
-    - .
-    lib_subdirs:
-    - lib
-    libs:
-    - gcobol-valconv
-    virtual_files:
-    - lib/libgcobol-valconv.a
+    - lib/libgrust-ffistring.a
   libga68:
     kind: lib
     subdir: libga68

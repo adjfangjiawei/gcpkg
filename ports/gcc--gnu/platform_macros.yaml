@@ -394,432 +394,6 @@ component_build:
   libiberty-unlink-if-ordinary:
     sources:
     - unlink-if-ordinary.c
-  libstdc++:
-    manifest: "libstdc++-v3/src/Makefile.am real construction: libstdc++_la (installed toolexeclib, libstdc++.so.6/.a) = SOURCES 8 compatibility TUs reached via vpath (3 from src/c++98: compatibility.cc/compatibility-debug_list.cc/compatibility-debug_list-2.cc; 5 from src/c++11: compatibility-{atomic-c++0x,c++0x,chrono,condvar,thread-c++0x}.cc) + LIBADD libsupc++convenience.la + libc++98convenience.la + libc++11convenience.la + libc++17convenience.la + libc++20convenience.la + libmodulesconvenience.la (c++23 std.cc/std.compat.cc); libvtv_la vtv_stubs.cc NOT built (toolexeclib_LTLIBRARIES = libstdc++.la only); 4/8 real-compiled (2 legitimately empty: debug_list-2 _GLIBCXX_SHARED-guarded __norm face, condvar _GLIBCXX_HAS_GTHREADS undef) + 4 gcc13+ boundary (atomic constexpr ctor / alloc_traits / _Float32 x2); src top-level 122 vpath-visible objects = subdir duplicates NOT separate TUs; libstdc++-v3 real construction oracle (x86_64-linux, gcc 16.2.0): 347 make -n libtool --mode=compile commands, 220 unique TUs across 11 artifact faces; g++ 12.2.0 reality 127 direct + 1 probe-empty compiled / 92 gcc13+ boundary (source-scanned symbols); split per G1 unit by tools/verify/gen_subpkg_split.py"
-    sources: []   # the assembly compiles nothing; members live in component_build.libstdc++-<unit>
-  libstdc++-compatibility:
-    sources:
-    - c++98/compatibility.cc
-  libstdc++-compatibility-atomic-c++0x:
-    sources:
-    - c++11/compatibility-atomic-c++0x.cc
-  libstdc++-compatibility-c++0x:
-    sources:
-    - c++11/compatibility-c++0x.cc
-  libstdc++-compatibility-chrono:
-    sources:
-    - c++11/compatibility-chrono.cc
-  libstdc++-compatibility-condvar:
-    sources:
-    - c++11/compatibility-condvar.cc
-  libstdc++-compatibility-debug_list:
-    sources:
-    - c++98/compatibility-debug_list.cc
-  libstdc++-compatibility-debug_list-2:
-    sources:
-    - c++98/compatibility-debug_list-2.cc
-  libstdc++-compatibility-thread-c++0x:
-    sources:
-    - c++11/compatibility-thread-c++0x.cc
-  libsupc++:
-    manifest: "libstdc++-v3/libsupc++/Makefile.am real construction: libsupc++.la (installed toolexeclib, libsupc++.a/.so.0) AND libsupc++convenience.la (noinst -> libstdc++.la LIBADD) share SOURCES = 64 in-tree .cc (exception machinery eh_*/new_*/del_*/guard/tinfo*/type_info family + pure/vec/hash_bytes/nested_exception/vterminate...) + c_sources cp-demangle.c (build-time symlink from libiberty, -DIN_GLIBCPP_V3 -> __cxa_demangle/__gcclibcxx_demangle_callback face) + vtv_sources vtv_stubs.cc ONLY if ENABLE_VTABLE_VERIFY (not built here) = 65 TUs; 65/65 real-compiled (atexit_arm/eh_arm legitimately empty on x86_64-linux: __arm__/__ARM_EABI_UNWINDER__ guards; tinfo2 legitimately empty: __GXX_TYPEINFO_EQUALITY_INLINE); flags -std=gnu++17 -nostdinc++ -fno-rtti -fno-exceptions (fundamental/new_op/del_op family exempt last two); libstdc++-v3 real construction oracle (x86_64-linux, gcc 16.2.0): 347 make -n libtool --mode=compile commands, 220 unique TUs across 11 artifact faces; g++ 12.2.0 reality 127 direct + 1 probe-empty compiled / 92 gcc13+ boundary (source-scanned symbols); split per G1 unit by tools/verify/gen_subpkg_split.py"
-    sources: []   # the assembly compiles nothing; members live in component_build.libsupc++-<unit>
-  libsupc++-array_type_info:
-    sources:
-    - array_type_info.cc
-  libsupc++-atexit_arm:
-    sources:
-    - atexit_arm.cc
-  libsupc++-atexit_thread:
-    sources:
-    - atexit_thread.cc
-  libsupc++-atomicity:
-    sources:
-    - libstdc++-v3/config/cpu/generic/atomicity_builtins/atomicity.h
-  libsupc++-bad_alloc:
-    sources:
-    - bad_alloc.cc
-  libsupc++-bad_array_length:
-    sources:
-    - bad_array_length.cc
-  libsupc++-bad_array_new:
-    sources:
-    - bad_array_new.cc
-  libsupc++-bad_cast:
-    sources:
-    - bad_cast.cc
-  libsupc++-bad_typeid:
-    sources:
-    - bad_typeid.cc
-  libsupc++-class_type_info:
-    sources:
-    - class_type_info.cc
-  libsupc++-cp-demangle:
-    sources:
-    - libiberty/cp-demangle.c
-  libsupc++-del_op:
-    sources:
-    - del_op.cc
-  libsupc++-del_opa:
-    sources:
-    - del_opa.cc
-  libsupc++-del_opant:
-    sources:
-    - del_opant.cc
-  libsupc++-del_opnt:
-    sources:
-    - del_opnt.cc
-  libsupc++-del_ops:
-    sources:
-    - del_ops.cc
-  libsupc++-del_opsa:
-    sources:
-    - del_opsa.cc
-  libsupc++-del_opv:
-    sources:
-    - del_opv.cc
-  libsupc++-del_opva:
-    sources:
-    - del_opva.cc
-  libsupc++-del_opvant:
-    sources:
-    - del_opvant.cc
-  libsupc++-del_opvnt:
-    sources:
-    - del_opvnt.cc
-  libsupc++-del_opvs:
-    sources:
-    - del_opvs.cc
-  libsupc++-del_opvsa:
-    sources:
-    - del_opvsa.cc
-  libsupc++-dyncast:
-    sources:
-    - dyncast.cc
-  libsupc++-eh_alloc:
-    sources:
-    - eh_alloc.cc
-  libsupc++-eh_arm:
-    sources:
-    - eh_arm.cc
-  libsupc++-eh_aux_runtime:
-    sources:
-    - eh_aux_runtime.cc
-  libsupc++-eh_call:
-    sources:
-    - eh_call.cc
-  libsupc++-eh_catch:
-    sources:
-    - eh_catch.cc
-  libsupc++-eh_exception:
-    sources:
-    - eh_exception.cc
-  libsupc++-eh_globals:
-    sources:
-    - eh_globals.cc
-  libsupc++-eh_personality:
-    sources:
-    - eh_personality.cc
-  libsupc++-eh_ptr:
-    sources:
-    - eh_ptr.cc
-  libsupc++-eh_term_handler:
-    sources:
-    - eh_term_handler.cc
-  libsupc++-eh_terminate:
-    sources:
-    - eh_terminate.cc
-  libsupc++-eh_throw:
-    sources:
-    - eh_throw.cc
-  libsupc++-eh_tm:
-    sources:
-    - eh_tm.cc
-  libsupc++-eh_type:
-    sources:
-    - eh_type.cc
-  libsupc++-eh_unex_handler:
-    sources:
-    - eh_unex_handler.cc
-  libsupc++-enum_type_info:
-    sources:
-    - enum_type_info.cc
-  libsupc++-function_type_info:
-    sources:
-    - function_type_info.cc
-  libsupc++-fundamental_type_info:
-    sources:
-    - fundamental_type_info.cc
-  libsupc++-guard:
-    sources:
-    - guard.cc
-  libsupc++-guard_error:
-    sources:
-    - guard_error.cc
-  libsupc++-hash_bytes:
-    sources:
-    - hash_bytes.cc
-  libsupc++-nested_exception:
-    sources:
-    - nested_exception.cc
-  libsupc++-new_handler:
-    sources:
-    - new_handler.cc
-  libsupc++-new_op:
-    sources:
-    - new_op.cc
-  libsupc++-new_opa:
-    sources:
-    - new_opa.cc
-  libsupc++-new_opant:
-    sources:
-    - new_opant.cc
-  libsupc++-new_opnt:
-    sources:
-    - new_opnt.cc
-  libsupc++-new_opv:
-    sources:
-    - new_opv.cc
-  libsupc++-new_opva:
-    sources:
-    - new_opva.cc
-  libsupc++-new_opvant:
-    sources:
-    - new_opvant.cc
-  libsupc++-new_opvnt:
-    sources:
-    - new_opvnt.cc
-  libsupc++-pbase_type_info:
-    sources:
-    - pbase_type_info.cc
-  libsupc++-pmem_type_info:
-    sources:
-    - pmem_type_info.cc
-  libsupc++-pointer_type_info:
-    sources:
-    - pointer_type_info.cc
-  libsupc++-pure:
-    sources:
-    - pure.cc
-  libsupc++-si_class_type_info:
-    sources:
-    - si_class_type_info.cc
-  libsupc++-tinfo:
-    sources:
-    - tinfo.cc
-  libsupc++-tinfo2:
-    sources:
-    - tinfo2.cc
-  libsupc++-vec:
-    sources:
-    - vec.cc
-  libsupc++-vmi_class_type_info:
-    sources:
-    - vmi_class_type_info.cc
-  libsupc++-vterminate:
-    sources:
-    - vterminate.cc
-  libdecnumber:
-    manifest: "libdecnumber/Makefile.in libdecnumber_a_OBJS + bid ADDITIONAL_OBJS (enable_decimal_float=dpd|bid), split per G1 unit by tools/verify/gen_subpkg_split.py"
-    sources: []   # the assembly compiles nothing; members live in component_build.libdecnumber-<unit>
-  libdecnumber-decNumber:
-    sources:
-    - decNumber.c
-  libdecnumber-decContext:
-    sources:
-    - decContext.c
-  libdecnumber-decimal32-dpd:
-    sources:
-    - dpd/decimal32.c
-  libdecnumber-decimal64-dpd:
-    sources:
-    - dpd/decimal64.c
-  libdecnumber-decimal128-dpd:
-    sources:
-    - dpd/decimal128.c
-  libdecnumber-decimal32-bid:
-    sources:
-    - bid/decimal32.c
-  libdecnumber-decimal64-bid:
-    sources:
-    - bid/decimal64.c
-  libdecnumber-decimal128-bid:
-    sources:
-    - bid/decimal128.c
-  libdecnumber-bid2dpd-dpd2bid:
-    sources:
-    - bid/bid2dpd_dpd2bid.c
-  libdecnumber-host-ieee32:
-    sources:
-    - bid/host-ieee32.c
-  libdecnumber-host-ieee64:
-    sources:
-    - bid/host-ieee64.c
-  libdecnumber-host-ieee128:
-    sources:
-    - bid/host-ieee128.c
-  gcc-go:
-    manifest: "28 TUs (gcc 16.2.0): gcc/go/*.cc (7: go-backend go-gcc-diagnostics go-gcc go-lang go-linemap go-sha1 gospec) + gcc/go/gofrontend/*.cc (21: ast-dump embed escape export expressions go-diagnostics go-dump go-encode-id go-optimize go gogo import import-archive lex names parse runtime statements types unsafe wb) = Go front end proper (go1). Real construction (go/Make-lang.in): GO_OBJS (28) -> go1 front end, GCCGO_OBJS = GCC_OBJS + go/gospec.o -> gccgo driver. gospec is the driver spec TU (gfortranspec/gccspec precedent: standalone atom gcc-go-gospec). Oracle 28/28 real-compiled (-std=c++14 -DIN_GCC + gen chain + go/gofrontend include-before-gcc/-I order (gcc/backend.h shadows go/gofrontend/backend.h otherwise) + mpz_swap/mpfr_go_extra stubs + go/lang.opt in options.h). nm oracle: internal edges 21 source keys / 151 directed pairs (0 strong duplicates) + external undefined 352 unique (gcc-core body face: tree/gimplify/ggc/build_*/lhd_*/hook_*/std::* + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms: 8 source TUs -> 15 target atoms (gcc-builtins gcc-fold gcc-function gcc-ggc gcc-gimplify gcc-langhooks gcc-options gcc-stor-layout gcc-tree-ir gcc-varasm gcc-wide-int libcpp-line-map libiberty-lbasename libiberty-xmalloc libiberty-xstrerror). warning_at/fatal_error/diagnostic.cc body face recorded. PROOF: 28/28 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_go_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
-    sources: []   # the assembly compiles nothing; members live in component_build.gcc-go-<unit>
-  gcc-go-ast-dump:
-    sources:
-    - go/gofrontend/ast-dump.cc
-  gcc-go-embed:
-    sources:
-    - go/gofrontend/embed.cc
-  gcc-go-escape:
-    sources:
-    - go/gofrontend/escape.cc
-  gcc-go-export:
-    sources:
-    - go/gofrontend/export.cc
-  gcc-go-expressions:
-    sources:
-    - go/gofrontend/expressions.cc
-  gcc-go-go-backend:
-    sources:
-    - go/go-backend.cc
-  gcc-go-go-diagnostics:
-    sources:
-    - go/gofrontend/go-diagnostics.cc
-  gcc-go-go-encode-id:
-    sources:
-    - go/gofrontend/go-encode-id.cc
-  gcc-go-go-dump:
-    sources:
-    - go/gofrontend/go-dump.cc
-  gcc-go-go-gcc:
-    sources:
-    - go/go-gcc.cc
-  gcc-go-go-gcc-diagnostics:
-    sources:
-    - go/go-gcc-diagnostics.cc
-  gcc-go-go-lang:
-    sources:
-    - go/go-lang.cc
-  gcc-go-go-linemap:
-    sources:
-    - go/go-linemap.cc
-  gcc-go-go-optimize:
-    sources:
-    - go/gofrontend/go-optimize.cc
-  gcc-go-go-sha1:
-    sources:
-    - go/go-sha1.cc
-  gcc-go-go:
-    sources:
-    - go/gofrontend/go.cc
-  gcc-go-gogo:
-    sources:
-    - go/gofrontend/gogo.cc
-  gcc-go-import:
-    sources:
-    - go/gofrontend/import.cc
-  gcc-go-import-archive:
-    sources:
-    - go/gofrontend/import-archive.cc
-  gcc-go-lex:
-    sources:
-    - go/gofrontend/lex.cc
-  gcc-go-names:
-    sources:
-    - go/gofrontend/names.cc
-  gcc-go-parse:
-    sources:
-    - go/gofrontend/parse.cc
-  gcc-go-runtime:
-    sources:
-    - go/gofrontend/runtime.cc
-  gcc-go-statements:
-    sources:
-    - go/gofrontend/statements.cc
-  gcc-go-types:
-    sources:
-    - go/gofrontend/types.cc
-  gcc-go-unsafe:
-    sources:
-    - go/gofrontend/unsafe.cc
-  gcc-go-wb:
-    sources:
-    - go/gofrontend/wb.cc
-  gcc-go-gospec:
-    sources:
-    - go/gospec.cc
-  gcc-d:
-    manifest: "24 TUs (gcc 16.2.0): gcc/d/*.cc = D_OBJS (23: d-attribs d-builtins d-codegen d-compiler d-convert d-ctfloat d-diagnostic d-frontend d-gimplify d-incpath d-lang d-longdouble d-port d-target decl expr imports intrinsics modules runtime toir typeinfo types) + d-spec.cc = gdc driver spec (GDC_OBJS = GCC_OBJS d/d-spec.o; gospec/gccspec precedent: standalone atom gcc-d-d-spec). BOUNDARY (recorded): D_FRONTEND_OBJS (114: dmd/* front end, d/access.o..d/visitor-transitive.o) are built from d/dmd/*.d D-language sources via d21 bootstrap - host has no GDC/D compiler -> NOT compiled here, recorded boundary (build-proof deferred, directory complete per standard policy; dmd frontend symbols referenced by d/*.cc recorded as body face). Oracle 24/24 real-compiled (-std=c++14 -DIN_GCC + d/dmd/*.h C++ header chain + gt-d-*.h stubs + gtype-d.h stub + d/lang.opt in options.h (OPT_Wcast_result/OPT_dstartfiles/OPT_nophoboslib/flag_weak_templates/flag_building_libphobos_tests lang.opt vars)). nm oracle: internal edges 21 source keys / 115 directed pairs (0 strong duplicates) + external undefined 780 unique (gcc-core body face + dmd frontend symbols (D_FRONTEND_OBJS body face - boundary) + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms: 23 source TUs -> 15 target atom families (gcc-builtins gcc-cgraph gcc-fold gcc-function gcc-ggc gcc-gimplify gcc-langhooks gcc-options gcc-passes gcc-stor-layout gcc-tree-ir gcc-varasm gcc-wide-int libcpp-line-map libiberty-lbasename/xmalloc/xstrdup/xstrerror/xvasprintf). PROOF: 24/24 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_d_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
-    sources: []   # the assembly compiles nothing; members live in component_build.gcc-d-<unit>
-  gcc-d-d-attribs:
-    sources:
-    - d/d-attribs.cc
-  gcc-d-d-builtins:
-    sources:
-    - d/d-builtins.cc
-  gcc-d-d-codegen:
-    sources:
-    - d/d-codegen.cc
-  gcc-d-d-compiler:
-    sources:
-    - d/d-compiler.cc
-  gcc-d-d-convert:
-    sources:
-    - d/d-convert.cc
-  gcc-d-d-ctfloat:
-    sources:
-    - d/d-ctfloat.cc
-  gcc-d-d-diagnostic:
-    sources:
-    - d/d-diagnostic.cc
-  gcc-d-d-frontend:
-    sources:
-    - d/d-frontend.cc
-  gcc-d-d-gimplify:
-    sources:
-    - d/d-gimplify.cc
-  gcc-d-d-incpath:
-    sources:
-    - d/d-incpath.cc
-  gcc-d-d-lang:
-    sources:
-    - d/d-lang.cc
-  gcc-d-d-longdouble:
-    sources:
-    - d/d-longdouble.cc
-  gcc-d-d-port:
-    sources:
-    - d/d-port.cc
-  gcc-d-d-spec:
-    sources:
-    - d/d-spec.cc
-  gcc-d-d-target:
-    sources:
-    - d/d-target.cc
-  gcc-d-decl:
-    sources:
-    - d/decl.cc
-  gcc-d-expr:
-    sources:
-    - d/expr.cc
-  gcc-d-imports:
-    sources:
-    - d/imports.cc
-  gcc-d-intrinsics:
-    sources:
-    - d/intrinsics.cc
-  gcc-d-modules:
-    sources:
-    - d/modules.cc
-  gcc-d-runtime:
-    sources:
-    - d/runtime.cc
-  gcc-d-toir:
-    sources:
-    - d/toir.cc
-  gcc-d-typeinfo:
-    sources:
-    - d/typeinfo.cc
-  gcc-d-types:
-    sources:
-    - d/types.cc
   libgcobol:
     manifest: "15 TUs (gcc 16.2.0): libgcobol/*.cc 10 (charmaps constants gfileio gmath inspect intrinsic io libgcobol stringbin valconv) + libgcobol/posix/shim/*.cc 4 (errno localtime open stat) = libgcobol_la_SOURCES (Makefile.am 15 entries). BOUNDARY (recorded): xmlparse.cc is a libxml2-dependent TU (libxml/SAX2.h) - host has no libxml2 -> NOT compiled here, recorded boundary (build-proof deferred, directory complete). Oracle 15/15 real-compiled (-std=gnu++14 -fpermissive -DUSE_QUADMATH=1 + quadmath.h full q-function stub face (acosq..tanhq/modfq(__float128,__float128*)/strtoflt128/quadmath_snprintf - libgcobol-fp.h FP128_FUNC macro family) + operatorq gnu++ literal support + libgcobol-fp.h USE_QUADMATH include trigger). nm oracle: internal edges 7 source keys / 16 directed pairs (0 strong duplicates) + external undefined 192 unique - ALL runtime/library body face (libc/libstdc++/abi 152 + compiler-rt soft-fp __*tf3/__*ti3/operator new/delete/__assert_fail 40) - ZERO gcc-domain cross-port edges (runtime library precedent, libobjc/libitm family: body face recorded). Assembly face keeps the lib contract: kind:lib libs [gcobol] + virtual_files [lib/libgcobol.so] + assembles all 15 atoms + empty extract_paths (TUs live in atoms). PROOF: 15/15 real compile + per-atom archives + nm audit + smoke (tools/verify/libgcobol_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.libgcobol-<unit>
@@ -952,6 +526,36 @@ component_build:
   libgm2-libm2pim_wrapc:
     sources:
     - libm2pim/wrapc.cc
+  libgrust:
+    manifest: "9 C++ TUs (gcc 16.2.0): libgrust/libproc_macro_internal/{proc_macro span literal group ident punct tokenstream tokentree ffistring}.cc = REQUIRED_OFILES of libproc_macro_internal/Makefile.am (TARGETLIB libproc_macro_internal.a). BOUNDARY: libformat_parser (cargo Rust sources) + libproc_macro (*.rs sources) + rustc-lib are rustc-domain: recorded boundary, host has no rustc - build-proof deferred, directory complete. Oracle 9/9 real-compiled (gnu++14 -fpermissive + HAVE_CONFIG_H + IN_GCC + SHIM/libproc_macro_internal/gcc/include/libcpp). nm oracle: internal edges verified + external undefined - ALL libc/libstdc++/abi body face - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the static-lib contract: kind:lib libs [proc_macro_internal] + virtual_files [lib/libproc_macro_internal.a] + assembles all 9 atoms + empty extract_paths. PROOF: 9/9 real compile + per-atom archives + nm audit + smoke (tools/verify/libgrust_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libgrust-<unit>
+  libgrust-proc_macro:
+    sources:
+    - libproc_macro_internal/proc_macro.cc
+  libgrust-span:
+    sources:
+    - libproc_macro_internal/span.cc
+  libgrust-literal:
+    sources:
+    - libproc_macro_internal/literal.cc
+  libgrust-group:
+    sources:
+    - libproc_macro_internal/group.cc
+  libgrust-ident:
+    sources:
+    - libproc_macro_internal/ident.cc
+  libgrust-punct:
+    sources:
+    - libproc_macro_internal/punct.cc
+  libgrust-tokenstream:
+    sources:
+    - libproc_macro_internal/tokenstream.cc
+  libgrust-tokentree:
+    sources:
+    - libproc_macro_internal/tokentree.cc
+  libgrust-ffistring:
+    sources:
+    - libproc_macro_internal/ffistring.cc
   gcc-jit:
     manifest: "10 TUs (gcc 16.2.0): gcc/jit/*.cc = libgccjit (GCC JIT compiler library, libgccjit.so). jit-w32 is a mingw-conditional TU (Make-lang.in: ifneq (,$(findstring mingw,$(target))) JIT_OBJS += jit/jit-w32.o) - NOT built on linux, recorded boundary. Oracle 10/10 real-compiled (-std=c++14 -DIN_GCC + gen chain + gcc-driver-name.h stub + gt_ggc_m_9tree_node decl stub). nm oracle 8 internal edge source keys / 23 directed pairs (0 strong duplicates, 4754 weak COMDAT) + external undefined 332 unique (gcc-core body face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 8 target atoms - gcc-diagnostics 2 + libiberty 6 (xmalloc 5, concat 2, hashtab 3, safe-ctype 2, xstrdup 2, xstrerror 2). Assembly face keeps the lib contract: kind:lib libs [gccjit] + virtual_files [lib/libgccjit.so, include/libgccjit.h] + assembles all 10 atoms + empty extract_paths (TUs live in atoms). PROOF: 10/10 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_jit_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-jit-<unit>
@@ -8904,3 +8508,429 @@ component_build:
   libgfortran-mk-srk-inc:
     sources:
     - mk-srk-inc.sh
+  libstdc++:
+    manifest: "libstdc++-v3/src/Makefile.am real construction: libstdc++_la (installed toolexeclib, libstdc++.so.6/.a) = SOURCES 8 compatibility TUs reached via vpath (3 from src/c++98: compatibility.cc/compatibility-debug_list.cc/compatibility-debug_list-2.cc; 5 from src/c++11: compatibility-{atomic-c++0x,c++0x,chrono,condvar,thread-c++0x}.cc) + LIBADD libsupc++convenience.la + libc++98convenience.la + libc++11convenience.la + libc++17convenience.la + libc++20convenience.la + libmodulesconvenience.la (c++23 std.cc/std.compat.cc); libvtv_la vtv_stubs.cc NOT built (toolexeclib_LTLIBRARIES = libstdc++.la only); 4/8 real-compiled (2 legitimately empty: debug_list-2 _GLIBCXX_SHARED-guarded __norm face, condvar _GLIBCXX_HAS_GTHREADS undef) + 4 gcc13+ boundary (atomic constexpr ctor / alloc_traits / _Float32 x2); src top-level 122 vpath-visible objects = subdir duplicates NOT separate TUs; libstdc++-v3 real construction oracle (x86_64-linux, gcc 16.2.0): 347 make -n libtool --mode=compile commands, 220 unique TUs across 11 artifact faces; g++ 12.2.0 reality 127 direct + 1 probe-empty compiled / 92 gcc13+ boundary (source-scanned symbols); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libstdc++-<unit>
+  libstdc++-compatibility:
+    sources:
+    - c++98/compatibility.cc
+  libstdc++-compatibility-atomic-c++0x:
+    sources:
+    - c++11/compatibility-atomic-c++0x.cc
+  libstdc++-compatibility-c++0x:
+    sources:
+    - c++11/compatibility-c++0x.cc
+  libstdc++-compatibility-chrono:
+    sources:
+    - c++11/compatibility-chrono.cc
+  libstdc++-compatibility-condvar:
+    sources:
+    - c++11/compatibility-condvar.cc
+  libstdc++-compatibility-debug_list:
+    sources:
+    - c++98/compatibility-debug_list.cc
+  libstdc++-compatibility-debug_list-2:
+    sources:
+    - c++98/compatibility-debug_list-2.cc
+  libstdc++-compatibility-thread-c++0x:
+    sources:
+    - c++11/compatibility-thread-c++0x.cc
+  libsupc++:
+    manifest: "libstdc++-v3/libsupc++/Makefile.am real construction: libsupc++.la (installed toolexeclib, libsupc++.a/.so.0) AND libsupc++convenience.la (noinst -> libstdc++.la LIBADD) share SOURCES = 64 in-tree .cc (exception machinery eh_*/new_*/del_*/guard/tinfo*/type_info family + pure/vec/hash_bytes/nested_exception/vterminate...) + c_sources cp-demangle.c (build-time symlink from libiberty, -DIN_GLIBCPP_V3 -> __cxa_demangle/__gcclibcxx_demangle_callback face) + vtv_sources vtv_stubs.cc ONLY if ENABLE_VTABLE_VERIFY (not built here) = 65 TUs; 65/65 real-compiled (atexit_arm/eh_arm legitimately empty on x86_64-linux: __arm__/__ARM_EABI_UNWINDER__ guards; tinfo2 legitimately empty: __GXX_TYPEINFO_EQUALITY_INLINE); flags -std=gnu++17 -nostdinc++ -fno-rtti -fno-exceptions (fundamental/new_op/del_op family exempt last two); libstdc++-v3 real construction oracle (x86_64-linux, gcc 16.2.0): 347 make -n libtool --mode=compile commands, 220 unique TUs across 11 artifact faces; g++ 12.2.0 reality 127 direct + 1 probe-empty compiled / 92 gcc13+ boundary (source-scanned symbols); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libsupc++-<unit>
+  libsupc++-array_type_info:
+    sources:
+    - array_type_info.cc
+  libsupc++-atexit_arm:
+    sources:
+    - atexit_arm.cc
+  libsupc++-atexit_thread:
+    sources:
+    - atexit_thread.cc
+  libsupc++-atomicity:
+    sources:
+    - libstdc++-v3/config/cpu/generic/atomicity_builtins/atomicity.h
+  libsupc++-bad_alloc:
+    sources:
+    - bad_alloc.cc
+  libsupc++-bad_array_length:
+    sources:
+    - bad_array_length.cc
+  libsupc++-bad_array_new:
+    sources:
+    - bad_array_new.cc
+  libsupc++-bad_cast:
+    sources:
+    - bad_cast.cc
+  libsupc++-bad_typeid:
+    sources:
+    - bad_typeid.cc
+  libsupc++-class_type_info:
+    sources:
+    - class_type_info.cc
+  libsupc++-cp-demangle:
+    sources:
+    - libiberty/cp-demangle.c
+  libsupc++-del_op:
+    sources:
+    - del_op.cc
+  libsupc++-del_opa:
+    sources:
+    - del_opa.cc
+  libsupc++-del_opant:
+    sources:
+    - del_opant.cc
+  libsupc++-del_opnt:
+    sources:
+    - del_opnt.cc
+  libsupc++-del_ops:
+    sources:
+    - del_ops.cc
+  libsupc++-del_opsa:
+    sources:
+    - del_opsa.cc
+  libsupc++-del_opv:
+    sources:
+    - del_opv.cc
+  libsupc++-del_opva:
+    sources:
+    - del_opva.cc
+  libsupc++-del_opvant:
+    sources:
+    - del_opvant.cc
+  libsupc++-del_opvnt:
+    sources:
+    - del_opvnt.cc
+  libsupc++-del_opvs:
+    sources:
+    - del_opvs.cc
+  libsupc++-del_opvsa:
+    sources:
+    - del_opvsa.cc
+  libsupc++-dyncast:
+    sources:
+    - dyncast.cc
+  libsupc++-eh_alloc:
+    sources:
+    - eh_alloc.cc
+  libsupc++-eh_arm:
+    sources:
+    - eh_arm.cc
+  libsupc++-eh_aux_runtime:
+    sources:
+    - eh_aux_runtime.cc
+  libsupc++-eh_call:
+    sources:
+    - eh_call.cc
+  libsupc++-eh_catch:
+    sources:
+    - eh_catch.cc
+  libsupc++-eh_exception:
+    sources:
+    - eh_exception.cc
+  libsupc++-eh_globals:
+    sources:
+    - eh_globals.cc
+  libsupc++-eh_personality:
+    sources:
+    - eh_personality.cc
+  libsupc++-eh_ptr:
+    sources:
+    - eh_ptr.cc
+  libsupc++-eh_term_handler:
+    sources:
+    - eh_term_handler.cc
+  libsupc++-eh_terminate:
+    sources:
+    - eh_terminate.cc
+  libsupc++-eh_throw:
+    sources:
+    - eh_throw.cc
+  libsupc++-eh_tm:
+    sources:
+    - eh_tm.cc
+  libsupc++-eh_type:
+    sources:
+    - eh_type.cc
+  libsupc++-eh_unex_handler:
+    sources:
+    - eh_unex_handler.cc
+  libsupc++-enum_type_info:
+    sources:
+    - enum_type_info.cc
+  libsupc++-function_type_info:
+    sources:
+    - function_type_info.cc
+  libsupc++-fundamental_type_info:
+    sources:
+    - fundamental_type_info.cc
+  libsupc++-guard:
+    sources:
+    - guard.cc
+  libsupc++-guard_error:
+    sources:
+    - guard_error.cc
+  libsupc++-hash_bytes:
+    sources:
+    - hash_bytes.cc
+  libsupc++-nested_exception:
+    sources:
+    - nested_exception.cc
+  libsupc++-new_handler:
+    sources:
+    - new_handler.cc
+  libsupc++-new_op:
+    sources:
+    - new_op.cc
+  libsupc++-new_opa:
+    sources:
+    - new_opa.cc
+  libsupc++-new_opant:
+    sources:
+    - new_opant.cc
+  libsupc++-new_opnt:
+    sources:
+    - new_opnt.cc
+  libsupc++-new_opv:
+    sources:
+    - new_opv.cc
+  libsupc++-new_opva:
+    sources:
+    - new_opva.cc
+  libsupc++-new_opvant:
+    sources:
+    - new_opvant.cc
+  libsupc++-new_opvnt:
+    sources:
+    - new_opvnt.cc
+  libsupc++-pbase_type_info:
+    sources:
+    - pbase_type_info.cc
+  libsupc++-pmem_type_info:
+    sources:
+    - pmem_type_info.cc
+  libsupc++-pointer_type_info:
+    sources:
+    - pointer_type_info.cc
+  libsupc++-pure:
+    sources:
+    - pure.cc
+  libsupc++-si_class_type_info:
+    sources:
+    - si_class_type_info.cc
+  libsupc++-tinfo:
+    sources:
+    - tinfo.cc
+  libsupc++-tinfo2:
+    sources:
+    - tinfo2.cc
+  libsupc++-vec:
+    sources:
+    - vec.cc
+  libsupc++-vmi_class_type_info:
+    sources:
+    - vmi_class_type_info.cc
+  libsupc++-vterminate:
+    sources:
+    - vterminate.cc
+  libdecnumber:
+    manifest: "libdecnumber/Makefile.in libdecnumber_a_OBJS + bid ADDITIONAL_OBJS (enable_decimal_float=dpd|bid), split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libdecnumber-<unit>
+  libdecnumber-decNumber:
+    sources:
+    - decNumber.c
+  libdecnumber-decContext:
+    sources:
+    - decContext.c
+  libdecnumber-decimal32-dpd:
+    sources:
+    - dpd/decimal32.c
+  libdecnumber-decimal64-dpd:
+    sources:
+    - dpd/decimal64.c
+  libdecnumber-decimal128-dpd:
+    sources:
+    - dpd/decimal128.c
+  libdecnumber-decimal32-bid:
+    sources:
+    - bid/decimal32.c
+  libdecnumber-decimal64-bid:
+    sources:
+    - bid/decimal64.c
+  libdecnumber-decimal128-bid:
+    sources:
+    - bid/decimal128.c
+  libdecnumber-bid2dpd-dpd2bid:
+    sources:
+    - bid/bid2dpd_dpd2bid.c
+  libdecnumber-host-ieee32:
+    sources:
+    - bid/host-ieee32.c
+  libdecnumber-host-ieee64:
+    sources:
+    - bid/host-ieee64.c
+  libdecnumber-host-ieee128:
+    sources:
+    - bid/host-ieee128.c
+  gcc-go:
+    manifest: "28 TUs (gcc 16.2.0): gcc/go/*.cc (7: go-backend go-gcc-diagnostics go-gcc go-lang go-linemap go-sha1 gospec) + gcc/go/gofrontend/*.cc (21: ast-dump embed escape export expressions go-diagnostics go-dump go-encode-id go-optimize go gogo import import-archive lex names parse runtime statements types unsafe wb) = Go front end proper (go1). Real construction (go/Make-lang.in): GO_OBJS (28) -> go1 front end, GCCGO_OBJS = GCC_OBJS + go/gospec.o -> gccgo driver. gospec is the driver spec TU (gfortranspec/gccspec precedent: standalone atom gcc-go-gospec). Oracle 28/28 real-compiled (-std=c++14 -DIN_GCC + gen chain + go/gofrontend include-before-gcc/-I order (gcc/backend.h shadows go/gofrontend/backend.h otherwise) + mpz_swap/mpfr_go_extra stubs + go/lang.opt in options.h). nm oracle: internal edges 21 source keys / 151 directed pairs (0 strong duplicates) + external undefined 352 unique (gcc-core body face: tree/gimplify/ggc/build_*/lhd_*/hook_*/std::* + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms: 8 source TUs -> 15 target atoms (gcc-builtins gcc-fold gcc-function gcc-ggc gcc-gimplify gcc-langhooks gcc-options gcc-stor-layout gcc-tree-ir gcc-varasm gcc-wide-int libcpp-line-map libiberty-lbasename libiberty-xmalloc libiberty-xstrerror). warning_at/fatal_error/diagnostic.cc body face recorded. PROOF: 28/28 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_go_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-go-<unit>
+  gcc-go-ast-dump:
+    sources:
+    - go/gofrontend/ast-dump.cc
+  gcc-go-embed:
+    sources:
+    - go/gofrontend/embed.cc
+  gcc-go-escape:
+    sources:
+    - go/gofrontend/escape.cc
+  gcc-go-export:
+    sources:
+    - go/gofrontend/export.cc
+  gcc-go-expressions:
+    sources:
+    - go/gofrontend/expressions.cc
+  gcc-go-go-backend:
+    sources:
+    - go/go-backend.cc
+  gcc-go-go-diagnostics:
+    sources:
+    - go/gofrontend/go-diagnostics.cc
+  gcc-go-go-encode-id:
+    sources:
+    - go/gofrontend/go-encode-id.cc
+  gcc-go-go-dump:
+    sources:
+    - go/gofrontend/go-dump.cc
+  gcc-go-go-gcc:
+    sources:
+    - go/go-gcc.cc
+  gcc-go-go-gcc-diagnostics:
+    sources:
+    - go/go-gcc-diagnostics.cc
+  gcc-go-go-lang:
+    sources:
+    - go/go-lang.cc
+  gcc-go-go-linemap:
+    sources:
+    - go/go-linemap.cc
+  gcc-go-go-optimize:
+    sources:
+    - go/gofrontend/go-optimize.cc
+  gcc-go-go-sha1:
+    sources:
+    - go/go-sha1.cc
+  gcc-go-go:
+    sources:
+    - go/gofrontend/go.cc
+  gcc-go-gogo:
+    sources:
+    - go/gofrontend/gogo.cc
+  gcc-go-import:
+    sources:
+    - go/gofrontend/import.cc
+  gcc-go-import-archive:
+    sources:
+    - go/gofrontend/import-archive.cc
+  gcc-go-lex:
+    sources:
+    - go/gofrontend/lex.cc
+  gcc-go-names:
+    sources:
+    - go/gofrontend/names.cc
+  gcc-go-parse:
+    sources:
+    - go/gofrontend/parse.cc
+  gcc-go-runtime:
+    sources:
+    - go/gofrontend/runtime.cc
+  gcc-go-statements:
+    sources:
+    - go/gofrontend/statements.cc
+  gcc-go-types:
+    sources:
+    - go/gofrontend/types.cc
+  gcc-go-unsafe:
+    sources:
+    - go/gofrontend/unsafe.cc
+  gcc-go-wb:
+    sources:
+    - go/gofrontend/wb.cc
+  gcc-go-gospec:
+    sources:
+    - go/gospec.cc
+  gcc-d:
+    manifest: "24 TUs (gcc 16.2.0): gcc/d/*.cc = D_OBJS (23: d-attribs d-builtins d-codegen d-compiler d-convert d-ctfloat d-diagnostic d-frontend d-gimplify d-incpath d-lang d-longdouble d-port d-target decl expr imports intrinsics modules runtime toir typeinfo types) + d-spec.cc = gdc driver spec (GDC_OBJS = GCC_OBJS d/d-spec.o; gospec/gccspec precedent: standalone atom gcc-d-d-spec). BOUNDARY (recorded): D_FRONTEND_OBJS (114: dmd/* front end, d/access.o..d/visitor-transitive.o) are built from d/dmd/*.d D-language sources via d21 bootstrap - host has no GDC/D compiler -> NOT compiled here, recorded boundary (build-proof deferred, directory complete per standard policy; dmd frontend symbols referenced by d/*.cc recorded as body face). Oracle 24/24 real-compiled (-std=c++14 -DIN_GCC + d/dmd/*.h C++ header chain + gt-d-*.h stubs + gtype-d.h stub + d/lang.opt in options.h (OPT_Wcast_result/OPT_dstartfiles/OPT_nophoboslib/flag_weak_templates/flag_building_libphobos_tests lang.opt vars)). nm oracle: internal edges 21 source keys / 115 directed pairs (0 strong duplicates) + external undefined 780 unique (gcc-core body face + dmd frontend symbols (D_FRONTEND_OBJS body face - boundary) + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms: 23 source TUs -> 15 target atom families (gcc-builtins gcc-cgraph gcc-fold gcc-function gcc-ggc gcc-gimplify gcc-langhooks gcc-options gcc-passes gcc-stor-layout gcc-tree-ir gcc-varasm gcc-wide-int libcpp-line-map libiberty-lbasename/xmalloc/xstrdup/xstrerror/xvasprintf). PROOF: 24/24 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_d_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-d-<unit>
+  gcc-d-d-attribs:
+    sources:
+    - d/d-attribs.cc
+  gcc-d-d-builtins:
+    sources:
+    - d/d-builtins.cc
+  gcc-d-d-codegen:
+    sources:
+    - d/d-codegen.cc
+  gcc-d-d-compiler:
+    sources:
+    - d/d-compiler.cc
+  gcc-d-d-convert:
+    sources:
+    - d/d-convert.cc
+  gcc-d-d-ctfloat:
+    sources:
+    - d/d-ctfloat.cc
+  gcc-d-d-diagnostic:
+    sources:
+    - d/d-diagnostic.cc
+  gcc-d-d-frontend:
+    sources:
+    - d/d-frontend.cc
+  gcc-d-d-gimplify:
+    sources:
+    - d/d-gimplify.cc
+  gcc-d-d-incpath:
+    sources:
+    - d/d-incpath.cc
+  gcc-d-d-lang:
+    sources:
+    - d/d-lang.cc
+  gcc-d-d-longdouble:
+    sources:
+    - d/d-longdouble.cc
+  gcc-d-d-port:
+    sources:
+    - d/d-port.cc
+  gcc-d-d-spec:
+    sources:
+    - d/d-spec.cc
+  gcc-d-d-target:
+    sources:
+    - d/d-target.cc
+  gcc-d-decl:
+    sources:
+    - d/decl.cc
+  gcc-d-expr:
+    sources:
+    - d/expr.cc
+  gcc-d-imports:
+    sources:
+    - d/imports.cc
+  gcc-d-intrinsics:
+    sources:
+    - d/intrinsics.cc
+  gcc-d-modules:
+    sources:
+    - d/modules.cc
+  gcc-d-runtime:
+    sources:
+    - d/runtime.cc
+  gcc-d-toir:
+    sources:
+    - d/toir.cc
+  gcc-d-typeinfo:
+    sources:
+    - d/typeinfo.cc
+  gcc-d-types:
+    sources:
+    - d/types.cc

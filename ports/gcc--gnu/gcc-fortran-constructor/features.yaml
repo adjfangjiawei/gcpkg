@@ -25,8 +25,8 @@ modes:
       - "ports/gcc--gnu/gcc-fortran-array"
       - "ports/gcc--gnu/gcc-fortran-expr"
       - "ports/gcc--gnu/gcc-fortran-match"
-      - "ports/gcc--gnu/gcc-diagnostics-buffering"
       - "ports/gcc--gnu/libiberty-splay-tree"
+      - "ports/gcc--gnu/gcc-diagnostics-buffering"
       - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []

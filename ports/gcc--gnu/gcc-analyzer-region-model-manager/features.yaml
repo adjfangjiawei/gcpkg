@@ -32,8 +32,8 @@ modes:
       - "ports/gcc--gnu/gcc-analyzer-region-model"
       - "ports/gcc--gnu/gcc-analyzer-store"
       - "ports/gcc--gnu/gcc-analyzer-svalue"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-hashtab"
     runtime_dependencies: []
 features: {}

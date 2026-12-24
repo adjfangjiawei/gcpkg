@@ -26,8 +26,8 @@ modes:
       - "ports/gcc--gnu/gcc-c-c-parser"
       - "ports/gcc--gnu/gcc-c-c-typeck"
       - "ports/gcc--gnu/libiberty-safe-ctype"
-      - "ports/gcc--gnu/libiberty-xstrdup"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-xstrdup"
       - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}

@@ -25864,6 +25864,121 @@ GM2_UNIT_HEADERS = {
     ],
 }
 
+# --------------------------------------------------------------------- libgrust
+# Real ledger: 9 C++ TUs (gcc 16.2.0): libgrust/libproc_macro_internal/
+# {proc_macro span literal group ident punct tokenstream tokentree ffistring}.cc
+# = REQUIRED_OFILES of libproc_macro_internal/Makefile.am (TARGETLIB libproc_macro_internal.a).
+# BOUNDARY: libformat_parser (cargo Rust sources) + libproc_macro (*.rs sources) + rustc-lib
+# are rustc-domain: recorded boundary, host has no rustc - build-proof deferred, directory complete.
+# Oracle 9/9 real-compiled (gnu++14 -fpermissive + HAVE_CONFIG_H + IN_GCC + SHIM/libproc_macro_internal/gcc/include/libcpp).
+# nm oracle: internal edges 5 source keys / 11 directed pairs (0 strong duplicates) + external undefined
+# 28 unique - ALL libc/libstdc++/abi body face - ZERO gcc-domain cross-port edges (runtime library precedent).
+# Assembly face keeps the static-lib contract: kind:lib libs [proc_macro_internal] +
+# virtual_files [lib/libproc_macro_internal.a] + assembles all 9 atoms + empty extract_paths.
+# PROOF: real compile + per-atom archives + nm audit + smoke (tools/verify/libgrust_split_proof.py).
+GRUST_MANIFEST = [
+    "libgrust/libproc_macro_internal/proc_macro.cc",
+    "libgrust/libproc_macro_internal/span.cc",
+    "libgrust/libproc_macro_internal/literal.cc",
+    "libgrust/libproc_macro_internal/group.cc",
+    "libgrust/libproc_macro_internal/ident.cc",
+    "libgrust/libproc_macro_internal/punct.cc",
+    "libgrust/libproc_macro_internal/tokenstream.cc",
+    "libgrust/libproc_macro_internal/tokentree.cc",
+    "libgrust/libproc_macro_internal/ffistring.cc",
+]
+
+GRUST_UNITS = [
+    ("proc_macro", "grust unit proc_macro", [], ["libgrust/libproc_macro_internal/proc_macro.cc"]),
+    ("span", "grust unit span", [], ["libgrust/libproc_macro_internal/span.cc"]),
+    ("literal", "grust unit literal", ['ffistring', 'proc_macro', 'span'], ["libgrust/libproc_macro_internal/literal.cc"]),
+    ("group", "grust unit group", ['tokenstream'], ["libgrust/libproc_macro_internal/group.cc"]),
+    ("ident", "grust unit ident", ['ffistring'], ["libgrust/libproc_macro_internal/ident.cc"]),
+    ("punct", "grust unit punct", [], ["libgrust/libproc_macro_internal/punct.cc"]),
+    ("tokenstream", "grust unit tokenstream", ['ffistring', 'proc_macro', 'tokentree'], ["libgrust/libproc_macro_internal/tokenstream.cc"]),
+    ("tokentree", "grust unit tokentree", ['group', 'ident', 'literal'], ["libgrust/libproc_macro_internal/tokentree.cc"]),
+    ("ffistring", "grust unit ffistring", [], ["libgrust/libproc_macro_internal/ffistring.cc"]),
+]
+
+GRUST_EDGES = {
+    "literal": {'ffistring', 'proc_macro', 'span'},
+    "group": {'tokenstream'},
+    "ident": {'ffistring'},
+    "tokenstream": {'ffistring', 'proc_macro', 'tokentree'},
+    "tokentree": {'group', 'ident', 'literal'},
+}
+
+GRUST_EXTERNAL = {}
+
+GRUST_HEADERS = []
+
+GRUST_UNIT_HEADERS = {
+    "proc_macro": [
+        "libgrust/libproc_macro_internal/bridge.h",
+        "libgrust/libproc_macro_internal/ffistring.h",
+        "libgrust/libproc_macro_internal/group.h",
+        "libgrust/libproc_macro_internal/ident.h",
+        "libgrust/libproc_macro_internal/literal.h",
+        "libgrust/libproc_macro_internal/proc_macro.h",
+        "libgrust/libproc_macro_internal/punct.h",
+        "libgrust/libproc_macro_internal/registration.h",
+        "libgrust/libproc_macro_internal/span.h",
+        "libgrust/libproc_macro_internal/tokenstream.h",
+        "libgrust/libproc_macro_internal/tokentree.h",
+    ],
+    "span": [
+        "libgrust/libproc_macro_internal/span.h",
+    ],
+    "literal": [
+        "libgrust/libproc_macro_internal/bridge.h",
+        "libgrust/libproc_macro_internal/ffistring.h",
+        "libgrust/libproc_macro_internal/literal.h",
+        "libgrust/libproc_macro_internal/registration.h",
+        "libgrust/libproc_macro_internal/span.h",
+        "libgrust/libproc_macro_internal/tokenstream.h",
+    ],
+    "group": [
+        "libgrust/libproc_macro_internal/ffistring.h",
+        "libgrust/libproc_macro_internal/group.h",
+        "libgrust/libproc_macro_internal/span.h",
+        "libgrust/libproc_macro_internal/tokenstream.h",
+    ],
+    "ident": [
+        "libgrust/libproc_macro_internal/ffistring.h",
+        "libgrust/libproc_macro_internal/ident.h",
+        "libgrust/libproc_macro_internal/span.h",
+    ],
+    "punct": [
+        "libgrust/libproc_macro_internal/punct.h",
+        "libgrust/libproc_macro_internal/span.h",
+    ],
+    "tokenstream": [
+        "libgrust/libproc_macro_internal/bridge.h",
+        "libgrust/libproc_macro_internal/ffistring.h",
+        "libgrust/libproc_macro_internal/group.h",
+        "libgrust/libproc_macro_internal/ident.h",
+        "libgrust/libproc_macro_internal/literal.h",
+        "libgrust/libproc_macro_internal/punct.h",
+        "libgrust/libproc_macro_internal/registration.h",
+        "libgrust/libproc_macro_internal/span.h",
+        "libgrust/libproc_macro_internal/tokenstream.h",
+        "libgrust/libproc_macro_internal/tokentree.h",
+    ],
+    "tokentree": [
+        "libgrust/libproc_macro_internal/ffistring.h",
+        "libgrust/libproc_macro_internal/group.h",
+        "libgrust/libproc_macro_internal/ident.h",
+        "libgrust/libproc_macro_internal/literal.h",
+        "libgrust/libproc_macro_internal/punct.h",
+        "libgrust/libproc_macro_internal/span.h",
+        "libgrust/libproc_macro_internal/tokenstream.h",
+        "libgrust/libproc_macro_internal/tokentree.h",
+    ],
+    "ffistring": [
+        "libgrust/libproc_macro_internal/ffistring.h",
+    ],
+}
+
 # --------------------------------------------------------------------- gcc-lto
 # Real ledger: 7 TUs (gcc 16.2.0): gcc/lto/*.cc = LTO front end proper (lto1/lto-dump/lto-wrapper).
 # Real construction (lto/Make-lang.in): LTO_OBJS = lto-lang+lto+lto-object+attribs+lto-partition+
@@ -61763,6 +61878,31 @@ PACKAGES = {
         "desc": "GNU GCC Modula-2 runtime libraries (libm2min/log/cor/iso/pim, C/C++ glue face)",
         "manifest_note": "20 C/C++ TUs (gcc 16.2.0): libgm2/ five subdirs glue face - libm2min/libc.c 1 + libm2log/Break.c 1 + libm2cor/KeyBoardLEDs.cc 1 + libm2iso/{ErrnoCategory RTco wrapclock wraptime}.cc 4 + wrapsock.c 1 + libm2pim/{CFileSysOp Selective SysExceptions UnixArgs cgetopt dtoa errno ldtoa sckt termios wrapc}.cc 11 + target.c 1 = libm2*_la_SOURCES C/C++ entries (M2MODS .mod Modula-2 sources are gm2-domain: recorded boundary, host has no gm2 compiler - build-proof deferred, directory complete per standard policy). Oracle 20/20 real-compiled (gnu++14/gnu11 -fpermissive + m2rts.h cross-subdir -I + gthr-default.h full pthread face stub (cond/mutex/once family + __GTHREAD_COND_INIT_FUNCTION) + -include cstdio for dtoa/ldtoa snprintf + libgcc/gthr.h include chain). nm oracle: internal edges 1 source keys / 1 directed pairs (0 strong duplicates) + external undefined 23 unique - ALL libc/libstdc++/abi + m2rts runtime-domain boundary symbols (m2iso_M2RTS_RegisterModule/m2pim_M2RTS_RegisterModule) + getopt family - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the 5-lib contract: kind:lib libs [m2min m2log m2cor m2iso m2pim] + virtual_files [lib/libm2min.so lib/libm2log.so lib/libm2cor.so lib/libm2iso.so lib/libm2pim.so] + assembles all 20 atoms + empty extract_paths (TUs live in atoms). PROOF: 20/20 real compile + per-atom archives + nm audit + smoke (tools/verify/libgm2_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
+    "libgrust": {
+        "units": GRUST_UNITS,
+        "manifest": GRUST_MANIFEST,
+        "edges": GRUST_EDGES,
+        "assembly": [n for n, _d, _dep, _t in GRUST_UNITS],
+        "contract_lib": "grust",
+        "headers": GRUST_HEADERS,
+        "unit_headers": GRUST_UNIT_HEADERS,
+        "subdir": "libgrust",
+        "assembly_subdir": "libgrust",
+        "assembly_kind": "lib",
+        "assembly_binaries": [],
+        "assembly_empty_extract": True,
+        "assembly_include_subdirs": [],
+        "assembly_lib_subdirs": ["lib"],
+        "assembly_libs": ["proc_macro_internal"],
+        "assembly_virtual_files": ["lib/libproc_macro_internal.a"],
+        "include_subdirs": ["include", "."],
+        "tus_are_full_paths": True,
+        "cspec_defines": ["HAVE_CONFIG_H", "IN_GCC"],
+        "cspec_cflags": ["-std=gnu++14", "-fpermissive"],
+        "external": GRUST_EXTERNAL,
+        "desc": "GNU GCC Rust proc_macro C++ internals (libproc_macro_internal)",
+        "manifest_note": "9 C++ TUs (gcc 16.2.0): libgrust/libproc_macro_internal/{proc_macro span literal group ident punct tokenstream tokentree ffistring}.cc = REQUIRED_OFILES of libproc_macro_internal/Makefile.am (TARGETLIB libproc_macro_internal.a). BOUNDARY: libformat_parser (cargo Rust sources) + libproc_macro (*.rs sources) + rustc-lib are rustc-domain: recorded boundary, host has no rustc - build-proof deferred, directory complete. Oracle 9/9 real-compiled (gnu++14 -fpermissive + HAVE_CONFIG_H + IN_GCC + SHIM/libproc_macro_internal/gcc/include/libcpp). nm oracle: internal edges verified + external undefined - ALL libc/libstdc++/abi body face - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the static-lib contract: kind:lib libs [proc_macro_internal] + virtual_files [lib/libproc_macro_internal.a] + assembles all 9 atoms + empty extract_paths. PROOF: 9/9 real compile + per-atom archives + nm audit + smoke (tools/verify/libgrust_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
     "gcc-jit": {
         "units": GJIT_UNITS,
         "manifest": GJIT_MANIFEST,
@@ -62808,7 +62948,7 @@ def emit():
         P = PACKAGES[pkg]
         facts = open(FACTS).read()
         # package block sits between its own key and the next known sibling key
-        nxt = {"gcc-jit": "  gcc-analyzer:", "gcc-analyzer": "  gcc-rtl-ssa:", "gcc-rtl-ssa": "  gcc-sym-exec:", "gcc-sym-exec": "  gcc-ada:", "gcc-go": "  gcc-m2:", "gcc-d": "  gcc-go:", "libgcobol": "  libga68:", "libga68": "  libgm2:", "libgm2": "  libada:", "gcc-lto": "  gcc-jit:", "gcc-objcp": "  gcc-lto:", "gcc-objc": "  gcc-objcp:", "gcc-fortran": "  gcc-objc:", "gcc-cp": "  gcc-fortran:", "gcc-c": "  gcc-cp:", "gcc-text-art": "  gcc-c-family:", "gcc-diagnostics": "  gcc-text-art:", "gcc-common": "  gcc-diagnostics:", "gcc-c-family": "  gcc-c:", "libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
+        nxt = {"gcc-jit": "  gcc-analyzer:", "gcc-analyzer": "  gcc-rtl-ssa:", "gcc-rtl-ssa": "  gcc-sym-exec:", "gcc-sym-exec": "  gcc-ada:", "gcc-go": "  gcc-m2:", "gcc-d": "  gcc-go:", "libgcobol": "  libga68:", "libga68": "  libgm2:", "libgm2": "  libada:", "libgrust": "  libga68:", "gcc-lto": "  gcc-jit:", "gcc-objcp": "  gcc-lto:", "gcc-objc": "  gcc-objcp:", "gcc-fortran": "  gcc-objc:", "gcc-cp": "  gcc-fortran:", "gcc-c": "  gcc-cp:", "gcc-text-art": "  gcc-c-family:", "gcc-diagnostics": "  gcc-text-art:", "gcc-common": "  gcc-diagnostics:", "gcc-c-family": "  gcc-c:", "libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
                "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:",
                "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:", "libgomp": "  libatomic:", "sanitizer-common": "  sanitizer-interception:", "sanitizer-interception": "  libasan:", "liblsan": "  libhwasan:", "libasan": "  libubsan:", "libubsan": "  libtsan:", "libtsan": "  liblsan:", "libhwasan": "  libgo:", "libsanitizer-backtrace": "  gcc-ginclude:", "libgo": "  libdruntime:", "libgcc": "  libstdc++-cxx98:", "libgfortran": "  libitm:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))
