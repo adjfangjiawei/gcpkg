@@ -419,6 +419,30 @@ edges exact"+"gcc-rtl-ssa OK: 6 atoms, 5 oracle edges exact"+"gcc-sym-exec OK: 3
 fortran/lang.opt+lto/lang.opt→proof 产物 work 版 shim 须 cp 同步全局（**编译旗固化 -I/home/user/work/
 flatbuild/shim 实录**）→zlib.h 全桩重建（rebuild_run 薄桩覆盖坑））后四役整役重做，战果与灾前 nm 账逐数一致。
 
+### gcc-go（✅ 已拆 28 原子 + tool 装配面，PROOF OK 6/6）
+真构精账（gcc 16.2.0 源，x86_64-linux）：gcc/go/*.cc 7 件（go-backend go-gcc-diagnostics go-gcc
+go-lang go-linemap go-sha1 gospec）+ gcc/go/gofrontend/*.cc 21 件（ast-dump embed escape export
+expressions go-diagnostics go-dump go-encode-id go-optimize go gogo import import-archive lex
+names parse runtime statements types unsafe wb）=**28 TU**——Go 前端本体（go1）。真构建账（go/Make-lang.in）：
+GO_OBJS 28 -> go1 前端、GCCGO_OBJS = GCC_OBJS + go/gospec.o -> gccgo 驱动——**gospec=driver spec 独立
+原子**（gccspec/gfortranspec 判例 gcc-go-gospec）。**oracle 28/28 真编**（-std=c++14 -DIN_GCC+gen 链
++go/gofrontend include-before-gcc/-I 序——**gcc/backend.h 截胡 go/gofrontend/backend.h 实录**（-I 序必须
+gofrontend 先于 gcc/）+mpz_swap 桩+mpfr_go_extra 九函数桩（clear_overflow/free_str/get_d_2exp/
+integer_p/init_set_str/overflow_p/prec_round/to_memory_size/to_unsigned_long）+**go/lang.opt 入 options.h**
+（go_check_divide_zero/go_check_divide_overflow/go_compiling_runtime 三 lang.opt 变量实录）+GMP_RNDN=MPFR_RNDN
+别名（mpfr_rnd_t enum 后定义）+configargs.h guard+<stddef.h> 治本修）。**nm oracle**：内边 21 源键/151
+有向对（0 强双）、外 352 符=本体面（tree/gimplify/ggc/build_*/lhd_*/hook_*/std::*+C++/libc/abi）；**跨族真边
+8 源 TU -> 15 目标原子**（gcc-builtins 1/gcc-fold 4/gcc-function 3/gcc-ggc 3/gcc-gimplify 4/
+gcc-langhooks 51/gcc-options 1/gcc-stor-layout 7/gcc-tree-ir 27/gcc-varasm 3/gcc-wide-int 3/
+libcpp-line-map 5/libiberty-lbasename 1/libiberty-xmalloc/libiberty-xstrerror）——逐符号 dem 后回查 SRC
+归属判例实录。**拆形（fortran tool 判例）**：28 TU 原子 kind:lib+装配件 kind:tool+binaries [gccgo,go1]+
+assembles 全 28+extract_paths:[]。**PROOF OK**：28/28 真编+28 原子 .a+nm audit+**go-sha1 冒烟 6/6**
+（Gcc_sha1_helper 抽象接口真形实录——go_sha1_* C 函数不存在、真形 Go_sha1_helper/go_create_sha1_helper
+工厂+sha1.h 的 sha1_ctx——真链真 libiberty.a：SHA1("abc")/""/增量/fox 全断言）。审计：**四十八包全绿**——
+"gcc-go OK: 28 manifest TUs -> 28 atoms, 21 oracle edges exact, 0 unclaimed 0 multi-claim"。注入三坑实录：
+GGO_EDGES 须 set 形（audit set!=list 恒败）、frozen tus 须 dict name->路径（lto 形）、SMOKE_CC raw 直嵌
+勿双重转义（\n 变字面反斜杠 n）。
+
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、
 cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。
