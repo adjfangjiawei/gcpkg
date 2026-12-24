@@ -3048,12 +3048,21 @@ endif()
         return out
     end
 
-    local function build_cflags(macros, osName)
+    local function build_cflags(macros, osName, cspec)
         local out = {}
         if osName ~= "windows" then
             for _, f in ipairs((macros.cflags or {}).posix or {}) do out[#out + 1] = f end
-            local std = (macros.language_std or {}).cxx
-            if std then out[#out + 1] = std end
+            -- per-component cflags face (facts.components.<name>.cflags): when present it
+            -- REPLACES the family-wide language_std default (a library built as a whole set
+            -- of -std=gnu++98/11/17/20/23/26 units cannot carry one global std), and appends
+            -- any extra per-component flags (e.g. -fno-rtti -fno-exceptions for libsupc++).
+            local cspecFlags = cspec and cspec.cflags
+            if type(cspecFlags) == "table" and #cspecFlags > 0 then
+                for _, f in ipairs(cspecFlags) do out[#out + 1] = f end
+            else
+                local std = (macros.language_std or {}).cxx
+                if std then out[#out + 1] = std end
+            end
         else
             for _, f in ipairs((macros.cflags or {}).windows or {}) do out[#out + 1] = f end
         end
@@ -3231,7 +3240,7 @@ endif()
                 lib_name = libBase,
                 sources = tus,
                 defines = build_defines(cspec, macros, true),
-                cflags = build_cflags(macros, osName),
+                cflags = build_cflags(macros, osName, cspec),
                 include_dirs = cspec_incdirs(srcDir, cspec, privDir),
                 languages = "CXX C",
                 work_subdir = cname,
@@ -3254,7 +3263,7 @@ endif()
                         exe_name = b,
                         sources = tus,
                         defines = build_defines(cspec, macros, false),
-                        cflags = build_cflags(macros, osName),
+                        cflags = build_cflags(macros, osName, cspec),
                         include_dirs = cspec_incdirs(srcDir, cspec, privDir),
                         languages = "CXX C",
                         work_subdir = cname,

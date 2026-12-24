@@ -394,6 +394,231 @@ component_build:
   libiberty-unlink-if-ordinary:
     sources:
     - unlink-if-ordinary.c
+  libstdc++:
+    manifest: "libstdc++-v3/src/Makefile.am real construction: libstdc++_la (installed toolexeclib, libstdc++.so.6/.a) = SOURCES 8 compatibility TUs reached via vpath (3 from src/c++98: compatibility.cc/compatibility-debug_list.cc/compatibility-debug_list-2.cc; 5 from src/c++11: compatibility-{atomic-c++0x,c++0x,chrono,condvar,thread-c++0x}.cc) + LIBADD libsupc++convenience.la + libc++98convenience.la + libc++11convenience.la + libc++17convenience.la + libc++20convenience.la + libmodulesconvenience.la (c++23 std.cc/std.compat.cc); libvtv_la vtv_stubs.cc NOT built (toolexeclib_LTLIBRARIES = libstdc++.la only); 4/8 real-compiled (2 legitimately empty: debug_list-2 _GLIBCXX_SHARED-guarded __norm face, condvar _GLIBCXX_HAS_GTHREADS undef) + 4 gcc13+ boundary (atomic constexpr ctor / alloc_traits / _Float32 x2); src top-level 122 vpath-visible objects = subdir duplicates NOT separate TUs; libstdc++-v3 real construction oracle (x86_64-linux, gcc 16.2.0): 347 make -n libtool --mode=compile commands, 220 unique TUs across 11 artifact faces; g++ 12.2.0 reality 127 direct + 1 probe-empty compiled / 92 gcc13+ boundary (source-scanned symbols); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libstdc++-<unit>
+  libstdc++-compatibility:
+    sources:
+    - c++98/compatibility.cc
+  libstdc++-compatibility-atomic-c++0x:
+    sources:
+    - c++11/compatibility-atomic-c++0x.cc
+  libstdc++-compatibility-c++0x:
+    sources:
+    - c++11/compatibility-c++0x.cc
+  libstdc++-compatibility-chrono:
+    sources:
+    - c++11/compatibility-chrono.cc
+  libstdc++-compatibility-condvar:
+    sources:
+    - c++11/compatibility-condvar.cc
+  libstdc++-compatibility-debug_list:
+    sources:
+    - c++98/compatibility-debug_list.cc
+  libstdc++-compatibility-debug_list-2:
+    sources:
+    - c++98/compatibility-debug_list-2.cc
+  libstdc++-compatibility-thread-c++0x:
+    sources:
+    - c++11/compatibility-thread-c++0x.cc
+  libsupc++:
+    manifest: "libstdc++-v3/libsupc++/Makefile.am real construction: libsupc++.la (installed toolexeclib, libsupc++.a/.so.0) AND libsupc++convenience.la (noinst -> libstdc++.la LIBADD) share SOURCES = 64 in-tree .cc (exception machinery eh_*/new_*/del_*/guard/tinfo*/type_info family + pure/vec/hash_bytes/nested_exception/vterminate...) + c_sources cp-demangle.c (build-time symlink from libiberty, -DIN_GLIBCPP_V3 -> __cxa_demangle/__gcclibcxx_demangle_callback face) + vtv_sources vtv_stubs.cc ONLY if ENABLE_VTABLE_VERIFY (not built here) = 65 TUs; 65/65 real-compiled (atexit_arm/eh_arm legitimately empty on x86_64-linux: __arm__/__ARM_EABI_UNWINDER__ guards; tinfo2 legitimately empty: __GXX_TYPEINFO_EQUALITY_INLINE); flags -std=gnu++17 -nostdinc++ -fno-rtti -fno-exceptions (fundamental/new_op/del_op family exempt last two); libstdc++-v3 real construction oracle (x86_64-linux, gcc 16.2.0): 347 make -n libtool --mode=compile commands, 220 unique TUs across 11 artifact faces; g++ 12.2.0 reality 127 direct + 1 probe-empty compiled / 92 gcc13+ boundary (source-scanned symbols); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libsupc++-<unit>
+  libsupc++-array_type_info:
+    sources:
+    - array_type_info.cc
+  libsupc++-atexit_arm:
+    sources:
+    - atexit_arm.cc
+  libsupc++-atexit_thread:
+    sources:
+    - atexit_thread.cc
+  libsupc++-atomicity:
+    sources:
+    - libstdc++-v3/config/cpu/generic/atomicity_builtins/atomicity.h
+  libsupc++-bad_alloc:
+    sources:
+    - bad_alloc.cc
+  libsupc++-bad_array_length:
+    sources:
+    - bad_array_length.cc
+  libsupc++-bad_array_new:
+    sources:
+    - bad_array_new.cc
+  libsupc++-bad_cast:
+    sources:
+    - bad_cast.cc
+  libsupc++-bad_typeid:
+    sources:
+    - bad_typeid.cc
+  libsupc++-class_type_info:
+    sources:
+    - class_type_info.cc
+  libsupc++-cp-demangle:
+    sources:
+    - libiberty/cp-demangle.c
+  libsupc++-del_op:
+    sources:
+    - del_op.cc
+  libsupc++-del_opa:
+    sources:
+    - del_opa.cc
+  libsupc++-del_opant:
+    sources:
+    - del_opant.cc
+  libsupc++-del_opnt:
+    sources:
+    - del_opnt.cc
+  libsupc++-del_ops:
+    sources:
+    - del_ops.cc
+  libsupc++-del_opsa:
+    sources:
+    - del_opsa.cc
+  libsupc++-del_opv:
+    sources:
+    - del_opv.cc
+  libsupc++-del_opva:
+    sources:
+    - del_opva.cc
+  libsupc++-del_opvant:
+    sources:
+    - del_opvant.cc
+  libsupc++-del_opvnt:
+    sources:
+    - del_opvnt.cc
+  libsupc++-del_opvs:
+    sources:
+    - del_opvs.cc
+  libsupc++-del_opvsa:
+    sources:
+    - del_opvsa.cc
+  libsupc++-dyncast:
+    sources:
+    - dyncast.cc
+  libsupc++-eh_alloc:
+    sources:
+    - eh_alloc.cc
+  libsupc++-eh_arm:
+    sources:
+    - eh_arm.cc
+  libsupc++-eh_aux_runtime:
+    sources:
+    - eh_aux_runtime.cc
+  libsupc++-eh_call:
+    sources:
+    - eh_call.cc
+  libsupc++-eh_catch:
+    sources:
+    - eh_catch.cc
+  libsupc++-eh_exception:
+    sources:
+    - eh_exception.cc
+  libsupc++-eh_globals:
+    sources:
+    - eh_globals.cc
+  libsupc++-eh_personality:
+    sources:
+    - eh_personality.cc
+  libsupc++-eh_ptr:
+    sources:
+    - eh_ptr.cc
+  libsupc++-eh_term_handler:
+    sources:
+    - eh_term_handler.cc
+  libsupc++-eh_terminate:
+    sources:
+    - eh_terminate.cc
+  libsupc++-eh_throw:
+    sources:
+    - eh_throw.cc
+  libsupc++-eh_tm:
+    sources:
+    - eh_tm.cc
+  libsupc++-eh_type:
+    sources:
+    - eh_type.cc
+  libsupc++-eh_unex_handler:
+    sources:
+    - eh_unex_handler.cc
+  libsupc++-enum_type_info:
+    sources:
+    - enum_type_info.cc
+  libsupc++-function_type_info:
+    sources:
+    - function_type_info.cc
+  libsupc++-fundamental_type_info:
+    sources:
+    - fundamental_type_info.cc
+  libsupc++-guard:
+    sources:
+    - guard.cc
+  libsupc++-guard_error:
+    sources:
+    - guard_error.cc
+  libsupc++-hash_bytes:
+    sources:
+    - hash_bytes.cc
+  libsupc++-nested_exception:
+    sources:
+    - nested_exception.cc
+  libsupc++-new_handler:
+    sources:
+    - new_handler.cc
+  libsupc++-new_op:
+    sources:
+    - new_op.cc
+  libsupc++-new_opa:
+    sources:
+    - new_opa.cc
+  libsupc++-new_opant:
+    sources:
+    - new_opant.cc
+  libsupc++-new_opnt:
+    sources:
+    - new_opnt.cc
+  libsupc++-new_opv:
+    sources:
+    - new_opv.cc
+  libsupc++-new_opva:
+    sources:
+    - new_opva.cc
+  libsupc++-new_opvant:
+    sources:
+    - new_opvant.cc
+  libsupc++-new_opvnt:
+    sources:
+    - new_opvnt.cc
+  libsupc++-pbase_type_info:
+    sources:
+    - pbase_type_info.cc
+  libsupc++-pmem_type_info:
+    sources:
+    - pmem_type_info.cc
+  libsupc++-pointer_type_info:
+    sources:
+    - pointer_type_info.cc
+  libsupc++-pure:
+    sources:
+    - pure.cc
+  libsupc++-si_class_type_info:
+    sources:
+    - si_class_type_info.cc
+  libsupc++-tinfo:
+    sources:
+    - tinfo.cc
+  libsupc++-tinfo2:
+    sources:
+    - tinfo2.cc
+  libsupc++-vec:
+    sources:
+    - vec.cc
+  libsupc++-vmi_class_type_info:
+    sources:
+    - vmi_class_type_info.cc
+  libsupc++-vterminate:
+    sources:
+    - vterminate.cc
   libdecnumber:
     manifest: "libdecnumber/Makefile.in libdecnumber_a_OBJS + bid ADDITIONAL_OBJS (enable_decimal_float=dpd|bid), split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.libdecnumber-<unit>

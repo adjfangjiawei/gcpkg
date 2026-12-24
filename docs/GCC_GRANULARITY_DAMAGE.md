@@ -462,6 +462,65 @@ AVX 分派；GFC_LOGICAL 真值=1/0；get_fpu_rounding_mode 返回 int。
 审计：二十二包全绿——"libgfortran OK: 909 manifest TUs -> 906 atoms, 527 oracle edges exact,
 0 unclaimed 0 multi-claim"。
 
+### libstdc++-v3 族（✅ 已拆 222 原子 + 11 装配，PROOF OK 14/14）
+真构精账（x86_64-linux，gcc 16.2.0，configure --enable-libstdcxx-backtrace --enable-libstdcxx-filesystem-ts
+--disable-multilib --disable-nls --disable-libstdcxx-pch --enable-clocale=gnu rc=0）：**349 条 libtool
+--mode=compile 命令账（make -n all "CXXFLAGS=" "CFLAGS=" 全目录重采）=222 唯一 TU/11 产物面**——
+libsupc++ 65（libsupc++convenience.la→libsupc++.a/.so.0+libstdc++.la LIBADD）+src 根 8 compat
+（libstdc++.la SOURCES）+c++98 44（libc++98convenience）+c++11 59（libc++11convenience，含 sed ABI
+手术件）+c++17 12+c++20 9+c++23 4（std.cc/std.compat.cc 生成件→libc++23convenience）+c++26 2
+（libc++26convenience）+filesystem 6（libstdc++fs.la toolexeclib+convenience）+experimental 1
+（contract26.cc gnu++26 -fcontracts→libstdc++exp.la）+**libbacktrace 12**（libstdc++_libbacktrace.la
+noinst→libstdc++exp.la LIBADD——Makefile.am EXTRA_SOURCES 三面：FORMAT_FILES=elf/pecoff/unknown.c、
+VIEW_FILES=read/mmapio.c、ALLOC_FILES=alloc/mmap.c，LIBADD 三选件=elf.c+mmapio.c+mmap.c，缺二面之
+账曾误 10 件）；产物面=libstdc++.so.6/.a、libstdc++exp.a、libstdc++fs、libsupc++.a/.so.0、
+libc++98/11/17/20/23/26 convenience——**11 包 222 原子+11 装配=233 目录**。
+**可编/边界定谳（g++12.2.0 宿主唯一 C++ 编译器，gcc-16.2.0 头树需 gcc13+ 语法）**：**128 直编+1 探针
+（c++26 debugging.cc gnu++20 空对象=真面 gnu++26 定义 is_debugger_present/breakpoint/breakpoint_if_debugging
++__gnu_cxx::debugger_signal_for_breakpoint）=129 可编/93 边界**。边界分型（编证延后、目录完整、源扫符号入册）：
+A alloc_traits 显式模板实参表 51×/B _Float32·F32 字面量 10×/C compare:577 static operator() 须非静态 7×/
+D gnu++26 不可识别且探针仍败 4×/E C++23 module 2×/G constexpr 构造空体 2×/I numeric_limits 重定义 1×/
+Z tzdb（补 tzdata.zi.h 生成后仍界）1×+cxx11-ios_failure-lt.s（.cc→-S→sed 改 typeinfo→.lo 特殊管线，
+g++12 连 .s 生成亦触界）1×+system_error 链经 alloc_traits 14×——合计 93。
+**oracle v2 分面**：libsupc++ **65/65 全可编**、libbacktrace **12/12 全可编**（atomic/backtrace/dwarf/
+fileline/posix/sort/simple/state/cp-demangle/elf/mmapio/mmap）、src 根 4/8、c++98 42/44（c++locale.cc=
+host_sources 链 c_locale.cc 同名异命勿混——真 locale 实现另 44 件可编）、c++11 5/59、c++17 0/12、
+c++20 0/9、c++23 0/4（stacktrace.cc 在 STACKTRACE 宏在时转真界 compare:577）、c++26 0/2（debugging
+探针空+text_encoding 界）、filesystem 0/6、experimental 0/1。
+**G6 同符号异旗=变体非原子裁定适用面**：cp-demangle 双主面（libsupc++ -DIN_GLIBCPP_V3 vs backtrace
+-include backtrace-rename.h 私名空间 __glibcxx_*——异符故各立原子，先例 libiberty-cp-demangle/
+libsanitizer-backtrace-cp-demangle 已在案）；cow_members 四对（cxx11 新 ABI vs 旧 COW ABI _GLIBCXX_USE_
+CXX11_ABI=0——inst 源同名异目录异符号各立原子）；c++98/c++11/c++17/c++20/cow-inst 各目录同名 inst 源
+（string-inst/wstring-inst/fstream-inst 等）真构建各目录独立编译独立符号——异原子；hash-long-double-tr1-aux.cc
+=包含文本非单元不入 manifest。
+**头承载 G5 定量**：std_HEADERS（libsupc++ 安装入 include/c++/16.2.0/）+include 树=共享头族非原子——
+闭包穷举 222 件 min=0 max=440 median=66 total=20013（构建树 c++config.h 生成件含 _GLIBCXX_HAVE_STACKTRACE 1；
+gthr.h/gthr-posix.h/gthr-default.h 直抄规则、experimental/bits 目录链、tzdata.zi.h 嵌入规则——均真 make 规则）。
+**边 oracle**：418 内边合并三套（nm 定义/undefined 精确 + 边界源扫显式实例 + 类名级 C++ 全限定匹配——
+禁子串禁裸名）；跨包边=libsupc++ 167 自边、cxx98→supc++ 116、cxx98→cxx11 41、backtrace 13、cxx23→supc++ 11
+等共 418；外部 339 符（libgcc/libm/libc/pthread 系统面+跨族 libgcc 整口）。
+**PROOF OK（tools/verify/libstdc++_split_proof.py + libstdc++_frozen.json 自含）**：fresh 构建目录真 configure
++真 make 规则生成 c++config.h/gthr 三件/experimental/bits 链/cow 六件/ctype 系三件/atomicity.cc/
+cp-demangle.c/backtrace 十二链件/std.cc·std.compat.cc/tzdata.zi.h→**128 真编（冻结 make -n 真旗）**→
+128 原子档+libsupc++.a（65 对象）+libstdc++_backtrace.a（12 对象）装配→**三冒烟 14 检
+"LIBSTDC++ SMOKE OK 14/14"**：①libsupc++ 面 6 检=异常抛接往返（__cxa_allocate_exception/__cxa_throw/
+__gxx_personality_v0/__cxa_begin_catch）+重抛（__cxa_rethrow）+dynamic_cast 下行（__dynamic_cast）+
+typeinfo 比较（tinfo）+全局 new[]/delete[]（new_opa/del_opa）+std::get_terminate（eh_terminate）；
+②libsupc++ 深面 5 检=__cxa_demangle("_Z3fooiPKc")=="foo(int, char const*)"（cp-demangle.c
+-DIN_GLIBCPP_V3 面）+std::_Hash_bytes 确定性+相异（hash_bytes.cc——符号在 std:: 非 __gnu_cxx::）+
+函数静态 guard（__cxa_guard_acquire/release，guard.cc）+MyErr 载荷异常往返（第二载荷型）+terminate 链
+静态先于 main（eh_term_handler）；③libbacktrace 面 3 检=__glibcxx_backtrace_create_state 自执行体+
+__glibcxx_backtrace_syminfo 解 main+名含 main（backtrace-rename.h 私名空间、elf.c FORMAT+mmapio.c VIEW+
+mmap.c ALLOC 三选件、-DBACKTRACE_ELF_SIZE=64）。冒烟头界定谳：<locale>/<string>/<stdexcept> 链触
+alloc_traits:123 gcc13+ 界——可用头=<exception>/<typeinfo>/<new>+libsupc++ std_HEADERS（-I 供体），
+自定义异常类代 std::runtime_error；__cxa_begin_catch 声明须 throw() 形。
+审计：三十三包全绿——"libsupc++ OK: 65 manifest TUs -> 65 atoms, 54 oracle edges exact,
+0 unclaimed 0 multi-claim"；"libstdc++-backtrace OK: 12 manifest TUs -> 12 atoms, 5 oracle edges exact"；
+"libstdc++-cxx98 OK: 44 manifest TUs -> 44 atoms, 19 oracle edges exact"（0 unclaimed 0 multi-claim 全 33 包）。
+附带揪获：**已提交树 2 文件含未解冲突标记**（ports/gcc--gnu/libiberty-crc32/features.yaml 与
+ports/gcc--gnu/libstdc++-backtrace/features.yaml——`<<<<<<<< HEAD:` 八尖括号形，早前灾损遗留）——本轮
+regen 修净入册。
+
 ## 5. 证据位与判据
 nm oracle 实编位=/tmp/subpkgnm（易失，结论冻结本文）。真 TU/内含件判据：libdecnumber Makefile.in
 `libdecnumber_a_OBJS` 对象表 + decDouble.c:145-146 `#include "decCommon.c"/"decBasic.c"` 内含拓扑。

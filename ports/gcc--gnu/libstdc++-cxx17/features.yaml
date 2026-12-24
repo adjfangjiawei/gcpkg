@@ -3,8 +3,8 @@ port: ports/gcc--gnu/libstdc++-cxx17
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: GNU libstdc++ C++17 pmr memory resources, charconv & filesystem atom"
-abi_surface: cxx
+description: "GNU GCC 16.2.0 functional atom: libstdc++-cxx17 thin assembly (libstdc++_17.a over the default-variant unit atoms)"
+abi_surface: c
 compat_ring: 0
 default_mode: source
 modes:
@@ -22,5 +22,18 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libstdc++-cxx17-cow-fs_dir"
+      - "ports/gcc--gnu/libstdc++-cxx17-cow-fs_ops"
+      - "ports/gcc--gnu/libstdc++-cxx17-cow-fs_path"
+      - "ports/gcc--gnu/libstdc++-cxx17-cow-string-inst"
+      - "ports/gcc--gnu/libstdc++-cxx17-floating_from_chars"
+      - "ports/gcc--gnu/libstdc++-cxx17-floating_to_chars"
+      - "ports/gcc--gnu/libstdc++-cxx17-fs_dir"
+      - "ports/gcc--gnu/libstdc++-cxx17-fs_ops"
+      - "ports/gcc--gnu/libstdc++-cxx17-fs_path"
+      - "ports/gcc--gnu/libstdc++-cxx17-memory_resource"
+      - "ports/gcc--gnu/libstdc++-cxx17-ostream-inst"
+      - "ports/gcc--gnu/libstdc++-cxx17-string-inst"
+      - "ports/gcc--gnu/libsupc++-bad_alloc"
     runtime_dependencies: []
 features: {}

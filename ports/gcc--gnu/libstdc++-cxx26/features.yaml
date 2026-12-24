@@ -3,8 +3,8 @@ port: ports/gcc--gnu/libstdc++-cxx26
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: GNU libstdc++ C++26 text_encoding, contracts & debugging atom"
-abi_surface: cxx
+description: "GNU GCC 16.2.0 functional atom: libstdc++-cxx26 thin assembly (libstdc++_26.a over the default-variant unit atoms)"
+abi_surface: c
 compat_ring: 0
 default_mode: source
 modes:
@@ -22,5 +22,7 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libstdc++-cxx26-debugging"
+      - "ports/gcc--gnu/libstdc++-cxx26-text_encoding"
     runtime_dependencies: []
 features: {}

@@ -1,17 +1,9 @@
 schema: 2
-<<<<<<<< HEAD:ports/gcc--gnu/libstdc++-backtrace/features.yaml
-port: ports/gcc--gnu/libstdc++-backtrace
-version: "16.2.0"
-version_range: "10.0.0..19.99.99"
-license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: libstdc++ private backtrace support library"
-========
 port: ports/gcc--gnu/libiberty-crc32
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
 description: "GNU GCC 16.2.0 functional atom: libiberty CRC-32 checksum"
->>>>>>>> d8b1130 (libiberty granularity compliance: 65-TU atom -> 58 G1 units (lib-assembled thin assembly)):ports/gcc--gnu/libiberty-crc32/features.yaml
 abi_surface: c
 compat_ring: 0
 default_mode: source

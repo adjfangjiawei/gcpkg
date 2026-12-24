@@ -1,0 +1,26 @@
+schema: 2
+port: ports/gcc--gnu/libstdc++-cxx26-debugging
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: libstdc++-cxx26 (libstdc++-v3/src/c++26/debugging.cc -> (gnu++20 探针空对象: __cpp_lib_debugging 守卫, 真面 gnu++26 定义 is_debugger_present/breakpoint/breakpoint_if_debugging + __gnu_cxx::debugger_signal_for_breakpoint); libc++26convenience.la -> libstdc++exp.la LIBADD; g++12 -std=gnu++26 不可用=gcc13+ 编译边界)"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/gcc--gnu/config"
+    runtime_dependencies: []
+features: {}

@@ -1,0 +1,3114 @@
+{
+"frozen":{
+"libsupc++::array_type_info.lo":{
+"obj":"array_type_info.lo",
+"src":"@S/libsupc++/array_type_info.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=array_type_info.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::atexit_arm.lo":{
+"obj":"atexit_arm.lo",
+"src":"@S/libsupc++/atexit_arm.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=atexit_arm.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::atexit_thread.lo":{
+"obj":"atexit_thread.lo",
+"src":"@S/libsupc++/atexit_thread.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=atexit_thread.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::atomicity.lo":{
+"obj":"atomicity.lo",
+"src":"@B/libsupc++/atomicity.cc",
+"flags":"-DHAVE_CONFIG_H -I.. -I@S/../libiberty -I@S/../include -prefer-pic -D_GLIBCXX_SHARED -I@B/include/ -I@B/include -I@S/libsupc++     -fcf-protection -mshstk -fwrapv",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"libsupc++::bad_alloc.lo":{
+"obj":"bad_alloc.lo",
+"src":"@S/libsupc++/bad_alloc.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=bad_alloc.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::bad_array_length.lo":{
+"obj":"bad_array_length.lo",
+"src":"@S/libsupc++/bad_array_length.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=bad_array_length.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::bad_array_new.lo":{
+"obj":"bad_array_new.lo",
+"src":"@S/libsupc++/bad_array_new.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=bad_array_new.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::bad_cast.lo":{
+"obj":"bad_cast.lo",
+"src":"@S/libsupc++/bad_cast.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=bad_cast.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::bad_typeid.lo":{
+"obj":"bad_typeid.lo",
+"src":"@S/libsupc++/bad_typeid.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=bad_typeid.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::class_type_info.lo":{
+"obj":"class_type_info.lo",
+"src":"@S/libsupc++/class_type_info.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=class_type_info.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::del_op.lo":{
+"obj":"del_op.lo",
+"src":"@S/libsupc++/del_op.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=del_op.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::del_ops.lo":{
+"obj":"del_ops.lo",
+"src":"@S/libsupc++/del_ops.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=del_ops.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::del_opnt.lo":{
+"obj":"del_opnt.lo",
+"src":"@S/libsupc++/del_opnt.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=del_opnt.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::del_opv.lo":{
+"obj":"del_opv.lo",
+"src":"@S/libsupc++/del_opv.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=del_opv.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::del_opvs.lo":{
+"obj":"del_opvs.lo",
+"src":"@S/libsupc++/del_opvs.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=del_opvs.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::del_opvnt.lo":{
+"obj":"del_opvnt.lo",
+"src":"@S/libsupc++/del_opvnt.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=del_opvnt.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::dyncast.lo":{
+"obj":"dyncast.lo",
+"src":"@S/libsupc++/dyncast.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=dyncast.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_alloc.lo":{
+"obj":"eh_alloc.lo",
+"src":"@S/libsupc++/eh_alloc.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_alloc.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_arm.lo":{
+"obj":"eh_arm.lo",
+"src":"@S/libsupc++/eh_arm.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_arm.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_aux_runtime.lo":{
+"obj":"eh_aux_runtime.lo",
+"src":"@S/libsupc++/eh_aux_runtime.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_aux_runtime.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_call.lo":{
+"obj":"eh_call.lo",
+"src":"@S/libsupc++/eh_call.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_call.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_catch.lo":{
+"obj":"eh_catch.lo",
+"src":"@S/libsupc++/eh_catch.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_catch.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_exception.lo":{
+"obj":"eh_exception.lo",
+"src":"@S/libsupc++/eh_exception.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_exception.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_globals.lo":{
+"obj":"eh_globals.lo",
+"src":"@S/libsupc++/eh_globals.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_globals.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_personality.lo":{
+"obj":"eh_personality.lo",
+"src":"@S/libsupc++/eh_personality.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_personality.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_ptr.lo":{
+"obj":"eh_ptr.lo",
+"src":"@S/libsupc++/eh_ptr.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_ptr.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_term_handler.lo":{
+"obj":"eh_term_handler.lo",
+"src":"@S/libsupc++/eh_term_handler.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_term_handler.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_terminate.lo":{
+"obj":"eh_terminate.lo",
+"src":"@S/libsupc++/eh_terminate.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_terminate.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_tm.lo":{
+"obj":"eh_tm.lo",
+"src":"@S/libsupc++/eh_tm.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_tm.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_throw.lo":{
+"obj":"eh_throw.lo",
+"src":"@S/libsupc++/eh_throw.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_throw.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_type.lo":{
+"obj":"eh_type.lo",
+"src":"@S/libsupc++/eh_type.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_type.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::eh_unex_handler.lo":{
+"obj":"eh_unex_handler.lo",
+"src":"@S/libsupc++/eh_unex_handler.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=eh_unex_handler.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::enum_type_info.lo":{
+"obj":"enum_type_info.lo",
+"src":"@S/libsupc++/enum_type_info.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=enum_type_info.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::function_type_info.lo":{
+"obj":"function_type_info.lo",
+"src":"@S/libsupc++/function_type_info.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=function_type_info.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::fundamental_type_info.lo":{
+"obj":"fundamental_type_info.lo",
+"src":"@S/libsupc++/fundamental_type_info.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=fundamental_type_info.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::guard.lo":{
+"obj":"guard.lo",
+"src":"@S/libsupc++/guard.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=guard.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::guard_error.lo":{
+"obj":"guard_error.lo",
+"src":"@S/libsupc++/guard_error.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=guard_error.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::hash_bytes.lo":{
+"obj":"hash_bytes.lo",
+"src":"@S/libsupc++/hash_bytes.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=hash_bytes.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::nested_exception.lo":{
+"obj":"nested_exception.lo",
+"src":"@S/libsupc++/nested_exception.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=nested_exception.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::new_handler.lo":{
+"obj":"new_handler.lo",
+"src":"@S/libsupc++/new_handler.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=new_handler.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::new_op.lo":{
+"obj":"new_op.lo",
+"src":"@S/libsupc++/new_op.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=new_op.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::new_opnt.lo":{
+"obj":"new_opnt.lo",
+"src":"@S/libsupc++/new_opnt.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=new_opnt.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::new_opv.lo":{
+"obj":"new_opv.lo",
+"src":"@S/libsupc++/new_opv.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=new_opv.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::new_opvnt.lo":{
+"obj":"new_opvnt.lo",
+"src":"@S/libsupc++/new_opvnt.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=new_opvnt.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::new_opa.lo":{
+"obj":"new_opa.lo",
+"src":"@S/libsupc++/new_opa.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=new_opa.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::new_opant.lo":{
+"obj":"new_opant.lo",
+"src":"@S/libsupc++/new_opant.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=new_opant.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::new_opva.lo":{
+"obj":"new_opva.lo",
+"src":"@S/libsupc++/new_opva.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=new_opva.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::new_opvant.lo":{
+"obj":"new_opvant.lo",
+"src":"@S/libsupc++/new_opvant.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=new_opvant.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::del_opa.lo":{
+"obj":"del_opa.lo",
+"src":"@S/libsupc++/del_opa.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=del_opa.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::del_opant.lo":{
+"obj":"del_opant.lo",
+"src":"@S/libsupc++/del_opant.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=del_opant.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::del_opsa.lo":{
+"obj":"del_opsa.lo",
+"src":"@S/libsupc++/del_opsa.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=del_opsa.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::del_opva.lo":{
+"obj":"del_opva.lo",
+"src":"@S/libsupc++/del_opva.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=del_opva.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::del_opvant.lo":{
+"obj":"del_opvant.lo",
+"src":"@S/libsupc++/del_opvant.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=del_opvant.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::del_opvsa.lo":{
+"obj":"del_opvsa.lo",
+"src":"@S/libsupc++/del_opvsa.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=del_opvsa.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::pbase_type_info.lo":{
+"obj":"pbase_type_info.lo",
+"src":"@S/libsupc++/pbase_type_info.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=pbase_type_info.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::pmem_type_info.lo":{
+"obj":"pmem_type_info.lo",
+"src":"@S/libsupc++/pmem_type_info.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=pmem_type_info.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::pointer_type_info.lo":{
+"obj":"pointer_type_info.lo",
+"src":"@S/libsupc++/pointer_type_info.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=pointer_type_info.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::pure.lo":{
+"obj":"pure.lo",
+"src":"@S/libsupc++/pure.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=pure.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::si_class_type_info.lo":{
+"obj":"si_class_type_info.lo",
+"src":"@S/libsupc++/si_class_type_info.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=si_class_type_info.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::tinfo.lo":{
+"obj":"tinfo.lo",
+"src":"@S/libsupc++/tinfo.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=tinfo.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::tinfo2.lo":{
+"obj":"tinfo2.lo",
+"src":"@S/libsupc++/tinfo2.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=tinfo2.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::vec.lo":{
+"obj":"vec.lo",
+"src":"@S/libsupc++/vec.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=vec.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::vmi_class_type_info.lo":{
+"obj":"vmi_class_type_info.lo",
+"src":"@S/libsupc++/vmi_class_type_info.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=vmi_class_type_info.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::vterminate.lo":{
+"obj":"vterminate.lo",
+"src":"@S/libsupc++/vterminate.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates   -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=vterminate.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"libsupc++::cp-demangle.lo":{
+"obj":"cp-demangle.lo",
+"src":"@B/libsupc++/cp-demangle.c",
+"flags":"-DHAVE_CONFIG_H -I.. -I@S/../libiberty -I@S/../include -prefer-pic -D_GLIBCXX_SHARED -I@B/include/ -I@B/include -I@S/libsupc++     -fcf-protection -mshstk -DIN_GLIBCPP_V3 -Wno-error",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_c++98::bitmap_allocator.lo":{
+"obj":"bitmap_allocator.lo",
+"src":"@S/src/c++98/bitmap_allocator.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=bitmap_allocator.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::pool_allocator.lo":{
+"obj":"pool_allocator.lo",
+"src":"@S/src/c++98/pool_allocator.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=pool_allocator.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::mt_allocator.lo":{
+"obj":"mt_allocator.lo",
+"src":"@S/src/c++98/mt_allocator.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=mt_allocator.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::codecvt.lo":{
+"obj":"codecvt.lo",
+"src":"@S/src/c++98/codecvt.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=codecvt.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::complex_io.lo":{
+"obj":"complex_io.lo",
+"src":"@S/src/c++98/complex_io.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=complex_io.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::globals_io.lo":{
+"obj":"globals_io.lo",
+"src":"@S/src/c++98/globals_io.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=globals_io.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::hash_tr1.lo":{
+"obj":"hash_tr1.lo",
+"src":"@S/src/c++98/hash_tr1.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=hash_tr1.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::hashtable_tr1.lo":{
+"obj":"hashtable_tr1.lo",
+"src":"@S/src/c++98/hashtable_tr1.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=hashtable_tr1.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::ios_failure.lo":{
+"obj":"ios_failure.lo",
+"src":"@S/src/c++98/ios_failure.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ios_failure.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::ios_init.lo":{
+"obj":"ios_init.lo",
+"src":"@S/src/c++98/ios_init.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ios_init.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::ios_locale.lo":{
+"obj":"ios_locale.lo",
+"src":"@S/src/c++98/ios_locale.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ios_locale.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::list.lo":{
+"obj":"list.lo",
+"src":"@S/src/c++98/list.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=list.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::list-aux.lo":{
+"obj":"list-aux.lo",
+"src":"@S/src/c++98/list-aux.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=list-aux.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::list-aux-2.lo":{
+"obj":"list-aux-2.lo",
+"src":"@S/src/c++98/list-aux-2.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=list-aux-2.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::list_associated.lo":{
+"obj":"list_associated.lo",
+"src":"@S/src/c++98/list_associated.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=list_associated.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::list_associated-2.lo":{
+"obj":"list_associated-2.lo",
+"src":"@S/src/c++98/list_associated-2.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=list_associated-2.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::locale.lo":{
+"obj":"locale.lo",
+"src":"@S/src/c++98/locale.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=locale.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::locale_facets.lo":{
+"obj":"locale_facets.lo",
+"src":"@S/src/c++98/locale_facets.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=locale_facets.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::math_stubs_float.lo":{
+"obj":"math_stubs_float.lo",
+"src":"@S/src/c++98/math_stubs_float.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=math_stubs_float.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::math_stubs_long_double.lo":{
+"obj":"math_stubs_long_double.lo",
+"src":"@S/src/c++98/math_stubs_long_double.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=math_stubs_long_double.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::stdexcept.lo":{
+"obj":"stdexcept.lo",
+"src":"@S/src/c++98/stdexcept.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=stdexcept.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::strstream.lo":{
+"obj":"strstream.lo",
+"src":"@S/src/c++98/strstream.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=strstream.lo   -fcf-protection -mshstk -I@B/include/backward -Wno-deprecated",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::tree.lo":{
+"obj":"tree.lo",
+"src":"@S/src/c++98/tree.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=tree.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::istream.lo":{
+"obj":"istream.lo",
+"src":"@S/src/c++98/istream.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=istream.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::istream-string.lo":{
+"obj":"istream-string.lo",
+"src":"@S/src/c++98/istream-string.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=istream-string.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::streambuf.lo":{
+"obj":"streambuf.lo",
+"src":"@S/src/c++98/streambuf.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=streambuf.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::valarray.lo":{
+"obj":"valarray.lo",
+"src":"@S/src/c++98/valarray.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=valarray.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::cow-istream-string.lo":{
+"obj":"cow-istream-string.lo",
+"src":"@S/src/c++98/cow-istream-string.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-istream-string.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::collate_members_cow.lo":{
+"obj":"collate_members_cow.lo",
+"src":"@B/src/c++98/collate_members_cow.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=collate_members_cow.lo   -fcf-protection -mshstk -D_GLIBCXX_USE_CXX11_ABI=0 -fimplicit-templates",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::messages_members_cow.lo":{
+"obj":"messages_members_cow.lo",
+"src":"@B/src/c++98/messages_members_cow.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=messages_members_cow.lo   -fcf-protection -mshstk -D_GLIBCXX_USE_CXX11_ABI=0 -fimplicit-templates",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::monetary_members_cow.lo":{
+"obj":"monetary_members_cow.lo",
+"src":"@B/src/c++98/monetary_members_cow.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=monetary_members_cow.lo   -fcf-protection -mshstk -D_GLIBCXX_USE_CXX11_ABI=0 -fimplicit-templates",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::numeric_members_cow.lo":{
+"obj":"numeric_members_cow.lo",
+"src":"@B/src/c++98/numeric_members_cow.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=numeric_members_cow.lo   -fcf-protection -mshstk -D_GLIBCXX_USE_CXX11_ABI=0 -fimplicit-templates",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::codecvt_members.lo":{
+"obj":"codecvt_members.lo",
+"src":"@B/src/c++98/codecvt_members.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=codecvt_members.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::collate_members.lo":{
+"obj":"collate_members.lo",
+"src":"@B/src/c++98/collate_members.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=collate_members.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::messages_members.lo":{
+"obj":"messages_members.lo",
+"src":"@B/src/c++98/messages_members.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=messages_members.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::monetary_members.lo":{
+"obj":"monetary_members.lo",
+"src":"@B/src/c++98/monetary_members.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=monetary_members.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::numeric_members.lo":{
+"obj":"numeric_members.lo",
+"src":"@B/src/c++98/numeric_members.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=numeric_members.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::time_members.lo":{
+"obj":"time_members.lo",
+"src":"@B/src/c++98/time_members.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=time_members.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::c++locale.lo":{
+"obj":"c++locale.lo",
+"src":"@B/src/c++98/c++locale.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=c++locale.lo   -fcf-protection -mshstk -fimplicit-templates",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/limits:1915:35: error: invalid suffix \"F32\" on floating constant"
+},
+"src_c++98::allocator-inst.lo":{
+"obj":"allocator-inst.lo",
+"src":"@S/src/c++98/allocator-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=allocator-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::concept-inst.lo":{
+"obj":"concept-inst.lo",
+"src":"@S/src/c++98/concept-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=concept-inst.lo   -fcf-protection -mshstk -D_GLIBCXX_CONCEPT_CHECKS -fimplicit-templates",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::ext-inst.lo":{
+"obj":"ext-inst.lo",
+"src":"@S/src/c++98/ext-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ext-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::misc-inst.lo":{
+"obj":"misc-inst.lo",
+"src":"@S/src/c++98/misc-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=misc-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++98::parallel_settings.lo":{
+"obj":"parallel_settings.lo",
+"src":"@S/src/c++98/parallel_settings.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=parallel_settings.lo   -fcf-protection -mshstk -D_GLIBCXX_PARALLEL",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/limits:1915:35: error: invalid suffix \"F32\" on floating constant"
+},
+"src_c++11::limits.lo":{
+"obj":"limits.lo",
+"src":"@S/src/c++11/limits.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=limits.lo   -fcf-protection -mshstk -fchar8_t",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/limits:1909:27: error: \u2018_Float32\u2019 was not declared in this scope; did you mean \u2018_Float16\u2019?"
+},
+"src_c++11::placeholders.lo":{
+"obj":"placeholders.lo",
+"src":"@S/src/c++11/placeholders.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=placeholders.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++11::assert_fail.lo":{
+"obj":"assert_fail.lo",
+"src":"@S/src/c++11/assert_fail.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=assert_fail.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++11::chrono.lo":{
+"obj":"chrono.lo",
+"src":"@S/src/c++11/chrono.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=chrono.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/limits:1909:27: error: \u2018_Float32\u2019 was not declared in this scope; did you mean \u2018_Float16\u2019?"
+},
+"src_c++11::codecvt.lo":{
+"obj":"codecvt.lo",
+"src":"@S/src/c++11/codecvt.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=codecvt.lo   -fcf-protection -mshstk -fchar8_t",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::condition_variable.lo":{
+"obj":"condition_variable.lo",
+"src":"@S/src/c++11/condition_variable.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=condition_variable.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/limits:1909:27: error: \u2018_Float32\u2019 was not declared in this scope; did you mean \u2018_Float16\u2019?"
+},
+"src_c++11::cow-stdexcept.lo":{
+"obj":"cow-stdexcept.lo",
+"src":"@S/src/c++11/cow-stdexcept.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-stdexcept.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cow-system_error.lo":{
+"obj":"cow-system_error.lo",
+"src":"@S/src/c++11/cow-system_error.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-system_error.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_c++11::ctype.lo":{
+"obj":"ctype.lo",
+"src":"@S/src/c++11/ctype.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ctype.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::debug.lo":{
+"obj":"debug.lo",
+"src":"@S/src/c++11/debug.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=debug.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::functexcept.lo":{
+"obj":"functexcept.lo",
+"src":"@S/src/c++11/functexcept.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=functexcept.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::functional.lo":{
+"obj":"functional.lo",
+"src":"@S/src/c++11/functional.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=functional.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++11::futex.lo":{
+"obj":"futex.lo",
+"src":"@S/src/c++11/futex.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=futex.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/atomic:259:7: error: \u2018constexpr\u2019 constructor does not have empty body"
+},
+"src_c++11::future.lo":{
+"obj":"future.lo",
+"src":"@S/src/c++11/future.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=future.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/limits:1909:27: error: \u2018_Float32\u2019 was not declared in this scope; did you mean \u2018_Float16\u2019?"
+},
+"src_c++11::hash_c++0x.lo":{
+"obj":"hash_c++0x.lo",
+"src":"@S/src/c++11/hash_c++0x.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=hash_c++0x.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++11::hashtable_c++0x.lo":{
+"obj":"hashtable_c++0x.lo",
+"src":"@S/src/c++11/hashtable_c++0x.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=hashtable_c++0x.lo   -fcf-protection -mshstk -fimplicit-templates",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::ios.lo":{
+"obj":"ios.lo",
+"src":"@S/src/c++11/ios.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ios.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::ios_errcat.lo":{
+"obj":"ios_errcat.lo",
+"src":"@S/src/c++11/ios_errcat.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ios_errcat.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::locale_init.lo":{
+"obj":"locale_init.lo",
+"src":"@S/src/c++11/locale_init.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=locale_init.lo   -fcf-protection -mshstk -fchar8_t",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::localename.lo":{
+"obj":"localename.lo",
+"src":"@S/src/c++11/localename.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=localename.lo   -fcf-protection -mshstk -fchar8_t",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::mutex.lo":{
+"obj":"mutex.lo",
+"src":"@S/src/c++11/mutex.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=mutex.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/limits:1909:27: error: \u2018_Float32\u2019 was not declared in this scope; did you mean \u2018_Float16\u2019?"
+},
+"src_c++11::random.lo":{
+"obj":"random.lo",
+"src":"@S/src/c++11/random.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=random.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::regex.lo":{
+"obj":"regex.lo",
+"src":"@S/src/c++11/regex.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=regex.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::shared_ptr.lo":{
+"obj":"shared_ptr.lo",
+"src":"@S/src/c++11/shared_ptr.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=shared_ptr.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::snprintf_lite.lo":{
+"obj":"snprintf_lite.lo",
+"src":"@S/src/c++11/snprintf_lite.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=snprintf_lite.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_c++11::system_error.lo":{
+"obj":"system_error.lo",
+"src":"@S/src/c++11/system_error.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=system_error.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_c++11::thread.lo":{
+"obj":"thread.lo",
+"src":"@S/src/c++11/thread.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=thread.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cow-locale_init.lo":{
+"obj":"cow-locale_init.lo",
+"src":"@S/src/c++11/cow-locale_init.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-locale_init.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cow-shim_facets.lo":{
+"obj":"cow-shim_facets.lo",
+"src":"@S/src/c++11/cow-shim_facets.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-shim_facets.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cxx11-hash_tr1.lo":{
+"obj":"cxx11-hash_tr1.lo",
+"src":"@S/src/c++11/cxx11-hash_tr1.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cxx11-hash_tr1.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cxx11-ios_failure.lo":{
+"obj":"cxx11-ios_failure.lo",
+"src":"cxx11-ios_failure-lt.s",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cxx11-ios_failure.lo   -fcf-protection -mshstk -g0",
+"cc":"g++",
+"status":"boundary",
+"err":"Error: can't open cxx11-ios_failure-lt.s for reading: No such file or directory"
+},
+"src_c++11::cxx11-shim_facets.lo":{
+"obj":"cxx11-shim_facets.lo",
+"src":"@S/src/c++11/cxx11-shim_facets.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cxx11-shim_facets.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cxx11-stdexcept.lo":{
+"obj":"cxx11-stdexcept.lo",
+"src":"@S/src/c++11/cxx11-stdexcept.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cxx11-stdexcept.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::ctype_configure_char.lo":{
+"obj":"ctype_configure_char.lo",
+"src":"@B/src/c++11/ctype_configure_char.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ctype_configure_char.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::ctype_members.lo":{
+"obj":"ctype_members.lo",
+"src":"@B/src/c++11/ctype_members.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ctype_members.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::basic_file.lo":{
+"obj":"basic_file.lo",
+"src":"@B/src/c++11/basic_file.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=basic_file.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cow-fstream-inst.lo":{
+"obj":"cow-fstream-inst.lo",
+"src":"@S/src/c++11/cow-fstream-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-fstream-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cow-sstream-inst.lo":{
+"obj":"cow-sstream-inst.lo",
+"src":"@S/src/c++11/cow-sstream-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-sstream-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cow-string-inst.lo":{
+"obj":"cow-string-inst.lo",
+"src":"@S/src/c++11/cow-string-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-string-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cow-string-io-inst.lo":{
+"obj":"cow-string-io-inst.lo",
+"src":"@S/src/c++11/cow-string-io-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-string-io-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cow-wstring-inst.lo":{
+"obj":"cow-wstring-inst.lo",
+"src":"@S/src/c++11/cow-wstring-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-wstring-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cow-wstring-io-inst.lo":{
+"obj":"cow-wstring-io-inst.lo",
+"src":"@S/src/c++11/cow-wstring-io-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-wstring-io-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cxx11-locale-inst.lo":{
+"obj":"cxx11-locale-inst.lo",
+"src":"@S/src/c++11/cxx11-locale-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cxx11-locale-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::cxx11-wlocale-inst.lo":{
+"obj":"cxx11-wlocale-inst.lo",
+"src":"@S/src/c++11/cxx11-wlocale-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cxx11-wlocale-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::sso_string.lo":{
+"obj":"sso_string.lo",
+"src":"@S/src/c++11/sso_string.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=sso_string.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::ext11-inst.lo":{
+"obj":"ext11-inst.lo",
+"src":"@S/src/c++11/ext11-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ext11-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::fstream-inst.lo":{
+"obj":"fstream-inst.lo",
+"src":"@S/src/c++11/fstream-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=fstream-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::ios-inst.lo":{
+"obj":"ios-inst.lo",
+"src":"@S/src/c++11/ios-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ios-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::iostream-inst.lo":{
+"obj":"iostream-inst.lo",
+"src":"@S/src/c++11/iostream-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=iostream-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::istream-inst.lo":{
+"obj":"istream-inst.lo",
+"src":"@S/src/c++11/istream-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=istream-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::locale-inst.lo":{
+"obj":"locale-inst.lo",
+"src":"@S/src/c++11/locale-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=locale-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::ostream-inst.lo":{
+"obj":"ostream-inst.lo",
+"src":"@S/src/c++11/ostream-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ostream-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::sstream-inst.lo":{
+"obj":"sstream-inst.lo",
+"src":"@S/src/c++11/sstream-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=sstream-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::streambuf-inst.lo":{
+"obj":"streambuf-inst.lo",
+"src":"@S/src/c++11/streambuf-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=streambuf-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::string-inst.lo":{
+"obj":"string-inst.lo",
+"src":"@S/src/c++11/string-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=string-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::string-io-inst.lo":{
+"obj":"string-io-inst.lo",
+"src":"@S/src/c++11/string-io-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=string-io-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::wlocale-inst.lo":{
+"obj":"wlocale-inst.lo",
+"src":"@S/src/c++11/wlocale-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=wlocale-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::wstring-inst.lo":{
+"obj":"wstring-inst.lo",
+"src":"@S/src/c++11/wstring-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=wstring-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++11::wstring-io-inst.lo":{
+"obj":"wstring-io-inst.lo",
+"src":"@S/src/c++11/wstring-io-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++11 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=wstring-io-inst.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++17::floating_from_chars.lo":{
+"obj":"floating_from_chars.lo",
+"src":"@S/src/c++17/floating_from_chars.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++17 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=floating_from_chars.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++17::floating_to_chars.lo":{
+"obj":"floating_to_chars.lo",
+"src":"@S/src/c++17/floating_to_chars.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++17 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=floating_to_chars.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/limits:1909:12: error: redefinition of \u2018struct std::numeric_limits<float>\u2019"
+},
+"src_c++17::fs_dir.lo":{
+"obj":"fs_dir.lo",
+"src":"@S/src/c++17/fs_dir.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++17 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=fs_dir.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_c++17::fs_ops.lo":{
+"obj":"fs_ops.lo",
+"src":"@S/src/c++17/fs_ops.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++17 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=fs_ops.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_c++17::fs_path.lo":{
+"obj":"fs_path.lo",
+"src":"@S/src/c++17/fs_path.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++17 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=fs_path.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_c++17::memory_resource.lo":{
+"obj":"memory_resource.lo",
+"src":"@S/src/c++17/memory_resource.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++17 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=memory_resource.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++17::cow-fs_dir.lo":{
+"obj":"cow-fs_dir.lo",
+"src":"@S/src/c++17/cow-fs_dir.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++17 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-fs_dir.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_c++17::cow-fs_ops.lo":{
+"obj":"cow-fs_ops.lo",
+"src":"@S/src/c++17/cow-fs_ops.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++17 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-fs_ops.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_c++17::cow-fs_path.lo":{
+"obj":"cow-fs_path.lo",
+"src":"@S/src/c++17/cow-fs_path.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++17 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-fs_path.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_c++17::ostream-inst.lo":{
+"obj":"ostream-inst.lo",
+"src":"@S/src/c++17/ostream-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++17 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=ostream-inst.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++17::string-inst.lo":{
+"obj":"string-inst.lo",
+"src":"@S/src/c++17/string-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++17 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=string-inst.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++17::cow-string-inst.lo":{
+"obj":"cow-string-inst.lo",
+"src":"@S/src/c++17/cow-string-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++17 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-string-inst.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_c++20::tzdb.lo":{
+"obj":"tzdb.lo",
+"src":"@S/src/c++20/tzdb.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++20 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=tzdb.lo  -fimplicit-templates  -fcf-protection -mshstk -I.",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/limits:1909:27: error: \u2018_Float32\u2019 was not declared in this scope; did you mean \u2018_Float16\u2019?"
+},
+"src_c++20::format.lo":{
+"obj":"format.lo",
+"src":"@S/src/c++20/format.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++20 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=format.lo  -fimplicit-templates  -fcf-protection -mshstk -std=gnu++26 -fno-access-control",
+"cc":"g++",
+"status":"boundary",
+"err":"g++: error: unrecognized command-line option \u2018-std=gnu++26\u2019; did you mean \u2018-std=gnu++20\u2019?"
+},
+"src_c++20::atomic.lo":{
+"obj":"atomic.lo",
+"src":"@S/src/c++20/atomic.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++20 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=atomic.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/home/user/gcpkg/.granularity/gccsrc/libstdc++-v3/libsupc++/compare:577:7: error: \u2018static constexpr auto std::compare_th"
+},
+"src_c++20::clock.lo":{
+"obj":"clock.lo",
+"src":"@S/src/c++20/clock.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++20 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=clock.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/limits:1909:27: error: \u2018_Float32\u2019 was not declared in this scope; did you mean \u2018_Float16\u2019?"
+},
+"src_c++20::syncbuf.lo":{
+"obj":"syncbuf.lo",
+"src":"@S/src/c++20/syncbuf.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++20 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=syncbuf.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/home/user/gcpkg/.granularity/gccsrc/libstdc++-v3/libsupc++/compare:577:7: error: \u2018static constexpr auto std::compare_th"
+},
+"src_c++20::sstream-inst.lo":{
+"obj":"sstream-inst.lo",
+"src":"@S/src/c++20/sstream-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++20 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=sstream-inst.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/home/user/gcpkg/.granularity/gccsrc/libstdc++-v3/libsupc++/compare:577:7: error: \u2018static constexpr auto std::compare_th"
+},
+"src_c++20::format-inst.lo":{
+"obj":"format-inst.lo",
+"src":"@S/src/c++20/format-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++20 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=format-inst.lo  -fimplicit-templates  -fcf-protection -mshstk -fexec-charset=UTF-8",
+"cc":"g++",
+"status":"boundary",
+"err":"/home/user/gcpkg/.granularity/gccsrc/libstdc++-v3/libsupc++/compare:577:7: error: \u2018static constexpr auto std::compare_th"
+},
+"src_c++20::string-inst.lo":{
+"obj":"string-inst.lo",
+"src":"@S/src/c++20/string-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++20 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=string-inst.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/home/user/gcpkg/.granularity/gccsrc/libstdc++-v3/libsupc++/compare:577:7: error: \u2018static constexpr auto std::compare_th"
+},
+"src_c++20::cow-string-inst.lo":{
+"obj":"cow-string-inst.lo",
+"src":"@S/src/c++20/cow-string-inst.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++20 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=cow-string-inst.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/home/user/gcpkg/.granularity/gccsrc/libstdc++-v3/libsupc++/compare:577:7: error: \u2018static constexpr auto std::compare_th"
+},
+"src_c++23::stacktrace.lo":{
+"obj":"stacktrace.lo",
+"src":"@S/src/c++23/stacktrace.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++23 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=stacktrace.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"/home/user/gcpkg/.granularity/gccsrc/libstdc++-v3/libsupc++/compare:577:7: error: \u2018static constexpr auto std::compare_th"
+},
+"src_c++23::print.lo":{
+"obj":"print.lo",
+"src":"@S/src/c++23/print.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++23 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=print.lo  -fimplicit-templates  -fcf-protection -mshstk -std=gnu++26",
+"cc":"g++",
+"status":"boundary",
+"err":"g++: error: unrecognized command-line option \u2018-std=gnu++26\u2019; did you mean \u2018-std=gnu++20\u2019?"
+},
+"src_c++23::std.lo":{
+"obj":"std.lo",
+"src":"@B/src/c++23/std.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++23 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=std.lo  -fimplicit-templates  -fcf-protection -mshstk -isystem @S/include/backward -fmodules -Wno-unknown-pragmas",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/src/c++23/std.cc:24:1: error: \u2018module\u2019 does not name a type"
+},
+"src_c++23::std.compat.lo":{
+"obj":"std.compat.lo",
+"src":"@B/src/c++23/std.compat.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++23 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=std.lo  -fimplicit-templates  -fcf-protection -mshstk -isystem @S/include/backward -fmodules -Wno-unknown-pragmas",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/src/c++23/std.compat.cc:24:1: error: \u2018module\u2019 does not name a type"
+},
+"src_c++26::debugging.lo":{
+"obj":"debugging.lo",
+"src":"@S/src/c++26/debugging.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++26 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=debugging.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"probe-empty",
+"err":"g++: error: unrecognized command-line option \u2018-std=gnu++26\u2019; did you mean \u2018-std=gnu++20\u2019?"
+},
+"src_c++26::text_encoding.lo":{
+"obj":"text_encoding.lo",
+"src":"@S/src/c++26/text_encoding.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++26 -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=text_encoding.lo  -fimplicit-templates  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"g++: error: unrecognized command-line option \u2018-std=gnu++26\u2019; did you mean \u2018-std=gnu++20\u2019?"
+},
+"src_filesystem::dir.lo":{
+"obj":"dir.lo",
+"src":"@S/src/filesystem/dir.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -std=gnu++17 -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=dir.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_filesystem::ops.lo":{
+"obj":"ops.lo",
+"src":"@S/src/filesystem/ops.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -std=gnu++17 -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=ops.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_filesystem::path.lo":{
+"obj":"path.lo",
+"src":"@S/src/filesystem/path.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -std=gnu++17 -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=path.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_filesystem::cow-dir.lo":{
+"obj":"cow-dir.lo",
+"src":"@S/src/filesystem/cow-dir.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -std=gnu++17 -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=cow-dir.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_filesystem::cow-ops.lo":{
+"obj":"cow-ops.lo",
+"src":"@S/src/filesystem/cow-ops.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -std=gnu++17 -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=cow-ops.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_filesystem::cow-path.lo":{
+"obj":"cow-path.lo",
+"src":"@S/src/filesystem/cow-path.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -prefer-pic -D_GLIBCXX_SHARED -std=gnu++17 -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once    -ffunction-sections -fdata-sections  -frandom-seed=cow-path.lo   -fcf-protection -mshstk",
+"cc":"g++",
+"status":"boundary",
+"err":"from /tmp/stdcbuild2/include/system_error:45,"
+},
+"src_experimental::contract26.lo":{
+"obj":"contract26.lo",
+"src":"@S/src/experimental/contract26.cc",
+"flags":"-I@S/../libgcc -I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++20 -nostdinc++ -prefer-pic -D_GLIBCXX_SHARED -fno-implicit-templates  -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19  -fdiagnostics-show-location=once   -ffunction-sections -fdata-sections  -frandom-seed=contract26.lo  -fimplicit-templates  -fcf-protection -mshstk -std=gnu++26 -fcontracts",
+"cc":"g++",
+"status":"boundary",
+"err":"g++: error: unrecognized command-line option \u2018-std=gnu++26\u2019; did you mean \u2018-std=gnu++20\u2019?"
+},
+"src_libbacktrace::atomic.lo":{
+"obj":"atomic.lo",
+"src":"@B/src/libbacktrace/atomic.c",
+"flags":"-DHAVE_CONFIG_H -I. -I@S/src/libbacktrace -I../..  -I @S/../include -I @S/../libgcc -I ../../../libgcc -I .. -I @S -I @S/../libbacktrace -I @S/../libiberty -include @S/src/libbacktrace/backtrace-rename.h -D_GNU_SOURCE -DHAVE_ATOMIC_FUNCTIONS=1 -DHAVE_SYNC_FUNCTIONS=1 -DHAVE_DL_ITERATE_PHDR=1 -DHAVE_FCNTL=1 -DBACKTRACE_ELF_SIZE=64  -prefer-pic -D_GLIBCXX_SHARED -W -Wall -Wwrite-strings -Wmissing-format-attribute -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wno-unused-but-set-variable -funwind-tables -fcf-protection -mshstk",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_libbacktrace::backtrace.lo":{
+"obj":"backtrace.lo",
+"src":"@B/src/libbacktrace/backtrace.c",
+"flags":"-DHAVE_CONFIG_H -I. -I@S/src/libbacktrace -I../..  -I @S/../include -I @S/../libgcc -I ../../../libgcc -I .. -I @S -I @S/../libbacktrace -I @S/../libiberty -include @S/src/libbacktrace/backtrace-rename.h -D_GNU_SOURCE -DHAVE_ATOMIC_FUNCTIONS=1 -DHAVE_SYNC_FUNCTIONS=1 -DHAVE_DL_ITERATE_PHDR=1 -DHAVE_FCNTL=1 -DBACKTRACE_ELF_SIZE=64  -prefer-pic -D_GLIBCXX_SHARED -W -Wall -Wwrite-strings -Wmissing-format-attribute -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wno-unused-but-set-variable -funwind-tables -fcf-protection -mshstk",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_libbacktrace::dwarf.lo":{
+"obj":"dwarf.lo",
+"src":"@B/src/libbacktrace/dwarf.c",
+"flags":"-DHAVE_CONFIG_H -I. -I@S/src/libbacktrace -I../..  -I @S/../include -I @S/../libgcc -I ../../../libgcc -I .. -I @S -I @S/../libbacktrace -I @S/../libiberty -include @S/src/libbacktrace/backtrace-rename.h -D_GNU_SOURCE -DHAVE_ATOMIC_FUNCTIONS=1 -DHAVE_SYNC_FUNCTIONS=1 -DHAVE_DL_ITERATE_PHDR=1 -DHAVE_FCNTL=1 -DBACKTRACE_ELF_SIZE=64  -prefer-pic -D_GLIBCXX_SHARED -W -Wall -Wwrite-strings -Wmissing-format-attribute -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wno-unused-but-set-variable -funwind-tables -fcf-protection -mshstk",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_libbacktrace::fileline.lo":{
+"obj":"fileline.lo",
+"src":"@B/src/libbacktrace/fileline.c",
+"flags":"-DHAVE_CONFIG_H -I. -I@S/src/libbacktrace -I../..  -I @S/../include -I @S/../libgcc -I ../../../libgcc -I .. -I @S -I @S/../libbacktrace -I @S/../libiberty -include @S/src/libbacktrace/backtrace-rename.h -D_GNU_SOURCE -DHAVE_ATOMIC_FUNCTIONS=1 -DHAVE_SYNC_FUNCTIONS=1 -DHAVE_DL_ITERATE_PHDR=1 -DHAVE_FCNTL=1 -DBACKTRACE_ELF_SIZE=64  -prefer-pic -D_GLIBCXX_SHARED -W -Wall -Wwrite-strings -Wmissing-format-attribute -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wno-unused-but-set-variable -funwind-tables -fcf-protection -mshstk",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_libbacktrace::posix.lo":{
+"obj":"posix.lo",
+"src":"@B/src/libbacktrace/posix.c",
+"flags":"-DHAVE_CONFIG_H -I. -I@S/src/libbacktrace -I../..  -I @S/../include -I @S/../libgcc -I ../../../libgcc -I .. -I @S -I @S/../libbacktrace -I @S/../libiberty -include @S/src/libbacktrace/backtrace-rename.h -D_GNU_SOURCE -DHAVE_ATOMIC_FUNCTIONS=1 -DHAVE_SYNC_FUNCTIONS=1 -DHAVE_DL_ITERATE_PHDR=1 -DHAVE_FCNTL=1 -DBACKTRACE_ELF_SIZE=64  -prefer-pic -D_GLIBCXX_SHARED -W -Wall -Wwrite-strings -Wmissing-format-attribute -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wno-unused-but-set-variable -funwind-tables -fcf-protection -mshstk",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_libbacktrace::sort.lo":{
+"obj":"sort.lo",
+"src":"@B/src/libbacktrace/sort.c",
+"flags":"-DHAVE_CONFIG_H -I. -I@S/src/libbacktrace -I../..  -I @S/../include -I @S/../libgcc -I ../../../libgcc -I .. -I @S -I @S/../libbacktrace -I @S/../libiberty -include @S/src/libbacktrace/backtrace-rename.h -D_GNU_SOURCE -DHAVE_ATOMIC_FUNCTIONS=1 -DHAVE_SYNC_FUNCTIONS=1 -DHAVE_DL_ITERATE_PHDR=1 -DHAVE_FCNTL=1 -DBACKTRACE_ELF_SIZE=64  -prefer-pic -D_GLIBCXX_SHARED -W -Wall -Wwrite-strings -Wmissing-format-attribute -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wno-unused-but-set-variable -funwind-tables -fcf-protection -mshstk",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_libbacktrace::simple.lo":{
+"obj":"simple.lo",
+"src":"@B/src/libbacktrace/simple.c",
+"flags":"-DHAVE_CONFIG_H -I. -I@S/src/libbacktrace -I../..  -I @S/../include -I @S/../libgcc -I ../../../libgcc -I .. -I @S -I @S/../libbacktrace -I @S/../libiberty -include @S/src/libbacktrace/backtrace-rename.h -D_GNU_SOURCE -DHAVE_ATOMIC_FUNCTIONS=1 -DHAVE_SYNC_FUNCTIONS=1 -DHAVE_DL_ITERATE_PHDR=1 -DHAVE_FCNTL=1 -DBACKTRACE_ELF_SIZE=64  -prefer-pic -D_GLIBCXX_SHARED -W -Wall -Wwrite-strings -Wmissing-format-attribute -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wno-unused-but-set-variable -funwind-tables -fcf-protection -mshstk",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_libbacktrace::state.lo":{
+"obj":"state.lo",
+"src":"@B/src/libbacktrace/state.c",
+"flags":"-DHAVE_CONFIG_H -I. -I@S/src/libbacktrace -I../..  -I @S/../include -I @S/../libgcc -I ../../../libgcc -I .. -I @S -I @S/../libbacktrace -I @S/../libiberty -include @S/src/libbacktrace/backtrace-rename.h -D_GNU_SOURCE -DHAVE_ATOMIC_FUNCTIONS=1 -DHAVE_SYNC_FUNCTIONS=1 -DHAVE_DL_ITERATE_PHDR=1 -DHAVE_FCNTL=1 -DBACKTRACE_ELF_SIZE=64  -prefer-pic -D_GLIBCXX_SHARED -W -Wall -Wwrite-strings -Wmissing-format-attribute -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wno-unused-but-set-variable -funwind-tables -fcf-protection -mshstk",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_libbacktrace::cp-demangle.lo":{
+"obj":"cp-demangle.lo",
+"src":"@B/src/libbacktrace/cp-demangle.c",
+"flags":"-DHAVE_CONFIG_H -I. -I@S/src/libbacktrace -I../..  -I @S/../include -I @S/../libgcc -I ../../../libgcc -I .. -I @S -I @S/../libbacktrace -I @S/../libiberty -include @S/src/libbacktrace/backtrace-rename.h -D_GNU_SOURCE -DHAVE_ATOMIC_FUNCTIONS=1 -DHAVE_SYNC_FUNCTIONS=1 -DHAVE_DL_ITERATE_PHDR=1 -DHAVE_FCNTL=1 -DBACKTRACE_ELF_SIZE=64  -prefer-pic -D_GLIBCXX_SHARED -W -Wall -Wwrite-strings -Wmissing-format-attribute -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wno-unused-but-set-variable -funwind-tables -fcf-protection -mshstk",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_libbacktrace::elf.lo":{
+"obj":"elf.lo",
+"src":"@B/src/libbacktrace/elf.c",
+"flags":"-DHAVE_CONFIG_H -I. -I@S/src/libbacktrace -I../..  -I @S/../include -I @S/../libgcc -I ../../../libgcc -I .. -I @S -I @S/../libbacktrace -I @S/../libiberty -include @S/src/libbacktrace/backtrace-rename.h -D_GNU_SOURCE -DHAVE_ATOMIC_FUNCTIONS=1 -DHAVE_SYNC_FUNCTIONS=1 -DHAVE_DL_ITERATE_PHDR=1 -DHAVE_FCNTL=1 -DBACKTRACE_ELF_SIZE=64  -prefer-pic -D_GLIBCXX_SHARED -W -Wall -Wwrite-strings -Wmissing-format-attribute -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wno-unused-but-set-variable -funwind-tables -fcf-protection -mshstk",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_libbacktrace::mmapio.lo":{
+"obj":"mmapio.lo",
+"src":"@B/src/libbacktrace/mmapio.c",
+"flags":"-DHAVE_CONFIG_H -I. -I@S/src/libbacktrace -I../..  -I @S/../include -I @S/../libgcc -I ../../../libgcc -I .. -I @S -I @S/../libbacktrace -I @S/../libiberty -include @S/src/libbacktrace/backtrace-rename.h -D_GNU_SOURCE -DHAVE_ATOMIC_FUNCTIONS=1 -DHAVE_SYNC_FUNCTIONS=1 -DHAVE_DL_ITERATE_PHDR=1 -DHAVE_FCNTL=1 -DBACKTRACE_ELF_SIZE=64  -prefer-pic -D_GLIBCXX_SHARED -W -Wall -Wwrite-strings -Wmissing-format-attribute -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wno-unused-but-set-variable -funwind-tables -fcf-protection -mshstk",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_libbacktrace::mmap.lo":{
+"obj":"mmap.lo",
+"src":"@B/src/libbacktrace/mmap.c",
+"flags":"-DHAVE_CONFIG_H -I. -I@S/src/libbacktrace -I../..  -I @S/../include -I @S/../libgcc -I ../../../libgcc -I .. -I @S -I @S/../libbacktrace -I @S/../libiberty -include @S/src/libbacktrace/backtrace-rename.h -D_GNU_SOURCE -DHAVE_ATOMIC_FUNCTIONS=1 -DHAVE_SYNC_FUNCTIONS=1 -DHAVE_DL_ITERATE_PHDR=1 -DHAVE_FCNTL=1 -DBACKTRACE_ELF_SIZE=64  -prefer-pic -D_GLIBCXX_SHARED -W -Wall -Wwrite-strings -Wmissing-format-attribute -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wno-unused-but-set-variable -funwind-tables -fcf-protection -mshstk",
+"cc":"gcc",
+"status":"compiled",
+"err":""
+},
+"src_libstdcpp::compatibility.lo":{
+"obj":"compatibility.lo",
+"src":"@S/src/c++98/compatibility.cc",
+"flags":"-I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -fPIC -DPIC -fno-implicit-templates -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19 -fdiagnostics-show-location=once -ffunction-sections -fdata-sections -frandom-seed=compatibility.lo  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_libstdcpp::compatibility-debug_list.lo":{
+"obj":"compatibility-debug_list.lo",
+"src":"@S/src/c++98/compatibility-debug_list.cc",
+"flags":"-I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -fPIC -DPIC -fno-implicit-templates -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19 -fdiagnostics-show-location=once -ffunction-sections -fdata-sections -frandom-seed=compatibility-debug_list.lo  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_libstdcpp::compatibility-debug_list-2.lo":{
+"obj":"compatibility-debug_list-2.lo",
+"src":"@S/src/c++98/compatibility-debug_list-2.cc",
+"flags":"-I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -fPIC -DPIC -fno-implicit-templates -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19 -fdiagnostics-show-location=once -ffunction-sections -fdata-sections -frandom-seed=compatibility-debug_list-2.lo  -fcf-protection -mshstk",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_libstdcpp::compatibility-atomic-c++0x.lo":{
+"obj":"compatibility-atomic-c++0x.lo",
+"src":"@S/src/c++11/compatibility-atomic-c++0x.cc",
+"flags":"-I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -fPIC -DPIC -fno-implicit-templates -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19 -fdiagnostics-show-location=once -ffunction-sections -fdata-sections -frandom-seed=compatibility-atomic-c++0x.lo  -fcf-protection -mshstk -std=gnu++11",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/atomic:259:7: error: \u2018constexpr\u2019 constructor does not have empty body"
+},
+"src_libstdcpp::compatibility-c++0x.lo":{
+"obj":"compatibility-c++0x.lo",
+"src":"@S/src/c++11/compatibility-c++0x.cc",
+"flags":"-I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -fPIC -DPIC -fno-implicit-templates -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19 -fdiagnostics-show-location=once -ffunction-sections -fdata-sections -frandom-seed=compatibility-c++0x.lo  -fcf-protection -mshstk -std=gnu++11",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/bits/alloc_traits.h:123:7: error: explicit template argument list not allowed"
+},
+"src_libstdcpp::compatibility-chrono.lo":{
+"obj":"compatibility-chrono.lo",
+"src":"@S/src/c++11/compatibility-chrono.cc",
+"flags":"-I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -fPIC -DPIC -fno-implicit-templates -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19 -fdiagnostics-show-location=once -ffunction-sections -fdata-sections -frandom-seed=compatibility-chrono.lo  -fcf-protection -mshstk -std=gnu++11",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/limits:1909:27: error: \u2018_Float32\u2019 was not declared in this scope; did you mean \u2018_Float16\u2019?"
+},
+"src_libstdcpp::compatibility-condvar.lo":{
+"obj":"compatibility-condvar.lo",
+"src":"@S/src/c++11/compatibility-condvar.cc",
+"flags":"-I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -fPIC -DPIC -fno-implicit-templates -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19 -fdiagnostics-show-location=once -ffunction-sections -fdata-sections -frandom-seed=compatibility-condvar.lo  -fcf-protection -mshstk -std=gnu++11",
+"cc":"g++",
+"status":"compiled",
+"err":""
+},
+"src_libstdcpp::compatibility-thread-c++0x.lo":{
+"obj":"compatibility-thread-c++0x.lo",
+"src":"@S/src/c++11/compatibility-thread-c++0x.cc",
+"flags":"-I@B/include/ -I@B/include -I@S/libsupc++   -std=gnu++98 -fPIC -DPIC -fno-implicit-templates -Wall -Wextra -Wwrite-strings -Wcast-qual -Wabi=19 -fdiagnostics-show-location=once -ffunction-sections -fdata-sections -frandom-seed=compatibility-thread-c++0x.lo  -fcf-protection -mshstk -std=gnu++11",
+"cc":"g++",
+"status":"boundary",
+"err":"/tmp/stdcbuild2/include/limits:1909:27: error: \u2018_Float32\u2019 was not declared in this scope; did you mean \u2018_Float16\u2019?"
+}
+},
+"atom_map":{
+"libsupc++::array_type_info":{
+"face":"libsupc++",
+"obj":"array_type_info.lo",
+"src":"libstdc++-v3/libsupc++/array_type_info.cc",
+"status":"compiled"
+},
+"libsupc++::atexit_arm":{
+"face":"libsupc++",
+"obj":"atexit_arm.lo",
+"src":"libstdc++-v3/libsupc++/atexit_arm.cc",
+"status":"compiled"
+},
+"libsupc++::atexit_thread":{
+"face":"libsupc++",
+"obj":"atexit_thread.lo",
+"src":"libstdc++-v3/libsupc++/atexit_thread.cc",
+"status":"compiled"
+},
+"libsupc++::atomicity":{
+"face":"libsupc++",
+"obj":"atomicity.lo",
+"src":"libstdc++-v3/config/cpu/generic/atomicity_builtins/atomicity.h",
+"status":"compiled"
+},
+"libsupc++::bad_alloc":{
+"face":"libsupc++",
+"obj":"bad_alloc.lo",
+"src":"libstdc++-v3/libsupc++/bad_alloc.cc",
+"status":"compiled"
+},
+"libsupc++::bad_array_length":{
+"face":"libsupc++",
+"obj":"bad_array_length.lo",
+"src":"libstdc++-v3/libsupc++/bad_array_length.cc",
+"status":"compiled"
+},
+"libsupc++::bad_array_new":{
+"face":"libsupc++",
+"obj":"bad_array_new.lo",
+"src":"libstdc++-v3/libsupc++/bad_array_new.cc",
+"status":"compiled"
+},
+"libsupc++::bad_cast":{
+"face":"libsupc++",
+"obj":"bad_cast.lo",
+"src":"libstdc++-v3/libsupc++/bad_cast.cc",
+"status":"compiled"
+},
+"libsupc++::bad_typeid":{
+"face":"libsupc++",
+"obj":"bad_typeid.lo",
+"src":"libstdc++-v3/libsupc++/bad_typeid.cc",
+"status":"compiled"
+},
+"libsupc++::class_type_info":{
+"face":"libsupc++",
+"obj":"class_type_info.lo",
+"src":"libstdc++-v3/libsupc++/class_type_info.cc",
+"status":"compiled"
+},
+"libsupc++::del_op":{
+"face":"libsupc++",
+"obj":"del_op.lo",
+"src":"libstdc++-v3/libsupc++/del_op.cc",
+"status":"compiled"
+},
+"libsupc++::del_ops":{
+"face":"libsupc++",
+"obj":"del_ops.lo",
+"src":"libstdc++-v3/libsupc++/del_ops.cc",
+"status":"compiled"
+},
+"libsupc++::del_opnt":{
+"face":"libsupc++",
+"obj":"del_opnt.lo",
+"src":"libstdc++-v3/libsupc++/del_opnt.cc",
+"status":"compiled"
+},
+"libsupc++::del_opv":{
+"face":"libsupc++",
+"obj":"del_opv.lo",
+"src":"libstdc++-v3/libsupc++/del_opv.cc",
+"status":"compiled"
+},
+"libsupc++::del_opvs":{
+"face":"libsupc++",
+"obj":"del_opvs.lo",
+"src":"libstdc++-v3/libsupc++/del_opvs.cc",
+"status":"compiled"
+},
+"libsupc++::del_opvnt":{
+"face":"libsupc++",
+"obj":"del_opvnt.lo",
+"src":"libstdc++-v3/libsupc++/del_opvnt.cc",
+"status":"compiled"
+},
+"libsupc++::dyncast":{
+"face":"libsupc++",
+"obj":"dyncast.lo",
+"src":"libstdc++-v3/libsupc++/dyncast.cc",
+"status":"compiled"
+},
+"libsupc++::eh_alloc":{
+"face":"libsupc++",
+"obj":"eh_alloc.lo",
+"src":"libstdc++-v3/libsupc++/eh_alloc.cc",
+"status":"compiled"
+},
+"libsupc++::eh_arm":{
+"face":"libsupc++",
+"obj":"eh_arm.lo",
+"src":"libstdc++-v3/libsupc++/eh_arm.cc",
+"status":"compiled"
+},
+"libsupc++::eh_aux_runtime":{
+"face":"libsupc++",
+"obj":"eh_aux_runtime.lo",
+"src":"libstdc++-v3/libsupc++/eh_aux_runtime.cc",
+"status":"compiled"
+},
+"libsupc++::eh_call":{
+"face":"libsupc++",
+"obj":"eh_call.lo",
+"src":"libstdc++-v3/libsupc++/eh_call.cc",
+"status":"compiled"
+},
+"libsupc++::eh_catch":{
+"face":"libsupc++",
+"obj":"eh_catch.lo",
+"src":"libstdc++-v3/libsupc++/eh_catch.cc",
+"status":"compiled"
+},
+"libsupc++::eh_exception":{
+"face":"libsupc++",
+"obj":"eh_exception.lo",
+"src":"libstdc++-v3/libsupc++/eh_exception.cc",
+"status":"compiled"
+},
+"libsupc++::eh_globals":{
+"face":"libsupc++",
+"obj":"eh_globals.lo",
+"src":"libstdc++-v3/libsupc++/eh_globals.cc",
+"status":"compiled"
+},
+"libsupc++::eh_personality":{
+"face":"libsupc++",
+"obj":"eh_personality.lo",
+"src":"libstdc++-v3/libsupc++/eh_personality.cc",
+"status":"compiled"
+},
+"libsupc++::eh_ptr":{
+"face":"libsupc++",
+"obj":"eh_ptr.lo",
+"src":"libstdc++-v3/libsupc++/eh_ptr.cc",
+"status":"compiled"
+},
+"libsupc++::eh_term_handler":{
+"face":"libsupc++",
+"obj":"eh_term_handler.lo",
+"src":"libstdc++-v3/libsupc++/eh_term_handler.cc",
+"status":"compiled"
+},
+"libsupc++::eh_terminate":{
+"face":"libsupc++",
+"obj":"eh_terminate.lo",
+"src":"libstdc++-v3/libsupc++/eh_terminate.cc",
+"status":"compiled"
+},
+"libsupc++::eh_tm":{
+"face":"libsupc++",
+"obj":"eh_tm.lo",
+"src":"libstdc++-v3/libsupc++/eh_tm.cc",
+"status":"compiled"
+},
+"libsupc++::eh_throw":{
+"face":"libsupc++",
+"obj":"eh_throw.lo",
+"src":"libstdc++-v3/libsupc++/eh_throw.cc",
+"status":"compiled"
+},
+"libsupc++::eh_type":{
+"face":"libsupc++",
+"obj":"eh_type.lo",
+"src":"libstdc++-v3/libsupc++/eh_type.cc",
+"status":"compiled"
+},
+"libsupc++::eh_unex_handler":{
+"face":"libsupc++",
+"obj":"eh_unex_handler.lo",
+"src":"libstdc++-v3/libsupc++/eh_unex_handler.cc",
+"status":"compiled"
+},
+"libsupc++::enum_type_info":{
+"face":"libsupc++",
+"obj":"enum_type_info.lo",
+"src":"libstdc++-v3/libsupc++/enum_type_info.cc",
+"status":"compiled"
+},
+"libsupc++::function_type_info":{
+"face":"libsupc++",
+"obj":"function_type_info.lo",
+"src":"libstdc++-v3/libsupc++/function_type_info.cc",
+"status":"compiled"
+},
+"libsupc++::fundamental_type_info":{
+"face":"libsupc++",
+"obj":"fundamental_type_info.lo",
+"src":"libstdc++-v3/libsupc++/fundamental_type_info.cc",
+"status":"compiled"
+},
+"libsupc++::guard":{
+"face":"libsupc++",
+"obj":"guard.lo",
+"src":"libstdc++-v3/libsupc++/guard.cc",
+"status":"compiled"
+},
+"libsupc++::guard_error":{
+"face":"libsupc++",
+"obj":"guard_error.lo",
+"src":"libstdc++-v3/libsupc++/guard_error.cc",
+"status":"compiled"
+},
+"libsupc++::hash_bytes":{
+"face":"libsupc++",
+"obj":"hash_bytes.lo",
+"src":"libstdc++-v3/libsupc++/hash_bytes.cc",
+"status":"compiled"
+},
+"libsupc++::nested_exception":{
+"face":"libsupc++",
+"obj":"nested_exception.lo",
+"src":"libstdc++-v3/libsupc++/nested_exception.cc",
+"status":"compiled"
+},
+"libsupc++::new_handler":{
+"face":"libsupc++",
+"obj":"new_handler.lo",
+"src":"libstdc++-v3/libsupc++/new_handler.cc",
+"status":"compiled"
+},
+"libsupc++::new_op":{
+"face":"libsupc++",
+"obj":"new_op.lo",
+"src":"libstdc++-v3/libsupc++/new_op.cc",
+"status":"compiled"
+},
+"libsupc++::new_opnt":{
+"face":"libsupc++",
+"obj":"new_opnt.lo",
+"src":"libstdc++-v3/libsupc++/new_opnt.cc",
+"status":"compiled"
+},
+"libsupc++::new_opv":{
+"face":"libsupc++",
+"obj":"new_opv.lo",
+"src":"libstdc++-v3/libsupc++/new_opv.cc",
+"status":"compiled"
+},
+"libsupc++::new_opvnt":{
+"face":"libsupc++",
+"obj":"new_opvnt.lo",
+"src":"libstdc++-v3/libsupc++/new_opvnt.cc",
+"status":"compiled"
+},
+"libsupc++::new_opa":{
+"face":"libsupc++",
+"obj":"new_opa.lo",
+"src":"libstdc++-v3/libsupc++/new_opa.cc",
+"status":"compiled"
+},
+"libsupc++::new_opant":{
+"face":"libsupc++",
+"obj":"new_opant.lo",
+"src":"libstdc++-v3/libsupc++/new_opant.cc",
+"status":"compiled"
+},
+"libsupc++::new_opva":{
+"face":"libsupc++",
+"obj":"new_opva.lo",
+"src":"libstdc++-v3/libsupc++/new_opva.cc",
+"status":"compiled"
+},
+"libsupc++::new_opvant":{
+"face":"libsupc++",
+"obj":"new_opvant.lo",
+"src":"libstdc++-v3/libsupc++/new_opvant.cc",
+"status":"compiled"
+},
+"libsupc++::del_opa":{
+"face":"libsupc++",
+"obj":"del_opa.lo",
+"src":"libstdc++-v3/libsupc++/del_opa.cc",
+"status":"compiled"
+},
+"libsupc++::del_opant":{
+"face":"libsupc++",
+"obj":"del_opant.lo",
+"src":"libstdc++-v3/libsupc++/del_opant.cc",
+"status":"compiled"
+},
+"libsupc++::del_opsa":{
+"face":"libsupc++",
+"obj":"del_opsa.lo",
+"src":"libstdc++-v3/libsupc++/del_opsa.cc",
+"status":"compiled"
+},
+"libsupc++::del_opva":{
+"face":"libsupc++",
+"obj":"del_opva.lo",
+"src":"libstdc++-v3/libsupc++/del_opva.cc",
+"status":"compiled"
+},
+"libsupc++::del_opvant":{
+"face":"libsupc++",
+"obj":"del_opvant.lo",
+"src":"libstdc++-v3/libsupc++/del_opvant.cc",
+"status":"compiled"
+},
+"libsupc++::del_opvsa":{
+"face":"libsupc++",
+"obj":"del_opvsa.lo",
+"src":"libstdc++-v3/libsupc++/del_opvsa.cc",
+"status":"compiled"
+},
+"libsupc++::pbase_type_info":{
+"face":"libsupc++",
+"obj":"pbase_type_info.lo",
+"src":"libstdc++-v3/libsupc++/pbase_type_info.cc",
+"status":"compiled"
+},
+"libsupc++::pmem_type_info":{
+"face":"libsupc++",
+"obj":"pmem_type_info.lo",
+"src":"libstdc++-v3/libsupc++/pmem_type_info.cc",
+"status":"compiled"
+},
+"libsupc++::pointer_type_info":{
+"face":"libsupc++",
+"obj":"pointer_type_info.lo",
+"src":"libstdc++-v3/libsupc++/pointer_type_info.cc",
+"status":"compiled"
+},
+"libsupc++::pure":{
+"face":"libsupc++",
+"obj":"pure.lo",
+"src":"libstdc++-v3/libsupc++/pure.cc",
+"status":"compiled"
+},
+"libsupc++::si_class_type_info":{
+"face":"libsupc++",
+"obj":"si_class_type_info.lo",
+"src":"libstdc++-v3/libsupc++/si_class_type_info.cc",
+"status":"compiled"
+},
+"libsupc++::tinfo":{
+"face":"libsupc++",
+"obj":"tinfo.lo",
+"src":"libstdc++-v3/libsupc++/tinfo.cc",
+"status":"compiled"
+},
+"libsupc++::tinfo2":{
+"face":"libsupc++",
+"obj":"tinfo2.lo",
+"src":"libstdc++-v3/libsupc++/tinfo2.cc",
+"status":"compiled"
+},
+"libsupc++::vec":{
+"face":"libsupc++",
+"obj":"vec.lo",
+"src":"libstdc++-v3/libsupc++/vec.cc",
+"status":"compiled"
+},
+"libsupc++::vmi_class_type_info":{
+"face":"libsupc++",
+"obj":"vmi_class_type_info.lo",
+"src":"libstdc++-v3/libsupc++/vmi_class_type_info.cc",
+"status":"compiled"
+},
+"libsupc++::vterminate":{
+"face":"libsupc++",
+"obj":"vterminate.lo",
+"src":"libstdc++-v3/libsupc++/vterminate.cc",
+"status":"compiled"
+},
+"libsupc++::cp-demangle":{
+"face":"libsupc++",
+"obj":"cp-demangle.lo",
+"src":"libiberty/cp-demangle.c",
+"status":"compiled"
+},
+"libstdc++-cxx98::bitmap_allocator":{
+"face":"src_c++98",
+"obj":"bitmap_allocator.lo",
+"src":"libstdc++-v3/src/c++98/bitmap_allocator.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::pool_allocator":{
+"face":"src_c++98",
+"obj":"pool_allocator.lo",
+"src":"libstdc++-v3/src/c++98/pool_allocator.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::mt_allocator":{
+"face":"src_c++98",
+"obj":"mt_allocator.lo",
+"src":"libstdc++-v3/src/c++98/mt_allocator.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::codecvt":{
+"face":"src_c++98",
+"obj":"codecvt.lo",
+"src":"libstdc++-v3/src/c++98/codecvt.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::complex_io":{
+"face":"src_c++98",
+"obj":"complex_io.lo",
+"src":"libstdc++-v3/src/c++98/complex_io.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::globals_io":{
+"face":"src_c++98",
+"obj":"globals_io.lo",
+"src":"libstdc++-v3/src/c++98/globals_io.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::hash_tr1":{
+"face":"src_c++98",
+"obj":"hash_tr1.lo",
+"src":"libstdc++-v3/src/c++98/hash_tr1.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::hashtable_tr1":{
+"face":"src_c++98",
+"obj":"hashtable_tr1.lo",
+"src":"libstdc++-v3/src/c++98/hashtable_tr1.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::ios_failure":{
+"face":"src_c++98",
+"obj":"ios_failure.lo",
+"src":"libstdc++-v3/src/c++98/ios_failure.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::ios_init":{
+"face":"src_c++98",
+"obj":"ios_init.lo",
+"src":"libstdc++-v3/src/c++98/ios_init.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::ios_locale":{
+"face":"src_c++98",
+"obj":"ios_locale.lo",
+"src":"libstdc++-v3/src/c++98/ios_locale.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::list":{
+"face":"src_c++98",
+"obj":"list.lo",
+"src":"libstdc++-v3/src/c++98/list.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::list-aux":{
+"face":"src_c++98",
+"obj":"list-aux.lo",
+"src":"libstdc++-v3/src/c++98/list-aux.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::list-aux-2":{
+"face":"src_c++98",
+"obj":"list-aux-2.lo",
+"src":"libstdc++-v3/src/c++98/list-aux-2.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::list_associated":{
+"face":"src_c++98",
+"obj":"list_associated.lo",
+"src":"libstdc++-v3/src/c++98/list_associated.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::list_associated-2":{
+"face":"src_c++98",
+"obj":"list_associated-2.lo",
+"src":"libstdc++-v3/src/c++98/list_associated-2.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::locale":{
+"face":"src_c++98",
+"obj":"locale.lo",
+"src":"libstdc++-v3/src/c++98/locale.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::locale_facets":{
+"face":"src_c++98",
+"obj":"locale_facets.lo",
+"src":"libstdc++-v3/src/c++98/locale_facets.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::math_stubs_float":{
+"face":"src_c++98",
+"obj":"math_stubs_float.lo",
+"src":"libstdc++-v3/src/c++98/math_stubs_float.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::math_stubs_long_double":{
+"face":"src_c++98",
+"obj":"math_stubs_long_double.lo",
+"src":"libstdc++-v3/src/c++98/math_stubs_long_double.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::stdexcept":{
+"face":"src_c++98",
+"obj":"stdexcept.lo",
+"src":"libstdc++-v3/src/c++98/stdexcept.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::strstream":{
+"face":"src_c++98",
+"obj":"strstream.lo",
+"src":"libstdc++-v3/src/c++98/strstream.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::tree":{
+"face":"src_c++98",
+"obj":"tree.lo",
+"src":"libstdc++-v3/src/c++98/tree.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::istream":{
+"face":"src_c++98",
+"obj":"istream.lo",
+"src":"libstdc++-v3/src/c++98/istream.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::istream-string":{
+"face":"src_c++98",
+"obj":"istream-string.lo",
+"src":"libstdc++-v3/src/c++98/istream-string.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::streambuf":{
+"face":"src_c++98",
+"obj":"streambuf.lo",
+"src":"libstdc++-v3/src/c++98/streambuf.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::valarray":{
+"face":"src_c++98",
+"obj":"valarray.lo",
+"src":"libstdc++-v3/src/c++98/valarray.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::cow-istream-string":{
+"face":"src_c++98",
+"obj":"cow-istream-string.lo",
+"src":"libstdc++-v3/src/c++98/cow-istream-string.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::collate_members_cow":{
+"face":"src_c++98",
+"obj":"collate_members_cow.lo",
+"src":"libstdc++-v3/config/locale/gnu/collate_members.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::messages_members_cow":{
+"face":"src_c++98",
+"obj":"messages_members_cow.lo",
+"src":"libstdc++-v3/config/locale/gnu/messages_members.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::monetary_members_cow":{
+"face":"src_c++98",
+"obj":"monetary_members_cow.lo",
+"src":"libstdc++-v3/config/locale/gnu/monetary_members.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::numeric_members_cow":{
+"face":"src_c++98",
+"obj":"numeric_members_cow.lo",
+"src":"libstdc++-v3/config/locale/gnu/numeric_members.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::codecvt_members":{
+"face":"src_c++98",
+"obj":"codecvt_members.lo",
+"src":"libstdc++-v3/config/locale/gnu/codecvt_members.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::collate_members":{
+"face":"src_c++98",
+"obj":"collate_members.lo",
+"src":"libstdc++-v3/config/locale/gnu/collate_members.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::messages_members":{
+"face":"src_c++98",
+"obj":"messages_members.lo",
+"src":"libstdc++-v3/config/locale/gnu/messages_members.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::monetary_members":{
+"face":"src_c++98",
+"obj":"monetary_members.lo",
+"src":"libstdc++-v3/config/locale/gnu/monetary_members.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::numeric_members":{
+"face":"src_c++98",
+"obj":"numeric_members.lo",
+"src":"libstdc++-v3/config/locale/gnu/numeric_members.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::time_members":{
+"face":"src_c++98",
+"obj":"time_members.lo",
+"src":"libstdc++-v3/config/locale/gnu/time_members.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::c++locale":{
+"face":"src_c++98",
+"obj":"c++locale.lo",
+"src":"libstdc++-v3/config/locale/gnu/c_locale.cc",
+"status":"boundary"
+},
+"libstdc++-cxx98::allocator-inst":{
+"face":"src_c++98",
+"obj":"allocator-inst.lo",
+"src":"libstdc++-v3/src/c++98/allocator-inst.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::concept-inst":{
+"face":"src_c++98",
+"obj":"concept-inst.lo",
+"src":"libstdc++-v3/src/c++98/concept-inst.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::ext-inst":{
+"face":"src_c++98",
+"obj":"ext-inst.lo",
+"src":"libstdc++-v3/src/c++98/ext-inst.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::misc-inst":{
+"face":"src_c++98",
+"obj":"misc-inst.lo",
+"src":"libstdc++-v3/src/c++98/misc-inst.cc",
+"status":"compiled"
+},
+"libstdc++-cxx98::parallel_settings":{
+"face":"src_c++98",
+"obj":"parallel_settings.lo",
+"src":"libstdc++-v3/src/c++98/parallel_settings.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::limits":{
+"face":"src_c++11",
+"obj":"limits.lo",
+"src":"libstdc++-v3/src/c++11/limits.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::placeholders":{
+"face":"src_c++11",
+"obj":"placeholders.lo",
+"src":"libstdc++-v3/src/c++11/placeholders.cc",
+"status":"compiled"
+},
+"libstdc++-cxx11::assert_fail":{
+"face":"src_c++11",
+"obj":"assert_fail.lo",
+"src":"libstdc++-v3/src/c++11/assert_fail.cc",
+"status":"compiled"
+},
+"libstdc++-cxx11::chrono":{
+"face":"src_c++11",
+"obj":"chrono.lo",
+"src":"libstdc++-v3/src/c++11/chrono.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::codecvt":{
+"face":"src_c++11",
+"obj":"codecvt.lo",
+"src":"libstdc++-v3/src/c++11/codecvt.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::condition_variable":{
+"face":"src_c++11",
+"obj":"condition_variable.lo",
+"src":"libstdc++-v3/src/c++11/condition_variable.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cow-stdexcept":{
+"face":"src_c++11",
+"obj":"cow-stdexcept.lo",
+"src":"libstdc++-v3/src/c++11/cow-stdexcept.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cow-system_error":{
+"face":"src_c++11",
+"obj":"cow-system_error.lo",
+"src":"libstdc++-v3/src/c++11/cow-system_error.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::ctype":{
+"face":"src_c++11",
+"obj":"ctype.lo",
+"src":"libstdc++-v3/src/c++11/ctype.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::debug":{
+"face":"src_c++11",
+"obj":"debug.lo",
+"src":"libstdc++-v3/src/c++11/debug.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::functexcept":{
+"face":"src_c++11",
+"obj":"functexcept.lo",
+"src":"libstdc++-v3/src/c++11/functexcept.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::functional":{
+"face":"src_c++11",
+"obj":"functional.lo",
+"src":"libstdc++-v3/src/c++11/functional.cc",
+"status":"compiled"
+},
+"libstdc++-cxx11::futex":{
+"face":"src_c++11",
+"obj":"futex.lo",
+"src":"libstdc++-v3/src/c++11/futex.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::future":{
+"face":"src_c++11",
+"obj":"future.lo",
+"src":"libstdc++-v3/src/c++11/future.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::hash_c++0x":{
+"face":"src_c++11",
+"obj":"hash_c++0x.lo",
+"src":"libstdc++-v3/src/c++11/hash_c++0x.cc",
+"status":"compiled"
+},
+"libstdc++-cxx11::hashtable_c++0x":{
+"face":"src_c++11",
+"obj":"hashtable_c++0x.lo",
+"src":"libstdc++-v3/src/c++11/hashtable_c++0x.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::ios":{
+"face":"src_c++11",
+"obj":"ios.lo",
+"src":"libstdc++-v3/src/c++11/ios.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::ios_errcat":{
+"face":"src_c++11",
+"obj":"ios_errcat.lo",
+"src":"libstdc++-v3/src/c++11/ios_errcat.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::locale_init":{
+"face":"src_c++11",
+"obj":"locale_init.lo",
+"src":"libstdc++-v3/src/c++11/locale_init.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::localename":{
+"face":"src_c++11",
+"obj":"localename.lo",
+"src":"libstdc++-v3/src/c++11/localename.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::mutex":{
+"face":"src_c++11",
+"obj":"mutex.lo",
+"src":"libstdc++-v3/src/c++11/mutex.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::random":{
+"face":"src_c++11",
+"obj":"random.lo",
+"src":"libstdc++-v3/src/c++11/random.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::regex":{
+"face":"src_c++11",
+"obj":"regex.lo",
+"src":"libstdc++-v3/src/c++11/regex.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::shared_ptr":{
+"face":"src_c++11",
+"obj":"shared_ptr.lo",
+"src":"libstdc++-v3/src/c++11/shared_ptr.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::snprintf_lite":{
+"face":"src_c++11",
+"obj":"snprintf_lite.lo",
+"src":"libstdc++-v3/src/c++11/snprintf_lite.cc",
+"status":"compiled"
+},
+"libstdc++-cxx11::system_error":{
+"face":"src_c++11",
+"obj":"system_error.lo",
+"src":"libstdc++-v3/src/c++11/system_error.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::thread":{
+"face":"src_c++11",
+"obj":"thread.lo",
+"src":"libstdc++-v3/src/c++11/thread.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cow-locale_init":{
+"face":"src_c++11",
+"obj":"cow-locale_init.lo",
+"src":"libstdc++-v3/src/c++11/cow-locale_init.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cow-shim_facets":{
+"face":"src_c++11",
+"obj":"cow-shim_facets.lo",
+"src":"libstdc++-v3/src/c++11/cow-shim_facets.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cxx11-hash_tr1":{
+"face":"src_c++11",
+"obj":"cxx11-hash_tr1.lo",
+"src":"libstdc++-v3/src/c++11/cxx11-hash_tr1.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cxx11-ios_failure":{
+"face":"src_c++11",
+"obj":"cxx11-ios_failure.lo",
+"src":"cxx11-ios_failure-lt.s",
+"status":"boundary"
+},
+"libstdc++-cxx11::cxx11-shim_facets":{
+"face":"src_c++11",
+"obj":"cxx11-shim_facets.lo",
+"src":"libstdc++-v3/src/c++11/cxx11-shim_facets.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cxx11-stdexcept":{
+"face":"src_c++11",
+"obj":"cxx11-stdexcept.lo",
+"src":"libstdc++-v3/src/c++11/cxx11-stdexcept.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::ctype_configure_char":{
+"face":"src_c++11",
+"obj":"ctype_configure_char.lo",
+"src":"libstdc++-v3/config/os/gnu-linux/ctype_configure_char.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::ctype_members":{
+"face":"src_c++11",
+"obj":"ctype_members.lo",
+"src":"libstdc++-v3/config/locale/gnu/ctype_members.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::basic_file":{
+"face":"src_c++11",
+"obj":"basic_file.lo",
+"src":"libstdc++-v3/config/io/basic_file_stdio.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cow-fstream-inst":{
+"face":"src_c++11",
+"obj":"cow-fstream-inst.lo",
+"src":"libstdc++-v3/src/c++11/cow-fstream-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cow-sstream-inst":{
+"face":"src_c++11",
+"obj":"cow-sstream-inst.lo",
+"src":"libstdc++-v3/src/c++11/cow-sstream-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cow-string-inst":{
+"face":"src_c++11",
+"obj":"cow-string-inst.lo",
+"src":"libstdc++-v3/src/c++11/cow-string-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cow-string-io-inst":{
+"face":"src_c++11",
+"obj":"cow-string-io-inst.lo",
+"src":"libstdc++-v3/src/c++11/cow-string-io-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cow-wstring-inst":{
+"face":"src_c++11",
+"obj":"cow-wstring-inst.lo",
+"src":"libstdc++-v3/src/c++11/cow-wstring-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cow-wstring-io-inst":{
+"face":"src_c++11",
+"obj":"cow-wstring-io-inst.lo",
+"src":"libstdc++-v3/src/c++11/cow-wstring-io-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cxx11-locale-inst":{
+"face":"src_c++11",
+"obj":"cxx11-locale-inst.lo",
+"src":"libstdc++-v3/src/c++11/cxx11-locale-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::cxx11-wlocale-inst":{
+"face":"src_c++11",
+"obj":"cxx11-wlocale-inst.lo",
+"src":"libstdc++-v3/src/c++11/cxx11-wlocale-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::sso_string":{
+"face":"src_c++11",
+"obj":"sso_string.lo",
+"src":"libstdc++-v3/src/c++11/sso_string.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::ext11-inst":{
+"face":"src_c++11",
+"obj":"ext11-inst.lo",
+"src":"libstdc++-v3/src/c++11/ext11-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::fstream-inst":{
+"face":"src_c++11",
+"obj":"fstream-inst.lo",
+"src":"libstdc++-v3/src/c++11/fstream-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::ios-inst":{
+"face":"src_c++11",
+"obj":"ios-inst.lo",
+"src":"libstdc++-v3/src/c++11/ios-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::iostream-inst":{
+"face":"src_c++11",
+"obj":"iostream-inst.lo",
+"src":"libstdc++-v3/src/c++11/iostream-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::istream-inst":{
+"face":"src_c++11",
+"obj":"istream-inst.lo",
+"src":"libstdc++-v3/src/c++11/istream-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::locale-inst":{
+"face":"src_c++11",
+"obj":"locale-inst.lo",
+"src":"libstdc++-v3/src/c++11/locale-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::ostream-inst":{
+"face":"src_c++11",
+"obj":"ostream-inst.lo",
+"src":"libstdc++-v3/src/c++11/ostream-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::sstream-inst":{
+"face":"src_c++11",
+"obj":"sstream-inst.lo",
+"src":"libstdc++-v3/src/c++11/sstream-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::streambuf-inst":{
+"face":"src_c++11",
+"obj":"streambuf-inst.lo",
+"src":"libstdc++-v3/src/c++11/streambuf-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::string-inst":{
+"face":"src_c++11",
+"obj":"string-inst.lo",
+"src":"libstdc++-v3/src/c++11/string-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::string-io-inst":{
+"face":"src_c++11",
+"obj":"string-io-inst.lo",
+"src":"libstdc++-v3/src/c++11/string-io-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::wlocale-inst":{
+"face":"src_c++11",
+"obj":"wlocale-inst.lo",
+"src":"libstdc++-v3/src/c++11/wlocale-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::wstring-inst":{
+"face":"src_c++11",
+"obj":"wstring-inst.lo",
+"src":"libstdc++-v3/src/c++11/wstring-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx11::wstring-io-inst":{
+"face":"src_c++11",
+"obj":"wstring-io-inst.lo",
+"src":"libstdc++-v3/src/c++11/wstring-io-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx17::floating_from_chars":{
+"face":"src_c++17",
+"obj":"floating_from_chars.lo",
+"src":"libstdc++-v3/src/c++17/floating_from_chars.cc",
+"status":"boundary"
+},
+"libstdc++-cxx17::floating_to_chars":{
+"face":"src_c++17",
+"obj":"floating_to_chars.lo",
+"src":"libstdc++-v3/src/c++17/floating_to_chars.cc",
+"status":"boundary"
+},
+"libstdc++-cxx17::fs_dir":{
+"face":"src_c++17",
+"obj":"fs_dir.lo",
+"src":"libstdc++-v3/src/c++17/fs_dir.cc",
+"status":"boundary"
+},
+"libstdc++-cxx17::fs_ops":{
+"face":"src_c++17",
+"obj":"fs_ops.lo",
+"src":"libstdc++-v3/src/c++17/fs_ops.cc",
+"status":"boundary"
+},
+"libstdc++-cxx17::fs_path":{
+"face":"src_c++17",
+"obj":"fs_path.lo",
+"src":"libstdc++-v3/src/c++17/fs_path.cc",
+"status":"boundary"
+},
+"libstdc++-cxx17::memory_resource":{
+"face":"src_c++17",
+"obj":"memory_resource.lo",
+"src":"libstdc++-v3/src/c++17/memory_resource.cc",
+"status":"boundary"
+},
+"libstdc++-cxx17::cow-fs_dir":{
+"face":"src_c++17",
+"obj":"cow-fs_dir.lo",
+"src":"libstdc++-v3/src/c++17/cow-fs_dir.cc",
+"status":"boundary"
+},
+"libstdc++-cxx17::cow-fs_ops":{
+"face":"src_c++17",
+"obj":"cow-fs_ops.lo",
+"src":"libstdc++-v3/src/c++17/cow-fs_ops.cc",
+"status":"boundary"
+},
+"libstdc++-cxx17::cow-fs_path":{
+"face":"src_c++17",
+"obj":"cow-fs_path.lo",
+"src":"libstdc++-v3/src/c++17/cow-fs_path.cc",
+"status":"boundary"
+},
+"libstdc++-cxx17::ostream-inst":{
+"face":"src_c++17",
+"obj":"ostream-inst.lo",
+"src":"libstdc++-v3/src/c++17/ostream-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx17::string-inst":{
+"face":"src_c++17",
+"obj":"string-inst.lo",
+"src":"libstdc++-v3/src/c++17/string-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx17::cow-string-inst":{
+"face":"src_c++17",
+"obj":"cow-string-inst.lo",
+"src":"libstdc++-v3/src/c++17/cow-string-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx20::tzdb":{
+"face":"src_c++20",
+"obj":"tzdb.lo",
+"src":"libstdc++-v3/src/c++20/tzdb.cc",
+"status":"boundary"
+},
+"libstdc++-cxx20::format":{
+"face":"src_c++20",
+"obj":"format.lo",
+"src":"libstdc++-v3/src/c++20/format.cc",
+"status":"boundary"
+},
+"libstdc++-cxx20::atomic":{
+"face":"src_c++20",
+"obj":"atomic.lo",
+"src":"libstdc++-v3/src/c++20/atomic.cc",
+"status":"boundary"
+},
+"libstdc++-cxx20::clock":{
+"face":"src_c++20",
+"obj":"clock.lo",
+"src":"libstdc++-v3/src/c++20/clock.cc",
+"status":"boundary"
+},
+"libstdc++-cxx20::syncbuf":{
+"face":"src_c++20",
+"obj":"syncbuf.lo",
+"src":"libstdc++-v3/src/c++20/syncbuf.cc",
+"status":"boundary"
+},
+"libstdc++-cxx20::sstream-inst":{
+"face":"src_c++20",
+"obj":"sstream-inst.lo",
+"src":"libstdc++-v3/src/c++20/sstream-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx20::format-inst":{
+"face":"src_c++20",
+"obj":"format-inst.lo",
+"src":"libstdc++-v3/src/c++20/format-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx20::string-inst":{
+"face":"src_c++20",
+"obj":"string-inst.lo",
+"src":"libstdc++-v3/src/c++20/string-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx20::cow-string-inst":{
+"face":"src_c++20",
+"obj":"cow-string-inst.lo",
+"src":"libstdc++-v3/src/c++20/cow-string-inst.cc",
+"status":"boundary"
+},
+"libstdc++-cxx23::stacktrace":{
+"face":"src_c++23",
+"obj":"stacktrace.lo",
+"src":"libstdc++-v3/src/c++23/stacktrace.cc",
+"status":"boundary"
+},
+"libstdc++-cxx23::print":{
+"face":"src_c++23",
+"obj":"print.lo",
+"src":"libstdc++-v3/src/c++23/print.cc",
+"status":"boundary"
+},
+"libstdc++-cxx23::std":{
+"face":"src_c++23",
+"obj":"std.lo",
+"src":"@B/src/c++23/std.cc",
+"status":"boundary"
+},
+"libstdc++-cxx23::std-compat":{
+"face":"src_c++23",
+"obj":"std.compat.lo",
+"src":"@B/src/c++23/std.compat.cc",
+"status":"boundary"
+},
+"libstdc++-cxx26::debugging":{
+"face":"src_c++26",
+"obj":"debugging.lo",
+"src":"libstdc++-v3/src/c++26/debugging.cc",
+"status":"probe-empty"
+},
+"libstdc++-cxx26::text_encoding":{
+"face":"src_c++26",
+"obj":"text_encoding.lo",
+"src":"libstdc++-v3/src/c++26/text_encoding.cc",
+"status":"boundary"
+},
+"libstdc++-filesystem::dir":{
+"face":"src_filesystem",
+"obj":"dir.lo",
+"src":"libstdc++-v3/src/filesystem/dir.cc",
+"status":"boundary"
+},
+"libstdc++-filesystem::ops":{
+"face":"src_filesystem",
+"obj":"ops.lo",
+"src":"libstdc++-v3/src/filesystem/ops.cc",
+"status":"boundary"
+},
+"libstdc++-filesystem::path":{
+"face":"src_filesystem",
+"obj":"path.lo",
+"src":"libstdc++-v3/src/filesystem/path.cc",
+"status":"boundary"
+},
+"libstdc++-filesystem::cow-dir":{
+"face":"src_filesystem",
+"obj":"cow-dir.lo",
+"src":"libstdc++-v3/src/filesystem/cow-dir.cc",
+"status":"boundary"
+},
+"libstdc++-filesystem::cow-ops":{
+"face":"src_filesystem",
+"obj":"cow-ops.lo",
+"src":"libstdc++-v3/src/filesystem/cow-ops.cc",
+"status":"boundary"
+},
+"libstdc++-filesystem::cow-path":{
+"face":"src_filesystem",
+"obj":"cow-path.lo",
+"src":"libstdc++-v3/src/filesystem/cow-path.cc",
+"status":"boundary"
+},
+"libstdc++-experimental::contract26":{
+"face":"src_experimental",
+"obj":"contract26.lo",
+"src":"libstdc++-v3/src/experimental/contract26.cc",
+"status":"boundary"
+},
+"libstdc++-backtrace::atomic":{
+"face":"src_libbacktrace",
+"obj":"atomic.lo",
+"src":"libbacktrace/atomic.c",
+"status":"compiled"
+},
+"libstdc++-backtrace::backtrace":{
+"face":"src_libbacktrace",
+"obj":"backtrace.lo",
+"src":"libbacktrace/backtrace.c",
+"status":"compiled"
+},
+"libstdc++-backtrace::dwarf":{
+"face":"src_libbacktrace",
+"obj":"dwarf.lo",
+"src":"libbacktrace/dwarf.c",
+"status":"compiled"
+},
+"libstdc++-backtrace::fileline":{
+"face":"src_libbacktrace",
+"obj":"fileline.lo",
+"src":"libbacktrace/fileline.c",
+"status":"compiled"
+},
+"libstdc++-backtrace::posix":{
+"face":"src_libbacktrace",
+"obj":"posix.lo",
+"src":"libbacktrace/posix.c",
+"status":"compiled"
+},
+"libstdc++-backtrace::sort":{
+"face":"src_libbacktrace",
+"obj":"sort.lo",
+"src":"libbacktrace/sort.c",
+"status":"compiled"
+},
+"libstdc++-backtrace::simple":{
+"face":"src_libbacktrace",
+"obj":"simple.lo",
+"src":"libbacktrace/simple.c",
+"status":"compiled"
+},
+"libstdc++-backtrace::state":{
+"face":"src_libbacktrace",
+"obj":"state.lo",
+"src":"libbacktrace/state.c",
+"status":"compiled"
+},
+"libstdc++-backtrace::cp-demangle":{
+"face":"src_libbacktrace",
+"obj":"cp-demangle.lo",
+"src":"libiberty/cp-demangle.c",
+"status":"compiled"
+},
+"libstdc++-backtrace::elf":{
+"face":"src_libbacktrace",
+"obj":"elf.lo",
+"src":"libbacktrace/elf.c",
+"status":"compiled"
+},
+"libstdc++-backtrace::mmapio":{
+"face":"src_libbacktrace",
+"obj":"mmapio.lo",
+"src":"libbacktrace/mmapio.c",
+"status":"compiled"
+},
+"libstdc++-backtrace::mmap":{
+"face":"src_libbacktrace",
+"obj":"mmap.lo",
+"src":"libbacktrace/mmap.c",
+"status":"compiled"
+},
+"libstdc++::compatibility":{
+"face":"src_libstdcpp",
+"obj":"compatibility.lo",
+"src":"libstdc++-v3/src/c++98/compatibility.cc",
+"status":"compiled"
+},
+"libstdc++::compatibility-debug_list":{
+"face":"src_libstdcpp",
+"obj":"compatibility-debug_list.lo",
+"src":"libstdc++-v3/src/c++98/compatibility-debug_list.cc",
+"status":"compiled"
+},
+"libstdc++::compatibility-debug_list-2":{
+"face":"src_libstdcpp",
+"obj":"compatibility-debug_list-2.lo",
+"src":"libstdc++-v3/src/c++98/compatibility-debug_list-2.cc",
+"status":"compiled"
+},
+"libstdc++::compatibility-atomic-c++0x":{
+"face":"src_libstdcpp",
+"obj":"compatibility-atomic-c++0x.lo",
+"src":"libstdc++-v3/src/c++11/compatibility-atomic-c++0x.cc",
+"status":"boundary"
+},
+"libstdc++::compatibility-c++0x":{
+"face":"src_libstdcpp",
+"obj":"compatibility-c++0x.lo",
+"src":"libstdc++-v3/src/c++11/compatibility-c++0x.cc",
+"status":"boundary"
+},
+"libstdc++::compatibility-chrono":{
+"face":"src_libstdcpp",
+"obj":"compatibility-chrono.lo",
+"src":"libstdc++-v3/src/c++11/compatibility-chrono.cc",
+"status":"boundary"
+},
+"libstdc++::compatibility-condvar":{
+"face":"src_libstdcpp",
+"obj":"compatibility-condvar.lo",
+"src":"libstdc++-v3/src/c++11/compatibility-condvar.cc",
+"status":"compiled"
+},
+"libstdc++::compatibility-thread-c++0x":{
+"face":"src_libstdcpp",
+"obj":"compatibility-thread-c++0x.lo",
+"src":"libstdc++-v3/src/c++11/compatibility-thread-c++0x.cc",
+"status":"boundary"
+}
+}
+}
