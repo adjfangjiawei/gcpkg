@@ -23,7 +23,7 @@ modes:
     consume_dependencies:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-text-art-style"
-      - "ports/gcc--gnu/libcpp-charset"
       - "ports/gcc--gnu/gcc-diagnostics-color"
+      - "ports/gcc--gnu/libcpp-charset"
     runtime_dependencies: []
 features: {}

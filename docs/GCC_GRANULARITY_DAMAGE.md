@@ -22,7 +22,9 @@
 | gcc-c | tool | **11（真账）** | 单原子打包 | **✅ 已拆 11 原子 + tool 装配面，PROOF OK 4/4** |
 | gcc-cp | tool | **42（真账）** | 单原子打包 | **✅ 已拆 42 原子 + tool 装配面，PROOF OK 4/4** |
 | gcc-fortran | tool | **47（真账）** | 单原子打包 | **✅ 已拆 47 原子 + tool 装配面，PROOF OK 4/4** |
-| gcc-{objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离——下一手 |
+| gcc-objc | tool | **8（真账）** | 单原子打包 | **✅ 已拆 8 原子 + tool 装配面，PROOF OK 4/4** |
+| gcc-objcp | tool | **2（真账）** | 单原子打包 | **✅ 已拆 2 原子 + tool 装配面，PROOF OK 4/4** |
+| gcc-lto | tool | 数十 TU/件 | 单原子打包 | 逐 TU 分离——下一手 |
 | gcc-{jit,analyzer,rtl-ssa,sym-exec} | lib | 数十/件 | 单原子打包 | 逐 TU 拆 |
 | 运行时库族（见 §4） | lib | 35-621/件 | 单原子打包 | **✅ libgcc 336+libgfortran 906 已拆 PROOF OK**（余 libstdc++-v3 族等续拆） |
 
@@ -340,6 +342,30 @@ input_location）：lang_specific_pre_link()==0、lang_specific_extra_outfiles==
 输入保留、纯源 argv 不加库不 fatal 不 do_spec（无 -l/-nostdlib 触发——gfortranspec.cc 设计注释实录）。审计：
 **四十包全绿**——"gcc-fortran OK: 47 manifest TUs -> 47 atoms, 46 oracle edges exact, 0 unclaimed 0 multi-
 claim"。直含闭包 47 件 48-99 头/TU 入 unit_headers。
+
+### gcc-objc / gcc-objcp（✅ 已拆 8+2 原子 + tool 装配面，双 PROOF OK 4/4）
+真构精账（gcc 16.2.0 源，x86_64-linux）：**objc/ 实数 8 .cc**（Objective-C 前端 proper——cc1obj）：
+OBJC_OBJS=8 objc/*.o→cc1obj，与 **C_AND_OBJC_OBJS**（c/c-errors.o c/c-decl.o c/c-typeck.o+C_COMMON_OBJS）
+合链——objc 与 C 前端共享；**objcp/ 实数 2 .cc**（Objective-C++——cc1objplus）：OBJCXX_OBJS=objcp-decl/lang+
+objcp/objc-runtime-*.o+CXX_AND_OBJCXX_OBJS——objcp **复用 C++ 前端（cp/*）与 ObjC 运行时源**。oracle
+双全编：objc 8/8+objcp 2/2（-std=c++14 -DIN_GCC+gen 头链+gt-objc-*/gtype-objc.h/gt-objcp-*/gtype-objcp.h
+桩+**-Icp -Iobjc**）。**nm oracle**：objc 内边 7 源键/24 有向对 0 强双 573 弱；objcp 内边 0 对（2 独立 TU）
+0 强双 10 弱。外边 objc 289/objcp 134——**真跨族边 23+25 目标**：objc→**gcc-c 5**（c_tree_size/start_struct/
+finish_struct/get_parm_info/push_scope/lookup_name→gcc-c-c-decl、c_var_mod_p→gcc-c-c-objc-common、
+build_c_cast→gcc-c-c-convert、c_fully_fold→gcc-c-c-fold——**C_AND_OBJC_OBJS 真构建铁证 nm 互证**）+gcc-c-family 7+
+**gcc-cp 8**（cvt 5/typeck 5/name-lookup 4/semantics 4/decl/cp-gimplify/cp-objcp-common/expr/tree）+diagnostics 2+
+libiberty 5；objcp→**gcc-cp 18 原子全引**（cxx_finish→decl2、cp_pushdecl→decl、mangle_decl→mangle、
+tsubst_expr→pt、cp_dump_tree→dump、make_anon_name→decl……**objcp 即 C++ 前端扩展——族内最强跨族边**）+
+c-family 4+stub-objc 2+**gcc-objc-objc-act**（objc 族真链边）+diagnostics 1。**拆形（tool 判例复用）**：
+8+2 TU 原子 gcc-objc-*/gcc-objcp-* kind:lib+装配件 kind:tool+binaries:[cc1obj]+assembles 全原子+extract_paths:[]。
+**双 PROOF OK（gcc_objc_split_proof.py+gcc_objcp_split_proof.py+frozen 自含）**：objc 8/8+objcp 2/2 真编+原子档+
+内边复核+**objc-map 冒烟 4/4 "GCC-OBJC SMOKE OK 4/4"**（真 libiberty 实链+ggc 桩——**gcc ggc.h 真签名实录：
+ggc_internal_cleared_alloc_no_dtor(size_t total, dtor, 0, 0) 第一参即总字节数（反汇编 edi=0x38 证）**）：
+alloc_ggc(8) 活 map、默认 load factor (0,100)、set_maximum_load_factor(75)、private_grow 原地长；
+**objcp-decl 冒烟 4/4 "GCC-OBJCP SMOKE OK 4/4"**（cp/objc/gcc 记录桩——cp-tree.h 真签名：xref_tag 返 tree、
+comptypes 返 bool、finish_struct(tree,tree)）：comptypes 双调、end_compound_stmt 返句柄、finish_function 达桩。
+审计：**四十二包全绿**——"gcc-objc OK: 8 manifest TUs -> 8 atoms, 7 oracle edges exact"+"gcc-objcp OK:
+2 manifest TUs -> 2 atoms, 0 oracle edges exact"。直含闭包 objc 50-111 头/TU、objcp 86-90 头/TU 入 unit_headers。
 
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、

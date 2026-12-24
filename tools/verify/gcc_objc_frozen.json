@@ -1,0 +1,77 @@
+{
+ "tus": {
+  "objc-act": "objc/objc-act.cc",
+  "objc-encoding": "objc/objc-encoding.cc",
+  "objc-gnu-runtime-abi-01": "objc/objc-gnu-runtime-abi-01.cc",
+  "objc-lang": "objc/objc-lang.cc",
+  "objc-map": "objc/objc-map.cc",
+  "objc-next-runtime-abi-01": "objc/objc-next-runtime-abi-01.cc",
+  "objc-next-runtime-abi-02": "objc/objc-next-runtime-abi-02.cc",
+  "objc-runtime-shared-support": "objc/objc-runtime-shared-support.cc"
+ },
+ "order": [
+  "objc-act",
+  "objc-encoding",
+  "objc-gnu-runtime-abi-01",
+  "objc-lang",
+  "objc-map",
+  "objc-next-runtime-abi-01",
+  "objc-next-runtime-abi-02",
+  "objc-runtime-shared-support"
+ ],
+ "assembly": [
+  "objc-act",
+  "objc-encoding",
+  "objc-gnu-runtime-abi-01",
+  "objc-lang",
+  "objc-map",
+  "objc-next-runtime-abi-01",
+  "objc-next-runtime-abi-02",
+  "objc-runtime-shared-support"
+ ],
+ "nm_edges": {
+  "objc-act": [
+   "objc-encoding",
+   "objc-gnu-runtime-abi-01",
+   "objc-lang",
+   "objc-map",
+   "objc-next-runtime-abi-01",
+   "objc-next-runtime-abi-02",
+   "objc-runtime-shared-support"
+  ],
+  "objc-encoding": [
+   "objc-act"
+  ],
+  "objc-gnu-runtime-abi-01": [
+   "objc-act",
+   "objc-encoding",
+   "objc-lang",
+   "objc-runtime-shared-support"
+  ],
+  "objc-lang": [
+   "objc-act"
+  ],
+  "objc-next-runtime-abi-01": [
+   "objc-act",
+   "objc-encoding",
+   "objc-gnu-runtime-abi-01",
+   "objc-lang",
+   "objc-runtime-shared-support"
+  ],
+  "objc-next-runtime-abi-02": [
+   "objc-act",
+   "objc-encoding",
+   "objc-lang",
+   "objc-runtime-shared-support"
+  ],
+  "objc-runtime-shared-support": [
+   "objc-act",
+   "objc-encoding"
+  ]
+ },
+ "expected_compiled": 8,
+ "expected_guarded": 0,
+ "expected_edge_source_keys": 7,
+ "expected_directed_pairs": 24,
+ "smoke_checks": 4
+}

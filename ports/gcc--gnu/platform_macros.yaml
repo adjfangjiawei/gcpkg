@@ -658,6 +658,42 @@ component_build:
   libdecnumber-host-ieee128:
     sources:
     - bid/host-ieee128.c
+  gcc-objc:
+    manifest: "8 TUs (gcc 16.2.0): gcc/objc/*.cc = Objective-C front end proper (cc1obj). Real construction (objc/Make-lang.in): OBJC_OBJS = 8 objc/*.o -> cc1obj linked with C_AND_OBJC_OBJS (c/c-errors.o c/c-decl.o c/c-typeck.o + C_COMMON_OBJS) - objc shares the C front end. Oracle 8/8 real-compiled (-std=c++14 -DIN_GCC + gen chain + gt-objc-*.h/gtype-objc.h stubs). nm oracle 7 internal edge source keys / 24 directed pairs (0 strong duplicates) + external undefined 289 unique (gcc-core body face + C++/libc/abi) + REAL cross-family edges 23 target atoms: gcc-c 5 (c_tree_size/start_struct/finish_struct/get_parm_info/push_scope/lookup_name->c-decl, c_var_mod_p->c-objc-common, build_c_cast->c-convert, c_fully_fold->c-fold) + gcc-c-family 7 + gcc-cp 8 + gcc-diagnostics 2 + libiberty 5. Assembly face keeps the tool contract: kind:tool binaries [cc1obj] + assembles all 8 atoms + empty extract_paths (TUs live in atoms). PROOF: 8/8 real compile + per-atom archives + nm audit + lang-hook smoke (tools/verify/gcc_objc_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-objc-<unit>
+  gcc-objc-objc-act:
+    sources:
+    - objc/objc-act.cc
+  gcc-objc-objc-encoding:
+    sources:
+    - objc/objc-encoding.cc
+  gcc-objc-objc-gnu-runtime-abi-01:
+    sources:
+    - objc/objc-gnu-runtime-abi-01.cc
+  gcc-objc-objc-lang:
+    sources:
+    - objc/objc-lang.cc
+  gcc-objc-objc-map:
+    sources:
+    - objc/objc-map.cc
+  gcc-objc-objc-next-runtime-abi-01:
+    sources:
+    - objc/objc-next-runtime-abi-01.cc
+  gcc-objc-objc-next-runtime-abi-02:
+    sources:
+    - objc/objc-next-runtime-abi-02.cc
+  gcc-objc-objc-runtime-shared-support:
+    sources:
+    - objc/objc-runtime-shared-support.cc
+  gcc-objcp:
+    manifest: "2 TUs (gcc 16.2.0): gcc/objcp/*.cc = Objective-C++ front end (cc1objplus). Real construction (objcp/Make-lang.in): OBJCXX_OBJS = objcp-decl/lang + objcp/objc-runtime-*.o + CXX_AND_OBJCXX_OBJS -> cc1objplus - objcp REUSES the C++ front end (cp/*) and the ObjC runtime sources (objc/*.cc compiled into the objcp domain). Oracle 2/2 real-compiled (-std=c++14 -DIN_GCC + -Icp -Iobjc + gen chain + gt-objcp-*/gtype-objcp.h stubs). nm oracle 0 internal directed pairs (2 independent TUs, 0 strong duplicates) + external undefined 134 unique + REAL cross-family edges 25 target atoms - gcc-cp 18 atoms ALL referenced (objcp IS a C++ frontend extension - strongest cross-family edge in the family so far) + gcc-c-family 4 + stub-objc 2 + gcc-objc-objc-act + diagnostics 1. Assembly face keeps the tool contract: kind:tool binaries [cc1obj] + assembles both atoms + empty extract_paths (TUs live in atoms). PROOF: 2/2 real compile + per-atom archives + nm audit + lang-hook smoke (tools/verify/gcc_objcp_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-objcp-<unit>
+  gcc-objcp-objcp-decl:
+    sources:
+    - objcp/objcp-decl.cc
+  gcc-objcp-objcp-lang:
+    sources:
+    - objcp/objcp-lang.cc
   gcc-fortran:
     manifest: "47 TUs (gcc 16.2.0): gcc/fortran/*.cc = Fortran front end proper (f951). Real construction (fortran/Make-lang.in): F95_PARSER_OBJS (31: arith..target-memory) + trans*/convert/dependency/f95-lang/gfortranspec/frontend-passes -> f951 binary, gfortranspec.o links the gfortran driver (GFC_OBJS = GCC_OBJS gfortranspec.o). Oracle 47/47 real-compiled (-std=c++14 -DIN_GCC + real gen header chain incl. genhooks + real pass-instances.def + diagnostics configure macros + fortran/lang.opt in options.h + gt-fortran-*.h stubs + FULL GMP/MPFR/MPC shim function faces - gfortran's arith/expr/simplify are GMP-heavy with real signatures: mpfr_acosu cycles form, mpfr_atan2u 5-arg form, mpc_rnd_t=mpfr_rnd_t typedef compat proven from the real MPC library). nm oracle 46 internal edge source keys / 654 directed pairs (0 strong duplicates, 2215 weak COMDAT) + external undefined 504 unique (gcc-core body face: tree/gimple/ggc/mode_*/real_*/wi::/lhd_*/hook_*/omp_*/oacc_*/pretty_printer/pp_* + line_table/input_location = gcc-input kind:data + C++/libc/abi) with REAL cross-family port edges to kind:lib atoms (text-art precedent): 20 target atoms - gcc-diagnostics 6 (context+buffering 46/47 TUs inline-COMDAT reach, diagnostic-global-context 4, color, gcc-rich-location, option-classifier), libcpp 3 (files/init/lex), libiberty 11 (xmalloc 39/47 TUs, safe-ctype 14, xasprintf 10, xstrdup 7, fopen-unlocked/hashtab/xstrerror/splay-tree/concat/lbasename/filename-cmp). ZERO gcc-c-family edges - gfortran is an independent frontend domain (F95_PARSER_OBJS contains no C_COMMON_OBJS): the nm oracle confirms the real construction (c-family present in gcc-c/gcc-cp because C_OBJS/CXX_C_OBJS include C_COMMON_OBJS, absent here). Assembly face keeps the tool contract: kind:tool binaries [gfortran, f951] (umbrella optional subport) + assembles all 47 atoms + empty extract_paths (TUs live in atoms). PROOF: 47/47 real compile + per-atom archives + nm audit + gfortranspec zero-undef smoke (tools/verify/gcc_fortran_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-fortran-<unit>

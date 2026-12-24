@@ -32,7 +32,7 @@ modes:
       - "ports/gcc--gnu/gcc-fortran-trans-decl"
       - "ports/gcc--gnu/gcc-fortran-trans-openmp"
       - "ports/gcc--gnu/gcc-fortran-trans-types"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/gcc-diagnostics-buffering"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}
