@@ -31,8 +31,8 @@ modes:
       - "ports/gcc--gnu/gcc-cp-semantics"
       - "ports/gcc--gnu/gcc-cp-tree"
       - "ports/gcc--gnu/gcc-cp-typeck"
-      - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-hashtab"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-xmalloc"
     runtime_dependencies: []
 features: {}

@@ -29,8 +29,8 @@ modes:
       - "ports/gcc--gnu/gcc-cp-lex"
       - "ports/gcc--gnu/gcc-cp-mangle"
       - "ports/gcc--gnu/libiberty-concat"
-      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/gcc-c-family-c-common"
     runtime_dependencies: []
 features: {}

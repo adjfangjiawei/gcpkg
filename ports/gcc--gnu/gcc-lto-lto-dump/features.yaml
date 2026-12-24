@@ -23,8 +23,8 @@ modes:
     consume_dependencies:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-lto-lto-common"
-      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-xstrdup"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-xmalloc"
     runtime_dependencies: []
 features: {}

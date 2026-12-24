@@ -25,9 +25,9 @@ modes:
       - "ports/gcc--gnu/gcc-objc-objc-act"
       - "ports/gcc--gnu/gcc-objc-objc-encoding"
       - "ports/gcc--gnu/gcc-c-c-decl"
-      - "ports/gcc--gnu/gcc-cp-cvt"
-      - "ports/gcc--gnu/gcc-c-family-c-common"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-c-family-c-common"
+      - "ports/gcc--gnu/gcc-cp-cvt"
       - "ports/gcc--gnu/gcc-cp-typeck"
     runtime_dependencies: []
 features: {}

@@ -25979,6 +25979,215 @@ GRUST_UNIT_HEADERS = {
     ],
 }
 
+# --------------------------------------------------------------------- gcc-ada
+# Real ledger: 30 C/C++ TUs (gcc 16.2.0): gcc/ada/ glue face - GNAT runtime
+# C/C++ glue ({adadecode adaint argv-lynxos178-raven-cert argv aux-io cio cstreams ctrl_c env errno exit
+# expect final init initialize link locales mkdir raise rtfinal rtinit seh_init sigtramp-android sigtramp-qnx
+# socket sysdep targext terminals tracebak version}.c) - .c files compile as C++ in real build
+# (system.h gmp/auto_mpz segment) except IN_RTS runtime pieces (tracebak).
+# BOUNDARY: Ada source body 2319 .adb/.ads + 3 .mod/.def are gnat-domain (host has no GNAT) -
+# build-proof deferred, directory complete per standard policy. 7 boundary TUs: affinity/sigtramp-arm-qnx/
+# sigtramp-ios/sigtramp-vxworks/vx_stack_info (platform-conditional: VxWorks taskLib.h/QNX/iOS headers) +
+# s-oscons-tmplt (TARGET define) + raise-gcc (unwind dual-header deep stub conflict).
+# Oracle 30/37 real-compiled (gnu++14 -fpermissive + auto-host.h/tconfig.h/unwind-generic.h/unwind-pe.h stubs
+# + -DGATHER_STATISTICS=0 targext + -DIN_RTS tracebak).
+# nm oracle: internal edges 5 source keys / 5 directed pairs (0 strong duplicates) + external undefined
+# 125 unique - libc/libstdc++/abi + GNAT runtime-domain boundary symbols (__gnat_sigtramp_common/
+# __gnat_raise_from_signal_handler/constraint_error/program_error/storage_error = Ada runtime domain
+# body face) + stdio variants - ZERO gcc-domain cross-port edges (runtime library precedent).
+# Assembly face keeps the tool contract: kind:tool binaries [gnat1 gnatmake] + assembles all 30 atoms
+# + empty extract_paths (TUs live in atoms).
+# PROOF: real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_ada_split_proof.py).
+GADA_MANIFEST = [
+    "gcc/ada/adadecode.c",
+    "gcc/ada/adaint.c",
+    "gcc/ada/argv.c",
+    "gcc/ada/argv-lynxos178-raven-cert.c",
+    "gcc/ada/aux-io.c",
+    "gcc/ada/cio.c",
+    "gcc/ada/cstreams.c",
+    "gcc/ada/ctrl_c.c",
+    "gcc/ada/env.c",
+    "gcc/ada/errno.c",
+    "gcc/ada/exit.c",
+    "gcc/ada/expect.c",
+    "gcc/ada/final.c",
+    "gcc/ada/init.c",
+    "gcc/ada/initialize.c",
+    "gcc/ada/link.c",
+    "gcc/ada/locales.c",
+    "gcc/ada/mkdir.c",
+    "gcc/ada/raise.c",
+    "gcc/ada/rtfinal.c",
+    "gcc/ada/rtinit.c",
+    "gcc/ada/seh_init.c",
+    "gcc/ada/sigtramp-android.c",
+    "gcc/ada/sigtramp-qnx.c",
+    "gcc/ada/socket.c",
+    "gcc/ada/sysdep.c",
+    "gcc/ada/targext.c",
+    "gcc/ada/terminals.c",
+    "gcc/ada/tracebak.c",
+    "gcc/ada/version.c",
+]
+
+GADA_UNITS = [
+    ("adadecode", "ada unit adadecode", [], ["gcc/ada/adadecode.c"]),
+    ("adaint", "ada unit adaint", [], ["gcc/ada/adaint.c"]),
+    ("argv", "ada unit argv", [], ["gcc/ada/argv.c"]),
+    ("argv-lynxos178-raven-cert", "ada unit argv-lynxos178-raven-cert", [], ["gcc/ada/argv-lynxos178-raven-cert.c"]),
+    ("aux-io", "ada unit aux-io", [], ["gcc/ada/aux-io.c"]),
+    ("cio", "ada unit cio", [], ["gcc/ada/cio.c"]),
+    ("cstreams", "ada unit cstreams", ['adaint'], ["gcc/ada/cstreams.c"]),
+    ("ctrl_c", "ada unit ctrl_c", [], ["gcc/ada/ctrl_c.c"]),
+    ("env", "ada unit env", [], ["gcc/ada/env.c"]),
+    ("errno", "ada unit errno", [], ["gcc/ada/errno.c"]),
+    ("exit", "ada unit exit", [], ["gcc/ada/exit.c"]),
+    ("expect", "ada unit expect", ['adaint'], ["gcc/ada/expect.c"]),
+    ("final", "ada unit final", [], ["gcc/ada/final.c"]),
+    ("init", "ada unit init", [], ["gcc/ada/init.c"]),
+    ("initialize", "ada unit initialize", [], ["gcc/ada/initialize.c"]),
+    ("link", "ada unit link", [], ["gcc/ada/link.c"]),
+    ("locales", "ada unit locales", [], ["gcc/ada/locales.c"]),
+    ("mkdir", "ada unit mkdir", [], ["gcc/ada/mkdir.c"]),
+    ("raise", "ada unit raise", ['adaint'], ["gcc/ada/raise.c"]),
+    ("rtfinal", "ada unit rtfinal", ['rtinit'], ["gcc/ada/rtfinal.c"]),
+    ("rtinit", "ada unit rtinit", ['init'], ["gcc/ada/rtinit.c"]),
+    ("seh_init", "ada unit seh_init", [], ["gcc/ada/seh_init.c"]),
+    ("sigtramp-android", "ada unit sigtramp-android", [], ["gcc/ada/sigtramp-android.c"]),
+    ("sigtramp-qnx", "ada unit sigtramp-qnx", [], ["gcc/ada/sigtramp-qnx.c"]),
+    ("socket", "ada unit socket", [], ["gcc/ada/socket.c"]),
+    ("sysdep", "ada unit sysdep", [], ["gcc/ada/sysdep.c"]),
+    ("targext", "ada unit targext", [], ["gcc/ada/targext.c"]),
+    ("terminals", "ada unit terminals", [], ["gcc/ada/terminals.c"]),
+    ("tracebak", "ada unit tracebak", [], ["gcc/ada/tracebak.c"]),
+    ("version", "ada unit version", [], ["gcc/ada/version.c"]),
+]
+
+GADA_EDGES = {
+    "cstreams": {'adaint'},
+    "expect": {'adaint'},
+    "raise": {'adaint'},
+    "rtfinal": {'rtinit'},
+    "rtinit": {'init'},
+}
+
+GADA_EXTERNAL = {}
+
+GADA_HEADERS = []
+
+GADA_UNIT_HEADERS = {
+    "adadecode": [
+        "gcc/ada/adadecode.h",
+        "gcc/ada/adaint.h",
+        "gcc/ada/mingw32.h",
+        "gcc/ada/runtime.h",
+    ],
+    "adaint": [
+        "gcc/ada/adaint.h",
+        "gcc/ada/mingw32.h",
+        "gcc/ada/runtime.h",
+    ],
+    "argv": [
+        "gcc/ada/adaint.h",
+        "gcc/ada/mingw32.h",
+        "gcc/ada/runtime.h",
+    ],
+    "argv-lynxos178-raven-cert": [
+    ],
+    "aux-io": [
+    ],
+    "cio": [
+        "gcc/ada/adaint.h",
+        "gcc/ada/mingw32.h",
+        "gcc/ada/runtime.h",
+    ],
+    "cstreams": [
+        "gcc/ada/adaint.h",
+        "gcc/ada/mingw32.h",
+    ],
+    "ctrl_c": [
+        "gcc/ada/mingw32.h",
+    ],
+    "env": [
+        "gcc/ada/env.h",
+        "gcc/ada/runtime.h",
+    ],
+    "errno": [
+    ],
+    "exit": [
+    ],
+    "expect": [
+        "gcc/ada/adaint.h",
+        "gcc/ada/mingw32.h",
+        "gcc/ada/runtime.h",
+    ],
+    "final": [
+    ],
+    "init": [
+        "gcc/ada/adaint.h",
+        "gcc/ada/mingw32.h",
+        "gcc/ada/raise.h",
+        "gcc/ada/runtime.h",
+        "gcc/ada/sigtramp.h",
+    ],
+    "initialize": [
+        "gcc/ada/raise.h",
+        "gcc/ada/runtime.h",
+    ],
+    "link": [
+    ],
+    "locales": [
+    ],
+    "mkdir": [
+        "gcc/ada/adaint.h",
+        "gcc/ada/mingw32.h",
+        "gcc/ada/runtime.h",
+    ],
+    "raise": [
+        "gcc/ada/adaint.h",
+        "gcc/ada/mingw32.h",
+        "gcc/ada/raise.h",
+        "gcc/ada/runtime.h",
+    ],
+    "rtfinal": [
+        "gcc/ada/mingw32.h",
+    ],
+    "rtinit": [
+        "gcc/ada/mingw32.h",
+        "gcc/ada/raise.h",
+    ],
+    "seh_init": [
+        "gcc/ada/raise.h",
+        "gcc/ada/runtime.h",
+    ],
+    "sigtramp-android": [
+        "gcc/ada/sigtramp-android-asm.h",
+        "gcc/ada/sigtramp.h",
+    ],
+    "sigtramp-qnx": [
+        "gcc/ada/sigtramp.h",
+    ],
+    "socket": [
+        "gcc/ada/gsocket.h",
+        "gcc/ada/raise.h",
+    ],
+    "sysdep": [
+        "gcc/ada/adaint.h",
+        "gcc/ada/mingw32.h",
+        "gcc/ada/runtime.h",
+    ],
+    "targext": [
+    ],
+    "terminals": [
+    ],
+    "tracebak": [
+        "gcc/ada/runtime.h",
+    ],
+    "version": [
+    ],
+}
+
 # --------------------------------------------------------------------- gcc-lto
 # Real ledger: 7 TUs (gcc 16.2.0): gcc/lto/*.cc = LTO front end proper (lto1/lto-dump/lto-wrapper).
 # Real construction (lto/Make-lang.in): LTO_OBJS = lto-lang+lto+lto-object+attribs+lto-partition+
@@ -61903,6 +62112,31 @@ PACKAGES = {
         "desc": "GNU GCC Rust proc_macro C++ internals (libproc_macro_internal)",
         "manifest_note": "9 C++ TUs (gcc 16.2.0): libgrust/libproc_macro_internal/{proc_macro span literal group ident punct tokenstream tokentree ffistring}.cc = REQUIRED_OFILES of libproc_macro_internal/Makefile.am (TARGETLIB libproc_macro_internal.a). BOUNDARY: libformat_parser (cargo Rust sources) + libproc_macro (*.rs sources) + rustc-lib are rustc-domain: recorded boundary, host has no rustc - build-proof deferred, directory complete. Oracle 9/9 real-compiled (gnu++14 -fpermissive + HAVE_CONFIG_H + IN_GCC + SHIM/libproc_macro_internal/gcc/include/libcpp). nm oracle: internal edges verified + external undefined - ALL libc/libstdc++/abi body face - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the static-lib contract: kind:lib libs [proc_macro_internal] + virtual_files [lib/libproc_macro_internal.a] + assembles all 9 atoms + empty extract_paths. PROOF: 9/9 real compile + per-atom archives + nm audit + smoke (tools/verify/libgrust_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
+    "gcc-ada": {
+        "units": GADA_UNITS,
+        "manifest": GADA_MANIFEST,
+        "edges": GADA_EDGES,
+        "assembly": [n for n, _d, _dep, _t in GADA_UNITS],
+        "contract_lib": "gcc_ada",
+        "headers": GADA_HEADERS,
+        "unit_headers": GADA_UNIT_HEADERS,
+        "subdir": "gcc/ada",
+        "assembly_subdir": "gcc/ada",
+        "assembly_kind": "tool",
+        "assembly_binaries": ["gnat1", "gnatmake"],
+        "assembly_empty_extract": True,
+        "assembly_include_subdirs": [],
+        "assembly_lib_subdirs": [],
+        "assembly_libs": [],
+        "assembly_virtual_files": [],
+        "include_subdirs": ["include", "."],
+        "tus_are_full_paths": True,
+        "cspec_defines": ["HAVE_CONFIG_H", "IN_GCC"],
+        "cspec_cflags": ["-std=gnu++14", "-fpermissive"],
+        "external": GADA_EXTERNAL,
+        "desc": "GNU GCC Ada compiler C/C++ glue face (gnat1 runtime glue)",
+        "manifest_note": "30 C/C++ TUs (gcc 16.2.0): gcc/ada/ glue face - GNAT runtime C/C++ glue ({adadecode adaint argv-lynxos178-raven-cert argv aux-io cio cstreams ctrl_c env errno exit expect final init initialize link locales mkdir raise rtfinal rtinit seh_init sigtramp-android sigtramp-qnx socket sysdep targext terminals tracebak version}.c) - .c files compile as C++ in real build (system.h gmp/auto_mpz segment) except IN_RTS runtime pieces (tracebak). BOUNDARY: Ada source body 2319 .adb/.ads + 3 .mod/.def are gnat-domain (host has no GNAT) - build-proof deferred, directory complete per standard policy. 7 boundary TUs: affinity/sigtramp-arm-qnx/sigtramp-ios/sigtramp-vxworks/vx_stack_info (platform-conditional: VxWorks taskLib.h/QNX/iOS headers) + s-oscons-tmplt (TARGET define) + raise-gcc (unwind dual-header deep stub conflict). Oracle 30/37 real-compiled (gnu++14 -fpermissive + auto-host.h/tconfig.h/unwind-generic.h/unwind-pe.h stubs + -DGATHER_STATISTICS=0 targext + -DIN_RTS tracebak). nm oracle: internal edges 5 source keys / 5 directed pairs (0 strong duplicates) + external undefined 125 unique - libc/libstdc++/abi + GNAT runtime-domain boundary symbols (__gnat_sigtramp_common/__gnat_raise_from_signal_handler/constraint_error/program_error/storage_error = Ada runtime domain body face) + stdio variants - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the tool contract: kind:tool binaries [gnat1 gnatmake] + assembles all 30 atoms + empty extract_paths (TUs live in atoms). PROOF: 30/37 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_ada_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
     "gcc-jit": {
         "units": GJIT_UNITS,
         "manifest": GJIT_MANIFEST,
@@ -62876,8 +63110,18 @@ return {
 
 
 def replace_between(text, start, end, repl):
+    if start not in text:
+        if end and end in text:
+            k = text.index(end)
+            return text[:k] + repl + text[k:]
+        return text + "\n" + repl
     i = text.index(start)
-    j = text.index(end, i) if end else len(text)
+    if end and end in text[i:]:
+        j = text.index(end, i)
+    else:
+        import re as _re
+        m = _re.search(r"\n  [a-z0-9+_-]+:\n", text[i+5:])
+        j = i + 5 + m.start() if m else len(text)
     return text[:i] + repl + text[j:]
 
 
@@ -62948,7 +63192,7 @@ def emit():
         P = PACKAGES[pkg]
         facts = open(FACTS).read()
         # package block sits between its own key and the next known sibling key
-        nxt = {"gcc-jit": "  gcc-analyzer:", "gcc-analyzer": "  gcc-rtl-ssa:", "gcc-rtl-ssa": "  gcc-sym-exec:", "gcc-sym-exec": "  gcc-ada:", "gcc-go": "  gcc-m2:", "gcc-d": "  gcc-go:", "libgcobol": "  libga68:", "libga68": "  libgm2:", "libgm2": "  libada:", "libgrust": "  libga68:", "gcc-lto": "  gcc-jit:", "gcc-objcp": "  gcc-lto:", "gcc-objc": "  gcc-objcp:", "gcc-fortran": "  gcc-objc:", "gcc-cp": "  gcc-fortran:", "gcc-c": "  gcc-cp:", "gcc-text-art": "  gcc-c-family:", "gcc-diagnostics": "  gcc-text-art:", "gcc-common": "  gcc-diagnostics:", "gcc-c-family": "  gcc-c:", "libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
+        nxt = {"gcc-jit": "  gcc-analyzer:", "gcc-analyzer": "  gcc-rtl-ssa:", "gcc-rtl-ssa": "  gcc-sym-exec:", "gcc-sym-exec": "  gcc-ada:", "gcc-go": "  gcc-m2:", "gcc-d": "  gcc-go:", "libgcobol": "  libga68:", "libga68": "  libgm2:", "libgm2": "  libada:", "libgrust": "  libga68:", "gcc-ada": "  gcc-d:", "gcc-lto": "  gcc-jit:", "gcc-objcp": "  gcc-lto:", "gcc-objc": "  gcc-objcp:", "gcc-fortran": "  gcc-objc:", "gcc-cp": "  gcc-fortran:", "gcc-c": "  gcc-cp:", "gcc-text-art": "  gcc-c-family:", "gcc-diagnostics": "  gcc-text-art:", "gcc-common": "  gcc-diagnostics:", "gcc-c-family": "  gcc-c:", "libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
                "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:",
                "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:", "libgomp": "  libatomic:", "sanitizer-common": "  sanitizer-interception:", "sanitizer-interception": "  libasan:", "liblsan": "  libhwasan:", "libasan": "  libubsan:", "libubsan": "  libtsan:", "libtsan": "  liblsan:", "libhwasan": "  libgo:", "libsanitizer-backtrace": "  gcc-ginclude:", "libgo": "  libdruntime:", "libgcc": "  libstdc++-cxx98:", "libgfortran": "  libitm:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))

@@ -30,9 +30,9 @@ modes:
       - "ports/gcc--gnu/gcc-analyzer-region-model-manager"
       - "ports/gcc--gnu/gcc-analyzer-store"
       - "ports/gcc--gnu/gcc-analyzer-symbol"
-      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
-      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-xstrdup"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
+      - "ports/gcc--gnu/libiberty-xmalloc"
     runtime_dependencies: []
 features: {}

@@ -33131,8 +33131,7 @@ components:
   gcc-ada:
     kind: tool
     subdir: gcc/ada
-    extract_paths:
-    - gcc/ada
+    extract_paths: []
     binaries:
     - gnat1
     - gnatmake
@@ -33140,6 +33139,716 @@ components:
     lib_subdirs: []
     libs: []
     virtual_files: []
+    assembles:
+    - ports/gcc--gnu/gcc-ada-adadecode
+    - ports/gcc--gnu/gcc-ada-adaint
+    - ports/gcc--gnu/gcc-ada-argv
+    - ports/gcc--gnu/gcc-ada-argv-lynxos178-raven-cert
+    - ports/gcc--gnu/gcc-ada-aux-io
+    - ports/gcc--gnu/gcc-ada-cio
+    - ports/gcc--gnu/gcc-ada-cstreams
+    - ports/gcc--gnu/gcc-ada-ctrl_c
+    - ports/gcc--gnu/gcc-ada-env
+    - ports/gcc--gnu/gcc-ada-errno
+    - ports/gcc--gnu/gcc-ada-exit
+    - ports/gcc--gnu/gcc-ada-expect
+    - ports/gcc--gnu/gcc-ada-final
+    - ports/gcc--gnu/gcc-ada-init
+    - ports/gcc--gnu/gcc-ada-initialize
+    - ports/gcc--gnu/gcc-ada-link
+    - ports/gcc--gnu/gcc-ada-locales
+    - ports/gcc--gnu/gcc-ada-mkdir
+    - ports/gcc--gnu/gcc-ada-raise
+    - ports/gcc--gnu/gcc-ada-rtfinal
+    - ports/gcc--gnu/gcc-ada-rtinit
+    - ports/gcc--gnu/gcc-ada-seh_init
+    - ports/gcc--gnu/gcc-ada-sigtramp-android
+    - ports/gcc--gnu/gcc-ada-sigtramp-qnx
+    - ports/gcc--gnu/gcc-ada-socket
+    - ports/gcc--gnu/gcc-ada-sysdep
+    - ports/gcc--gnu/gcc-ada-targext
+    - ports/gcc--gnu/gcc-ada-terminals
+    - ports/gcc--gnu/gcc-ada-tracebak
+    - ports/gcc--gnu/gcc-ada-version
+  gcc-ada-adadecode:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/adadecode.c
+    - gcc/ada/adadecode.h
+    - gcc/ada/adaint.h
+    - gcc/ada/mingw32.h
+    - gcc/ada/runtime.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-adadecode
+    virtual_files:
+    - lib/libgcc_ada-adadecode.a
+  gcc-ada-adaint:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/adaint.c
+    - gcc/ada/adaint.h
+    - gcc/ada/mingw32.h
+    - gcc/ada/runtime.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-adaint
+    virtual_files:
+    - lib/libgcc_ada-adaint.a
+  gcc-ada-argv:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/argv.c
+    - gcc/ada/adaint.h
+    - gcc/ada/mingw32.h
+    - gcc/ada/runtime.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-argv
+    virtual_files:
+    - lib/libgcc_ada-argv.a
+  gcc-ada-argv-lynxos178-raven-cert:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/argv-lynxos178-raven-cert.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-argv-lynxos178-raven-cert
+    virtual_files:
+    - lib/libgcc_ada-argv-lynxos178-raven-cert.a
+  gcc-ada-aux-io:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/aux-io.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-aux-io
+    virtual_files:
+    - lib/libgcc_ada-aux-io.a
+  gcc-ada-cio:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/cio.c
+    - gcc/ada/adaint.h
+    - gcc/ada/mingw32.h
+    - gcc/ada/runtime.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-cio
+    virtual_files:
+    - lib/libgcc_ada-cio.a
+  gcc-ada-cstreams:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/cstreams.c
+    - gcc/ada/adaint.h
+    - gcc/ada/mingw32.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-cstreams
+    virtual_files:
+    - lib/libgcc_ada-cstreams.a
+  gcc-ada-ctrl_c:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/ctrl_c.c
+    - gcc/ada/mingw32.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-ctrl_c
+    virtual_files:
+    - lib/libgcc_ada-ctrl_c.a
+  gcc-ada-env:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/env.c
+    - gcc/ada/env.h
+    - gcc/ada/runtime.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-env
+    virtual_files:
+    - lib/libgcc_ada-env.a
+  gcc-ada-errno:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/errno.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-errno
+    virtual_files:
+    - lib/libgcc_ada-errno.a
+  gcc-ada-exit:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/exit.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-exit
+    virtual_files:
+    - lib/libgcc_ada-exit.a
+  gcc-ada-expect:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/expect.c
+    - gcc/ada/adaint.h
+    - gcc/ada/mingw32.h
+    - gcc/ada/runtime.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-expect
+    virtual_files:
+    - lib/libgcc_ada-expect.a
+  gcc-ada-final:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/final.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-final
+    virtual_files:
+    - lib/libgcc_ada-final.a
+  gcc-ada-init:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/init.c
+    - gcc/ada/adaint.h
+    - gcc/ada/mingw32.h
+    - gcc/ada/raise.h
+    - gcc/ada/runtime.h
+    - gcc/ada/sigtramp.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-init
+    virtual_files:
+    - lib/libgcc_ada-init.a
+  gcc-ada-initialize:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/initialize.c
+    - gcc/ada/raise.h
+    - gcc/ada/runtime.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-initialize
+    virtual_files:
+    - lib/libgcc_ada-initialize.a
+  gcc-ada-link:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/link.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-link
+    virtual_files:
+    - lib/libgcc_ada-link.a
+  gcc-ada-locales:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/locales.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-locales
+    virtual_files:
+    - lib/libgcc_ada-locales.a
+  gcc-ada-mkdir:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/mkdir.c
+    - gcc/ada/adaint.h
+    - gcc/ada/mingw32.h
+    - gcc/ada/runtime.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-mkdir
+    virtual_files:
+    - lib/libgcc_ada-mkdir.a
+  gcc-ada-raise:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/raise.c
+    - gcc/ada/adaint.h
+    - gcc/ada/mingw32.h
+    - gcc/ada/raise.h
+    - gcc/ada/runtime.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-raise
+    virtual_files:
+    - lib/libgcc_ada-raise.a
+  gcc-ada-rtfinal:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/rtfinal.c
+    - gcc/ada/mingw32.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-rtfinal
+    virtual_files:
+    - lib/libgcc_ada-rtfinal.a
+  gcc-ada-rtinit:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/rtinit.c
+    - gcc/ada/mingw32.h
+    - gcc/ada/raise.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-rtinit
+    virtual_files:
+    - lib/libgcc_ada-rtinit.a
+  gcc-ada-seh_init:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/seh_init.c
+    - gcc/ada/raise.h
+    - gcc/ada/runtime.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-seh_init
+    virtual_files:
+    - lib/libgcc_ada-seh_init.a
+  gcc-ada-sigtramp-android:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/sigtramp-android.c
+    - gcc/ada/sigtramp-android-asm.h
+    - gcc/ada/sigtramp.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-sigtramp-android
+    virtual_files:
+    - lib/libgcc_ada-sigtramp-android.a
+  gcc-ada-sigtramp-qnx:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/sigtramp-qnx.c
+    - gcc/ada/sigtramp.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-sigtramp-qnx
+    virtual_files:
+    - lib/libgcc_ada-sigtramp-qnx.a
+  gcc-ada-socket:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/socket.c
+    - gcc/ada/gsocket.h
+    - gcc/ada/raise.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-socket
+    virtual_files:
+    - lib/libgcc_ada-socket.a
+  gcc-ada-sysdep:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/sysdep.c
+    - gcc/ada/adaint.h
+    - gcc/ada/mingw32.h
+    - gcc/ada/runtime.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-sysdep
+    virtual_files:
+    - lib/libgcc_ada-sysdep.a
+  gcc-ada-targext:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/targext.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-targext
+    virtual_files:
+    - lib/libgcc_ada-targext.a
+  gcc-ada-terminals:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/terminals.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-terminals
+    virtual_files:
+    - lib/libgcc_ada-terminals.a
+  gcc-ada-tracebak:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/tracebak.c
+    - gcc/ada/runtime.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-tracebak
+    virtual_files:
+    - lib/libgcc_ada-tracebak.a
+  gcc-ada-version:
+    kind: lib
+    subdir: gcc/ada
+    extract_paths:
+    - gcc/ada/version.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_ada-version
+    virtual_files:
+    - lib/libgcc_ada-version.a
   gcc-d:
     kind: tool
     subdir: gcc/d
