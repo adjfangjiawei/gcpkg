@@ -443,6 +443,26 @@ assembles 全 28+extract_paths:[]。**PROOF OK**：28/28 真编+28 原子 .a+nm 
 GGO_EDGES 须 set 形（audit set!=list 恒败）、frozen tus 须 dict name->路径（lto 形）、SMOKE_CC raw 直嵌
 勿双重转义（\n 变字面反斜杠 n）。
 
+### gcc-d（✅ 已拆 24 原子 + tool 装配面，PROOF OK 12/12 + 114 TU 边界记录）
+真构精账（gcc 16.2.0 源，x86_64-linux）：gcc/d/*.cc **24 TU** = D_OBJS 23（d-attribs d-builtins
+d-codegen d-compiler d-convert d-ctfloat d-diagnostic d-frontend d-gimplify d-incpath d-lang
+d-longdouble d-port d-target decl expr imports intrinsics modules runtime toir typeinfo types）+ d-spec.cc
+= gdc driver spec（GDC_OBJS = GCC_OBJS d/d-spec.o——gospec/gccspec 判例独立原子 gcc-d-d-spec）。**边界记录**：
+D_FRONTEND_OBJS 114 件（d/access.o..d/visitor-transitive.o——dmd/* 前端）源为 d/dmd/*.d D 语言经 d21 自举——
+**宿主无 GDC/D 编译器——编证延后目录完整**（标准口径；dmd 前端符号被 d/*.cc 引用者=本体面记录）。**oracle
+24/24 真编**（-std=c++14 -DIN_GCC+d/dmd/*.h C++ 头链+gt-d-*.h 桩+gtype-d.h 桩+**d/lang.opt 入 options.h**
+——OPT_Wcast_result/OPT_dstartfiles/OPT_nophoboslib/flag_weak_templates/flag_building_libphobos_tests
+lang.opt 变量实录）。**nm oracle**：内边 21 源键/115 有向对（0 强双）、外 780 符（本体面含 dmd 前端符号+
+libstdc++/libc/abi）；**跨族真边 23 源 TU -> 15 目标原子族**（gcc-builtins/gcc-cgraph/gcc-fold/
+gcc-function/gcc-ggc/gcc-gimplify/gcc-langhooks/gcc-options/gcc-passes/gcc-stor-layout/gcc-tree-ir/
+gcc-varasm/gcc-wide-int/libcpp-line-map/libiberty-lbasename/xmalloc/xstrdup/xstrerror/xvasprintf）。**拆形
+（fortran tool 判例）**：24 TU 原子 kind:lib+装配件 kind:tool+binaries [gdc,d21]+assembles 全 24+
+extract_paths:[]。**PROOF OK**：24/24 真编+24 原子 .a+nm audit+**d-port 冒烟 12/12**（Port 迷你库真形
+实录——memicmp/strupr/readwordLE/BE/readlongLE/BE/valcpy 全断言；**isFloat*LiteralOutOfRange 牵连
+real_from_string3+target 全局+longdouble::equals+mode_class/real_format_for_mode 深树本体——死代码裁剪
+判例：-ffunction-sections+链接 --gc-sections 剪未用函数实录**）。审计：**四十九包全绿**——"gcc-d OK: 24
+manifest TUs -> 24 atoms, 21 oracle edges exact, 0 unclaimed 0 multi-claim"。
+
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、
 cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。
