@@ -37,8 +37,8 @@ modes:
       - "ports/gcc--gnu/gcc-rust-typecheck_rust-tyty-subst"
       - "ports/gcc--gnu/gcc-rust-util_rust-ggc"
       - "ports/gcc--gnu/gcc-builtins"
-      - "ports/gcc--gnu/gcc-fold"
       - "ports/gcc--gnu/gcc-common"
+      - "ports/gcc--gnu/gcc-fold"
       - "ports/gcc--gnu/libgrust"
     runtime_dependencies: []
 features: {}

@@ -25,7 +25,7 @@ modes:
       - "ports/gcc--gnu/gcc-rust-backend_rust-tree"
       - "ports/gcc--gnu/gcc-rust-rust-lang"
       - "ports/gcc--gnu/gcc-builtins"
-      - "ports/gcc--gnu/gcc-common"
       - "ports/gcc--gnu/gcc-options"
+      - "ports/gcc--gnu/gcc-common"
     runtime_dependencies: []
 features: {}

@@ -28,9 +28,9 @@ modes:
       - "ports/gcc--gnu/gcc-rust-rust-object-export"
       - "ports/gcc--gnu/gcc-rust-util_rust-abi"
       - "ports/gcc--gnu/gcc-rust-util_rust-hir-map"
-      - "ports/gcc--gnu/libiberty-crc"
-      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-lbasename"
+      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libgrust"
+      - "ports/gcc--gnu/libiberty-crc"
     runtime_dependencies: []
 features: {}

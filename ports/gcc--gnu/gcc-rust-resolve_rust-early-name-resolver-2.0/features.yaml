@@ -36,7 +36,7 @@ modes:
       - "ports/gcc--gnu/gcc-rust-util_rust-hir-map"
       - "ports/gcc--gnu/gcc-rust-util_rust-unwrap-segment"
       - "ports/gcc--gnu/gcc-options"
-      - "ports/gcc--gnu/libcpp-line-map"
       - "ports/gcc--gnu/libgrust"
+      - "ports/gcc--gnu/libcpp-line-map"
     runtime_dependencies: []
 features: {}

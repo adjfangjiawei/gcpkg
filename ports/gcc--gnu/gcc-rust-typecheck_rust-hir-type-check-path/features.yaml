@@ -43,7 +43,7 @@ modes:
       - "ports/gcc--gnu/gcc-rust-typecheck_rust-tyty-util"
       - "ports/gcc--gnu/gcc-rust-util_rust-hir-map"
       - "ports/gcc--gnu/gcc-rust-util_rust-lang-item"
-      - "ports/gcc--gnu/libcpp-line-map"
       - "ports/gcc--gnu/libgrust"
+      - "ports/gcc--gnu/libcpp-line-map"
     runtime_dependencies: []
 features: {}

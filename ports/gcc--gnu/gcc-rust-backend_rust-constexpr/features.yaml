@@ -24,13 +24,13 @@ modes:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-rust-backend_rust-tree"
       - "ports/gcc--gnu/gcc-rust-rust-diagnostics"
-      - "ports/gcc--gnu/gcc-function"
-      - "ports/gcc--gnu/gcc-tree-ir"
-      - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/gcc-diagnostics"
+      - "ports/gcc--gnu/gcc-cgraph"
       - "ports/gcc--gnu/gcc-fold"
       - "ports/gcc--gnu/gcc-common"
+      - "ports/gcc--gnu/gcc-diagnostics"
+      - "ports/gcc--gnu/gcc-tree-ir"
       - "ports/gcc--gnu/gcc-options"
-      - "ports/gcc--gnu/gcc-cgraph"
+      - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/gcc-function"
     runtime_dependencies: []
 features: {}

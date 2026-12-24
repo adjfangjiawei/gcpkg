@@ -26,8 +26,8 @@ modes:
       - "ports/gcc--gnu/gcc-lto-lto-lang"
       - "ports/gcc--gnu/gcc-lto-lto-object"
       - "ports/gcc--gnu/gcc-lto-lto-partition"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-xstrdup"
       - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}

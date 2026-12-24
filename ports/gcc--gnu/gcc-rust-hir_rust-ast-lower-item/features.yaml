@@ -34,7 +34,7 @@ modes:
       - "ports/gcc--gnu/gcc-rust-rust-diagnostics"
       - "ports/gcc--gnu/gcc-rust-util_rust-attributes"
       - "ports/gcc--gnu/gcc-rust-util_rust-hir-map"
-      - "ports/gcc--gnu/libcpp-line-map"
       - "ports/gcc--gnu/libgrust"
+      - "ports/gcc--gnu/libcpp-line-map"
     runtime_dependencies: []
 features: {}

@@ -567,6 +567,26 @@ M2RTS_RegisterModule 桩）。审计：**五十五包全绿**——"gcc-m2 OK: 3
 exact, 0 unclaimed 0 multi-claim"。**proof 特例坑录**：gm2-libs-ch 编译须无 IN_GCC（system.h poison malloc——
 proof 编译循环+冒烟段双处特例）；proof work/shim 追加桩同步清单须含 gm2config.h/gm2-libs-host.h/gt-m2-*.h 族。
 
+### gcc-rust（✅ 已拆 190 原子 + tool 装配面，PROOF OK 7/7——战役最大单役）
+真构精账（gcc 16.2.0 源，x86_64-linux）：gcc/rust/ **190 C++ TU**——顶层 rust-*.cc（lang/attribs/object-export/
+linemap/diagnostics/gcc/token/lex/cfg-parser/parse/session-manager/spec）+子目录{ast backend checks expand hir lex
+metadata parse resolve typecheck util}树源。**rustspec.cc driver spec 独立原子判例第七例**（gospec/gccspec/d-spec/
+gm2spec 续）。**边界记录**：rustc 域（rustc-lib 源）记录边界目录完整。**oracle 190/190 真编**（**gnu++17** -fpermissive
+-DGATHER_STATISTICS=0+全子目录 -I 链+libgrust -I 根——**libproc_macro_internal/proc_macro.h 互包实录**+rust/lang.opt
+入 options.h+gt-rust-*.h 桩+gtype-rust.h 桩）。**nm oracle**：内边 165 源键/1313 对（超密前端互调、0 强双）；外 561 符=
+libc/libstdc++/abi+**ProcMacro:: 21 符→libgrust 跨包真边实录**+gcc-core API 357 符：168 TU→17 目标族真边
+（gcc-common/gcc-diagnostics/gcc-diagnostics-color/gcc-fold/gcc-function/gcc-gimplify/gcc-options/gcc-text-art/
+gcc-tree-ir/gcc-wide-int/gcc-builtins/gcc-cgraph/libcpp-line-map/libgrust/libiberty-concat/libiberty-crc/
+libiberty-lbasename/libiberty-splay/libiberty-xmalloc——gcc-d/gcc-m2 判例续）+174 未映射=gcc-core 全局/hook 本体面。
+拆形（tool 装配判例）：190 TU 原子+装配件 kind:tool **binaries [gccrs crab1]**+assembles 全 190+extract_paths:[]。
+**PROOF OK**：190/190 真编+190 原子 .a+nm audit+**lex_rust-token 冒烟 7/7**（token_id_to_str/token_id_is_keyword/
+token_id_keyword_string 词法纯函数——**语义实录坑**：token_id_to_str 返枚举名（"IDENTIFIER"）非关键字文本；
+**TokenId 普通 enum 无 namespace 限定、FN 真名=FN_KW**；fancy_abort C++ linkage+Utf8String::nfc_normalize/
+Codepoint::as_string（非 const）/rust_internal_error_at 深路径桩）。审计：**五十六包全绿**——"gcc-rust OK: 190
+manifest TUs -> 190 atoms, 165 oracle edges exact, 0 unclaimed 0 multi-claim"。**C++ 标准坑录（本役重大）**：
+gnu++14 下 `static constexpr std::initializer_list` 成员=每 TU 强定义致 19 文件强双——**gnu++17 inline variable
+语义解**（gccrs 真构建随 gcc 16 默认 gnu++17）；EDGES set 形正则键名含 `.`（*-2.0）须 `[a-zA-Z0-9_.-]`。
+
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、
 cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。

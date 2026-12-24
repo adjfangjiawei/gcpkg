@@ -25,7 +25,7 @@ modes:
       - "ports/gcc--gnu/gcc-rust-backend_rust-compile-expr"
       - "ports/gcc--gnu/gcc-rust-resolve_rust-rib"
       - "ports/gcc--gnu/gcc-rust-rust-gcc"
-      - "ports/gcc--gnu/gcc-common"
       - "ports/gcc--gnu/libgrust"
+      - "ports/gcc--gnu/gcc-common"
     runtime_dependencies: []
 features: {}

@@ -26,7 +26,7 @@ modes:
       - "ports/gcc--gnu/gcc-rust-typecheck_rust-coercion"
       - "ports/gcc--gnu/gcc-rust-typecheck_rust-tyty"
       - "ports/gcc--gnu/gcc-rust-typecheck_rust-tyty-util"
-      - "ports/gcc--gnu/libcpp-line-map"
       - "ports/gcc--gnu/libgrust"
+      - "ports/gcc--gnu/libcpp-line-map"
     runtime_dependencies: []
 features: {}

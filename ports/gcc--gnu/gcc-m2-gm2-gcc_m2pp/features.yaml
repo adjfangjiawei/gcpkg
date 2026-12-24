@@ -24,7 +24,7 @@ modes:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-m2-gm2-gcc_m2type"
       - "ports/gcc--gnu/gcc-m2-gm2-libs-min_libc"
-      - "ports/gcc--gnu/gcc-text-art"
       - "ports/gcc--gnu/gcc-common"
+      - "ports/gcc--gnu/gcc-text-art"
     runtime_dependencies: []
 features: {}

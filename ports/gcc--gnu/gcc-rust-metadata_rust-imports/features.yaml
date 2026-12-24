@@ -26,7 +26,7 @@ modes:
       - "ports/gcc--gnu/gcc-rust-metadata_rust-import-archive"
       - "ports/gcc--gnu/gcc-rust-rust-diagnostics"
       - "ports/gcc--gnu/gcc-rust-rust-object-export"
-      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-lbasename"
+      - "ports/gcc--gnu/libiberty-xmalloc"
     runtime_dependencies: []
 features: {}

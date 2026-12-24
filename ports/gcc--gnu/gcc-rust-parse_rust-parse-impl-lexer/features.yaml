@@ -34,7 +34,7 @@ modes:
       - "ports/gcc--gnu/gcc-rust-util_rust-dir-owner"
       - "ports/gcc--gnu/gcc-rust-util_rust-edition"
       - "ports/gcc--gnu/gcc-rust-util_rust-hir-map"
-      - "ports/gcc--gnu/gcc-common"
       - "ports/gcc--gnu/libgrust"
+      - "ports/gcc--gnu/gcc-common"
     runtime_dependencies: []
 features: {}

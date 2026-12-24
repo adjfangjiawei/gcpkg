@@ -23,7 +23,7 @@ modes:
     consume_dependencies:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-rust-rust-diagnostics"
-      - "ports/gcc--gnu/libcpp-line-map"
       - "ports/gcc--gnu/libgrust"
+      - "ports/gcc--gnu/libcpp-line-map"
     runtime_dependencies: []
 features: {}

@@ -43,13 +43,13 @@ modes:
       - "ports/gcc--gnu/gcc-fortran-st"
       - "ports/gcc--gnu/gcc-fortran-symbol"
       - "ports/gcc--gnu/gcc-fortran-trans-types"
-      - "ports/gcc--gnu/libiberty-safe-ctype"
-      - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/libiberty-lbasename"
       - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-fopen-unlocked"
       - "ports/gcc--gnu/gcc-diagnostics-buffering"
+      - "ports/gcc--gnu/libiberty-safe-ctype"
       - "ports/gcc--gnu/libiberty-xstrdup"
+      - "ports/gcc--gnu/libiberty-lbasename"
+      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-xstrerror"
     runtime_dependencies: []
 features: {}

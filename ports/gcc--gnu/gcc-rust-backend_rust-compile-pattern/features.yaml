@@ -36,7 +36,7 @@ modes:
       - "ports/gcc--gnu/gcc-rust-typecheck_rust-typecheck-context"
       - "ports/gcc--gnu/gcc-rust-typecheck_rust-tyty"
       - "ports/gcc--gnu/gcc-rust-util_rust-hir-map"
-      - "ports/gcc--gnu/gcc-common"
       - "ports/gcc--gnu/libgrust"
+      - "ports/gcc--gnu/gcc-common"
     runtime_dependencies: []
 features: {}
