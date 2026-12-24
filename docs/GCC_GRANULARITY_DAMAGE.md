@@ -463,6 +463,24 @@ real_from_string3+target 全局+longdouble::equals+mode_class/real_format_for_mo
 判例：-ffunction-sections+链接 --gc-sections 剪未用函数实录**）。审计：**四十九包全绿**——"gcc-d OK: 24
 manifest TUs -> 24 atoms, 21 oracle edges exact, 0 unclaimed 0 multi-claim"。
 
+### libgcobol（✅ 已拆 14 原子 + lib 装配面，PROOF OK 12/12 + xmlparse 边界记录）
+真构精账（gcc 16.2.0 源，x86_64-linux）：libgcobol/*.cc 10（charmaps constants gfileio gmath inspect
+intrinsic io libgcobol stringbin valconv）+ libgcobol/posix/shim/*.cc 4（errno localtime open stat）=
+**14 TU** = libgcobol_la_SOURCES 非 xmlparse 面（Makefile.am 15 项）。**边界记录**：xmlparse.cc=libxml2 依赖件
+（libxml/SAX2.h——宿主无 libxml2）——编证延后目录完整。**oracle 14/14 真编**（-std=gnu++14 -fpermissive
+-DUSE_QUADMATH=1+quadmath.h 全 q 函数族桩（acosq..tanhq/**modfq(__float128,__float128*) 真签名实录**/
+strtoflt128/quadmath_snprintf——libgcobol-fp.h FP128_FUNC 宏族）+operator""q gnu++ 字面量+USE_QUADMATH
+include 触发实录（#if USE_QUADMATH 守卫须 -D 触发））。**nm oracle**：内边 7 源键/16 有向对（0 强双）、
+外 192 符=**运行时库本体面**（libc/libstdc++/abi 152+compiler-rt soft-fp __*tf3/__*ti3/operator new/delete/
+__assert_fail 40）——**零 gcc 域跨包边（运行时库判例 libobjc/libitm 族）**。拆形（lib 判例）：14 TU 原子
+kind:lib+装配件 kind:lib+libs [gcobol]+virtual_files [lib/libgcobol.so]+assembles 全 14+extract_paths:[]。
+**PROOF OK**：14/14 真编+14 原子 .a+nm audit+**stringbin 冒烟 12/12**（COBOL 二进制<->字符串/压缩十进制
+转换——**真语义三录**：__gg__binary_to_string_* 返 TRUE=数太大放不下（断言写反坑实录）、
+packed_from_combined 要求正值+有符号值须乘 10 腾符号 nibble、packed_to_binary(psz,nplaces) 的 nplaces=
+**字节数**（n=nplaces*2 位）；链形=真 stringbin.o+charmaps.o+libgcobol.o（gc-sections 判例）+libiberty.a）。
+审计：**五十包全绿**——"libgcobol OK: 14 manifest TUs -> 14 atoms, 7 oracle edges exact, 0 unclaimed
+0 multi-claim"。
+
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、
 cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。
