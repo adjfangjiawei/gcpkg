@@ -8915,7 +8915,7 @@ components:
     virtual_files:
     - lib/libgcc_diag-tree-logical-location.a
   gcc-text-art:
-    kind: lib
+    kind: lib-assembled
     subdir: gcc/text-art
     extract_paths:
     - gcc/text-art
@@ -8928,6 +8928,634 @@ components:
     - gcc_art
     virtual_files:
     - lib/libgcc_art.a
+    assembles:
+    - ports/gcc--gnu/gcc-text-art-box-drawing
+    - ports/gcc--gnu/gcc-text-art-canvas
+    - ports/gcc--gnu/gcc-text-art-ruler
+    - ports/gcc--gnu/gcc-text-art-selftests
+    - ports/gcc--gnu/gcc-text-art-style
+    - ports/gcc--gnu/gcc-text-art-styled-string
+    - ports/gcc--gnu/gcc-text-art-table
+    - ports/gcc--gnu/gcc-text-art-theme
+    - ports/gcc--gnu/gcc-text-art-tree-widget
+    - ports/gcc--gnu/gcc-text-art-widget
+  gcc-text-art-box-drawing:
+    kind: lib
+    subdir: gcc/text-art
+    extract_paths:
+    - gcc/text-art/box-drawing.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/box-drawing-chars.inc
+    - gcc/text-art/box-drawing.h
+    - gcc/text-art/selftests.h
+    - gcc/text-art/types.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_art-box-drawing
+    virtual_files:
+    - lib/libgcc_art-box-drawing.a
+  gcc-text-art-canvas:
+    kind: lib
+    subdir: gcc/text-art
+    extract_paths:
+    - gcc/text-art/canvas.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/canvas.h
+    - gcc/text-art/selftests.h
+    - gcc/text-art/types.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_art-canvas
+    virtual_files:
+    - lib/libgcc_art-canvas.a
+  gcc-text-art-ruler:
+    kind: lib
+    subdir: gcc/text-art
+    extract_paths:
+    - gcc/text-art/ruler.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/box-drawing.h
+    - gcc/text-art/canvas.h
+    - gcc/text-art/ruler.h
+    - gcc/text-art/selftests.h
+    - gcc/text-art/theme.h
+    - gcc/text-art/types.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_art-ruler
+    virtual_files:
+    - lib/libgcc_art-ruler.a
+  gcc-text-art-selftests:
+    kind: lib
+    subdir: gcc/text-art
+    extract_paths:
+    - gcc/text-art/selftests.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/canvas.h
+    - gcc/text-art/selftests.h
+    - gcc/text-art/types.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_art-selftests
+    virtual_files:
+    - lib/libgcc_art-selftests.a
+  gcc-text-art-style:
+    kind: lib
+    subdir: gcc/text-art
+    extract_paths:
+    - gcc/text-art/style.cc
+    - gcc/align.h
+    - gcc/color-macros.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/color.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/selftests.h
+    - gcc/text-art/types.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_art-style
+    virtual_files:
+    - lib/libgcc_art-style.a
+  gcc-text-art-styled-string:
+    kind: lib
+    subdir: gcc/text-art
+    extract_paths:
+    - gcc/text-art/styled-string.cc
+    - gcc/align.h
+    - gcc/color-macros.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/selftests.h
+    - gcc/text-art/types.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_art-styled-string
+    virtual_files:
+    - lib/libgcc_art-styled-string.a
+  gcc-text-art-table:
+    kind: lib
+    subdir: gcc/text-art
+    extract_paths:
+    - gcc/text-art/table.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/box-drawing.h
+    - gcc/text-art/canvas.h
+    - gcc/text-art/selftests.h
+    - gcc/text-art/table.h
+    - gcc/text-art/theme.h
+    - gcc/text-art/types.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_art-table
+    virtual_files:
+    - lib/libgcc_art-table.a
+  gcc-text-art-theme:
+    kind: lib
+    subdir: gcc/text-art
+    extract_paths:
+    - gcc/text-art/theme.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/box-drawing.h
+    - gcc/text-art/canvas.h
+    - gcc/text-art/ruler.h
+    - gcc/text-art/selftests.h
+    - gcc/text-art/theme.h
+    - gcc/text-art/types.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_art-theme
+    virtual_files:
+    - lib/libgcc_art-theme.a
+  gcc-text-art-tree-widget:
+    kind: lib
+    subdir: gcc/text-art
+    extract_paths:
+    - gcc/text-art/tree-widget.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/box-drawing.h
+    - gcc/text-art/canvas.h
+    - gcc/text-art/dump-widget-info.h
+    - gcc/text-art/selftests.h
+    - gcc/text-art/table.h
+    - gcc/text-art/theme.h
+    - gcc/text-art/tree-widget.h
+    - gcc/text-art/types.h
+    - gcc/text-art/widget.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_art-tree-widget
+    virtual_files:
+    - lib/libgcc_art-tree-widget.a
+  gcc-text-art-widget:
+    kind: lib
+    subdir: gcc/text-art
+    extract_paths:
+    - gcc/text-art/widget.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/box-drawing.h
+    - gcc/text-art/canvas.h
+    - gcc/text-art/selftests.h
+    - gcc/text-art/table.h
+    - gcc/text-art/theme.h
+    - gcc/text-art/types.h
+    - gcc/text-art/widget.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_art-widget
+    virtual_files:
+    - lib/libgcc_art-widget.a
   gcc-c-family:
     kind: lib-assembled
     subdir: gcc/c-family

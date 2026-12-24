@@ -17,7 +17,7 @@
 | lto-plugin | lib | 1 | 合规 | 不动 |
 | gcc-common（common/） | lib | **47（真账）** | 单原子打包 | **✅ 已拆 47 原子 + 装配，PROOF OK 10/10** |
 | gcc-diagnostics | lib | **46（真账）** | 单原子打包 | **✅ 已拆 46 原子 + 装配，PROOF OK 10/10** |
-| gcc-text-art | lib | 约 15 | 单原子打包 | 逐 TU 拆——下一手 |
+| gcc-text-art | lib | **10（真账）** | 单原子打包 | **✅ 已拆 10 原子 + 装配，PROOF OK 10/10** |
 | gcc-c-family | lib | **23（真账）** | 单原子打包 | **✅ 已拆 23 原子 + 装配，PROOF OK 8/8** |
 | gcc-{c,cp,fortran,objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离 |
 | gcc-{jit,analyzer,rtl-ssa,sym-exec} | lib | 数十/件 | 单原子打包 | 逐 TU 拆 |
@@ -209,6 +209,34 @@ logging.h 需 rich-location.h 先含（rich_location 类型缺）；GATHER_STATI
 parse_envvar_value 用 xmalloc→链真 libiberty.a（兼证 libiberty 边）。审计：三十六包全绿——"gcc-diagnostics OK:
 46 manifest TUs -> 46 atoms, 35 oracle edges exact, 0 unclaimed 0 multi-claim"。直含闭包 46 件 6-92 头/TU
 （tree-diagnostic-cfg 92 最宽、color 6 最窄；190 唯一头）入 unit_headers。
+
+### gcc-text-art（✅ 已拆 10 原子 + 装配，PROOF OK 10/10）
+真构精账（gcc 16.2.0 源，x86_64-linux）：**旧估约 15 失真——text-art/ 实数 10 个 .cc**（gcc/Makefile.in:1915-1924
+全入 OBJS-libcommon：box-drawing/canvas/ruler/selftests/style/styled-string/table/theme/tree-widget/widget）。
+**oracle 10/10 全可编**（g++12.2.0 -std=c++14 -DIN_GCC + 真 gen 生成头链含 genhooks + 诊断 configure 宏）。
+**nm oracle**：内边 **8 源键/16 有向对**（0 强双定义——全 10 可装；canvas→style、ruler→{canvas,styled-string,theme}、
+style↔styled-string、table→{canvas,style,styled-string,theme}、theme→{box-drawing,canvas}、tree-widget→
+{canvas,styled-string,widget}、widget→canvas）；外边 42 唯一符——**边判谳精细化**：13 个 pretty_printer/output_buffer
+符（pp_newline/pp_string/pp_printf/pp_formatted_text/pp_unicode_character/pretty_printer ctor·dtor·format·end_url/
+dump）系 **gcc-core 本体面**（gcc-pretty-print 系 **kind:data** 原子非链接目标——c-family 判例：kind:data=源归属、
+非链边）+19 C++/libc/abi+**真跨族 port 边（kind:lib 原子=真链目标——同 gcc-diagnostics 证据类：本件系 libcommon.a
+成员、消费者显式链 CPPLIB，Makefile.in:1160）**：ports/gcc--gnu/libcpp-charset（cpp_wcwidth/cpp_is_combining_char/
+cpp_display_width_computation——canvas、styled-string）、ports/gcc--gnu/gcc-diagnostics-color（colorize_start/
+determine_url_format——style、canvas）、**ports/gcc--gnu/gcc-diagnostics-context**（diagnostics::context::dump+
+diagnostics::counters::dump——两者定义于 diagnostics/context.cc:427,1970——styled-string、table）——**三役连锁实证**
+（gcc-diagnostics 刚落的原子即成 text-art 的真边）。**PROOF OK（tools/verify/gcc_text_art_split_proof.py +
+gcc_text_art_frozen.json 自含）**：真 gen 模式建生成头链→**10/10 真编**→10 原子档+libgcc_art.a→nm 审 0 强双（弱 COMDAT
+正常）+内边 8/16 复核→**canvas/styled-string/style 冒烟 10/10 "GCC-TEXT-ART SMOKE OK 10/10"**（链真 diagnostics_color.o
++真 libiberty.a+libcc1 桩范式补 pretty_printer（kind:data 无库）与 cpp_*/context·counters::dump 面）——
+style_manager::get_num_styles()==1（默认样式入 m_styles[0]）、styled_unichar('A').get_code()=='A'/get_style_id()
+==style::id_plain(0)/double_width_p()==false（cpp_wcwidth('A')==1）、styled_unichar(中).double_width_p()==true
+（cpp_wcwidth==2）、canvas(4,2).get_size()==4x2、paint(1,0,'X')→get(1,0)=='X'、**未画笔格==' '**（canvas.cc:36
+`m_cells.fill (cell_t (' '))`——初以为 0 实为空格，冒烟勘误实录）、style_manager::get_or_create_id 可调、
+styled_unichar('B',false,0) 字段。外科坑账：cpp_display_width_computation 桩 const/引用成员须初始化列表
+（rich_location 同形）；pretty_printer::clone 返回 std::unique_ptr（非裸指针）；pp_output_formatted_text 第二参
+const urlifier*；diagnostics/context.h 需先含 diagnostic-core.h（ATTRIBUTE_GCC_DIAG 宏）；logging.h 需
+rich-location.h 先含。审计：三十七包全绿——"gcc-text-art OK: 10 manifest TUs -> 10 atoms, 8 oracle edges exact,
+0 unclaimed 0 multi-claim"。直含闭包 10 件 37-57 头/TU（table 57 最宽、canvas/selftests 37 最窄）入 unit_headers。
 
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、

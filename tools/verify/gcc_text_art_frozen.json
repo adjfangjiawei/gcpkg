@@ -1,0 +1,77 @@
+{
+ "tus": {
+  "box-drawing": "gcc/text-art/box-drawing.cc",
+  "canvas": "gcc/text-art/canvas.cc",
+  "ruler": "gcc/text-art/ruler.cc",
+  "selftests": "gcc/text-art/selftests.cc",
+  "style": "gcc/text-art/style.cc",
+  "styled-string": "gcc/text-art/styled-string.cc",
+  "table": "gcc/text-art/table.cc",
+  "theme": "gcc/text-art/theme.cc",
+  "tree-widget": "gcc/text-art/tree-widget.cc",
+  "widget": "gcc/text-art/widget.cc"
+ },
+ "order": [
+  "box-drawing",
+  "canvas",
+  "ruler",
+  "selftests",
+  "style",
+  "styled-string",
+  "table",
+  "theme",
+  "tree-widget",
+  "widget"
+ ],
+ "assembly": [
+  "box-drawing",
+  "canvas",
+  "ruler",
+  "selftests",
+  "style",
+  "styled-string",
+  "table",
+  "theme",
+  "tree-widget",
+  "widget"
+ ],
+ "nm_edges": {
+  "canvas": [
+   "style"
+  ],
+  "ruler": [
+   "canvas",
+   "styled-string",
+   "theme"
+  ],
+  "style": [
+   "styled-string"
+  ],
+  "styled-string": [
+   "style"
+  ],
+  "table": [
+   "canvas",
+   "style",
+   "styled-string",
+   "theme"
+  ],
+  "theme": [
+   "box-drawing",
+   "canvas"
+  ],
+  "tree-widget": [
+   "canvas",
+   "styled-string",
+   "widget"
+  ],
+  "widget": [
+   "canvas"
+  ]
+ },
+ "expected_compiled": 10,
+ "expected_guarded": 0,
+ "expected_edge_source_keys": 8,
+ "expected_directed_pairs": 16,
+ "smoke_checks": 10
+}

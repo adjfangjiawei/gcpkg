@@ -29,8 +29,8 @@ modes:
       - "ports/gcc--gnu/gcc-diagnostics-logging"
       - "ports/gcc--gnu/gcc-diagnostics-paths-output"
       - "ports/gcc--gnu/gcc-diagnostics-source-printing"
-      - "ports/gcc--gnu/libiberty-xstrdup"
-      - "ports/gcc--gnu/libiberty-obstack"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-obstack"
+      - "ports/gcc--gnu/libiberty-xstrdup"
     runtime_dependencies: []
 features: {}

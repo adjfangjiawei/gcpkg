@@ -658,6 +658,39 @@ component_build:
   libdecnumber-host-ieee128:
     sources:
     - bid/host-ieee128.c
+  gcc-text-art:
+    manifest: "10 TUs (gcc 16.2.0): gcc/Makefile.in:1915-1924 OBJS-libcommon members (box-drawing/canvas/ruler/selftests/style/styled-string/table/theme/tree-widget/widget); oracle 10/10 real-compiled with -std=c++14 -DIN_GCC plus the real gcc generated-header chain and the diagnostics configure macros; nm oracle 8 internal edge source keys / 16 directed pairs (0 strong duplicate symbols -> full assembly) + external undefined 42 unique (13 pretty_printer/output_buffer = gcc-core face: gcc-pretty-print is kind:data not a link target, c-family precedent + 19 C++/libc/abi) with REAL cross-family port edges to kind:lib atoms (same evidence class as gcc-diagnostics: these TUs live in libcommon.a whose consumers link CPPLIB per Makefile.in:1160): ports/gcc--gnu/libcpp-charset (cpp_wcwidth/cpp_is_combining_char/cpp_display_width_computation - canvas, styled-string), ports/gcc--gnu/gcc-diagnostics-color (colorize_start/determine_url_format - style, canvas), ports/gcc--gnu/gcc-diagnostics-context (diagnostics::context::dump + diagnostics::counters::dump defined in diagnostics/context.cc:427,1970 - styled-string, table); PROOF: 10/10 real compile + libgcc_art.a assembly + canvas/table smoke (tools/verify/gcc_text_art_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-text-art-<unit>
+  gcc-text-art-box-drawing:
+    sources:
+    - box-drawing.cc
+  gcc-text-art-canvas:
+    sources:
+    - canvas.cc
+  gcc-text-art-ruler:
+    sources:
+    - ruler.cc
+  gcc-text-art-selftests:
+    sources:
+    - selftests.cc
+  gcc-text-art-style:
+    sources:
+    - style.cc
+  gcc-text-art-styled-string:
+    sources:
+    - styled-string.cc
+  gcc-text-art-table:
+    sources:
+    - table.cc
+  gcc-text-art-theme:
+    sources:
+    - theme.cc
+  gcc-text-art-tree-widget:
+    sources:
+    - tree-widget.cc
+  gcc-text-art-widget:
+    sources:
+    - widget.cc
   gcc-diagnostics:
     manifest: "46 TUs (gcc 16.2.0): 26 diagnostics/*.cc (gcc/Makefile.in:1879-1908 OBJS-libcommon) + 3 custom-sarif-properties/*.cc (OBJS-libcommon:1876-1878) + 17 top-level TUs claimed by the coarse block: diagnostic-global-context/gcc-diagnostic-spec/json-diagnostic (OBJS-libcommon), dumpfile/gcc-attribute-urlifier/gcc-rich-location/diagnostic-context-rich-location/simple-diagnostic-path/tree-diagnostic/tree-diagnostic-cfg/tree-diagnostic-client-data-hooks/tree-dump/tree-logical-location (OBJS), gcc-urlifier (GCC_OBJS driver), libgdiagnostics (libgdiagnostics.la), sarif-replay+libsarifreplay (SARIF_REPLAY_OBJS binary); oracle 46/46 real-compiled with -std=c++14 -DIN_GCC plus the real gcc generated-header chain and 4 surgical configure macros (DIAGNOSTICS_COLOR_DEFAULT=DIAGNOSTICS_COLOR_AUTO configure.ac:7639, DIAGNOSTICS_URLS_DEFAULT=DIAGNOSTICS_URL_AUTO configure.ac:7667, DOCUMENTATION_ROOT_URL=https://gcc.gnu.org/onlinedocs/gcc-16.2.0/ configure.ac:1108 with BASE-VER 16.2.0 docroot suffix, TARGET_NAME=x86_64-linux-gnu per Makefile.in:2738 CFLAGS-tree-diagnostic-client-data-hooks.o); nm oracle 35 internal edge pairs (0 strong duplicate symbols across all 46 objects -> full assembly, c-family pattern; hubs: context 28 dependents, diagnostic-global-context 11, dumping 10) + external undefined 394 unique (302 gcc-core C++ mangled + 23 libc + 69 C): REAL cross-family edges because libgdiagnostics.so's link rule (Makefile.in:2459-2464) explicitly links libcommon.a + CPPLIB + LIBINTL + LIBICONV + LIBBACKTRACE + @LIBS@ (libiberty) - unlike the pure compiler-proper face of gcc-c-family/gcc-common: libiberty units xmalloc/xstrdup/xstrndup/xstrerror/xasprintf/xvasprintf/concat/lbasename/fopen-unlocked/argv/getpwd/hashtab/cp-demangle/obstack/safe-ctype (symbol-resolved via libiberty.a member map), libcpp-charset (cpp_wcwidth/cpp_valid_utf8_p/cpp_check_utf8_bom/cpp_byte_column_to_display_column/cpp_display_width_computation), libcpp-files (cpp_get_converted_source), ports/libbacktrace--ianlancetaylor (backtrace_create_state/backtrace_full), ports/gcc--gnu/gcc-text-art (text_art::unicode_theme::get_cppchar, coarse port alive); json::parse_utf8_string (libsarifreplay) and the remaining gcc-core C++ face resolve at cc1/host-binary link time; PROOF: 46/46 real compile + libgcc_diag.a assembly (all 46) + color/logging smoke 10/10 (tools/verify/gcc_diagnostics_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-diagnostics-<unit>
