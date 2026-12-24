@@ -24,7 +24,7 @@ modes:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/gcc-diagnostics-libgdiagnostics"
-      - "ports/gcc--gnu/libiberty-xstrerror"
       - "ports/gcc--gnu/libiberty-xasprintf"
+      - "ports/gcc--gnu/libiberty-xstrerror"
     runtime_dependencies: []
 features: {}

@@ -23,7 +23,7 @@ modes:
     consume_dependencies:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-cp-mapper-resolver"
-      - "ports/gcc--gnu/libcpp-mkdeps"
       - "ports/gcc--gnu/libiberty-argv"
+      - "ports/gcc--gnu/libcpp-mkdeps"
     runtime_dependencies: []
 features: {}

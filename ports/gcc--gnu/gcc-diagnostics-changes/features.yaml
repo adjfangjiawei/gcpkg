@@ -25,7 +25,7 @@ modes:
       - "ports/gcc--gnu/gcc-diagnostics-color"
       - "ports/gcc--gnu/gcc-diagnostics-file-cache"
       - "ports/gcc--gnu/libiberty-xstrdup"
-      - "ports/gcc--gnu/libiberty-xstrndup"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-xstrndup"
     runtime_dependencies: []
 features: {}

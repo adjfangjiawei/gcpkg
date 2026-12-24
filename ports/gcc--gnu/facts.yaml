@@ -38946,7 +38946,6 @@ components:
     - ports/gcc--gnu/gcc-m2-gm2-gcc_m2treelib
     - ports/gcc--gnu/gcc-m2-gm2-gcc_m2type
     - ports/gcc--gnu/gcc-m2-gm2-gcc_rtegraph
-    - ports/gcc--gnu/gcc-m2-gm2-ici_m2linemap
     - ports/gcc--gnu/gcc-m2-gm2-libs-ch_M2LINK
     - ports/gcc--gnu/gcc-m2-gm2-libs-ch_RTcodummy
     - ports/gcc--gnu/gcc-m2-gm2-libs-ch_RTintdummy
@@ -39684,33 +39683,6 @@ components:
     - gcc_m2-gm2-gcc_rtegraph
     virtual_files:
     - lib/libgcc_m2-gm2-gcc_rtegraph.a
-  gcc-m2-gm2-ici_m2linemap:
-    kind: lib
-    subdir: gcc/m2
-    extract_paths:
-    - gcc/m2/gm2-ici/m2linemap.c
-    binaries: []
-    defines:
-    - HAVE_CONFIG_H
-    - IN_GCC
-    - GATHER_STATISTICS=0
-    cflags:
-    - -std=gnu++14
-    - -fpermissive
-    include_subdirs:
-    - gm2-gcc
-    - gm2-libs-ch
-    - gm2-ici
-    - gm2-libs-log
-    - gm2-libs-min
-    - .
-    - include
-    lib_subdirs:
-    - lib
-    libs:
-    - gcc_m2-gm2-ici_m2linemap
-    virtual_files:
-    - lib/libgcc_m2-gm2-ici_m2linemap.a
   gcc-m2-gm2-libs-ch_M2LINK:
     kind: lib
     subdir: gcc/m2

@@ -546,6 +546,27 @@ __set_errno GNAT 运行时 errno 包装——纯 libc 面）。审计：**五十
 atoms, 5 oracle edges exact, 0 unclaimed 0 multi-claim"。**emit 根本修（本役重大）**：replace_between 双重容错
 （start 缺→插 end 前/文件尾；end 缺→段尾扫描）——根治 nxt 段界吞段连环坑（libgcobol/libgm2 段被吞史恢复全）。
 
+### gcc-m2（✅ 已拆 36 原子 + tool 装配面，PROOF OK 8/8 + Modula-2 域边界记录）
+真构精账（gcc 16.2.0 源，x86_64-linux）：gcc/m2/ **36 C/C++ 粘合 TU**——顶层{gm2-lang.cc+**gm2spec.cc driver
+spec（gospec/gccspec/d-spec 独立原子判例第六例）**}+gm2-gcc 20 .cc+gm2-libs-ch 14+gm2-libs-log/min C 粘合。
+**边界记录**：Modula-2 主体 568 .mod/.def（gm2-compiler 72+77/gm2-libs 52+67/gm2-libs-iso 76+81/gm2-libs-log 24+25/
+gm2-libs-min 2+3/gm2-libs-coroutines 3+4/gm2-gcc 20 .def/gm2-ici 1+1/gm2-libiberty 2/gm2-libs-ch 16 G*.h 生成头）
+=gm2 域（宿主无 gm2）编证延后目录完整；**5 边界 TU**：UnixArgs/choosetemp/termios（G*.h 生成头=.def 生成域边界）+
+xlibc（xstrdup 冲突）+gm2-ici/m2linemap.c（条件替换件——真构建编 m2/gm2-gcc/m2linemap.o 实录 Make-lang.in:566）。
+**oracle 36/41 真编**（gnu++14 -fpermissive -DGATHER_STATISTICS=0+gt-m2-*.h 桩+gm2config.h/gm2-libs-host.h 生成头桩+
+m2/lang.opt 入 options.h+STANDARD_LIBEXEC_PREFIX/LIBSUBDIR config 宏+gm2-libs-ch g++ 无 IN_GCC（system.h poison
+malloc 规避）+m2linemap g++）。**nm oracle**：内边 16 源键/80 对（proof 实编权威账）；外 500 符=libc/libstdc++/abi+
+M2 编译器域本体面（M2Options_*/M2Comp_*/_M2_*_init Modula-2 模块初始化符号=.mod 域边界）+**255 gcc-core API：
+18 TU→12 目标族真边**（gcc-common/gcc-diagnostics/gcc-diagnostics-color/gcc-fold/gcc-function/gcc-options/
+gcc-text-art/gcc-wide-int/gcc-builtins/gcc-cgraph/libcpp-include/libcpp-line-map——gcc-d 判例族级实录）+101 未映射
+=gcc-core 全局/hook 本体面（hook_*/global_dc/global_options/diagnostics::/error_at/input_location——不立边）。
+拆形（tool 装配判例）：36 TU 原子+装配件 kind:tool **binaries [gm2 cc1gm2]**+assembles 全 36+extract_paths:[]。
+**PROOF OK**：36/41 真编+36 原子 .a+nm audit+**dtoa 冒烟 8/8**（dtoa_strtod/dtoa_dtoa Modula-2 libs double<->ascii
+C glue——**签名实录坑**：dtoa_strtod/dtoa_dtoa extern "C" linkage+sign 为 int* 非 bool*+fancy_abort C++ linkage 桩+
+M2RTS_RegisterModule 桩）。审计：**五十五包全绿**——"gcc-m2 OK: 36 manifest TUs -> 36 atoms, 18 oracle edges
+exact, 0 unclaimed 0 multi-claim"。**proof 特例坑录**：gm2-libs-ch 编译须无 IN_GCC（system.h poison malloc——
+proof 编译循环+冒烟段双处特例）；proof work/shim 追加桩同步清单须含 gm2config.h/gm2-libs-host.h/gt-m2-*.h 族。
+
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、
 cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。

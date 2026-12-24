@@ -33,10 +33,10 @@ modes:
       - "ports/gcc--gnu/gcc-m2-gm2-gcc_m2treelib"
       - "ports/gcc--gnu/gcc-m2-gm2-gcc_m2type"
       - "ports/gcc--gnu/gcc-m2-m2_gm2-lang"
+      - "ports/gcc--gnu/gcc-fold"
+      - "ports/gcc--gnu/gcc-diagnostics"
       - "ports/gcc--gnu/gcc-common"
       - "ports/gcc--gnu/gcc-function"
-      - "ports/gcc--gnu/gcc-diagnostics"
       - "ports/gcc--gnu/gcc-cgraph"
-      - "ports/gcc--gnu/gcc-fold"
     runtime_dependencies: []
 features: {}

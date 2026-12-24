@@ -23,8 +23,8 @@ modes:
     consume_dependencies:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-m2-gm2-gcc_m2color"
-      - "ports/gcc--gnu/gcc-common"
       - "ports/gcc--gnu/gcc-diagnostics"
       - "ports/gcc--gnu/libcpp-line-map"
+      - "ports/gcc--gnu/gcc-common"
     runtime_dependencies: []
 features: {}

@@ -26183,16 +26183,16 @@ GADA_UNIT_HEADERS = {
 }
 
 # --------------------------------------------------------------------- gcc-m2
-# Real ledger: 37 C/C++ TUs (gcc 16.2.0): gcc/m2/ glue face - gm2 compiler C/C++ side
+# Real ledger: 36 C/C++ TUs (gcc 16.2.0): gcc/m2/ glue face - gm2 compiler C/C++ side
 # top-level {gm2-lang.cc gm2spec.cc driver spec} + gm2-gcc 20 .cc (m2 gcc-side glue) +
-# gm2-libs-ch 14 (Modula-2 libs C glue) + gm2-ici/m2linemap.c + gm2-libs-log/min C glue.
+# gm2-libs-ch 14 (Modula-2 libs C glue) + gm2-libs-log/min C glue.
 # gm2spec.cc = gm2 driver spec (standalone atom, gospec/gccspec/d-spec precedent).
 # BOUNDARY: Modula-2 source body 568 .mod/.def (gm2-compiler 72+77, gm2-libs 52+67, gm2-libs-iso 76+81,
 # gm2-libs-log 24+25, gm2-libs-min 2+3, gm2-libs-coroutines 3+4, gm2-gcc 20 .def, gm2-ici 1+1,
 # gm2-libiberty 2, gm2-libs-ch 16 G*.h generated from .def) are gm2-domain (host has no gm2) -
-# build-proof deferred, directory complete per standard policy. 4 boundary TUs: UnixArgs/choosetemp/termios
-# (G*.h generated headers from Modula-2 .def - gm2-domain) + xlibc (xstrdup conflict).
-# Oracle 38/41 real-compiled (gnu++14 -fpermissive -DGATHER_STATISTICS=0 + gt-m2-*.h stubs + gm2config.h/
+# build-proof deferred, directory complete per standard policy. 5 boundary TUs: UnixArgs/choosetemp/termios
+# (G*.h generated headers from Modula-2 .def - gm2-domain) + xlibc (xstrdup conflict) + gm2-ici/m2linemap.c (conditional replacement of gm2-gcc/m2linemap.cc - real build compiles m2/gm2-gcc/m2linemap.o per Make-lang.in:566).
+# Oracle 38/41 real-compiled (36 in assembly face; gnu++14 -fpermissive -DGATHER_STATISTICS=0 + gt-m2-*.h stubs + gm2config.h/
 # gm2-libs-host.h generated-header stubs + m2/lang.opt in options.h + STANDARD_LIBEXEC_PREFIX/LIBSUBDIR config
 # macros + gm2-libs-ch g++ compile without IN_GCC (system.h poison malloc avoidance) + m2linemap g++).
 # nm oracle: internal edges 19 source keys / 84 directed pairs (0 strong duplicates) + external undefined
@@ -26201,7 +26201,7 @@ GADA_UNIT_HEADERS = {
 # (gcc-common gcc-diagnostics gcc-diagnostics-color gcc-fold gcc-function gcc-options gcc-text-art gcc-wide-int
 # gcc-builtins gcc-cgraph libcpp-include libcpp-line-map per gcc-d precedent) + 101 unmapped = gcc-core global/
 # hook body face (hook_*/global_dc/global_options/diagnostics::/error_at/input_location - not claimed).
-# Assembly face keeps the tool contract: kind:tool binaries [gm2 cc1gm2] + assembles all 37 atoms
+# Assembly face keeps the tool contract: kind:tool binaries [gm2 cc1gm2] + assembles all 36 atoms
 # + empty extract_paths (TUs live in atoms).
 # PROOF: real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_m2_split_proof.py).
 GM2F_MANIFEST = [
@@ -26225,7 +26225,6 @@ GM2F_MANIFEST = [
     "gcc/m2/gm2-gcc/m2treelib.cc",
     "gcc/m2/gm2-gcc/m2type.cc",
     "gcc/m2/gm2-gcc/rtegraph.cc",
-    "gcc/m2/gm2-ici/m2linemap.c",
     "gcc/m2/gm2-libs-ch/M2LINK.c",
     "gcc/m2/gm2-libs-ch/RTcodummy.c",
     "gcc/m2/gm2-libs-ch/RTintdummy.c",
@@ -26265,7 +26264,6 @@ GM2F_UNITS = [
     ("gm2-gcc_m2treelib", "m2 unit gm2-gcc_m2treelib", ['gm2-gcc_m2assert', 'gm2-gcc_m2block', 'gm2-gcc_m2convert', 'gm2-gcc_m2expr', 'gm2-gcc_m2statement', 'gm2-gcc_m2type'], ["gcc/m2/gm2-gcc/m2treelib.cc"]),
     ("gm2-gcc_m2type", "m2 unit gm2-gcc_m2type", ['gm2-gcc_m2assert', 'gm2-gcc_m2block', 'gm2-gcc_m2builtins', 'gm2-gcc_m2convert', 'gm2-gcc_m2decl', 'gm2-gcc_m2except', 'gm2-gcc_m2expr', 'gm2-gcc_m2tree', 'gm2-gcc_m2treelib', 'm2_gm2-lang'], ["gcc/m2/gm2-gcc/m2type.cc"]),
     ("gm2-gcc_rtegraph", "m2 unit gm2-gcc_rtegraph", [], ["gcc/m2/gm2-gcc/rtegraph.cc"]),
-    ("gm2-ici_m2linemap", "m2 unit gm2-ici_m2linemap", ['gm2-libs-min_libc'], ["gcc/m2/gm2-ici/m2linemap.c"]),
     ("gm2-libs-ch_M2LINK", "m2 unit gm2-libs-ch_M2LINK", [], ["gcc/m2/gm2-libs-ch/M2LINK.c"]),
     ("gm2-libs-ch_RTcodummy", "m2 unit gm2-libs-ch_RTcodummy", [], ["gcc/m2/gm2-libs-ch/RTcodummy.c"]),
     ("gm2-libs-ch_RTintdummy", "m2 unit gm2-libs-ch_RTintdummy", [], ["gcc/m2/gm2-libs-ch/RTintdummy.c"]),
@@ -26298,7 +26296,6 @@ GM2F_EDGES = {
     "gm2-gcc_m2statement": {'gm2-gcc_m2assert', 'gm2-gcc_m2block', 'gm2-gcc_m2builtins', 'gm2-gcc_m2convert', 'gm2-gcc_m2decl', 'gm2-gcc_m2expr', 'gm2-gcc_m2pp', 'gm2-gcc_m2tree', 'gm2-gcc_m2treelib', 'gm2-gcc_m2type', 'm2_gm2-lang'},
     "gm2-gcc_m2treelib": {'gm2-gcc_m2assert', 'gm2-gcc_m2block', 'gm2-gcc_m2convert', 'gm2-gcc_m2expr', 'gm2-gcc_m2statement', 'gm2-gcc_m2type'},
     "gm2-gcc_m2type": {'gm2-gcc_m2assert', 'gm2-gcc_m2block', 'gm2-gcc_m2builtins', 'gm2-gcc_m2convert', 'gm2-gcc_m2decl', 'gm2-gcc_m2except', 'gm2-gcc_m2expr', 'gm2-gcc_m2tree', 'gm2-gcc_m2treelib', 'm2_gm2-lang'},
-    "gm2-ici_m2linemap": {'gm2-libs-min_libc'},
     "gm2-libs-ch_dtoa": {'gm2-libs-ch_tools'},
     "gm2-libs-ch_ldtoa": {'gm2-libs-ch_dtoa', 'gm2-libs-ch_tools'},
     "gm2-libs-ch_tools": {'gm2-libs-min_libc'},
@@ -26550,8 +26547,6 @@ GM2F_UNIT_HEADERS = {
         "gcc/m2/gm2-gcc/gcc-consolidation.h",
         "gcc/m2/gm2-lang.h",
         "gcc/m2/m2-tree.h",
-    ],
-    "gm2-ici_m2linemap": [
     ],
     "gm2-libs-ch_M2LINK": [
     ],
@@ -62571,7 +62566,7 @@ PACKAGES = {
         "cspec_cflags": ["-std=gnu++14", "-fpermissive"],
         "external": GM2F_EXTERNAL,
         "desc": "GNU GCC Modula-2 front end C/C++ glue face (gm2 compiler gcc-side)",
-        "manifest_note": "38 C/C++ TUs (gcc 16.2.0): gcc/m2/ glue face - gm2 compiler C/C++ side top-level {gm2-lang.cc gm2spec.cc driver spec} + gm2-gcc 20 .cc (m2 gcc-side glue) + gm2-libs-ch 14 (Modula-2 libs C glue) + gm2-ici/m2linemap.c + gm2-libs-log/min C glue. gm2spec.cc = gm2 driver spec (standalone atom, gospec/gccspec/d-spec precedent). BOUNDARY: Modula-2 source body 568 .mod/.def (gm2-compiler 72+77, gm2-libs 52+67, gm2-libs-iso 76+81, gm2-libs-log 24+25, gm2-libs-min 2+3, gm2-libs-coroutines 3+4, gm2-gcc 20 .def, gm2-ici 1+1, gm2-libiberty 2, gm2-libs-ch 16 G*.h generated from .def) are gm2-domain (host has no gm2) - build-proof deferred, directory complete per standard policy. 4 boundary TUs: UnixArgs/choosetemp/termios (G*.h generated headers from Modula-2 .def - gm2-domain) + xlibc (xstrdup conflict). Oracle 38/41 real-compiled (gnu++14 -fpermissive -DGATHER_STATISTICS=0 + gt-m2-*.h stubs + gm2config.h/gm2-libs-host.h generated-header stubs + m2/lang.opt in options.h + STANDARD_LIBEXEC_PREFIX/LIBSUBDIR config macros + gm2-libs-ch g++ compile without IN_GCC (system.h poison malloc avoidance) + m2linemap g++). nm oracle: internal edges verified (0 strong duplicates) + external undefined 500 unique - libc/libstdc++/abi + M2 compiler-domain body face (M2Options_*/M2Comp_*/_M2_*_init Modula-2 module init symbols - .mod domain boundary) + 255 gcc-core API symbols: 18 TUs -> 12 target atom families real edges (gcc-common gcc-diagnostics gcc-diagnostics-color gcc-fold gcc-function gcc-options gcc-text-art gcc-wide-int gcc-builtins gcc-cgraph libcpp-include libcpp-line-map per gcc-d precedent) + 101 unmapped = gcc-core global/hook body face (hook_*/global_dc/global_options/diagnostics::/error_at/input_location - not claimed). Assembly face keeps the tool contract: kind:tool binaries [gm2 cc1gm2] + assembles all 38 atoms + empty extract_paths (TUs live in atoms). PROOF: 38/41 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_m2_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
+        "manifest_note": "36 C/C++ TUs (gcc 16.2.0): gcc/m2/ glue face - gm2 compiler C/C++ side top-level {gm2-lang.cc gm2spec.cc driver spec} + gm2-gcc 20 .cc (m2 gcc-side glue) + gm2-libs-ch 14 (Modula-2 libs C glue) + gm2-libs-log/min C glue. gm2spec.cc = gm2 driver spec (standalone atom, gospec/gccspec/d-spec precedent). BOUNDARY: Modula-2 source body 568 .mod/.def (gm2-compiler 72+77, gm2-libs 52+67, gm2-libs-iso 76+81, gm2-libs-log 24+25, gm2-libs-min 2+3, gm2-libs-coroutines 3+4, gm2-gcc 20 .def, gm2-ici 1+1, gm2-libiberty 2, gm2-libs-ch 16 G*.h generated from .def) are gm2-domain (host has no gm2) - build-proof deferred, directory complete per standard policy. 5 boundary TUs: UnixArgs/choosetemp/termios (G*.h generated headers from Modula-2 .def - gm2-domain) + xlibc (xstrdup conflict) + gm2-ici/m2linemap.c (conditional replacement of gm2-gcc/m2linemap.cc - real build compiles m2/gm2-gcc/m2linemap.o per Make-lang.in:566). Oracle 38/41 real-compiled (36 in assembly face; gnu++14 -fpermissive -DGATHER_STATISTICS=0 + gt-m2-*.h stubs + gm2config.h/gm2-libs-host.h generated-header stubs + m2/lang.opt in options.h + STANDARD_LIBEXEC_PREFIX/LIBSUBDIR config macros + gm2-libs-ch g++ compile without IN_GCC (system.h poison malloc avoidance) + m2linemap g++). nm oracle: internal edges verified (0 strong duplicates) + external undefined 500 unique - libc/libstdc++/abi + M2 compiler-domain body face (M2Options_*/M2Comp_*/_M2_*_init Modula-2 module init symbols - .mod domain boundary) + 255 gcc-core API symbols: 18 TUs -> 12 target atom families real edges (gcc-common gcc-diagnostics gcc-diagnostics-color gcc-fold gcc-function gcc-options gcc-text-art gcc-wide-int gcc-builtins gcc-cgraph libcpp-include libcpp-line-map per gcc-d precedent) + 101 unmapped = gcc-core global/hook body face (hook_*/global_dc/global_options/diagnostics::/error_at/input_location - not claimed). Assembly face keeps the tool contract: kind:tool binaries [gm2 cc1gm2] + assembles all 36 atoms + empty extract_paths (TUs live in atoms). PROOF: 36/41 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_m2_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
     "gcc-jit": {
         "units": GJIT_UNITS,

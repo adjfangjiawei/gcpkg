@@ -42,7 +42,6 @@ modes:
       - "ports/gcc--gnu/gcc-m2-gm2-gcc_m2treelib"
       - "ports/gcc--gnu/gcc-m2-gm2-gcc_m2type"
       - "ports/gcc--gnu/gcc-m2-gm2-gcc_rtegraph"
-      - "ports/gcc--gnu/gcc-m2-gm2-ici_m2linemap"
       - "ports/gcc--gnu/gcc-m2-gm2-libs-ch_M2LINK"
       - "ports/gcc--gnu/gcc-m2-gm2-libs-ch_RTcodummy"
       - "ports/gcc--gnu/gcc-m2-gm2-libs-ch_RTintdummy"

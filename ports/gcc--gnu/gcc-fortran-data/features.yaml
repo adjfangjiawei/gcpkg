@@ -29,8 +29,8 @@ modes:
       - "ports/gcc--gnu/gcc-fortran-interface"
       - "ports/gcc--gnu/gcc-fortran-intrinsic"
       - "ports/gcc--gnu/gcc-fortran-scanner"
-      - "ports/gcc--gnu/libiberty-splay-tree"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-splay-tree"
       - "ports/gcc--gnu/gcc-diagnostics-buffering"
     runtime_dependencies: []
 features: {}

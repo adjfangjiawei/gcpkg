@@ -23,7 +23,7 @@ modes:
     consume_dependencies:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-rtl-ssa-blocks"
-      - "ports/gcc--gnu/libiberty-obstack"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-obstack"
     runtime_dependencies: []
 features: {}
