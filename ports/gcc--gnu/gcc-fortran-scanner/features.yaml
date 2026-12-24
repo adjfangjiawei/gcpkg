@@ -26,12 +26,12 @@ modes:
       - "ports/gcc--gnu/gcc-fortran-error"
       - "ports/gcc--gnu/gcc-fortran-misc"
       - "ports/gcc--gnu/gcc-fortran-options"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
-      - "ports/gcc--gnu/libiberty-xstrerror"
       - "ports/gcc--gnu/libiberty-filename-cmp"
-      - "ports/gcc--gnu/gcc-diagnostics-buffering"
-      - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/libiberty-xstrdup"
       - "ports/gcc--gnu/libiberty-safe-ctype"
+      - "ports/gcc--gnu/libiberty-xstrdup"
+      - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-xstrerror"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-diagnostics-buffering"
     runtime_dependencies: []
 features: {}

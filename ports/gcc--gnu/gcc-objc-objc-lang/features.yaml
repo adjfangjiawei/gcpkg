@@ -23,15 +23,15 @@ modes:
     consume_dependencies:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-objc-objc-act"
-      - "ports/gcc--gnu/gcc-c-family-c-attribs"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
-      - "ports/gcc--gnu/gcc-c-family-c-opts"
       - "ports/gcc--gnu/gcc-c-c-objc-common"
-      - "ports/gcc--gnu/gcc-cp-tree"
+      - "ports/gcc--gnu/gcc-c-family-c-opts"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/gcc-c-family-c-omp"
-      - "ports/gcc--gnu/gcc-cp-name-lookup"
-      - "ports/gcc--gnu/gcc-c-c-decl"
-      - "ports/gcc--gnu/gcc-c-family-c-dump"
+      - "ports/gcc--gnu/gcc-cp-tree"
       - "ports/gcc--gnu/gcc-c-family-c-common"
+      - "ports/gcc--gnu/gcc-c-family-c-attribs"
+      - "ports/gcc--gnu/gcc-c-c-decl"
+      - "ports/gcc--gnu/gcc-cp-name-lookup"
+      - "ports/gcc--gnu/gcc-c-family-c-dump"
     runtime_dependencies: []
 features: {}

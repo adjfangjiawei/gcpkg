@@ -26,11 +26,11 @@ modes:
       - "ports/gcc--gnu/gcc-m2-gm2-gcc_m2block"
       - "ports/gcc--gnu/gcc-m2-gm2-gcc_m2convert"
       - "ports/gcc--gnu/gcc-m2-gm2-gcc_m2linemap"
-      - "ports/gcc--gnu/gcc-options"
+      - "ports/gcc--gnu/gcc-function"
       - "ports/gcc--gnu/gcc-fold"
+      - "ports/gcc--gnu/gcc-cgraph"
       - "ports/gcc--gnu/libcpp-include"
       - "ports/gcc--gnu/gcc-common"
-      - "ports/gcc--gnu/gcc-function"
-      - "ports/gcc--gnu/gcc-cgraph"
+      - "ports/gcc--gnu/gcc-options"
     runtime_dependencies: []
 features: {}

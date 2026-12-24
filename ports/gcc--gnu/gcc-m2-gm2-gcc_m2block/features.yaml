@@ -25,8 +25,8 @@ modes:
       - "ports/gcc--gnu/gcc-m2-gm2-gcc_m2tree"
       - "ports/gcc--gnu/gcc-m2-gm2-gcc_m2treelib"
       - "ports/gcc--gnu/gcc-diagnostics"
-      - "ports/gcc--gnu/gcc-text-art"
-      - "ports/gcc--gnu/gcc-common"
       - "ports/gcc--gnu/gcc-function"
+      - "ports/gcc--gnu/gcc-common"
+      - "ports/gcc--gnu/gcc-text-art"
     runtime_dependencies: []
 features: {}

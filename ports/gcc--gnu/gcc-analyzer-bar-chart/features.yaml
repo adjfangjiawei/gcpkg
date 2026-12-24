@@ -22,7 +22,7 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
-      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-xstrdup"
+      - "ports/gcc--gnu/libiberty-xmalloc"
     runtime_dependencies: []
 features: {}

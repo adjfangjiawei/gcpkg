@@ -26,11 +26,11 @@ modes:
       - "ports/gcc--gnu/gcc-jit-jit-builtins"
       - "ports/gcc--gnu/gcc-jit-jit-logging"
       - "ports/gcc--gnu/gcc-jit-jit-playback"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-safe-ctype"
       - "ports/gcc--gnu/libiberty-hashtab"
-      - "ports/gcc--gnu/libiberty-xstrerror"
       - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-xstrdup"
-      - "ports/gcc--gnu/libiberty-safe-ctype"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-xstrerror"
     runtime_dependencies: []
 features: {}

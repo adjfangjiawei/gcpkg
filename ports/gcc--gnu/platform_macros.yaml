@@ -1177,6 +1177,579 @@ component_build:
   gcc-m2-m2_gm2spec:
     sources:
     - gm2spec.cc
+  gcc-rust:
+    manifest: "190 C++ TUs (gcc 16.2.0): gcc/rust/ front end - gccrs pure C++ frontend top-level rust-*.cc (lang/attribs/object-export/linemap/diagnostics/gcc/token/lex/cfg-parser/parse/session-manager/spec) + subdirs {ast backend checks expand hir lex metadata parse resolve typecheck util} tree sources. rustspec.cc = gccrs driver spec (gospec/gccspec/d-spec/gm2spec precedent). BOUNDARY: rustc-domain pieces (rustc-lib dir sources) recorded boundary - directory complete. Oracle 190/190 real-compiled (gnu++14 -fpermissive -DGATHER_STATISTICS=0 + full-subdir -I chain + libgrust -I root for libproc_macro_internal/proc_macro.h + rust/lang.opt in options.h + gt-rust-*.h stubs + gtype-rust.h stub). nm oracle: internal edges verified (0 strong duplicates, dense frontend mutual calls) + external undefined 561 unique - libc/libstdc++/abi + ProcMacro:: 21 symbols -> libgrust cross-port real edges (ports/gcc--gnu/libgrust) + gcc-core API 357 symbols: 168 TUs -> 17 target atom families real edges (gcc-common gcc-diagnostics gcc-diagnostics-color gcc-fold gcc-function gcc-gimplify gcc-options gcc-text-art gcc-tree-ir gcc-wide-int gcc-builtins gcc-cgraph libcpp-line-map libgrust libiberty-concat libiberty-crc libiberty-lbasename libiberty-splay libiberty-xmalloc - gcc-d/gcc-m2 precedent) + 174 unmapped = gcc-core global/hook body face (build_call_expr family/diagnostics::/hook_*/global_dc/global_options - not claimed). Assembly face keeps the tool contract: kind:tool binaries [gccrs crab1] + assembles all 190 atoms + empty extract_paths (TUs live in atoms). PROOF: 190/190 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_rust_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-rust-<unit>
+  gcc-rust-ast_rust-ast:
+    sources:
+    - ast/rust-ast.cc
+  gcc-rust-ast_rust-ast-builder:
+    sources:
+    - ast/rust-ast-builder.cc
+  gcc-rust-ast_rust-ast-collector:
+    sources:
+    - ast/rust-ast-collector.cc
+  gcc-rust-ast_rust-ast-dump:
+    sources:
+    - ast/rust-ast-dump.cc
+  gcc-rust-ast_rust-ast-formatting:
+    sources:
+    - ast/rust-ast-formatting.cc
+  gcc-rust-ast_rust-ast-fragment:
+    sources:
+    - ast/rust-ast-fragment.cc
+  gcc-rust-ast_rust-ast-pointer-visitor:
+    sources:
+    - ast/rust-ast-pointer-visitor.cc
+  gcc-rust-ast_rust-ast-visitor:
+    sources:
+    - ast/rust-ast-visitor.cc
+  gcc-rust-ast_rust-collect-lang-items:
+    sources:
+    - ast/rust-collect-lang-items.cc
+  gcc-rust-ast_rust-desugar-apit:
+    sources:
+    - ast/rust-desugar-apit.cc
+  gcc-rust-ast_rust-desugar-for-loops:
+    sources:
+    - ast/rust-desugar-for-loops.cc
+  gcc-rust-ast_rust-desugar-question-mark:
+    sources:
+    - ast/rust-desugar-question-mark.cc
+  gcc-rust-ast_rust-desugar-try-block:
+    sources:
+    - ast/rust-desugar-try-block.cc
+  gcc-rust-ast_rust-desugar-while-let:
+    sources:
+    - ast/rust-desugar-while-let.cc
+  gcc-rust-ast_rust-expression-yeast:
+    sources:
+    - ast/rust-expression-yeast.cc
+  gcc-rust-ast_rust-fmt:
+    sources:
+    - ast/rust-fmt.cc
+  gcc-rust-ast_rust-path:
+    sources:
+    - ast/rust-path.cc
+  gcc-rust-ast_rust-pattern:
+    sources:
+    - ast/rust-pattern.cc
+  gcc-rust-backend_rust-builtins:
+    sources:
+    - backend/rust-builtins.cc
+  gcc-rust-backend_rust-compile:
+    sources:
+    - backend/rust-compile.cc
+  gcc-rust-backend_rust-compile-asm:
+    sources:
+    - backend/rust-compile-asm.cc
+  gcc-rust-backend_rust-compile-base:
+    sources:
+    - backend/rust-compile-base.cc
+  gcc-rust-backend_rust-compile-block:
+    sources:
+    - backend/rust-compile-block.cc
+  gcc-rust-backend_rust-compile-context:
+    sources:
+    - backend/rust-compile-context.cc
+  gcc-rust-backend_rust-compile-expr:
+    sources:
+    - backend/rust-compile-expr.cc
+  gcc-rust-backend_rust-compile-fnparam:
+    sources:
+    - backend/rust-compile-fnparam.cc
+  gcc-rust-backend_rust-compile-implitem:
+    sources:
+    - backend/rust-compile-implitem.cc
+  gcc-rust-backend_rust-compile-intrinsic:
+    sources:
+    - backend/rust-compile-intrinsic.cc
+  gcc-rust-backend_rust-compile-item:
+    sources:
+    - backend/rust-compile-item.cc
+  gcc-rust-backend_rust-compile-pattern:
+    sources:
+    - backend/rust-compile-pattern.cc
+  gcc-rust-backend_rust-compile-proc-macro:
+    sources:
+    - backend/rust-compile-proc-macro.cc
+  gcc-rust-backend_rust-compile-resolve-path:
+    sources:
+    - backend/rust-compile-resolve-path.cc
+  gcc-rust-backend_rust-compile-stmt:
+    sources:
+    - backend/rust-compile-stmt.cc
+  gcc-rust-backend_rust-compile-struct-field-expr:
+    sources:
+    - backend/rust-compile-struct-field-expr.cc
+  gcc-rust-backend_rust-compile-type:
+    sources:
+    - backend/rust-compile-type.cc
+  gcc-rust-backend_rust-constexpr:
+    sources:
+    - backend/rust-constexpr.cc
+  gcc-rust-backend_rust-intrinsic-handlers:
+    sources:
+    - backend/rust-intrinsic-handlers.cc
+  gcc-rust-backend_rust-mangle:
+    sources:
+    - backend/rust-mangle.cc
+  gcc-rust-backend_rust-mangle-legacy:
+    sources:
+    - backend/rust-mangle-legacy.cc
+  gcc-rust-backend_rust-mangle-v0:
+    sources:
+    - backend/rust-mangle-v0.cc
+  gcc-rust-backend_rust-tree:
+    sources:
+    - backend/rust-tree.cc
+  gcc-rust-checks_errors_borrowck_polonius_rust-polonius:
+    sources:
+    - checks/errors/borrowck/polonius/rust-polonius.cc
+  gcc-rust-checks_errors_borrowck_rust-bir-builder-expr-stmt:
+    sources:
+    - checks/errors/borrowck/rust-bir-builder-expr-stmt.cc
+  gcc-rust-checks_errors_borrowck_rust-bir-builder-pattern:
+    sources:
+    - checks/errors/borrowck/rust-bir-builder-pattern.cc
+  gcc-rust-checks_errors_borrowck_rust-bir-dump:
+    sources:
+    - checks/errors/borrowck/rust-bir-dump.cc
+  gcc-rust-checks_errors_borrowck_rust-borrow-checker:
+    sources:
+    - checks/errors/borrowck/rust-borrow-checker.cc
+  gcc-rust-checks_errors_borrowck_rust-borrow-checker-diagnostics:
+    sources:
+    - checks/errors/borrowck/rust-borrow-checker-diagnostics.cc
+  gcc-rust-checks_errors_feature_rust-feature:
+    sources:
+    - checks/errors/feature/rust-feature.cc
+  gcc-rust-checks_errors_feature_rust-feature-collector:
+    sources:
+    - checks/errors/feature/rust-feature-collector.cc
+  gcc-rust-checks_errors_feature_rust-feature-gate:
+    sources:
+    - checks/errors/feature/rust-feature-gate.cc
+  gcc-rust-checks_errors_feature_rust-feature-store:
+    sources:
+    - checks/errors/feature/rust-feature-store.cc
+  gcc-rust-checks_errors_privacy_rust-privacy-check:
+    sources:
+    - checks/errors/privacy/rust-privacy-check.cc
+  gcc-rust-checks_errors_privacy_rust-privacy-ctx:
+    sources:
+    - checks/errors/privacy/rust-privacy-ctx.cc
+  gcc-rust-checks_errors_privacy_rust-privacy-reporter:
+    sources:
+    - checks/errors/privacy/rust-privacy-reporter.cc
+  gcc-rust-checks_errors_privacy_rust-pub-restricted-visitor:
+    sources:
+    - checks/errors/privacy/rust-pub-restricted-visitor.cc
+  gcc-rust-checks_errors_privacy_rust-reachability:
+    sources:
+    - checks/errors/privacy/rust-reachability.cc
+  gcc-rust-checks_errors_privacy_rust-visibility-resolver:
+    sources:
+    - checks/errors/privacy/rust-visibility-resolver.cc
+  gcc-rust-checks_errors_rust-ast-validation:
+    sources:
+    - checks/errors/rust-ast-validation.cc
+  gcc-rust-checks_errors_rust-attribute-checker:
+    sources:
+    - checks/errors/rust-attribute-checker.cc
+  gcc-rust-checks_errors_rust-builtin-attribute-checker:
+    sources:
+    - checks/errors/rust-builtin-attribute-checker.cc
+  gcc-rust-checks_errors_rust-const-checker:
+    sources:
+    - checks/errors/rust-const-checker.cc
+  gcc-rust-checks_errors_rust-hir-pattern-analysis:
+    sources:
+    - checks/errors/rust-hir-pattern-analysis.cc
+  gcc-rust-checks_errors_rust-readonly-check:
+    sources:
+    - checks/errors/rust-readonly-check.cc
+  gcc-rust-checks_errors_rust-unsafe-checker:
+    sources:
+    - checks/errors/rust-unsafe-checker.cc
+  gcc-rust-checks_lints_rust-lint-marklive:
+    sources:
+    - checks/lints/rust-lint-marklive.cc
+  gcc-rust-checks_lints_rust-lint-unused-var:
+    sources:
+    - checks/lints/rust-lint-unused-var.cc
+  gcc-rust-checks_lints_unused_rust-unused-checker:
+    sources:
+    - checks/lints/unused/rust-unused-checker.cc
+  gcc-rust-checks_lints_unused_rust-unused-collector:
+    sources:
+    - checks/lints/unused/rust-unused-collector.cc
+  gcc-rust-checks_lints_unused_rust-unused-context:
+    sources:
+    - checks/lints/unused/rust-unused-context.cc
+  gcc-rust-expand_rust-cfg-strip:
+    sources:
+    - expand/rust-cfg-strip.cc
+  gcc-rust-expand_rust-derive:
+    sources:
+    - expand/rust-derive.cc
+  gcc-rust-expand_rust-derive-clone:
+    sources:
+    - expand/rust-derive-clone.cc
+  gcc-rust-expand_rust-derive-cmp-common:
+    sources:
+    - expand/rust-derive-cmp-common.cc
+  gcc-rust-expand_rust-derive-copy:
+    sources:
+    - expand/rust-derive-copy.cc
+  gcc-rust-expand_rust-derive-debug:
+    sources:
+    - expand/rust-derive-debug.cc
+  gcc-rust-expand_rust-derive-default:
+    sources:
+    - expand/rust-derive-default.cc
+  gcc-rust-expand_rust-derive-eq:
+    sources:
+    - expand/rust-derive-eq.cc
+  gcc-rust-expand_rust-derive-hash:
+    sources:
+    - expand/rust-derive-hash.cc
+  gcc-rust-expand_rust-derive-ord:
+    sources:
+    - expand/rust-derive-ord.cc
+  gcc-rust-expand_rust-derive-partial-eq:
+    sources:
+    - expand/rust-derive-partial-eq.cc
+  gcc-rust-expand_rust-early-cfg-strip:
+    sources:
+    - expand/rust-early-cfg-strip.cc
+  gcc-rust-expand_rust-expand-format-args:
+    sources:
+    - expand/rust-expand-format-args.cc
+  gcc-rust-expand_rust-expand-visitor:
+    sources:
+    - expand/rust-expand-visitor.cc
+  gcc-rust-expand_rust-macro-builtins:
+    sources:
+    - expand/rust-macro-builtins.cc
+  gcc-rust-expand_rust-macro-builtins-asm:
+    sources:
+    - expand/rust-macro-builtins-asm.cc
+  gcc-rust-expand_rust-macro-builtins-format-args:
+    sources:
+    - expand/rust-macro-builtins-format-args.cc
+  gcc-rust-expand_rust-macro-builtins-helpers:
+    sources:
+    - expand/rust-macro-builtins-helpers.cc
+  gcc-rust-expand_rust-macro-builtins-include:
+    sources:
+    - expand/rust-macro-builtins-include.cc
+  gcc-rust-expand_rust-macro-builtins-location:
+    sources:
+    - expand/rust-macro-builtins-location.cc
+  gcc-rust-expand_rust-macro-builtins-log-debug:
+    sources:
+    - expand/rust-macro-builtins-log-debug.cc
+  gcc-rust-expand_rust-macro-builtins-offset-of:
+    sources:
+    - expand/rust-macro-builtins-offset-of.cc
+  gcc-rust-expand_rust-macro-builtins-test-bench:
+    sources:
+    - expand/rust-macro-builtins-test-bench.cc
+  gcc-rust-expand_rust-macro-builtins-trait:
+    sources:
+    - expand/rust-macro-builtins-trait.cc
+  gcc-rust-expand_rust-macro-builtins-utility:
+    sources:
+    - expand/rust-macro-builtins-utility.cc
+  gcc-rust-expand_rust-macro-expand:
+    sources:
+    - expand/rust-macro-expand.cc
+  gcc-rust-expand_rust-macro-invoc-lexer:
+    sources:
+    - expand/rust-macro-invoc-lexer.cc
+  gcc-rust-expand_rust-macro-substitute-ctx:
+    sources:
+    - expand/rust-macro-substitute-ctx.cc
+  gcc-rust-expand_rust-proc-macro:
+    sources:
+    - expand/rust-proc-macro.cc
+  gcc-rust-expand_rust-token-tree-desugar:
+    sources:
+    - expand/rust-token-tree-desugar.cc
+  gcc-rust-hir_rust-ast-lower:
+    sources:
+    - hir/rust-ast-lower.cc
+  gcc-rust-hir_rust-ast-lower-base:
+    sources:
+    - hir/rust-ast-lower-base.cc
+  gcc-rust-hir_rust-ast-lower-expr:
+    sources:
+    - hir/rust-ast-lower-expr.cc
+  gcc-rust-hir_rust-ast-lower-format-args:
+    sources:
+    - hir/rust-ast-lower-format-args.cc
+  gcc-rust-hir_rust-ast-lower-implitem:
+    sources:
+    - hir/rust-ast-lower-implitem.cc
+  gcc-rust-hir_rust-ast-lower-item:
+    sources:
+    - hir/rust-ast-lower-item.cc
+  gcc-rust-hir_rust-ast-lower-pattern:
+    sources:
+    - hir/rust-ast-lower-pattern.cc
+  gcc-rust-hir_rust-ast-lower-stmt:
+    sources:
+    - hir/rust-ast-lower-stmt.cc
+  gcc-rust-hir_rust-ast-lower-type:
+    sources:
+    - hir/rust-ast-lower-type.cc
+  gcc-rust-hir_rust-hir-dump:
+    sources:
+    - hir/rust-hir-dump.cc
+  gcc-rust-hir_tree_rust-hir:
+    sources:
+    - hir/tree/rust-hir.cc
+  gcc-rust-hir_tree_rust-hir-expr:
+    sources:
+    - hir/tree/rust-hir-expr.cc
+  gcc-rust-hir_tree_rust-hir-generic-param:
+    sources:
+    - hir/tree/rust-hir-generic-param.cc
+  gcc-rust-hir_tree_rust-hir-item:
+    sources:
+    - hir/tree/rust-hir-item.cc
+  gcc-rust-hir_tree_rust-hir-path:
+    sources:
+    - hir/tree/rust-hir-path.cc
+  gcc-rust-hir_tree_rust-hir-stmt:
+    sources:
+    - hir/tree/rust-hir-stmt.cc
+  gcc-rust-hir_tree_rust-hir-type:
+    sources:
+    - hir/tree/rust-hir-type.cc
+  gcc-rust-hir_tree_rust-hir-type-abstract:
+    sources:
+    - hir/tree/rust-hir-type-abstract.cc
+  gcc-rust-hir_tree_rust-hir-visitor:
+    sources:
+    - hir/tree/rust-hir-visitor.cc
+  gcc-rust-lex_rust-lex:
+    sources:
+    - lex/rust-lex.cc
+  gcc-rust-lex_rust-token:
+    sources:
+    - lex/rust-token.cc
+  gcc-rust-metadata_rust-export-metadata:
+    sources:
+    - metadata/rust-export-metadata.cc
+  gcc-rust-metadata_rust-extern-crate:
+    sources:
+    - metadata/rust-extern-crate.cc
+  gcc-rust-metadata_rust-import-archive:
+    sources:
+    - metadata/rust-import-archive.cc
+  gcc-rust-metadata_rust-imports:
+    sources:
+    - metadata/rust-imports.cc
+  gcc-rust-parse_rust-cfg-parser:
+    sources:
+    - parse/rust-cfg-parser.cc
+  gcc-rust-parse_rust-parse:
+    sources:
+    - parse/rust-parse.cc
+  gcc-rust-parse_rust-parse-impl-lexer:
+    sources:
+    - parse/rust-parse-impl-lexer.cc
+  gcc-rust-parse_rust-parse-impl-macro:
+    sources:
+    - parse/rust-parse-impl-macro.cc
+  gcc-rust-resolve_rust-default-resolver:
+    sources:
+    - resolve/rust-default-resolver.cc
+  gcc-rust-resolve_rust-early-name-resolver-2.0:
+    sources:
+    - resolve/rust-early-name-resolver-2.0.cc
+  gcc-rust-resolve_rust-finalize-imports-2.0:
+    sources:
+    - resolve/rust-finalize-imports-2.0.cc
+  gcc-rust-resolve_rust-forever-stack:
+    sources:
+    - resolve/rust-forever-stack.cc
+  gcc-rust-resolve_rust-ice-finalizer:
+    sources:
+    - resolve/rust-ice-finalizer.cc
+  gcc-rust-resolve_rust-identifier-path:
+    sources:
+    - resolve/rust-identifier-path.cc
+  gcc-rust-resolve_rust-immutable-name-resolution-context:
+    sources:
+    - resolve/rust-immutable-name-resolution-context.cc
+  gcc-rust-resolve_rust-late-name-resolver-2.0:
+    sources:
+    - resolve/rust-late-name-resolver-2.0.cc
+  gcc-rust-resolve_rust-name-resolution-context:
+    sources:
+    - resolve/rust-name-resolution-context.cc
+  gcc-rust-resolve_rust-name-resolver:
+    sources:
+    - resolve/rust-name-resolver.cc
+  gcc-rust-resolve_rust-resolve-builtins:
+    sources:
+    - resolve/rust-resolve-builtins.cc
+  gcc-rust-resolve_rust-rib:
+    sources:
+    - resolve/rust-rib.cc
+  gcc-rust-resolve_rust-toplevel-name-resolver-2.0:
+    sources:
+    - resolve/rust-toplevel-name-resolver-2.0.cc
+  gcc-rust-rust-attribs:
+    sources:
+    - rust-attribs.cc
+  gcc-rust-rust-diagnostics:
+    sources:
+    - rust-diagnostics.cc
+  gcc-rust-rust-gcc:
+    sources:
+    - rust-gcc.cc
+  gcc-rust-rust-lang:
+    sources:
+    - rust-lang.cc
+  gcc-rust-rust-linemap:
+    sources:
+    - rust-linemap.cc
+  gcc-rust-rust-object-export:
+    sources:
+    - rust-object-export.cc
+  gcc-rust-rust-session-manager:
+    sources:
+    - rust-session-manager.cc
+  gcc-rust-rustspec:
+    sources:
+    - rustspec.cc
+  gcc-rust-typecheck_rust-autoderef:
+    sources:
+    - typecheck/rust-autoderef.cc
+  gcc-rust-typecheck_rust-casts:
+    sources:
+    - typecheck/rust-casts.cc
+  gcc-rust-typecheck_rust-coercion:
+    sources:
+    - typecheck/rust-coercion.cc
+  gcc-rust-typecheck_rust-hir-dot-operator:
+    sources:
+    - typecheck/rust-hir-dot-operator.cc
+  gcc-rust-typecheck_rust-hir-path-probe:
+    sources:
+    - typecheck/rust-hir-path-probe.cc
+  gcc-rust-typecheck_rust-hir-trait-reference:
+    sources:
+    - typecheck/rust-hir-trait-reference.cc
+  gcc-rust-typecheck_rust-hir-trait-resolve:
+    sources:
+    - typecheck/rust-hir-trait-resolve.cc
+  gcc-rust-typecheck_rust-hir-type-check:
+    sources:
+    - typecheck/rust-hir-type-check.cc
+  gcc-rust-typecheck_rust-hir-type-check-base:
+    sources:
+    - typecheck/rust-hir-type-check-base.cc
+  gcc-rust-typecheck_rust-hir-type-check-enumitem:
+    sources:
+    - typecheck/rust-hir-type-check-enumitem.cc
+  gcc-rust-typecheck_rust-hir-type-check-expr:
+    sources:
+    - typecheck/rust-hir-type-check-expr.cc
+  gcc-rust-typecheck_rust-hir-type-check-implitem:
+    sources:
+    - typecheck/rust-hir-type-check-implitem.cc
+  gcc-rust-typecheck_rust-hir-type-check-item:
+    sources:
+    - typecheck/rust-hir-type-check-item.cc
+  gcc-rust-typecheck_rust-hir-type-check-path:
+    sources:
+    - typecheck/rust-hir-type-check-path.cc
+  gcc-rust-typecheck_rust-hir-type-check-pattern:
+    sources:
+    - typecheck/rust-hir-type-check-pattern.cc
+  gcc-rust-typecheck_rust-hir-type-check-stmt:
+    sources:
+    - typecheck/rust-hir-type-check-stmt.cc
+  gcc-rust-typecheck_rust-hir-type-check-struct:
+    sources:
+    - typecheck/rust-hir-type-check-struct.cc
+  gcc-rust-typecheck_rust-hir-type-check-type:
+    sources:
+    - typecheck/rust-hir-type-check-type.cc
+  gcc-rust-typecheck_rust-substitution-mapper:
+    sources:
+    - typecheck/rust-substitution-mapper.cc
+  gcc-rust-typecheck_rust-type-util:
+    sources:
+    - typecheck/rust-type-util.cc
+  gcc-rust-typecheck_rust-typecheck-context:
+    sources:
+    - typecheck/rust-typecheck-context.cc
+  gcc-rust-typecheck_rust-tyty:
+    sources:
+    - typecheck/rust-tyty.cc
+  gcc-rust-typecheck_rust-tyty-bounds:
+    sources:
+    - typecheck/rust-tyty-bounds.cc
+  gcc-rust-typecheck_rust-tyty-call:
+    sources:
+    - typecheck/rust-tyty-call.cc
+  gcc-rust-typecheck_rust-tyty-subst:
+    sources:
+    - typecheck/rust-tyty-subst.cc
+  gcc-rust-typecheck_rust-tyty-util:
+    sources:
+    - typecheck/rust-tyty-util.cc
+  gcc-rust-typecheck_rust-tyty-variance-analysis:
+    sources:
+    - typecheck/rust-tyty-variance-analysis.cc
+  gcc-rust-typecheck_rust-unify:
+    sources:
+    - typecheck/rust-unify.cc
+  gcc-rust-util_rust-abi:
+    sources:
+    - util/rust-abi.cc
+  gcc-rust-util_rust-attributes:
+    sources:
+    - util/rust-attributes.cc
+  gcc-rust-util_rust-base62:
+    sources:
+    - util/rust-base62.cc
+  gcc-rust-util_rust-dir-owner:
+    sources:
+    - util/rust-dir-owner.cc
+  gcc-rust-util_rust-edition:
+    sources:
+    - util/rust-edition.cc
+  gcc-rust-util_rust-ggc:
+    sources:
+    - util/rust-ggc.cc
+  gcc-rust-util_rust-hir-map:
+    sources:
+    - util/rust-hir-map.cc
+  gcc-rust-util_rust-keyword-values:
+    sources:
+    - util/rust-keyword-values.cc
+  gcc-rust-util_rust-lang-item:
+    sources:
+    - util/rust-lang-item.cc
+  gcc-rust-util_rust-punycode:
+    sources:
+    - util/rust-punycode.cc
+  gcc-rust-util_rust-token-converter:
+    sources:
+    - util/rust-token-converter.cc
+  gcc-rust-util_rust-unicode:
+    sources:
+    - util/rust-unicode.cc
+  gcc-rust-util_rust-unwrap-segment:
+    sources:
+    - util/rust-unwrap-segment.cc
   gcc-jit:
     manifest: "10 TUs (gcc 16.2.0): gcc/jit/*.cc = libgccjit (GCC JIT compiler library, libgccjit.so). jit-w32 is a mingw-conditional TU (Make-lang.in: ifneq (,$(findstring mingw,$(target))) JIT_OBJS += jit/jit-w32.o) - NOT built on linux, recorded boundary. Oracle 10/10 real-compiled (-std=c++14 -DIN_GCC + gen chain + gcc-driver-name.h stub + gt_ggc_m_9tree_node decl stub). nm oracle 8 internal edge source keys / 23 directed pairs (0 strong duplicates, 4754 weak COMDAT) + external undefined 332 unique (gcc-core body face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 8 target atoms - gcc-diagnostics 2 + libiberty 6 (xmalloc 5, concat 2, hashtab 3, safe-ctype 2, xstrdup 2, xstrerror 2). Assembly face keeps the lib contract: kind:lib libs [gccjit] + virtual_files [lib/libgccjit.so, include/libgccjit.h] + assembles all 10 atoms + empty extract_paths (TUs live in atoms). PROOF: 10/10 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_jit_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-jit-<unit>

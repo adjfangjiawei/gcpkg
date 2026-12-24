@@ -1,0 +1,57 @@
+schema: 2
+port: ports/gcc--gnu/gcc-rust-backend_rust-compile-expr
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: gcc-rust rust unit backend_rust-compile-expr"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/gcc-rust-backend_rust-compile"
+      - "ports/gcc--gnu/gcc-rust-backend_rust-compile-asm"
+      - "ports/gcc--gnu/gcc-rust-backend_rust-compile-base"
+      - "ports/gcc--gnu/gcc-rust-backend_rust-compile-block"
+      - "ports/gcc--gnu/gcc-rust-backend_rust-compile-context"
+      - "ports/gcc--gnu/gcc-rust-backend_rust-compile-pattern"
+      - "ports/gcc--gnu/gcc-rust-backend_rust-compile-resolve-path"
+      - "ports/gcc--gnu/gcc-rust-backend_rust-compile-struct-field-expr"
+      - "ports/gcc--gnu/gcc-rust-backend_rust-compile-type"
+      - "ports/gcc--gnu/gcc-rust-backend_rust-constexpr"
+      - "ports/gcc--gnu/gcc-rust-backend_rust-mangle"
+      - "ports/gcc--gnu/gcc-rust-hir_tree_rust-hir-expr"
+      - "ports/gcc--gnu/gcc-rust-resolve_rust-immutable-name-resolution-context"
+      - "ports/gcc--gnu/gcc-rust-resolve_rust-name-resolution-context"
+      - "ports/gcc--gnu/gcc-rust-resolve_rust-rib"
+      - "ports/gcc--gnu/gcc-rust-rust-diagnostics"
+      - "ports/gcc--gnu/gcc-rust-rust-gcc"
+      - "ports/gcc--gnu/gcc-rust-typecheck_rust-hir-trait-reference"
+      - "ports/gcc--gnu/gcc-rust-typecheck_rust-typecheck-context"
+      - "ports/gcc--gnu/gcc-rust-typecheck_rust-tyty"
+      - "ports/gcc--gnu/gcc-rust-typecheck_rust-tyty-bounds"
+      - "ports/gcc--gnu/gcc-rust-typecheck_rust-tyty-subst"
+      - "ports/gcc--gnu/gcc-rust-typecheck_rust-tyty-util"
+      - "ports/gcc--gnu/gcc-rust-util_rust-ggc"
+      - "ports/gcc--gnu/gcc-rust-util_rust-hir-map"
+      - "ports/gcc--gnu/gcc-rust-util_rust-lang-item"
+      - "ports/gcc--gnu/libcpp-line-map"
+      - "ports/gcc--gnu/libgrust"
+      - "ports/gcc--gnu/gcc-fold"
+      - "ports/gcc--gnu/gcc-common"
+      - "ports/gcc--gnu/gcc-options"
+    runtime_dependencies: []
+features: {}
