@@ -37,9 +37,9 @@ modes:
       - "ports/gcc--gnu/gcc-fortran-symbol"
       - "ports/gcc--gnu/gcc-fortran-trans-decl"
       - "ports/gcc--gnu/gcc-fortran-trans-types"
-      - "ports/gcc--gnu/libiberty-xasprintf"
+      - "ports/gcc--gnu/gcc-diagnostics-buffering"
       - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/gcc-diagnostics-buffering"
+      - "ports/gcc--gnu/libiberty-xasprintf"
     runtime_dependencies: []
 features: {}

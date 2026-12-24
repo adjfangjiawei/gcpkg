@@ -33143,7 +33143,6 @@ components:
     - ports/gcc--gnu/gcc-ada-adadecode
     - ports/gcc--gnu/gcc-ada-adaint
     - ports/gcc--gnu/gcc-ada-argv
-    - ports/gcc--gnu/gcc-ada-argv-lynxos178-raven-cert
     - ports/gcc--gnu/gcc-ada-aux-io
     - ports/gcc--gnu/gcc-ada-cio
     - ports/gcc--gnu/gcc-ada-cstreams
@@ -33162,8 +33161,6 @@ components:
     - ports/gcc--gnu/gcc-ada-rtfinal
     - ports/gcc--gnu/gcc-ada-rtinit
     - ports/gcc--gnu/gcc-ada-seh_init
-    - ports/gcc--gnu/gcc-ada-sigtramp-android
-    - ports/gcc--gnu/gcc-ada-sigtramp-qnx
     - ports/gcc--gnu/gcc-ada-socket
     - ports/gcc--gnu/gcc-ada-sysdep
     - ports/gcc--gnu/gcc-ada-targext
@@ -33243,27 +33240,6 @@ components:
     - gcc_ada-argv
     virtual_files:
     - lib/libgcc_ada-argv.a
-  gcc-ada-argv-lynxos178-raven-cert:
-    kind: lib
-    subdir: gcc/ada
-    extract_paths:
-    - gcc/ada/argv-lynxos178-raven-cert.c
-    binaries: []
-    defines:
-    - HAVE_CONFIG_H
-    - IN_GCC
-    cflags:
-    - -std=gnu++14
-    - -fpermissive
-    include_subdirs:
-    - include
-    - .
-    lib_subdirs:
-    - lib
-    libs:
-    - gcc_ada-argv-lynxos178-raven-cert
-    virtual_files:
-    - lib/libgcc_ada-argv-lynxos178-raven-cert.a
   gcc-ada-aux-io:
     kind: lib
     subdir: gcc/ada
@@ -33672,51 +33648,6 @@ components:
     - gcc_ada-seh_init
     virtual_files:
     - lib/libgcc_ada-seh_init.a
-  gcc-ada-sigtramp-android:
-    kind: lib
-    subdir: gcc/ada
-    extract_paths:
-    - gcc/ada/sigtramp-android.c
-    - gcc/ada/sigtramp-android-asm.h
-    - gcc/ada/sigtramp.h
-    binaries: []
-    defines:
-    - HAVE_CONFIG_H
-    - IN_GCC
-    cflags:
-    - -std=gnu++14
-    - -fpermissive
-    include_subdirs:
-    - include
-    - .
-    lib_subdirs:
-    - lib
-    libs:
-    - gcc_ada-sigtramp-android
-    virtual_files:
-    - lib/libgcc_ada-sigtramp-android.a
-  gcc-ada-sigtramp-qnx:
-    kind: lib
-    subdir: gcc/ada
-    extract_paths:
-    - gcc/ada/sigtramp-qnx.c
-    - gcc/ada/sigtramp.h
-    binaries: []
-    defines:
-    - HAVE_CONFIG_H
-    - IN_GCC
-    cflags:
-    - -std=gnu++14
-    - -fpermissive
-    include_subdirs:
-    - include
-    - .
-    lib_subdirs:
-    - lib
-    libs:
-    - gcc_ada-sigtramp-qnx
-    virtual_files:
-    - lib/libgcc_ada-sigtramp-qnx.a
   gcc-ada-socket:
     kind: lib
     subdir: gcc/ada

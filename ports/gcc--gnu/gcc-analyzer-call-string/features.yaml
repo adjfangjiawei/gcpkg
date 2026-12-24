@@ -23,8 +23,8 @@ modes:
     consume_dependencies:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-analyzer-analyzer-logging"
-      - "ports/gcc--gnu/libiberty-hashtab"
       - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-hashtab"
     runtime_dependencies: []
 features: {}

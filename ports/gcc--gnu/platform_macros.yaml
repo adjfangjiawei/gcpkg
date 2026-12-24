@@ -983,7 +983,7 @@ component_build:
     sources:
     - libproc_macro_internal/ffistring.cc
   gcc-ada:
-    manifest: "30 C/C++ TUs (gcc 16.2.0): gcc/ada/ glue face - GNAT runtime C/C++ glue ({adadecode adaint argv-lynxos178-raven-cert argv aux-io cio cstreams ctrl_c env errno exit expect final init initialize link locales mkdir raise rtfinal rtinit seh_init sigtramp-android sigtramp-qnx socket sysdep targext terminals tracebak version}.c) - .c files compile as C++ in real build (system.h gmp/auto_mpz segment) except IN_RTS runtime pieces (tracebak). BOUNDARY: Ada source body 2319 .adb/.ads + 3 .mod/.def are gnat-domain (host has no GNAT) - build-proof deferred, directory complete per standard policy. 7 boundary TUs: affinity/sigtramp-arm-qnx/sigtramp-ios/sigtramp-vxworks/vx_stack_info (platform-conditional: VxWorks taskLib.h/QNX/iOS headers) + s-oscons-tmplt (TARGET define) + raise-gcc (unwind dual-header deep stub conflict). Oracle 30/37 real-compiled (gnu++14 -fpermissive + auto-host.h/tconfig.h/unwind-generic.h/unwind-pe.h stubs + -DGATHER_STATISTICS=0 targext + -DIN_RTS tracebak). nm oracle: internal edges 5 source keys / 5 directed pairs (0 strong duplicates) + external undefined 125 unique - libc/libstdc++/abi + GNAT runtime-domain boundary symbols (__gnat_sigtramp_common/__gnat_raise_from_signal_handler/constraint_error/program_error/storage_error = Ada runtime domain body face) + stdio variants - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the tool contract: kind:tool binaries [gnat1 gnatmake] + assembles all 30 atoms + empty extract_paths (TUs live in atoms). PROOF: 30/37 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_ada_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    manifest: "27 C/C++ TUs (gcc 16.2.0): gcc/ada/ glue face - GNAT runtime C/C++ glue ({adadecode adaint argv-lynxos178-raven-cert argv aux-io cio cstreams ctrl_c env errno exit expect final init initialize link locales mkdir raise rtfinal rtinit seh_init sigtramp-android sigtramp-qnx socket sysdep targext terminals tracebak version}.c) - .c files compile as C++ in real build (system.h gmp/auto_mpz segment) except IN_RTS runtime pieces (tracebak). BOUNDARY: Ada source body 2319 .adb/.ads + 3 .mod/.def are gnat-domain (host has no GNAT) - build-proof deferred, directory complete per standard policy. 7 boundary TUs: affinity/sigtramp-arm-qnx/sigtramp-ios/sigtramp-vxworks/vx_stack_info (platform-conditional: VxWorks taskLib.h/QNX/iOS headers) + argv-lynxos178-raven-cert (lynxos178 conditional replacement of argv.o, Makefile.rtl:3198 linux builds argv.o) + s-oscons-tmplt (TARGET define) + raise-gcc (unwind dual-header deep stub conflict). Oracle 30/37 real-compiled (27 in assembly face; gnu++14 -fpermissive + auto-host.h/tconfig.h/unwind-generic.h/unwind-pe.h stubs + -DGATHER_STATISTICS=0 targext + -DIN_RTS tracebak). nm oracle: internal edges 5 source keys / 5 directed pairs (0 strong duplicates) + external undefined 125 unique - libc/libstdc++/abi + GNAT runtime-domain boundary symbols (__gnat_sigtramp_common/__gnat_raise_from_signal_handler/constraint_error/program_error/storage_error = Ada runtime domain body face) + stdio variants - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the tool contract: kind:tool binaries [gnat1 gnatmake] + assembles all 27 atoms + empty extract_paths (TUs live in atoms). PROOF: 30/37 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_ada_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-ada-<unit>
   gcc-ada-adadecode:
     sources:
@@ -994,9 +994,6 @@ component_build:
   gcc-ada-argv:
     sources:
     - argv.c
-  gcc-ada-argv-lynxos178-raven-cert:
-    sources:
-    - argv-lynxos178-raven-cert.c
   gcc-ada-aux-io:
     sources:
     - aux-io.c
@@ -1051,12 +1048,6 @@ component_build:
   gcc-ada-seh_init:
     sources:
     - seh_init.c
-  gcc-ada-sigtramp-android:
-    sources:
-    - sigtramp-android.c
-  gcc-ada-sigtramp-qnx:
-    sources:
-    - sigtramp-qnx.c
   gcc-ada-socket:
     sources:
     - socket.c

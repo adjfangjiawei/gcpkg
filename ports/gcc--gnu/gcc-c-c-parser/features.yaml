@@ -29,12 +29,12 @@ modes:
       - "ports/gcc--gnu/gcc-c-c-lang"
       - "ports/gcc--gnu/gcc-c-c-typeck"
       - "ports/gcc--gnu/gcc-c-gimple-parser"
+      - "ports/gcc--gnu/libiberty-obstack"
       - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/libiberty-obstack"
-      - "ports/gcc--gnu/gcc-c-family-c-common"
-      - "ports/gcc--gnu/gcc-c-family-c-opts"
-      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
       - "ports/gcc--gnu/gcc-c-family-c-omp"
+      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
+      - "ports/gcc--gnu/gcc-c-family-c-opts"
+      - "ports/gcc--gnu/gcc-c-family-c-common"
     runtime_dependencies: []
 features: {}

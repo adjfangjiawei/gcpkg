@@ -26,9 +26,9 @@ modes:
       - "ports/gcc--gnu/gcc-c-c-lang"
       - "ports/gcc--gnu/gcc-c-c-typeck"
       - "ports/gcc--gnu/gcc-diagnostics-context"
-      - "ports/gcc--gnu/gcc-c-family-c-common"
       - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-xstrdup"
       - "ports/gcc--gnu/gcc-c-family-c-attribs"
+      - "ports/gcc--gnu/gcc-c-family-c-common"
     runtime_dependencies: []
 features: {}

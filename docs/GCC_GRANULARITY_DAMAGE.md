@@ -528,6 +528,24 @@ kind:lib+装配件 kind:lib+libs [proc_macro_internal]+virtual_files [lib/libpro
 FFIString__new/__drop C 接口声明在头定义缺于 .cc 实录——冒烟用成员函数面）。审计：**五十三包全绿**——
 "libgrust OK: 9 manifest TUs -> 9 atoms, 5 oracle edges exact, 0 unclaimed 0 multi-claim"。
 
+### gcc-ada（✅ 已拆 27 原子 + tool 装配面，PROOF OK 4/4 + Ada 域边界记录）
+真构精账（gcc 16.2.0 源，x86_64-linux）：gcc/ada/ **27 C/C++ 粘合 TU**（GNAT 运行时 C/C++ glue——
+LIBGNAT_OBJS 真账 Makefile.rtl:3198+杂项；.c 真构建为 C++ 编（system.h gmp/auto_mpz 段），IN_RTS 运行时件
+raise/tracebak 例外——**raise.c 必 -DIN_RTS 实录**（#ifndef IN_RTS 下 __gnat_backtrace 定义——真构建只 tracebak
+定义，raise 同编否则强双坑）。**边界记录**：Ada 主体 2319 .adb/.ads+3 .mod/.def=gnat 域（宿主无 GNAT）编证延后
+目录完整；**10 边界 TU**：affinity/sigtramp-arm-qnx/sigtramp-ios/sigtramp-vxworks/vx_stack_info（平台条件件
+VxWorks taskLib.h/QNX/iOS 头）+sigtramp-android/sigtramp-qnx（EXTRA_LIBGNAT_OBJS 平台条件——linux 不编
+Makefile.rtl:1461,1499）+argv-lynxos178-raven-cert（lynxos178 条件替换 argv.o——真构建 linux 编 argv.o）+
+s-oscons-tmplt（TARGET define）+raise-gcc（unwind 双头深桩冲突）。**oracle 27/37 真编**（gnu++14 -fpermissive+
+auto-host.h/tconfig.h/unwind-generic.h/unwind-pe.h 桩+GATHER_STATISTICS=0 targext+raise/tracebak -DIN_RTS）。
+**nm oracle**：内边 5 源键/5 对；外 125 符=libc/libstdc++/abi+GNAT 运行时域边界符号（__gnat_sigtramp_common/
+__gnat_raise_from_signal_handler/constraint_error/program_error/storage_error）——**零 gcc 域跨包边（运行时库
+判例）**。拆形（tool 装配判例）：27 TU 原子 kind:tool 族原子+装配件 kind:tool **binaries [gnat1 gnatmake]**+
+assembles 全 27+extract_paths:[]。**PROOF OK**：27/37 真编+27 原子 .a+nm audit+**errno 冒烟 4/4**（__get_errno/
+__set_errno GNAT 运行时 errno 包装——纯 libc 面）。审计：**五十四包全绿**——"gcc-ada OK: 27 manifest TUs -> 27
+atoms, 5 oracle edges exact, 0 unclaimed 0 multi-claim"。**emit 根本修（本役重大）**：replace_between 双重容错
+（start 缺→插 end 前/文件尾；end 缺→段尾扫描）——根治 nxt 段界吞段连环坑（libgcobol/libgm2 段被吞史恢复全）。
+
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、
 cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。

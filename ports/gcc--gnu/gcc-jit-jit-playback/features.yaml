@@ -32,8 +32,8 @@ modes:
       - "ports/gcc--gnu/libiberty-concat"
       - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/libiberty-xstrerror"
       - "ports/gcc--gnu/libiberty-xstrdup"
+      - "ports/gcc--gnu/libiberty-xstrerror"
       - "ports/gcc--gnu/libiberty-hashtab"
     runtime_dependencies: []
 features: {}

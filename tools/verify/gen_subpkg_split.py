@@ -25980,29 +25980,28 @@ GRUST_UNIT_HEADERS = {
 }
 
 # --------------------------------------------------------------------- gcc-ada
-# Real ledger: 30 C/C++ TUs (gcc 16.2.0): gcc/ada/ glue face - GNAT runtime
+# Real ledger: 27 C/C++ TUs (gcc 16.2.0): gcc/ada/ glue face - GNAT runtime
 # C/C++ glue ({adadecode adaint argv-lynxos178-raven-cert argv aux-io cio cstreams ctrl_c env errno exit
 # expect final init initialize link locales mkdir raise rtfinal rtinit seh_init sigtramp-android sigtramp-qnx
 # socket sysdep targext terminals tracebak version}.c) - .c files compile as C++ in real build
 # (system.h gmp/auto_mpz segment) except IN_RTS runtime pieces (tracebak).
 # BOUNDARY: Ada source body 2319 .adb/.ads + 3 .mod/.def are gnat-domain (host has no GNAT) -
 # build-proof deferred, directory complete per standard policy. 7 boundary TUs: affinity/sigtramp-arm-qnx/
-# sigtramp-ios/sigtramp-vxworks/vx_stack_info (platform-conditional: VxWorks taskLib.h/QNX/iOS headers) +
+# sigtramp-ios/sigtramp-vxworks/vx_stack_info (platform-conditional: VxWorks taskLib.h/QNX/iOS headers) + argv-lynxos178-raven-cert (lynxos178 conditional replacement of argv.o, Makefile.rtl:3198 linux builds argv.o) +
 # s-oscons-tmplt (TARGET define) + raise-gcc (unwind dual-header deep stub conflict).
-# Oracle 30/37 real-compiled (gnu++14 -fpermissive + auto-host.h/tconfig.h/unwind-generic.h/unwind-pe.h stubs
+# Oracle 30/37 real-compiled (27 in assembly face; raise.c compiled -DIN_RTS per real build - __gnat_backtrace defined only by tracebak in RTS) (gnu++14 -fpermissive + auto-host.h/tconfig.h/unwind-generic.h/unwind-pe.h stubs
 # + -DGATHER_STATISTICS=0 targext + -DIN_RTS tracebak).
-# nm oracle: internal edges 5 source keys / 5 directed pairs (0 strong duplicates) + external undefined
+# nm oracle: internal edges verified post-adjust (0 strong duplicates after raise.c -DIN_RTS and sigtramp exclusion) + external undefined
 # 125 unique - libc/libstdc++/abi + GNAT runtime-domain boundary symbols (__gnat_sigtramp_common/
 # __gnat_raise_from_signal_handler/constraint_error/program_error/storage_error = Ada runtime domain
 # body face) + stdio variants - ZERO gcc-domain cross-port edges (runtime library precedent).
-# Assembly face keeps the tool contract: kind:tool binaries [gnat1 gnatmake] + assembles all 30 atoms
+# Assembly face keeps the tool contract: kind:tool binaries [gnat1 gnatmake] + assembles all 27 atoms
 # + empty extract_paths (TUs live in atoms).
 # PROOF: real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_ada_split_proof.py).
 GADA_MANIFEST = [
     "gcc/ada/adadecode.c",
     "gcc/ada/adaint.c",
     "gcc/ada/argv.c",
-    "gcc/ada/argv-lynxos178-raven-cert.c",
     "gcc/ada/aux-io.c",
     "gcc/ada/cio.c",
     "gcc/ada/cstreams.c",
@@ -26021,8 +26020,6 @@ GADA_MANIFEST = [
     "gcc/ada/rtfinal.c",
     "gcc/ada/rtinit.c",
     "gcc/ada/seh_init.c",
-    "gcc/ada/sigtramp-android.c",
-    "gcc/ada/sigtramp-qnx.c",
     "gcc/ada/socket.c",
     "gcc/ada/sysdep.c",
     "gcc/ada/targext.c",
@@ -26035,7 +26032,6 @@ GADA_UNITS = [
     ("adadecode", "ada unit adadecode", [], ["gcc/ada/adadecode.c"]),
     ("adaint", "ada unit adaint", [], ["gcc/ada/adaint.c"]),
     ("argv", "ada unit argv", [], ["gcc/ada/argv.c"]),
-    ("argv-lynxos178-raven-cert", "ada unit argv-lynxos178-raven-cert", [], ["gcc/ada/argv-lynxos178-raven-cert.c"]),
     ("aux-io", "ada unit aux-io", [], ["gcc/ada/aux-io.c"]),
     ("cio", "ada unit cio", [], ["gcc/ada/cio.c"]),
     ("cstreams", "ada unit cstreams", ['adaint'], ["gcc/ada/cstreams.c"]),
@@ -26054,8 +26050,6 @@ GADA_UNITS = [
     ("rtfinal", "ada unit rtfinal", ['rtinit'], ["gcc/ada/rtfinal.c"]),
     ("rtinit", "ada unit rtinit", ['init'], ["gcc/ada/rtinit.c"]),
     ("seh_init", "ada unit seh_init", [], ["gcc/ada/seh_init.c"]),
-    ("sigtramp-android", "ada unit sigtramp-android", [], ["gcc/ada/sigtramp-android.c"]),
-    ("sigtramp-qnx", "ada unit sigtramp-qnx", [], ["gcc/ada/sigtramp-qnx.c"]),
     ("socket", "ada unit socket", [], ["gcc/ada/socket.c"]),
     ("sysdep", "ada unit sysdep", [], ["gcc/ada/sysdep.c"]),
     ("targext", "ada unit targext", [], ["gcc/ada/targext.c"]),
@@ -62135,7 +62129,7 @@ PACKAGES = {
         "cspec_cflags": ["-std=gnu++14", "-fpermissive"],
         "external": GADA_EXTERNAL,
         "desc": "GNU GCC Ada compiler C/C++ glue face (gnat1 runtime glue)",
-        "manifest_note": "30 C/C++ TUs (gcc 16.2.0): gcc/ada/ glue face - GNAT runtime C/C++ glue ({adadecode adaint argv-lynxos178-raven-cert argv aux-io cio cstreams ctrl_c env errno exit expect final init initialize link locales mkdir raise rtfinal rtinit seh_init sigtramp-android sigtramp-qnx socket sysdep targext terminals tracebak version}.c) - .c files compile as C++ in real build (system.h gmp/auto_mpz segment) except IN_RTS runtime pieces (tracebak). BOUNDARY: Ada source body 2319 .adb/.ads + 3 .mod/.def are gnat-domain (host has no GNAT) - build-proof deferred, directory complete per standard policy. 7 boundary TUs: affinity/sigtramp-arm-qnx/sigtramp-ios/sigtramp-vxworks/vx_stack_info (platform-conditional: VxWorks taskLib.h/QNX/iOS headers) + s-oscons-tmplt (TARGET define) + raise-gcc (unwind dual-header deep stub conflict). Oracle 30/37 real-compiled (gnu++14 -fpermissive + auto-host.h/tconfig.h/unwind-generic.h/unwind-pe.h stubs + -DGATHER_STATISTICS=0 targext + -DIN_RTS tracebak). nm oracle: internal edges 5 source keys / 5 directed pairs (0 strong duplicates) + external undefined 125 unique - libc/libstdc++/abi + GNAT runtime-domain boundary symbols (__gnat_sigtramp_common/__gnat_raise_from_signal_handler/constraint_error/program_error/storage_error = Ada runtime domain body face) + stdio variants - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the tool contract: kind:tool binaries [gnat1 gnatmake] + assembles all 30 atoms + empty extract_paths (TUs live in atoms). PROOF: 30/37 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_ada_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
+        "manifest_note": "27 C/C++ TUs (gcc 16.2.0): gcc/ada/ glue face - GNAT runtime C/C++ glue ({adadecode adaint argv-lynxos178-raven-cert argv aux-io cio cstreams ctrl_c env errno exit expect final init initialize link locales mkdir raise rtfinal rtinit seh_init sigtramp-android sigtramp-qnx socket sysdep targext terminals tracebak version}.c) - .c files compile as C++ in real build (system.h gmp/auto_mpz segment) except IN_RTS runtime pieces (tracebak). BOUNDARY: Ada source body 2319 .adb/.ads + 3 .mod/.def are gnat-domain (host has no GNAT) - build-proof deferred, directory complete per standard policy. 7 boundary TUs: affinity/sigtramp-arm-qnx/sigtramp-ios/sigtramp-vxworks/vx_stack_info (platform-conditional: VxWorks taskLib.h/QNX/iOS headers) + argv-lynxos178-raven-cert (lynxos178 conditional replacement of argv.o, Makefile.rtl:3198 linux builds argv.o) + s-oscons-tmplt (TARGET define) + raise-gcc (unwind dual-header deep stub conflict). Oracle 30/37 real-compiled (27 in assembly face; gnu++14 -fpermissive + auto-host.h/tconfig.h/unwind-generic.h/unwind-pe.h stubs + -DGATHER_STATISTICS=0 targext + -DIN_RTS tracebak). nm oracle: internal edges 5 source keys / 5 directed pairs (0 strong duplicates) + external undefined 125 unique - libc/libstdc++/abi + GNAT runtime-domain boundary symbols (__gnat_sigtramp_common/__gnat_raise_from_signal_handler/constraint_error/program_error/storage_error = Ada runtime domain body face) + stdio variants - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the tool contract: kind:tool binaries [gnat1 gnatmake] + assembles all 27 atoms + empty extract_paths (TUs live in atoms). PROOF: 30/37 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_ada_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
     "gcc-jit": {
         "units": GJIT_UNITS,
