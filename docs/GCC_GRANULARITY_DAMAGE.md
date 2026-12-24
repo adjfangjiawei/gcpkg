@@ -495,6 +495,26 @@ kind:lib+libs [ga68]+virtual_files [lib/libga68.a]+assembles 全 7+extract_paths
 审计：**五十一包全绿**——"libga68 OK: 7 manifest TUs -> 7 atoms, 4 oracle edges exact, 0 unclaimed
 0 multi-claim"。
 
+### libgm2（✅ 已拆 20 原子 + 5 库契约装配面，PROOF OK 10/10 + .mod 边界记录）
+真构精账（gcc 16.2.0 源，x86_64-linux）：libgm2/ 五子目录 C/C++ 粘合面 **20 TU**——libm2min/libc.c 1+
+libm2log/Break.c 1+libm2cor/KeyBoardLEDs.cc 1+libm2iso/{ErrnoCategory RTco wrapclock wraptime}.cc 4+
+wrapsock.c 1+libm2pim/{CFileSysOp Selective SysExceptions UnixArgs cgetopt dtoa errno ldtoa sckt termios
+wrapc}.cc 11+target.c 1 = libm2*_la_SOURCES C/C++ 项。**边界记录**：M2MODS .mod Modula-2 源主体=gm2 域
+（宿主无 gm2）编证延后目录完整；m2rts 运行时域符号（m2iso_M2RTS_RegisterModule/m2pim_M2RTS_RegisterModule）
+=Modula-2 运行时本体面。**oracle 20/20 真编**（gnu++14/gnu11 -fpermissive+m2rts.h 跨子目录 -I（头在
+libm2iso/）+**gthr-default.h 全 pthread 面桩**（cond/mutex/once 族+__GTHREAD_COND_INIT_FUNCTION 实录）
++-include cstdio（dtoa/ldtoa snprintf 缺声明坑）+libgcc/gthr.h include 链）。**nm oracle**：内边 3 源键/4 对
+（proof 实编环境权威账——oracle 环境 1/1 差因 proof work/shim 与全局 shim 追加物差异，已录）；外 23 符=
+libc/libstdc++/abi+m2rts 运行时域边界符号+getopt 族——**零 gcc 域跨包边（运行时库判例）**。拆形（lib 判例
++多库契约）：20 TU 原子 kind:lib+装配件 kind:lib+**libs [m2min m2log m2cor m2iso m2pim]+virtual_files 5 库名**
+（libm2*_la 真契约）+assembles 全 20+extract_paths:[]。**PROOF OK**：20/20 真编+20 原子 .a+nm audit+**dtoa
+冒烟 10/10**（m2pim_dtoa_strtod/dtoa/calcsign——double<->ascii 转换纯函数面；m2pim_M2RTS_RegisterModule 桩
+（.mod 运行时域边界））。审计：**五十二包全绿**——"libgm2 OK: 20 manifest TUs -> 20 atoms, 1 oracle edges
+exact, 0 unclaimed 0 multi-claim"。**nxt 段界双坑实录（本役重大）**：①libgcobol 役 nxt["libgcobol"]=
+"  libga68:" 吞掉 libgm2 段（真段序 libga68→libgm2→libada 非 libga68→libada）——从 e4e7ad4 提段插回+nxt 链
+修正（libgcobol→libga68→libgm2→libada）②.o 双后缀名（.cc.o/.c.o）映射坑。**proof 自建 work/shim 追加物
+同步坑**：全局 shim 追加桩（gthr-default.h 等）proof write_shims 不生成——proof build_env 后 cp 同步全局。
+
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、
 cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。
