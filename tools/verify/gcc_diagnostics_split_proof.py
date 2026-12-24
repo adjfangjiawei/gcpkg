@@ -441,9 +441,7 @@ def main():
         if True:  # sync all shim files (.h/.def etc.) except buildcheck-generated ones
             # GCPKG_SHIM_SYNC_SKIP_GEN: buildcheck self-generates these into work shim/gen; syncing them
             # makes build_genmodes_and_rtl skip building the genmodes binary itself -> GEN/genmodes missing.
-            if _gf in ("insn-modes.h", "insn-modes-inline.h", "insn-opinit.h", "insn-attr.h",
-                       "insn-attr-common.h", "insn-config.h", "insn-flags.h", "insn-target-def.h",
-                       "insn-codes.h", "insn-predicates.h", "insn-constants.h",
+            if _gf in ("insn-modes.h", "insn-modes-inline.h",
                        "genrtl.h", "options.h", "auto-host.h", "bconfig.h",
                        "config.h", "bversion.h"):
                 continue
