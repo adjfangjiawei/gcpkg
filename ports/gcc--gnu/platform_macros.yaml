@@ -658,6 +658,42 @@ component_build:
   libdecnumber-host-ieee128:
     sources:
     - bid/host-ieee128.c
+  gcc-c:
+    manifest: "11 TUs (gcc 16.2.0): gcc/c/*.cc (c-aux-info/c-convert/c-decl/c-errors/c-fold/c-lang/c-objc-common/c-parser/c-typeck/gccspec/gimple-parser) = C front end proper. Real construction (c/Make-lang.in): C_AND_OBJC_OBJS shared with objc, C_OBJS = c/c-lang.o c-family/stub-objc.o C_AND_OBJC_OBJS, c_OBJS = C_OBJS cc1-checksum.o c/gccspec.o -> cc1 binary, gccspec.o also links the xgcc driver (Makefile.in:2358). Oracle 11/11 real-compiled (-std=c++14 -DIN_GCC + real gen header chain incl. genhooks + real pass-instances.def via gen-pass-instances.awk + diagnostics configure macros + mpfr/mpc stubs). nm oracle 8 internal edge source keys / 34 directed pairs (0 strong duplicate symbols) + external undefined 922 unique (gcc-core face: tree/gimple/ggc/global_*/mode_*/real_*/bitmap_*/pretty_printer/output_buffer = gcc-pretty-print kind:data + line_table/input_location/make_location = gcc-input kind:data -> body face per text-art precedent; C++/libc/abi) with REAL cross-family port edges to kind:lib atoms (text-art precedent: kind:lib atom = real link target, kind:data atom = body face): ports/gcc--gnu/libiberty (xmalloc/xrealloc/xcalloc->libiberty-xmalloc, xstrdup->libiberty-xstrdup, concat/reconcat->libiberty-concat, _obstack_*->libiberty-obstack, splay_tree_new/delete->libiberty-splay-tree, iterative_hash->libiberty-hashtab, _sch_istable->libiberty-safe-ctype), ports/gcc--gnu/gcc-c-family (c_common_reswords/c_global_trees/ridpointers/flag_isoc*/flag_hosted/flag_cond_mismatch/parse_in/pch_file/make_fname_decl/g_string_concat_db/c_inhibit_evaluation_warnings/c_default_pointer_mode->gcc-c-family-c-common, cpp_opts->gcc-c-family-c-opts, c_common_*_attribute_table->gcc-c-family-c-attribs, c_omp_directives->gcc-c-family-c-omp, c_gimplify_expr->gcc-c-family-c-gimplify, c_dump_tree->gcc-c-family-c-dump, dump_ada_specs->gcc-c-family-c-ada-spec, objc_is_public/objc_check_decl->gcc-c-family-stub-objc), ports/gcc--gnu/libcpp (cpp_lookup->libcpp-identifiers, cpp_destroy->libcpp-init, cpp_push_buffer->libcpp-files), ports/gcc--gnu/gcc-diagnostics (colorize_start/colorize_stop->gcc-diagnostics-color, diagnostics::context::dump+counters::dump->gcc-diagnostics-context, global_dc->gcc-diagnostics-diagnostic-global-context). Assembly face keeps the tool contract: kind:tool binaries [gcc, cpp, cc1, gcc-ar, gcc-nm, gcc-ranlib] (umbrella core subport, facts artifacts.umbrella_subports.core) + assembles all 11 atoms + empty extract_paths (TUs live in atoms, no fake per-binary recompiles). PROOF: 11/11 real compile + per-atom archives + nm audit + c-parser/c-typeck smoke (tools/verify/gcc_c_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-c-<unit>
+  gcc-c-c-aux-info:
+    sources:
+    - c-aux-info.cc
+  gcc-c-c-convert:
+    sources:
+    - c-convert.cc
+  gcc-c-c-decl:
+    sources:
+    - c-decl.cc
+  gcc-c-c-errors:
+    sources:
+    - c-errors.cc
+  gcc-c-c-fold:
+    sources:
+    - c-fold.cc
+  gcc-c-c-lang:
+    sources:
+    - c-lang.cc
+  gcc-c-c-objc-common:
+    sources:
+    - c-objc-common.cc
+  gcc-c-c-parser:
+    sources:
+    - c-parser.cc
+  gcc-c-c-typeck:
+    sources:
+    - c-typeck.cc
+  gcc-c-gccspec:
+    sources:
+    - gccspec.cc
+  gcc-c-gimple-parser:
+    sources:
+    - gimple-parser.cc
   gcc-text-art:
     manifest: "10 TUs (gcc 16.2.0): gcc/Makefile.in:1915-1924 OBJS-libcommon members (box-drawing/canvas/ruler/selftests/style/styled-string/table/theme/tree-widget/widget); oracle 10/10 real-compiled with -std=c++14 -DIN_GCC plus the real gcc generated-header chain and the diagnostics configure macros; nm oracle 8 internal edge source keys / 16 directed pairs (0 strong duplicate symbols -> full assembly) + external undefined 42 unique (13 pretty_printer/output_buffer = gcc-core face: gcc-pretty-print is kind:data not a link target, c-family precedent + 19 C++/libc/abi) with REAL cross-family port edges to kind:lib atoms (same evidence class as gcc-diagnostics: these TUs live in libcommon.a whose consumers link CPPLIB per Makefile.in:1160): ports/gcc--gnu/libcpp-charset (cpp_wcwidth/cpp_is_combining_char/cpp_display_width_computation - canvas, styled-string), ports/gcc--gnu/gcc-diagnostics-color (colorize_start/determine_url_format - style, canvas), ports/gcc--gnu/gcc-diagnostics-context (diagnostics::context::dump + diagnostics::counters::dump defined in diagnostics/context.cc:427,1970 - styled-string, table); PROOF: 10/10 real compile + libgcc_art.a assembly + canvas/table smoke (tools/verify/gcc_text_art_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-text-art-<unit>

@@ -1,0 +1,98 @@
+{
+ "tus": {
+  "c-aux-info": "c/c-aux-info.cc",
+  "c-convert": "c/c-convert.cc",
+  "c-decl": "c/c-decl.cc",
+  "c-errors": "c/c-errors.cc",
+  "c-fold": "c/c-fold.cc",
+  "c-lang": "c/c-lang.cc",
+  "c-objc-common": "c/c-objc-common.cc",
+  "c-parser": "c/c-parser.cc",
+  "c-typeck": "c/c-typeck.cc",
+  "gccspec": "c/gccspec.cc",
+  "gimple-parser": "c/gimple-parser.cc"
+ },
+ "order": [
+  "c-aux-info",
+  "c-convert",
+  "c-decl",
+  "c-errors",
+  "c-fold",
+  "c-lang",
+  "c-objc-common",
+  "c-parser",
+  "c-typeck",
+  "gccspec",
+  "gimple-parser"
+ ],
+ "assembly": [
+  "c-aux-info",
+  "c-convert",
+  "c-decl",
+  "c-errors",
+  "c-fold",
+  "c-lang",
+  "c-objc-common",
+  "c-parser",
+  "c-typeck",
+  "gccspec",
+  "gimple-parser"
+ ],
+ "nm_edges": {
+  "c-convert": [
+   "c-fold",
+   "c-lang",
+   "c-typeck"
+  ],
+  "c-decl": [
+   "c-aux-info",
+   "c-convert",
+   "c-errors",
+   "c-fold",
+   "c-lang",
+   "c-parser",
+   "c-typeck"
+  ],
+  "c-fold": [
+   "c-typeck"
+  ],
+  "c-lang": [
+   "c-decl",
+   "c-objc-common",
+   "c-typeck"
+  ],
+  "c-objc-common": [
+   "c-decl",
+   "c-lang",
+   "c-typeck"
+  ],
+  "c-parser": [
+   "c-convert",
+   "c-decl",
+   "c-errors",
+   "c-fold",
+   "c-lang",
+   "c-typeck",
+   "gimple-parser"
+  ],
+  "c-typeck": [
+   "c-convert",
+   "c-decl",
+   "c-errors",
+   "c-fold",
+   "c-lang",
+   "c-objc-common",
+   "c-parser"
+  ],
+  "gimple-parser": [
+   "c-decl",
+   "c-parser",
+   "c-typeck"
+  ]
+ },
+ "expected_compiled": 11,
+ "expected_guarded": 0,
+ "expected_edge_source_keys": 8,
+ "expected_directed_pairs": 34,
+ "smoke_checks": 4
+}

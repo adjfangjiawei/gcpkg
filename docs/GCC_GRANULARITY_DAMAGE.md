@@ -19,7 +19,8 @@
 | gcc-diagnostics | lib | **46（真账）** | 单原子打包 | **✅ 已拆 46 原子 + 装配，PROOF OK 10/10** |
 | gcc-text-art | lib | **10（真账）** | 单原子打包 | **✅ 已拆 10 原子 + 装配，PROOF OK 10/10** |
 | gcc-c-family | lib | **23（真账）** | 单原子打包 | **✅ 已拆 23 原子 + 装配，PROOF OK 8/8** |
-| gcc-{c,cp,fortran,objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离 |
+| gcc-c | tool | **11（真账）** | 单原子打包 | **✅ 已拆 11 原子 + tool 装配面，PROOF OK 4/4** |
+| gcc-{cp,fortran,objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离——下一手 |
 | gcc-{jit,analyzer,rtl-ssa,sym-exec} | lib | 数十/件 | 单原子打包 | 逐 TU 拆 |
 | 运行时库族（见 §4） | lib | 35-621/件 | 单原子打包 | **✅ libgcc 336+libgfortran 906 已拆 PROOF OK**（余 libstdc++-v3 族等续拆） |
 
@@ -237,6 +238,48 @@ styled_unichar('B',false,0) 字段。外科坑账：cpp_display_width_computatio
 const urlifier*；diagnostics/context.h 需先含 diagnostic-core.h（ATTRIBUTE_GCC_DIAG 宏）；logging.h 需
 rich-location.h 先含。审计：三十七包全绿——"gcc-text-art OK: 10 manifest TUs -> 10 atoms, 8 oracle edges exact,
 0 unclaimed 0 multi-claim"。直含闭包 10 件 37-57 头/TU（table 57 最宽、canvas/selftests 37 最窄）入 unit_headers。
+
+### gcc-c（✅ 已拆 11 原子 + tool 装配面，PROOF OK 4/4）
+真构精账（gcc 16.2.0 源，x86_64-linux）：**旧估"数十 TU"失真——gcc/c/ 实数 11 .cc**（c-aux-info/c-convert/
+c-decl/c-errors/c-fold/c-lang/c-objc-common/c-parser/c-typeck/gccspec/gimple-parser）。真构建账（c/Make-lang.in）：
+C_AND_OBJC_OBJS=attribs.o c/c-errors.o c/c-decl.o c/c-typeck.o（与 objc 共享）、C_OBJS=c/c-lang.o c-family/
+stub-objc.o C_AND_OBJC_OBJS、c_OBJS=C_OBJS cc1-checksum.o c/gccspec.o→**cc1 二进制**；gccspec.o 同时链 xgcc 驱动
+（Makefile.in:2358）——故本族=**tool 形**（契约=binaries [gcc, cpp, cc1, gcc-ar, gcc-nm, gcc-ranlib]，umbrella
+core 子件 facts artifacts.umbrella_subports.core）。**oracle 11/11 全可编**（-std=c++14 -DIN_GCC+真 gen 头链含
+genhooks+**真 pass-instances.def（gen-pass-instances.awk 跑 passes.def，Makefile.in:2742）**+诊断三宏+
+ENABLE_OFFLOADING=1+mpfr/mpc 桩扩全（mpfr_prec_t/mpfr_ptr/equal_p/strtofr 等 40 余函数形，realmpfr.h 面）+
+gtype-c.h/gt-c-*.h 桩）。**nm oracle**：内边 **8 源键/34 有向对**（0 强双——c-parser→c-decl 82 符/c-typeck 84、
+c-decl→c-typeck 33、c-lang→c-decl 14、gimple-parser→c-parser 19/c-decl 11、c-objc-common→c-decl 2/c-lang 1/
+c-typeck 1、c-convert→c-fold 1/c-lang 1/c-typeck 2、c-fold→c-typeck 2）；外边 922 唯一符——**gcc 本体全域面**
+（tree/gimple/ggc/global_*/mode_*/real_*/bitmap_*/pretty_printer 族（gcc-pretty-print 系 kind:data）/
+output_buffer/line_table/input_location/make_location（gcc-input 系 kind:data）——text-art 判例：kind:data=本体面）
++C++/libc/abi+**真跨族 port 边（kind:lib 原子=真链边，text-art 判例）四役连锁全现形**：libiberty 7 原子
+（xmalloc/xrealloc/xcalloc→libiberty-xmalloc、xstrdup→libiberty-xstrdup、concat/reconcat→libiberty-concat、
+_obstack_*→libiberty-obstack、splay_tree_new/delete→libiberty-splay-tree、iterative_hash→libiberty-hashtab、
+_sch_istable→libiberty-safe-ctype）+**gcc-c-family 8 原子**（c_common_reswords/c_global_trees/ridpointers/
+flag_isoc99·11·23·2y/flag_hosted/flag_cond_mismatch/flag_iso/parse_in/pch_file/make_fname_decl/
+g_string_concat_db/c_inhibit_evaluation_warnings/c_default_pointer_mode→gcc-c-family-c-common、cpp_opts→
+gcc-c-family-c-opts、c_common_clang/format/gnu_attribute_table→gcc-c-family-c-attribs、c_omp_directives→
+gcc-c-family-c-omp、c_gimplify_expr→gcc-c-family-c-gimplify、c_dump_tree→gcc-c-family-c-dump、
+dump_ada_specs→gcc-c-family-c-ada-spec、objc_is_public/objc_check_decl→gcc-c-family-stub-objc）+**libcpp
+3 原子**（cpp_lookup→libcpp-identifiers、cpp_destroy→libcpp-init、cpp_push_buffer→libcpp-files）+
+**gcc-diagnostics 3 原子**（colorize_start/colorize_stop→gcc-diagnostics-color、diagnostics::context::dump+
+counters::dump→gcc-diagnostics-context（**10/10 TU 全引**——内联 COMDAT 通性）、global_dc→gcc-diagnostics-
+diagnostic-global-context）。**拆形（tool 族新判例：装配件保 binaries 契约+port 名存活）**：11 TU 原子
+gcc-c-<unit> kind:lib + **gcc-c 装配件 kind:tool+binaries:[gcc, cpp, cc1, gcc-ar, gcc-nm, gcc-ranlib]+
+assembles 全 11 原子+extract_paths:[]（TU 归原子防 6 假编）**——emit 模板扩 assembly_kind/assembly_binaries/
+assembly_empty_extract/assembly_include_subdirs/assembly_libs/assembly_virtual_files 六键（空列表写 [] 防 YAML
+null 坑）。**PROOF OK（tools/verify/gcc_c_split_proof.py+gcc_c_frozen.json 自含）**：11/11 真编+11 原子档+
+0 强双（2538 弱 COMDAT）+内边 8/34 复核+**gccspec 冒烟 4/4 "GCC-C SMOKE OK 4/4"**（**gccspec 原子零 undef——纯
+driver spec 表单链实跑**：lang_specific_pre_link()==0（gccspec.cc:104 "Not used for C"）、lang_specific_extra_
+outfiles==0、lang_specific_driver() 调用不改 argv（ENABLE_SHARED_LIBGCC 未设→空体）、in_added_libraries==0）。
+外科坑账：gen 工具链须用 write_shims 老式 tm.h、TM_H（含 insn-flags.h）须 gen 链毕后写（全新建序下 gencodes
+炸——旧态增量存量掩盖，text-art/diagnostics 两 proof 同形同修）；mpc.h 须含 mpfr.h；外部边值形=全 port 名
+"ports/gcc--gnu/<atom>"（含 "/" 走 whole-port 分支）。审计：**三十八包全绿**——"gcc-c OK: 11 manifest TUs ->
+11 atoms, 8 oracle edges exact, 0 unclaimed 0 multi-claim"。直含闭包 11 件 42-140 头/TU（gimple-parser 140 最宽、
+gccspec 42 最窄）入 unit_headers。**灾八复发恢复实录**：沙箱重置至 base 3c2d56e→git fetch+reset --mixed
+origin/arena/434c9741-gcpkg+checkout -- . 恢复 HEAD=134ad56 全工作；源树重下（sha256 efcf9975 吻合）+
+flatbuild 基建全重建（build_env 自建 69 秒真 gen 链）——恢复法三验全通。
 
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、

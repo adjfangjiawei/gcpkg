@@ -364,7 +364,6 @@ def build_env():
              "-f", os.path.join(GCC, "opt-read.awk"), "-f", os.path.join(GCC, "opth-gen.awk")],
             stdin=open(optlist))
     open(os.path.join(SHIM, "options.h"), "w").write(r2.stdout)
-    open(os.path.join(SHIM, "tm.h"), "w").write(TM_H)
     if not os.path.exists(LIBIBERTY):
         sh("mkdir -p %s/libiberty && cd %s/libiberty && %s/libiberty/configure "
            "--disable-shared --disable-nls >/dev/null && make >/dev/null" % (BC.LIB, BC.LIB, BC.TOP),
@@ -434,6 +433,9 @@ def build_env():
     r = sh([vbin])
     open(os.path.join(SHIM, "version.h"), "w").write(
         r.stdout if (r.returncode == 0 and r.stdout) else '#define GCC_version "16.2.0"\n')
+    # the compiler TUs need the fidelity tm.h (insn-flags.h before defaults.h -
+    # TARGET_VTABLE_USES_DESCRIPTORS); the generator build above used the plain tm.h
+    open(os.path.join(SHIM, "tm.h"), "w").write(TM_H)
     print("      build-env ready (generated header chain via real gen modes incl. genhooks + libiberty)")
     return True
 

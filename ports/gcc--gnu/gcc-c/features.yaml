@@ -3,10 +3,9 @@ port: ports/gcc--gnu/gcc-c
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: GCC 16.2.0 C compiler driver & cc1 frontend"
-abi_surface: tool
+description: "GNU GCC 16.2.0 functional atom: gcc-c thin assembly (libgcc_c.a over the default-variant unit atoms)"
+abi_surface: c
 compat_ring: 0
-exports_link_artifacts: false
 default_mode: source
 modes:
   source:
@@ -23,11 +22,29 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
-      - "ports/gcc--gnu/libiberty"
-      - "ports/gcc--gnu/libcpp"
-      - "ports/gcc--gnu/libdecnumber"
-      - "ports/gcc--gnu/gcc-common"
-      - "ports/gcc--gnu/gcc-diagnostics"
-      - "ports/gcc--gnu/gcc-c-family"
+      - "ports/gcc--gnu/gcc-c-c-aux-info"
+      - "ports/gcc--gnu/gcc-c-c-convert"
+      - "ports/gcc--gnu/gcc-c-c-decl"
+      - "ports/gcc--gnu/gcc-c-c-errors"
+      - "ports/gcc--gnu/gcc-c-c-fold"
+      - "ports/gcc--gnu/gcc-c-c-lang"
+      - "ports/gcc--gnu/gcc-c-c-objc-common"
+      - "ports/gcc--gnu/gcc-c-c-parser"
+      - "ports/gcc--gnu/gcc-c-c-typeck"
+      - "ports/gcc--gnu/gcc-c-gccspec"
+      - "ports/gcc--gnu/gcc-c-gimple-parser"
+      - "ports/gcc--gnu/gcc-c-family-c-attribs"
+      - "ports/gcc--gnu/gcc-c-family-c-common"
+      - "ports/gcc--gnu/gcc-c-family-c-omp"
+      - "ports/gcc--gnu/gcc-c-family-c-opts"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
+      - "ports/gcc--gnu/libiberty-concat"
+      - "ports/gcc--gnu/libiberty-hashtab"
+      - "ports/gcc--gnu/libiberty-obstack"
+      - "ports/gcc--gnu/libiberty-safe-ctype"
+      - "ports/gcc--gnu/libiberty-splay-tree"
+      - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-xstrdup"
     runtime_dependencies: []
 features: {}
