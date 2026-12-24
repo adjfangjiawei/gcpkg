@@ -481,6 +481,20 @@ packed_from_combined 要求正值+有符号值须乘 10 腾符号 nibble、packe
 审计：**五十包全绿**——"libgcobol OK: 14 manifest TUs -> 14 atoms, 7 oracle edges exact, 0 unclaimed
 0 multi-claim"。
 
+### libga68（✅ 已拆 7 原子 + lib 装配面，PROOF OK 9/9 + .a68 边界记录）
+真构精账（gcc 16.2.0 源，x86_64-linux）：libga68_la_SOURCES 7 .c（libga68.c ga68-unistr.c ga68-posix.c
+ga68-alloc.c ga68-error.c ga68-standenv.c ga68-math.c + ga68.h）=**7 TU**——Algol68 运行时库。**边界记录**：
+standard.a68.in+posix.a68=Algol68 语言源（宿主无 algol68g）编证延后目录完整（LIBADD 引 standard.lo
+posix.lo）；floor.c 目录含但**非 SOURCES 件不入装配面**；__algol68_main=标准库边界符号。**oracle 8/8 真编**
+（gcc -std=gnu11 -DHAVE_CONFIG_H——7 SOURCES TU+floor.c 探针）。**nm oracle**：内边 4 源键/6 有向对（0 强双）、
+外 27 符=libc 本体面——**零 gcc 域跨包边（运行时库判例）**。拆形（lib 判例）：7 TU 原子 kind:lib+装配件
+kind:lib+libs [ga68]+virtual_files [lib/libga68.a]+assembles 全 7+extract_paths:[]。**PROOF OK**：7/7 真编
++7 原子 .a+nm audit+**ga68-unistr 冒烟 9/9**（Unicode 转换 _libga68_u8_mbtouc/u8_uctomb/u32_cmp2——真签名
+实录：_libga68_abort(const char*,...) GA68_HIDDEN noreturn；**冒烟 -DGA68_HIDDEN= 解隐藏可见性+
+纯 C 编译避坑（.cc 扩展名强制 C++ 前端致 mangled 名不匹配——改 smoke.c）实录**；链 libc 无 libiberty）。
+审计：**五十一包全绿**——"libga68 OK: 7 manifest TUs -> 7 atoms, 4 oracle edges exact, 0 unclaimed
+0 multi-claim"。
+
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、
 cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。
