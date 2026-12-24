@@ -29,8 +29,8 @@ modes:
       - "ports/gcc--gnu/gcc-fortran-openmp"
       - "ports/gcc--gnu/gcc-fortran-scanner"
       - "ports/gcc--gnu/gcc-fortran-symbol"
-      - "ports/gcc--gnu/gcc-diagnostics-buffering"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/gcc-diagnostics-buffering"
       - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}

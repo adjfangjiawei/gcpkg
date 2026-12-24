@@ -31,7 +31,7 @@ modes:
       - "ports/gcc--gnu/gcc-fortran-scanner"
       - "ports/gcc--gnu/gcc-fortran-symbol"
       - "ports/gcc--gnu/gcc-diagnostics-buffering"
-      - "ports/gcc--gnu/libiberty-safe-ctype"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-safe-ctype"
     runtime_dependencies: []
 features: {}

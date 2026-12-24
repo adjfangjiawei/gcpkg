@@ -31,10 +31,10 @@ modes:
       - "ports/gcc--gnu/gcc-c-c-typeck"
       - "ports/gcc--gnu/libiberty-obstack"
       - "ports/gcc--gnu/gcc-c-family-c-common"
-      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
       - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/libiberty-safe-ctype"
       - "ports/gcc--gnu/libiberty-hashtab"
+      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-safe-ctype"
     runtime_dependencies: []
 features: {}

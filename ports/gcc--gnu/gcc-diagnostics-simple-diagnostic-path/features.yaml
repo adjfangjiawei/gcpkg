@@ -24,7 +24,7 @@ modes:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/gcc-diagnostics-paths"
-      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-xstrdup"
+      - "ports/gcc--gnu/libiberty-xmalloc"
     runtime_dependencies: []
 features: {}

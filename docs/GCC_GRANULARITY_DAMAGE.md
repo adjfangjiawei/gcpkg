@@ -24,7 +24,7 @@
 | gcc-fortran | tool | **47（真账）** | 单原子打包 | **✅ 已拆 47 原子 + tool 装配面，PROOF OK 4/4** |
 | gcc-objc | tool | **8（真账）** | 单原子打包 | **✅ 已拆 8 原子 + tool 装配面，PROOF OK 4/4** |
 | gcc-objcp | tool | **2（真账）** | 单原子打包 | **✅ 已拆 2 原子 + tool 装配面，PROOF OK 4/4** |
-| gcc-lto | tool | 数十 TU/件 | 单原子打包 | 逐 TU 分离——下一手 |
+| gcc-lto | tool | **7（真账）** | 单原子打包 | **✅ 已拆 7 原子 + tool 装配面，PROOF OK 4/4** |
 | gcc-{jit,analyzer,rtl-ssa,sym-exec} | lib | 数十/件 | 单原子打包 | 逐 TU 拆 |
 | 运行时库族（见 §4） | lib | 35-621/件 | 单原子打包 | **✅ libgcc 336+libgfortran 906 已拆 PROOF OK**（余 libstdc++-v3 族等续拆） |
 
@@ -366,6 +366,28 @@ alloc_ggc(8) 活 map、默认 load factor (0,100)、set_maximum_load_factor(75)�
 comptypes 返 bool、finish_struct(tree,tree)）：comptypes 双调、end_compound_stmt 返句柄、finish_function 达桩。
 审计：**四十二包全绿**——"gcc-objc OK: 8 manifest TUs -> 8 atoms, 7 oracle edges exact"+"gcc-objcp OK:
 2 manifest TUs -> 2 atoms, 0 oracle edges exact"。直含闭包 objc 50-111 头/TU、objcp 86-90 头/TU 入 unit_headers。
+
+### gcc-lto（✅ 已拆 7 原子 + tool 装配面，PROOF OK 4/4）
+真构精账（gcc 16.2.0 源，x86_64-linux）：**lto/ 实数 8 .cc 但本域 7**——lto/common.cc **不在 LTO_OBJS/
+LTO_DUMP_OBJS**，属 lto-plugin 域（已判合规不动）；lto/common.h（static lto_resolution_str）与 lto/common.cc
+（全局）**不可同 TU 编**，真构建分离铁证。真构建账：LTO_OBJS=lto-lang+lto+lto-object+attribs+lto-partition+
+lto-symtab+lto-common→**lto1**；LTO_DUMP_OBJS=…lto-dump→**lto-dump**；契约 binaries [lto1, lto-wrapper]
+（umbrella optional 子件）。**oracle 7/7 全编**（-std=c++14 -DIN_GCC+gen 链+gt-lto-*/gtype-lto.h 桩+
+**lto/lang.opt 折入 options.h（真 opt-*.awk 管线——flag_wpa/flag_ltrans/OPT_fwpa/OPT_fresolution_ 面）**）。
+**nm oracle**：内边 6 源键/14 有向对+外 449（gcc 本体面 build_decl/ggc_realloc/ggc_collect/HONOR_NANS/…+
+C++/libc/abi）——跨族真边 9 目标：gcc-diagnostics-context 6 TU+libiberty 8（xmalloc 6/xstrdup 4/hashtab 2/
+obstack/splay-tree/fopen-unlocked/filename-cmp/xstrerror）；**强双 2 对实录：lto_main/lto_option_lang_mask
+（lto.cc+lto-dump.cc）=真双构建域互斥面**（LTO_OBJS 链 lto/lto.o=lto1 主、LTO_DUMP_OBJS 链 lto/lto-dump.o=
+lto-dump 主——互斥域非链冲突——proof 双域白名单记录式审计）。**拆形（tool 判例复用）**：7 TU 原子 gcc-lto-<unit>
+kind:lib+装配件 kind:tool+binaries:[lto1, lto-wrapper]+assembles 全 7+extract_paths:[]。**PROOF OK 4/4
+（gcc_lto_split_proof.py+gcc_lto_frozen.json 自含）**：7/7 真编+7 原子档+内边 6/14 复核+**lto-object 冒烟 4/4
+"GCC-LTO SMOKE OK 4/4"**（真 libiberty.a（simple_object ELF 实现+htab+xmalloc 族）+gcc-core 记录桩
+（fatal_error noreturn/error/input_location/section_name_prefix/lto_obj_create_section_hash_table））：
+初始 out file NULL、坏路径 open 达 fatal_error（**fork 子进程验证 noreturn：子进程 exit 0**）、非 ELF 读
+达 error 返 NULL、败开不污染状态。**写路径注记**：需 saved simple_object_attributes 供体（lto-object.cc
+gcc_assert saved_attributes != NULL，lto-lang init 自首输入文件 fetch——本体面事务）。审计：**四十三包全绿**——
+"gcc-lto OK: 7 manifest TUs -> 7 atoms, 6 oracle edges exact, 0 unclaimed 0 multi-claim"。直含闭包 44-128 头/TU
+入 unit_headers。**tool 族（gcc-c/gcc-cp/gcc-fortran/gcc-objc/gcc-objcp/gcc-lto）六役全毕！**
 
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、

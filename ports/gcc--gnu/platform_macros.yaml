@@ -658,6 +658,30 @@ component_build:
   libdecnumber-host-ieee128:
     sources:
     - bid/host-ieee128.c
+  gcc-lto:
+    manifest: "7 TUs (gcc 16.2.0): gcc/lto/*.cc = LTO front end proper (lto1/lto-dump/lto-wrapper). Real construction (lto/Make-lang.in): LTO_OBJS = lto-lang+lto+lto-object+attribs+lto-partition+lto-symtab+lto-common -> lto1 binary; LTO_DUMP_OBJS = ...lto-dump -> lto-dump binary; binaries contract [lto1, lto-wrapper] (umbrella optional subport). NOTE lto/common.cc is NOT in LTO_OBJS/LTO_DUMP_OBJS - it belongs to the lto-plugin domain (already ruled compliant, untouched); lto/common.h (static lto_resolution_str) vs lto/common.cc (global) cannot co-compile in one TU, confirming the real construction separation - 7 TUs in this domain. Oracle 7/7 real-compiled (-std=c++14 -DIN_GCC + gen chain + gt-lto-*/gtype-lto.h stubs + lto/lang.opt folded into options.h via the real opt-*.awk pipeline - flag_wpa/flag_ltrans/OPT_fwpa/OPT_fresolution_ face). nm oracle 6 internal edge source keys / 14 directed pairs + external undefined 449 unique (gcc-core body face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 9 target atoms - gcc-diagnostics-context 6 TUs + libiberty 8 (xmalloc 6, xstrdup 4, hashtab 2, obstack, splay-tree, fopen-unlocked, filename-cmp, xstrerror). 2 strong duplicate pairs lto_main/lto_option_lang_mask (lto.cc + lto-dump.cc) are the REAL dual-build-domain face: LTO_OBJS links lto/lto.o (lto1 main) while LTO_DUMP_OBJS links lto/lto-dump.o (lto-dump main) - mutually exclusive domains, not a link conflict. Assembly face keeps the tool contract: kind:tool binaries [lto1, lto-wrapper] + assembles all 7 atoms + empty extract_paths (TUs live in atoms). PROOF: 7/7 real compile + per-atom archives + nm audit + lto-object fail-path smoke 4/4 (tools/verify/gcc_lto_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-lto-<unit>
+  gcc-lto-lto:
+    sources:
+    - lto/lto.cc
+  gcc-lto-lto-common:
+    sources:
+    - lto/lto-common.cc
+  gcc-lto-lto-dump:
+    sources:
+    - lto/lto-dump.cc
+  gcc-lto-lto-lang:
+    sources:
+    - lto/lto-lang.cc
+  gcc-lto-lto-object:
+    sources:
+    - lto/lto-object.cc
+  gcc-lto-lto-partition:
+    sources:
+    - lto/lto-partition.cc
+  gcc-lto-lto-symtab:
+    sources:
+    - lto/lto-symtab.cc
   gcc-objc:
     manifest: "8 TUs (gcc 16.2.0): gcc/objc/*.cc = Objective-C front end proper (cc1obj). Real construction (objc/Make-lang.in): OBJC_OBJS = 8 objc/*.o -> cc1obj linked with C_AND_OBJC_OBJS (c/c-errors.o c/c-decl.o c/c-typeck.o + C_COMMON_OBJS) - objc shares the C front end. Oracle 8/8 real-compiled (-std=c++14 -DIN_GCC + gen chain + gt-objc-*.h/gtype-objc.h stubs). nm oracle 7 internal edge source keys / 24 directed pairs (0 strong duplicates) + external undefined 289 unique (gcc-core body face + C++/libc/abi) + REAL cross-family edges 23 target atoms: gcc-c 5 (c_tree_size/start_struct/finish_struct/get_parm_info/push_scope/lookup_name->c-decl, c_var_mod_p->c-objc-common, build_c_cast->c-convert, c_fully_fold->c-fold) + gcc-c-family 7 + gcc-cp 8 + gcc-diagnostics 2 + libiberty 5. Assembly face keeps the tool contract: kind:tool binaries [cc1obj] + assembles all 8 atoms + empty extract_paths (TUs live in atoms). PROOF: 8/8 real compile + per-atom archives + nm audit + lang-hook smoke (tools/verify/gcc_objc_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-objc-<unit>

@@ -32,7 +32,7 @@ modes:
       - "ports/gcc--gnu/libiberty-obstack"
       - "ports/gcc--gnu/gcc-c-family-c-common"
       - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/libiberty-splay-tree"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-splay-tree"
     runtime_dependencies: []
 features: {}
