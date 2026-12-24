@@ -658,6 +658,93 @@ component_build:
   libdecnumber-host-ieee128:
     sources:
     - bid/host-ieee128.c
+  gcc-go:
+    manifest: "28 TUs (gcc 16.2.0): gcc/go/*.cc (7: go-backend go-gcc-diagnostics go-gcc go-lang go-linemap go-sha1 gospec) + gcc/go/gofrontend/*.cc (21: ast-dump embed escape export expressions go-diagnostics go-dump go-encode-id go-optimize go gogo import import-archive lex names parse runtime statements types unsafe wb) = Go front end proper (go1). Real construction (go/Make-lang.in): GO_OBJS (28) -> go1 front end, GCCGO_OBJS = GCC_OBJS + go/gospec.o -> gccgo driver. gospec is the driver spec TU (gfortranspec/gccspec precedent: standalone atom gcc-go-gospec). Oracle 28/28 real-compiled (-std=c++14 -DIN_GCC + gen chain + go/gofrontend include-before-gcc/-I order (gcc/backend.h shadows go/gofrontend/backend.h otherwise) + mpz_swap/mpfr_go_extra stubs + go/lang.opt in options.h). nm oracle: internal edges 21 source keys / 151 directed pairs (0 strong duplicates) + external undefined 352 unique (gcc-core body face: tree/gimplify/ggc/build_*/lhd_*/hook_*/std::* + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms: 8 source TUs -> 15 target atoms (gcc-builtins gcc-fold gcc-function gcc-ggc gcc-gimplify gcc-langhooks gcc-options gcc-stor-layout gcc-tree-ir gcc-varasm gcc-wide-int libcpp-line-map libiberty-lbasename libiberty-xmalloc libiberty-xstrerror). warning_at/fatal_error/diagnostic.cc body face recorded. PROOF: 28/28 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_go_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-go-<unit>
+  gcc-go-ast-dump:
+    sources:
+    - go/gofrontend/ast-dump.cc
+  gcc-go-embed:
+    sources:
+    - go/gofrontend/embed.cc
+  gcc-go-escape:
+    sources:
+    - go/gofrontend/escape.cc
+  gcc-go-export:
+    sources:
+    - go/gofrontend/export.cc
+  gcc-go-expressions:
+    sources:
+    - go/gofrontend/expressions.cc
+  gcc-go-go-backend:
+    sources:
+    - go/go-backend.cc
+  gcc-go-go-diagnostics:
+    sources:
+    - go/gofrontend/go-diagnostics.cc
+  gcc-go-go-encode-id:
+    sources:
+    - go/gofrontend/go-encode-id.cc
+  gcc-go-go-dump:
+    sources:
+    - go/gofrontend/go-dump.cc
+  gcc-go-go-gcc:
+    sources:
+    - go/go-gcc.cc
+  gcc-go-go-gcc-diagnostics:
+    sources:
+    - go/go-gcc-diagnostics.cc
+  gcc-go-go-lang:
+    sources:
+    - go/go-lang.cc
+  gcc-go-go-linemap:
+    sources:
+    - go/go-linemap.cc
+  gcc-go-go-optimize:
+    sources:
+    - go/gofrontend/go-optimize.cc
+  gcc-go-go-sha1:
+    sources:
+    - go/go-sha1.cc
+  gcc-go-go:
+    sources:
+    - go/gofrontend/go.cc
+  gcc-go-gogo:
+    sources:
+    - go/gofrontend/gogo.cc
+  gcc-go-import:
+    sources:
+    - go/gofrontend/import.cc
+  gcc-go-import-archive:
+    sources:
+    - go/gofrontend/import-archive.cc
+  gcc-go-lex:
+    sources:
+    - go/gofrontend/lex.cc
+  gcc-go-names:
+    sources:
+    - go/gofrontend/names.cc
+  gcc-go-parse:
+    sources:
+    - go/gofrontend/parse.cc
+  gcc-go-runtime:
+    sources:
+    - go/gofrontend/runtime.cc
+  gcc-go-statements:
+    sources:
+    - go/gofrontend/statements.cc
+  gcc-go-types:
+    sources:
+    - go/gofrontend/types.cc
+  gcc-go-unsafe:
+    sources:
+    - go/gofrontend/unsafe.cc
+  gcc-go-wb:
+    sources:
+    - go/gofrontend/wb.cc
+  gcc-go-gospec:
+    sources:
+    - go/gospec.cc
   gcc-jit:
     manifest: "10 TUs (gcc 16.2.0): gcc/jit/*.cc = libgccjit (GCC JIT compiler library, libgccjit.so). jit-w32 is a mingw-conditional TU (Make-lang.in: ifneq (,$(findstring mingw,$(target))) JIT_OBJS += jit/jit-w32.o) - NOT built on linux, recorded boundary. Oracle 10/10 real-compiled (-std=c++14 -DIN_GCC + gen chain + gcc-driver-name.h stub + gt_ggc_m_9tree_node decl stub). nm oracle 8 internal edge source keys / 23 directed pairs (0 strong duplicates, 4754 weak COMDAT) + external undefined 332 unique (gcc-core body face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 8 target atoms - gcc-diagnostics 2 + libiberty 6 (xmalloc 5, concat 2, hashtab 3, safe-ctype 2, xstrdup 2, xstrerror 2). Assembly face keeps the lib contract: kind:lib libs [gccjit] + virtual_files [lib/libgccjit.so, include/libgccjit.h] + assembles all 10 atoms + empty extract_paths (TUs live in atoms). PROOF: 10/10 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_jit_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-jit-<unit>

@@ -33155,8 +33155,7 @@ components:
   gcc-go:
     kind: tool
     subdir: gcc/go
-    extract_paths:
-    - gcc/go
+    extract_paths: []
     binaries:
     - gccgo
     - go1
@@ -33164,6 +33163,2201 @@ components:
     lib_subdirs: []
     libs: []
     virtual_files: []
+    assembles:
+    - ports/gcc--gnu/gcc-go-ast-dump
+    - ports/gcc--gnu/gcc-go-embed
+    - ports/gcc--gnu/gcc-go-escape
+    - ports/gcc--gnu/gcc-go-export
+    - ports/gcc--gnu/gcc-go-expressions
+    - ports/gcc--gnu/gcc-go-go-backend
+    - ports/gcc--gnu/gcc-go-go-diagnostics
+    - ports/gcc--gnu/gcc-go-go-encode-id
+    - ports/gcc--gnu/gcc-go-go-dump
+    - ports/gcc--gnu/gcc-go-go-gcc
+    - ports/gcc--gnu/gcc-go-go-gcc-diagnostics
+    - ports/gcc--gnu/gcc-go-go-lang
+    - ports/gcc--gnu/gcc-go-go-linemap
+    - ports/gcc--gnu/gcc-go-go-optimize
+    - ports/gcc--gnu/gcc-go-go-sha1
+    - ports/gcc--gnu/gcc-go-go
+    - ports/gcc--gnu/gcc-go-gogo
+    - ports/gcc--gnu/gcc-go-import
+    - ports/gcc--gnu/gcc-go-import-archive
+    - ports/gcc--gnu/gcc-go-lex
+    - ports/gcc--gnu/gcc-go-names
+    - ports/gcc--gnu/gcc-go-parse
+    - ports/gcc--gnu/gcc-go-runtime
+    - ports/gcc--gnu/gcc-go-statements
+    - ports/gcc--gnu/gcc-go-types
+    - ports/gcc--gnu/gcc-go-unsafe
+    - ports/gcc--gnu/gcc-go-wb
+    - ports/gcc--gnu/gcc-go-gospec
+  gcc-go-ast-dump:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/ast-dump.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/ast-dump.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/expressions.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-dump.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/runtime.def
+    - gcc/go/gofrontend/runtime.h
+    - gcc/go/gofrontend/statements.h
+    - gcc/go/gofrontend/string-dump.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-ast-dump
+    virtual_files:
+    - lib/libgcc_go-ast-dump.a
+  gcc-go-embed:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/embed.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/expressions.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/lex.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/runtime.def
+    - gcc/go/gofrontend/runtime.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-embed
+    virtual_files:
+    - lib/libgcc_go-embed.a
+  gcc-go-escape:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/escape.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/ast-dump.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/expressions.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/go-optimize.h
+    - gcc/go/gofrontend/go-sha1.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/lex.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/runtime.def
+    - gcc/go/gofrontend/runtime.h
+    - gcc/go/gofrontend/statements.h
+    - gcc/go/gofrontend/string-dump.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-escape
+    virtual_files:
+    - lib/libgcc_go-escape.a
+  gcc-go-export:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/export.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/backend.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/export.h
+    - gcc/go/gofrontend/expressions.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/go-sha1.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/runtime.def
+    - gcc/go/gofrontend/runtime.h
+    - gcc/go/gofrontend/statements.h
+    - gcc/go/gofrontend/string-dump.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-export
+    virtual_files:
+    - lib/libgcc_go-export.a
+  gcc-go-expressions:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/expressions.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/ast-dump.h
+    - gcc/go/gofrontend/backend.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/export.h
+    - gcc/go/gofrontend/expressions.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-encode-id.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/import.h
+    - gcc/go/gofrontend/lex.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/runtime.def
+    - gcc/go/gofrontend/runtime.h
+    - gcc/go/gofrontend/statements.h
+    - gcc/go/gofrontend/string-dump.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-expressions
+    virtual_files:
+    - lib/libgcc_go-expressions.a
+  gcc-go-go-backend:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/go-backend.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/obstack.h
+    - gcc/../include/safe-ctype.h
+    - gcc/../include/simple-object.h
+    - gcc/align.h
+    - gcc/array-traits.h
+    - gcc/builtins.def
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/gtm-builtins.def
+    - gcc/hard-reg-set.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/internal-fn.def
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memmodel.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/output.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sanitizer.def
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/stor-layout.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/target-insns.def
+    - gcc/target.def
+    - gcc/target.h
+    - gcc/tree-core.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-go-backend
+    virtual_files:
+    - lib/libgcc_go-go-backend.a
+  gcc-go-go-diagnostics:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/go-diagnostics.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-go-diagnostics
+    virtual_files:
+    - lib/libgcc_go-go-diagnostics.a
+  gcc-go-go-encode-id:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/go-encode-id.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/backend.h
+    - gcc/go/gofrontend/go-encode-id.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/lex.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-go-encode-id
+    virtual_files:
+    - lib/libgcc_go-go-encode-id.a
+  gcc-go-go-dump:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/go-dump.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/go-dump.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-go-dump
+    virtual_files:
+    - lib/libgcc_go-go-dump.a
+  gcc-go-go-gcc:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/go-gcc.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/obstack.h
+    - gcc/../include/plugin-api.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/array-traits.h
+    - gcc/backend.h
+    - gcc/basic-block.h
+    - gcc/bitmap.h
+    - gcc/builtins.def
+    - gcc/builtins.h
+    - gcc/cfg-flags.def
+    - gcc/cfg.h
+    - gcc/cgraph.h
+    - gcc/cif-code.def
+    - gcc/convert.h
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/dominance.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/fold-const.h
+    - gcc/function.h
+    - gcc/ggc.h
+    - gcc/gimple-expr.h
+    - gcc/gimplify.h
+    - gcc/go/go-c.h
+    - gcc/go/go-gcc.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/gtm-builtins.def
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/internal-fn.def
+    - gcc/intl.h
+    - gcc/ipa-param-manipulation.h
+    - gcc/ipa-ref.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/langhooks.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/opts.h
+    - gcc/output.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/realmpfr.h
+    - gcc/sanitizer.def
+    - gcc/sbitmap.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/stor-layout.h
+    - gcc/stringpool.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/toplev.h
+    - gcc/tree-core.h
+    - gcc/tree-iterator.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/varasm.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-go-gcc
+    virtual_files:
+    - lib/libgcc_go-go-gcc.a
+  gcc-go-go-gcc-diagnostics:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/go-gcc-diagnostics.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-go-gcc-diagnostics
+    virtual_files:
+    - lib/libgcc_go-go-gcc-diagnostics.a
+  gcc-go-go-lang:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/go-lang.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/obstack.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/array-traits.h
+    - gcc/builtins.def
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/convert.h
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/debug.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/fold-const.h
+    - gcc/ggc.h
+    - gcc/gimple-expr.h
+    - gcc/gimplify.h
+    - gcc/go/go-c.h
+    - gcc/go/go-gcc.h
+    - gcc/gtm-builtins.def
+    - gcc/hard-reg-set.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/internal-fn.def
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/langhooks-def.h
+    - gcc/langhooks.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sanitizer.def
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/stor-layout.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/target-insns.def
+    - gcc/target.def
+    - gcc/target.h
+    - gcc/tree-core.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/rich-location.h
+    - libcpp/include/symtab.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-go-lang
+    virtual_files:
+    - lib/libgcc_go-go-lang.a
+  gcc-go-go-linemap:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/go-linemap.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-gcc.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-go-linemap
+    virtual_files:
+    - lib/libgcc_go-go-linemap.a
+  gcc-go-go-optimize:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/go-optimize.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/go-optimize.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-go-optimize
+    virtual_files:
+    - lib/libgcc_go-go-optimize.a
+  gcc-go-go-sha1:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/go-sha1.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/../include/sha1.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/go-sha1.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-go-sha1
+    virtual_files:
+    - lib/libgcc_go-go-sha1.a
+  gcc-go-go:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/go.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/backend.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/lex.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/parse.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-go
+    virtual_files:
+    - lib/libgcc_go-go.a
+  gcc-go-gogo:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/gogo.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/backend.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/export.h
+    - gcc/go/gofrontend/expressions.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-dump.h
+    - gcc/go/gofrontend/go-encode-id.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/go-optimize.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/import.h
+    - gcc/go/gofrontend/lex.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/runtime.def
+    - gcc/go/gofrontend/runtime.h
+    - gcc/go/gofrontend/statements.h
+    - gcc/go/gofrontend/string-dump.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-gogo
+    virtual_files:
+    - lib/libgcc_go-gogo.a
+  gcc-go-import:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/import.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/export.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/import.h
+    - gcc/go/gofrontend/lex.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/string-dump.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-import
+    virtual_files:
+    - lib/libgcc_go-import.a
+  gcc-go-import-archive:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/import-archive.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/export.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/import.h
+    - gcc/go/gofrontend/string-dump.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-import-archive
+    virtual_files:
+    - lib/libgcc_go-import-archive.a
+  gcc-go-lex:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/lex.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/lex.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-lex
+    virtual_files:
+    - lib/libgcc_go-lex.a
+  gcc-go-names:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/names.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/backend.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/expressions.h
+    - gcc/go/gofrontend/go-encode-id.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/runtime.def
+    - gcc/go/gofrontend/runtime.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-names
+    virtual_files:
+    - lib/libgcc_go-names.a
+  gcc-go-parse:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/parse.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/expressions.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/lex.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/parse.h
+    - gcc/go/gofrontend/runtime.def
+    - gcc/go/gofrontend/runtime.h
+    - gcc/go/gofrontend/statements.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-parse
+    virtual_files:
+    - lib/libgcc_go-parse.a
+  gcc-go-runtime:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/runtime.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/expressions.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/runtime.def
+    - gcc/go/gofrontend/runtime.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-runtime
+    virtual_files:
+    - lib/libgcc_go-runtime.a
+  gcc-go-statements:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/statements.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/ast-dump.h
+    - gcc/go/gofrontend/backend.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/export.h
+    - gcc/go/gofrontend/expressions.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/import.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/runtime.def
+    - gcc/go/gofrontend/runtime.h
+    - gcc/go/gofrontend/statements.h
+    - gcc/go/gofrontend/string-dump.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-statements
+    virtual_files:
+    - lib/libgcc_go-statements.a
+  gcc-go-types:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/types.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/backend.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/export.h
+    - gcc/go/gofrontend/expressions.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-encode-id.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/go-sha1.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/import.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/runtime.def
+    - gcc/go/gofrontend/runtime.h
+    - gcc/go/gofrontend/statements.h
+    - gcc/go/gofrontend/string-dump.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-types
+    virtual_files:
+    - lib/libgcc_go-types.a
+  gcc-go-unsafe:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/unsafe.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-unsafe
+    virtual_files:
+    - lib/libgcc_go-unsafe.a
+  gcc-go-wb:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gofrontend/wb.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/go/go-c.h
+    - gcc/go/go-location.h
+    - gcc/go/go-system.h
+    - gcc/go/gofrontend/escape.h
+    - gcc/go/gofrontend/expressions.h
+    - gcc/go/gofrontend/go-diagnostics.h
+    - gcc/go/gofrontend/go-linemap.h
+    - gcc/go/gofrontend/gogo.h
+    - gcc/go/gofrontend/lex.h
+    - gcc/go/gofrontend/operator.h
+    - gcc/go/gofrontend/runtime.def
+    - gcc/go/gofrontend/runtime.h
+    - gcc/go/gofrontend/statements.h
+    - gcc/go/gofrontend/types.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/line-map.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-wb
+    virtual_files:
+    - lib/libgcc_go-wb.a
+  gcc-go-gospec:
+    kind: lib
+    subdir: gcc/go
+    extract_paths:
+    - go/gospec.cc
+    - gcc/../include/ansidecl.h
+    - gcc/../include/filenames.h
+    - gcc/../include/hashtab.h
+    - gcc/../include/libiberty.h
+    - gcc/../include/obstack.h
+    - gcc/../include/safe-ctype.h
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - libcpp/include/label-text.h
+    - libcpp/include/line-map.h
+    - libcpp/include/rich-location.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - c-family
+    - .
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_go-gospec
+    virtual_files:
+    - lib/libgcc_go-gospec.a
   gcc-m2:
     kind: tool
     subdir: gcc/m2

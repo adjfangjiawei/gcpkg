@@ -42,7 +42,7 @@ modes:
       - "ports/gcc--gnu/gcc-c-family-c-semantics"
       - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
       - "ports/gcc--gnu/libiberty-concat"
-      - "ports/gcc--gnu/gcc-c-family-c-common"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-c-family-c-common"
     runtime_dependencies: []
 features: {}

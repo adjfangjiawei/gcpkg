@@ -22,12 +22,12 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
-      - "ports/gcc--gnu/gcc-cp-class"
-      - "ports/gcc--gnu/gcc-c-family-stub-objc"
-      - "ports/gcc--gnu/gcc-cp-semantics"
       - "ports/gcc--gnu/gcc-c-family-c-semantics"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-c-family-stub-objc"
       - "ports/gcc--gnu/gcc-cp-decl"
       - "ports/gcc--gnu/gcc-cp-typeck"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-cp-semantics"
+      - "ports/gcc--gnu/gcc-cp-class"
     runtime_dependencies: []
 features: {}

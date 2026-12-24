@@ -42,9 +42,9 @@ modes:
       - "ports/gcc--gnu/gcc-cp-search"
       - "ports/gcc--gnu/gcc-cp-tree"
       - "ports/gcc--gnu/gcc-cp-typeck"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-obstack"
       - "ports/gcc--gnu/gcc-c-family-c-common"
       - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/libiberty-obstack"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}
