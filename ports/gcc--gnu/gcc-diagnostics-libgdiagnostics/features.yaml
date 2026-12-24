@@ -32,11 +32,11 @@ modes:
       - "ports/gcc--gnu/gcc-diagnostics-physical-location-maker"
       - "ports/gcc--gnu/gcc-diagnostics-sarif-sink"
       - "ports/gcc--gnu/gcc-diagnostics-text-sink"
-      - "ports/gcc--gnu/libiberty-obstack"
       - "ports/gcc--gnu/libiberty-xstrndup"
+      - "ports/gcc--gnu/libiberty-xstrdup"
       - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-hashtab"
-      - "ports/gcc--gnu/libiberty-xstrdup"
       - "ports/gcc--gnu/libiberty-xvasprintf"
+      - "ports/gcc--gnu/libiberty-obstack"
     runtime_dependencies: []
 features: {}

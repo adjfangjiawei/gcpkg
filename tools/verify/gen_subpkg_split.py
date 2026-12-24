@@ -25732,6 +25732,138 @@ GA68_UNIT_HEADERS = {
     ],
 }
 
+# --------------------------------------------------------------------- libgm2
+# Real ledger: 20 C/C++ TUs (gcc 16.2.0): libgm2/ five subdirs glue face -
+# libm2min/libc.c 1 + libm2log/Break.c 1 + libm2cor/KeyBoardLEDs.cc 1 +
+# libm2iso/{ErrnoCategory RTco wrapclock wraptime}.cc 4 + wrapsock.c 1 +
+# libm2pim/{CFileSysOp Selective SysExceptions UnixArgs cgetopt dtoa errno ldtoa sckt termios wrapc}.cc 11 + target.c 1
+# = libm2*_la_SOURCES C/C++ entries (M2MODS .mod Modula-2 sources are gm2-domain: recorded boundary,
+# host has no gm2 compiler - build-proof deferred, directory complete per standard policy).
+# Oracle 20/20 real-compiled (gnu++14/gnu11 -fpermissive + m2rts.h cross-subdir -I + gthr-default.h full
+# pthread face stub (cond/mutex/once family + __GTHREAD_COND_INIT_FUNCTION) + -include cstdio for
+# dtoa/ldtoa snprintf + libgcc/gthr.h include chain).
+# nm oracle: internal edges 1 source keys / 1 directed pairs (0 strong duplicates) + external undefined
+# 23 unique - ALL libc/libstdc++/abi + m2rts runtime-domain boundary symbols (m2iso_M2RTS_RegisterModule/
+# m2pim_M2RTS_RegisterModule) + getopt family - ZERO gcc-domain cross-port edges (runtime library precedent).
+# Assembly face keeps the 5-lib contract: kind:lib libs [m2min m2log m2cor m2iso m2pim] +
+# virtual_files [lib/libm2min.so lib/libm2log.so lib/libm2cor.so lib/libm2iso.so lib/libm2pim.so] +
+# assembles all 20 atoms + empty extract_paths (TUs live in atoms).
+# PROOF: real compile + per-atom archives + nm audit + smoke (tools/verify/libgm2_split_proof.py).
+GM2_MANIFEST = [
+    "libm2cor/KeyBoardLEDs.cc",
+    "libm2iso/ErrnoCategory.cc",
+    "libm2iso/RTco.cc",
+    "libm2iso/wrapclock.cc",
+    "libm2iso/wrapsock.c",
+    "libm2iso/wraptime.cc",
+    "libm2log/Break.c",
+    "libm2min/libc.c",
+    "libm2pim/CFileSysOp.cc",
+    "libm2pim/Selective.cc",
+    "libm2pim/SysExceptions.cc",
+    "libm2pim/UnixArgs.cc",
+    "libm2pim/cgetopt.cc",
+    "libm2pim/dtoa.cc",
+    "libm2pim/errno.cc",
+    "libm2pim/ldtoa.cc",
+    "libm2pim/sckt.cc",
+    "libm2pim/target.c",
+    "libm2pim/termios.cc",
+    "libm2pim/wrapc.cc",
+]
+
+GM2_UNITS = [
+    ("libm2cor_KeyBoardLEDs", "gm2 unit libm2cor_KeyBoardLEDs", ['libm2min_libc'], ["libm2cor/KeyBoardLEDs.cc"]),
+    ("libm2iso_ErrnoCategory", "gm2 unit libm2iso_ErrnoCategory", [], ["libm2iso/ErrnoCategory.cc"]),
+    ("libm2iso_RTco", "gm2 unit libm2iso_RTco", [], ["libm2iso/RTco.cc"]),
+    ("libm2iso_wrapclock", "gm2 unit libm2iso_wrapclock", [], ["libm2iso/wrapclock.cc"]),
+    ("libm2iso_wrapsock", "gm2 unit libm2iso_wrapsock", [], ["libm2iso/wrapsock.c"]),
+    ("libm2iso_wraptime", "gm2 unit libm2iso_wraptime", [], ["libm2iso/wraptime.cc"]),
+    ("libm2log_Break", "gm2 unit libm2log_Break", [], ["libm2log/Break.c"]),
+    ("libm2min_libc", "gm2 unit libm2min_libc", [], ["libm2min/libc.c"]),
+    ("libm2pim_CFileSysOp", "gm2 unit libm2pim_CFileSysOp", [], ["libm2pim/CFileSysOp.cc"]),
+    ("libm2pim_Selective", "gm2 unit libm2pim_Selective", [], ["libm2pim/Selective.cc"]),
+    ("libm2pim_SysExceptions", "gm2 unit libm2pim_SysExceptions", [], ["libm2pim/SysExceptions.cc"]),
+    ("libm2pim_UnixArgs", "gm2 unit libm2pim_UnixArgs", [], ["libm2pim/UnixArgs.cc"]),
+    ("libm2pim_cgetopt", "gm2 unit libm2pim_cgetopt", [], ["libm2pim/cgetopt.cc"]),
+    ("libm2pim_dtoa", "gm2 unit libm2pim_dtoa", [], ["libm2pim/dtoa.cc"]),
+    ("libm2pim_errno", "gm2 unit libm2pim_errno", [], ["libm2pim/errno.cc"]),
+    ("libm2pim_ldtoa", "gm2 unit libm2pim_ldtoa", [], ["libm2pim/ldtoa.cc"]),
+    ("libm2pim_sckt", "gm2 unit libm2pim_sckt", [], ["libm2pim/sckt.cc"]),
+    ("libm2pim_target", "gm2 unit libm2pim_target", [], ["libm2pim/target.c"]),
+    ("libm2pim_termios", "gm2 unit libm2pim_termios", [], ["libm2pim/termios.cc"]),
+    ("libm2pim_wrapc", "gm2 unit libm2pim_wrapc", [], ["libm2pim/wrapc.cc"]),
+]
+
+GM2_EDGES = {
+    "libm2cor_KeyBoardLEDs": {'libm2min_libc'},
+}
+
+GM2_EXTERNAL = {}
+
+GM2_HEADERS = []
+
+GM2_UNIT_HEADERS = {
+    "libm2cor_KeyBoardLEDs": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2iso_ErrnoCategory": [
+        "libgm2/libm2iso/ChanConsts.h",
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2iso_RTco": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2iso_wrapclock": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2iso_wrapsock": [
+        "libgm2/libm2iso/ChanConsts.h",
+    ],
+    "libm2iso_wraptime": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2log_Break": [
+    ],
+    "libm2min_libc": [
+    ],
+    "libm2pim_CFileSysOp": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2pim_Selective": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2pim_SysExceptions": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2pim_UnixArgs": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2pim_cgetopt": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2pim_dtoa": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2pim_errno": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2pim_ldtoa": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2pim_sckt": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2pim_target": [
+    ],
+    "libm2pim_termios": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+    "libm2pim_wrapc": [
+        "libgm2/libm2iso/m2rts.h",
+    ],
+}
+
 # --------------------------------------------------------------------- gcc-lto
 # Real ledger: 7 TUs (gcc 16.2.0): gcc/lto/*.cc = LTO front end proper (lto1/lto-dump/lto-wrapper).
 # Real construction (lto/Make-lang.in): LTO_OBJS = lto-lang+lto+lto-object+attribs+lto-partition+
@@ -61606,6 +61738,31 @@ PACKAGES = {
         "desc": "GNU GCC Algol68 runtime library (libga68.a)",
         "manifest_note": "7 TUs (gcc 16.2.0): libga68_la_SOURCES 7 .c (libga68.c ga68-unistr.c ga68-posix.c ga68-alloc.c ga68-error.c ga68-standenv.c ga68-math.c + ga68.h) = Algol68 runtime library. BOUNDARY (recorded): standard.a68.in + posix.a68 are Algol68-language sources built via algol68g - host has no Algol68 compiler -> NOT compiled here, recorded boundary (LIBADD references standard.lo posix.lo). floor.c exists in the directory but is NOT in libga68_la_SOURCES -> not part of the assembly face (directory complete per standard policy). Oracle 8/8 real-compiled (gcc -std=gnu11 -DHAVE_CONFIG_H; 7 SOURCES TUs + floor.c probe). nm oracle: internal edges 4 source keys / 6 directed pairs (0 strong duplicates) + external undefined 27 unique - ALL libc body face (__algol68_main boundary symbol + libc) - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the lib contract: kind:lib libs [ga68] + virtual_files [lib/libga68.a] + assembles all 7 atoms + empty extract_paths (TUs live in atoms). PROOF: 7/7 real compile + per-atom archives + nm audit + smoke (tools/verify/libga68_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
+    "libgm2": {
+        "units": GM2_UNITS,
+        "manifest": GM2_MANIFEST,
+        "edges": GM2_EDGES,
+        "assembly": [n for n, _d, _dep, _t in GM2_UNITS],
+        "contract_lib": "gm2",
+        "headers": GM2_HEADERS,
+        "unit_headers": GM2_UNIT_HEADERS,
+        "subdir": "libgm2",
+        "assembly_subdir": "libgm2",
+        "assembly_kind": "lib",
+        "assembly_binaries": [],
+        "assembly_empty_extract": True,
+        "assembly_include_subdirs": [],
+        "assembly_lib_subdirs": ["lib"],
+        "assembly_libs": ["m2min", "m2log", "m2cor", "m2iso", "m2pim"],
+        "assembly_virtual_files": ["lib/libm2min.so", "lib/libm2log.so", "lib/libm2cor.so", "lib/libm2iso.so", "lib/libm2pim.so"],
+        "include_subdirs": ["include", "."],
+        "tus_are_full_paths": True,
+        "cspec_defines": ["HAVE_CONFIG_H", "IN_GCC"],
+        "cspec_cflags": ["-std=gnu++14", "-fpermissive"],
+        "external": GM2_EXTERNAL,
+        "desc": "GNU GCC Modula-2 runtime libraries (libm2min/log/cor/iso/pim, C/C++ glue face)",
+        "manifest_note": "20 C/C++ TUs (gcc 16.2.0): libgm2/ five subdirs glue face - libm2min/libc.c 1 + libm2log/Break.c 1 + libm2cor/KeyBoardLEDs.cc 1 + libm2iso/{ErrnoCategory RTco wrapclock wraptime}.cc 4 + wrapsock.c 1 + libm2pim/{CFileSysOp Selective SysExceptions UnixArgs cgetopt dtoa errno ldtoa sckt termios wrapc}.cc 11 + target.c 1 = libm2*_la_SOURCES C/C++ entries (M2MODS .mod Modula-2 sources are gm2-domain: recorded boundary, host has no gm2 compiler - build-proof deferred, directory complete per standard policy). Oracle 20/20 real-compiled (gnu++14/gnu11 -fpermissive + m2rts.h cross-subdir -I + gthr-default.h full pthread face stub (cond/mutex/once family + __GTHREAD_COND_INIT_FUNCTION) + -include cstdio for dtoa/ldtoa snprintf + libgcc/gthr.h include chain). nm oracle: internal edges 1 source keys / 1 directed pairs (0 strong duplicates) + external undefined 23 unique - ALL libc/libstdc++/abi + m2rts runtime-domain boundary symbols (m2iso_M2RTS_RegisterModule/m2pim_M2RTS_RegisterModule) + getopt family - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the 5-lib contract: kind:lib libs [m2min m2log m2cor m2iso m2pim] + virtual_files [lib/libm2min.so lib/libm2log.so lib/libm2cor.so lib/libm2iso.so lib/libm2pim.so] + assembles all 20 atoms + empty extract_paths (TUs live in atoms). PROOF: 20/20 real compile + per-atom archives + nm audit + smoke (tools/verify/libgm2_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
     "gcc-jit": {
         "units": GJIT_UNITS,
         "manifest": GJIT_MANIFEST,
@@ -62651,7 +62808,7 @@ def emit():
         P = PACKAGES[pkg]
         facts = open(FACTS).read()
         # package block sits between its own key and the next known sibling key
-        nxt = {"gcc-jit": "  gcc-analyzer:", "gcc-analyzer": "  gcc-rtl-ssa:", "gcc-rtl-ssa": "  gcc-sym-exec:", "gcc-sym-exec": "  gcc-ada:", "gcc-go": "  gcc-m2:", "gcc-d": "  gcc-go:", "libgcobol": "  libga68:", "libga68": "  libada:", "gcc-lto": "  gcc-jit:", "gcc-objcp": "  gcc-lto:", "gcc-objc": "  gcc-objcp:", "gcc-fortran": "  gcc-objc:", "gcc-cp": "  gcc-fortran:", "gcc-c": "  gcc-cp:", "gcc-text-art": "  gcc-c-family:", "gcc-diagnostics": "  gcc-text-art:", "gcc-common": "  gcc-diagnostics:", "gcc-c-family": "  gcc-c:", "libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
+        nxt = {"gcc-jit": "  gcc-analyzer:", "gcc-analyzer": "  gcc-rtl-ssa:", "gcc-rtl-ssa": "  gcc-sym-exec:", "gcc-sym-exec": "  gcc-ada:", "gcc-go": "  gcc-m2:", "gcc-d": "  gcc-go:", "libgcobol": "  libga68:", "libga68": "  libgm2:", "libgm2": "  libada:", "gcc-lto": "  gcc-jit:", "gcc-objcp": "  gcc-lto:", "gcc-objc": "  gcc-objcp:", "gcc-fortran": "  gcc-objc:", "gcc-cp": "  gcc-fortran:", "gcc-c": "  gcc-cp:", "gcc-text-art": "  gcc-c-family:", "gcc-diagnostics": "  gcc-text-art:", "gcc-common": "  gcc-diagnostics:", "gcc-c-family": "  gcc-c:", "libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
                "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:",
                "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:", "libgomp": "  libatomic:", "sanitizer-common": "  sanitizer-interception:", "sanitizer-interception": "  libasan:", "liblsan": "  libhwasan:", "libasan": "  libubsan:", "libubsan": "  libtsan:", "libtsan": "  liblsan:", "libhwasan": "  libgo:", "libsanitizer-backtrace": "  gcc-ginclude:", "libgo": "  libdruntime:", "libgcc": "  libstdc++-cxx98:", "libgfortran": "  libitm:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))

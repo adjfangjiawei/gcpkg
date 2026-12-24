@@ -3,10 +3,9 @@ port: ports/gcc--gnu/libgm2
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: Modula-2 runtime build glue (libgm2)"
-abi_surface: tool
+description: "GNU GCC 16.2.0 functional atom: libgm2 thin assembly (libgm2.a over the default-variant unit atoms)"
+abi_surface: c
 compat_ring: 0
-exports_link_artifacts: false
 default_mode: source
 modes:
   source:
@@ -22,6 +21,26 @@ modes:
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
     consume_dependencies:
-      - "ports/gcc--gnu/gcc-m2"
+      - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libgm2-libm2cor_KeyBoardLEDs"
+      - "ports/gcc--gnu/libgm2-libm2iso_ErrnoCategory"
+      - "ports/gcc--gnu/libgm2-libm2iso_RTco"
+      - "ports/gcc--gnu/libgm2-libm2iso_wrapclock"
+      - "ports/gcc--gnu/libgm2-libm2iso_wrapsock"
+      - "ports/gcc--gnu/libgm2-libm2iso_wraptime"
+      - "ports/gcc--gnu/libgm2-libm2log_Break"
+      - "ports/gcc--gnu/libgm2-libm2min_libc"
+      - "ports/gcc--gnu/libgm2-libm2pim_CFileSysOp"
+      - "ports/gcc--gnu/libgm2-libm2pim_Selective"
+      - "ports/gcc--gnu/libgm2-libm2pim_SysExceptions"
+      - "ports/gcc--gnu/libgm2-libm2pim_UnixArgs"
+      - "ports/gcc--gnu/libgm2-libm2pim_cgetopt"
+      - "ports/gcc--gnu/libgm2-libm2pim_dtoa"
+      - "ports/gcc--gnu/libgm2-libm2pim_errno"
+      - "ports/gcc--gnu/libgm2-libm2pim_ldtoa"
+      - "ports/gcc--gnu/libgm2-libm2pim_sckt"
+      - "ports/gcc--gnu/libgm2-libm2pim_target"
+      - "ports/gcc--gnu/libgm2-libm2pim_termios"
+      - "ports/gcc--gnu/libgm2-libm2pim_wrapc"
     runtime_dependencies: []
 features: {}

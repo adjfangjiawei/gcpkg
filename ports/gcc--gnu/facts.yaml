@@ -143518,6 +143518,485 @@ components:
     - ga68-ga68-math
     virtual_files:
     - lib/libga68-ga68-math.a
+  libgm2:
+    kind: lib
+    subdir: libgm2
+    extract_paths: []
+    binaries: []
+    include_subdirs: []
+    lib_subdirs:
+    - lib
+    libs:
+    - m2min
+    - m2log
+    - m2cor
+    - m2iso
+    - m2pim
+    virtual_files:
+    - lib/libm2min.so
+    - lib/libm2log.so
+    - lib/libm2cor.so
+    - lib/libm2iso.so
+    - lib/libm2pim.so
+    assembles:
+    - ports/gcc--gnu/libgm2-libm2cor_KeyBoardLEDs
+    - ports/gcc--gnu/libgm2-libm2iso_ErrnoCategory
+    - ports/gcc--gnu/libgm2-libm2iso_RTco
+    - ports/gcc--gnu/libgm2-libm2iso_wrapclock
+    - ports/gcc--gnu/libgm2-libm2iso_wrapsock
+    - ports/gcc--gnu/libgm2-libm2iso_wraptime
+    - ports/gcc--gnu/libgm2-libm2log_Break
+    - ports/gcc--gnu/libgm2-libm2min_libc
+    - ports/gcc--gnu/libgm2-libm2pim_CFileSysOp
+    - ports/gcc--gnu/libgm2-libm2pim_Selective
+    - ports/gcc--gnu/libgm2-libm2pim_SysExceptions
+    - ports/gcc--gnu/libgm2-libm2pim_UnixArgs
+    - ports/gcc--gnu/libgm2-libm2pim_cgetopt
+    - ports/gcc--gnu/libgm2-libm2pim_dtoa
+    - ports/gcc--gnu/libgm2-libm2pim_errno
+    - ports/gcc--gnu/libgm2-libm2pim_ldtoa
+    - ports/gcc--gnu/libgm2-libm2pim_sckt
+    - ports/gcc--gnu/libgm2-libm2pim_target
+    - ports/gcc--gnu/libgm2-libm2pim_termios
+    - ports/gcc--gnu/libgm2-libm2pim_wrapc
+  libgm2-libm2cor_KeyBoardLEDs:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2cor/KeyBoardLEDs.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2cor_KeyBoardLEDs
+    virtual_files:
+    - lib/libgm2-libm2cor_KeyBoardLEDs.a
+  libgm2-libm2iso_ErrnoCategory:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2iso/ErrnoCategory.cc
+    - libgm2/libm2iso/ChanConsts.h
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2iso_ErrnoCategory
+    virtual_files:
+    - lib/libgm2-libm2iso_ErrnoCategory.a
+  libgm2-libm2iso_RTco:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2iso/RTco.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2iso_RTco
+    virtual_files:
+    - lib/libgm2-libm2iso_RTco.a
+  libgm2-libm2iso_wrapclock:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2iso/wrapclock.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2iso_wrapclock
+    virtual_files:
+    - lib/libgm2-libm2iso_wrapclock.a
+  libgm2-libm2iso_wrapsock:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2iso/wrapsock.c
+    - libgm2/libm2iso/ChanConsts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2iso_wrapsock
+    virtual_files:
+    - lib/libgm2-libm2iso_wrapsock.a
+  libgm2-libm2iso_wraptime:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2iso/wraptime.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2iso_wraptime
+    virtual_files:
+    - lib/libgm2-libm2iso_wraptime.a
+  libgm2-libm2log_Break:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2log/Break.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2log_Break
+    virtual_files:
+    - lib/libgm2-libm2log_Break.a
+  libgm2-libm2min_libc:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2min/libc.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2min_libc
+    virtual_files:
+    - lib/libgm2-libm2min_libc.a
+  libgm2-libm2pim_CFileSysOp:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2pim/CFileSysOp.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2pim_CFileSysOp
+    virtual_files:
+    - lib/libgm2-libm2pim_CFileSysOp.a
+  libgm2-libm2pim_Selective:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2pim/Selective.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2pim_Selective
+    virtual_files:
+    - lib/libgm2-libm2pim_Selective.a
+  libgm2-libm2pim_SysExceptions:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2pim/SysExceptions.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2pim_SysExceptions
+    virtual_files:
+    - lib/libgm2-libm2pim_SysExceptions.a
+  libgm2-libm2pim_UnixArgs:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2pim/UnixArgs.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2pim_UnixArgs
+    virtual_files:
+    - lib/libgm2-libm2pim_UnixArgs.a
+  libgm2-libm2pim_cgetopt:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2pim/cgetopt.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2pim_cgetopt
+    virtual_files:
+    - lib/libgm2-libm2pim_cgetopt.a
+  libgm2-libm2pim_dtoa:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2pim/dtoa.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2pim_dtoa
+    virtual_files:
+    - lib/libgm2-libm2pim_dtoa.a
+  libgm2-libm2pim_errno:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2pim/errno.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2pim_errno
+    virtual_files:
+    - lib/libgm2-libm2pim_errno.a
+  libgm2-libm2pim_ldtoa:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2pim/ldtoa.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2pim_ldtoa
+    virtual_files:
+    - lib/libgm2-libm2pim_ldtoa.a
+  libgm2-libm2pim_sckt:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2pim/sckt.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2pim_sckt
+    virtual_files:
+    - lib/libgm2-libm2pim_sckt.a
+  libgm2-libm2pim_target:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2pim/target.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2pim_target
+    virtual_files:
+    - lib/libgm2-libm2pim_target.a
+  libgm2-libm2pim_termios:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2pim/termios.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2pim_termios
+    virtual_files:
+    - lib/libgm2-libm2pim_termios.a
+  libgm2-libm2pim_wrapc:
+    kind: lib
+    subdir: libgm2
+    extract_paths:
+    - libm2pim/wrapc.cc
+    - libgm2/libm2iso/m2rts.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=gnu++14
+    - -fpermissive
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - gm2-libm2pim_wrapc
+    virtual_files:
+    - lib/libgm2-libm2pim_wrapc.a
   libada:
     kind: data
     subdir: libada

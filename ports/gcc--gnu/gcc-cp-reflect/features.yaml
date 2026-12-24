@@ -47,8 +47,8 @@ modes:
       - "ports/gcc--gnu/gcc-cp-tree"
       - "ports/gcc--gnu/gcc-cp-typeck"
       - "ports/gcc--gnu/gcc-cp-typeck2"
-      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
       - "ports/gcc--gnu/gcc-c-family-c-common"
+      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
       - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []

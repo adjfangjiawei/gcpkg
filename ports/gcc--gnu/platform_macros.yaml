@@ -889,6 +889,69 @@ component_build:
   libga68-ga68-math:
     sources:
     - ga68-math.c
+  libgm2:
+    manifest: "20 C/C++ TUs (gcc 16.2.0): libgm2/ five subdirs glue face - libm2min/libc.c 1 + libm2log/Break.c 1 + libm2cor/KeyBoardLEDs.cc 1 + libm2iso/{ErrnoCategory RTco wrapclock wraptime}.cc 4 + wrapsock.c 1 + libm2pim/{CFileSysOp Selective SysExceptions UnixArgs cgetopt dtoa errno ldtoa sckt termios wrapc}.cc 11 + target.c 1 = libm2*_la_SOURCES C/C++ entries (M2MODS .mod Modula-2 sources are gm2-domain: recorded boundary, host has no gm2 compiler - build-proof deferred, directory complete per standard policy). Oracle 20/20 real-compiled (gnu++14/gnu11 -fpermissive + m2rts.h cross-subdir -I + gthr-default.h full pthread face stub (cond/mutex/once family + __GTHREAD_COND_INIT_FUNCTION) + -include cstdio for dtoa/ldtoa snprintf + libgcc/gthr.h include chain). nm oracle: internal edges 1 source keys / 1 directed pairs (0 strong duplicates) + external undefined 23 unique - ALL libc/libstdc++/abi + m2rts runtime-domain boundary symbols (m2iso_M2RTS_RegisterModule/m2pim_M2RTS_RegisterModule) + getopt family - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the 5-lib contract: kind:lib libs [m2min m2log m2cor m2iso m2pim] + virtual_files [lib/libm2min.so lib/libm2log.so lib/libm2cor.so lib/libm2iso.so lib/libm2pim.so] + assembles all 20 atoms + empty extract_paths (TUs live in atoms). PROOF: 20/20 real compile + per-atom archives + nm audit + smoke (tools/verify/libgm2_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libgm2-<unit>
+  libgm2-libm2cor_KeyBoardLEDs:
+    sources:
+    - libm2cor/KeyBoardLEDs.cc
+  libgm2-libm2iso_ErrnoCategory:
+    sources:
+    - libm2iso/ErrnoCategory.cc
+  libgm2-libm2iso_RTco:
+    sources:
+    - libm2iso/RTco.cc
+  libgm2-libm2iso_wrapclock:
+    sources:
+    - libm2iso/wrapclock.cc
+  libgm2-libm2iso_wrapsock:
+    sources:
+    - libm2iso/wrapsock.c
+  libgm2-libm2iso_wraptime:
+    sources:
+    - libm2iso/wraptime.cc
+  libgm2-libm2log_Break:
+    sources:
+    - libm2log/Break.c
+  libgm2-libm2min_libc:
+    sources:
+    - libm2min/libc.c
+  libgm2-libm2pim_CFileSysOp:
+    sources:
+    - libm2pim/CFileSysOp.cc
+  libgm2-libm2pim_Selective:
+    sources:
+    - libm2pim/Selective.cc
+  libgm2-libm2pim_SysExceptions:
+    sources:
+    - libm2pim/SysExceptions.cc
+  libgm2-libm2pim_UnixArgs:
+    sources:
+    - libm2pim/UnixArgs.cc
+  libgm2-libm2pim_cgetopt:
+    sources:
+    - libm2pim/cgetopt.cc
+  libgm2-libm2pim_dtoa:
+    sources:
+    - libm2pim/dtoa.cc
+  libgm2-libm2pim_errno:
+    sources:
+    - libm2pim/errno.cc
+  libgm2-libm2pim_ldtoa:
+    sources:
+    - libm2pim/ldtoa.cc
+  libgm2-libm2pim_sckt:
+    sources:
+    - libm2pim/sckt.cc
+  libgm2-libm2pim_target:
+    sources:
+    - libm2pim/target.c
+  libgm2-libm2pim_termios:
+    sources:
+    - libm2pim/termios.cc
+  libgm2-libm2pim_wrapc:
+    sources:
+    - libm2pim/wrapc.cc
   gcc-jit:
     manifest: "10 TUs (gcc 16.2.0): gcc/jit/*.cc = libgccjit (GCC JIT compiler library, libgccjit.so). jit-w32 is a mingw-conditional TU (Make-lang.in: ifneq (,$(findstring mingw,$(target))) JIT_OBJS += jit/jit-w32.o) - NOT built on linux, recorded boundary. Oracle 10/10 real-compiled (-std=c++14 -DIN_GCC + gen chain + gcc-driver-name.h stub + gt_ggc_m_9tree_node decl stub). nm oracle 8 internal edge source keys / 23 directed pairs (0 strong duplicates, 4754 weak COMDAT) + external undefined 332 unique (gcc-core body face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 8 target atoms - gcc-diagnostics 2 + libiberty 6 (xmalloc 5, concat 2, hashtab 3, safe-ctype 2, xstrdup 2, xstrerror 2). Assembly face keeps the lib contract: kind:lib libs [gccjit] + virtual_files [lib/libgccjit.so, include/libgccjit.h] + assembles all 10 atoms + empty extract_paths (TUs live in atoms). PROOF: 10/10 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_jit_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-jit-<unit>
