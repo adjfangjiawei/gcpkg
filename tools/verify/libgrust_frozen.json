@@ -1,0 +1,45 @@
+{
+ "tus": {
+  "proc_macro": "libgrust/libproc_macro_internal/proc_macro.cc",
+  "span": "libgrust/libproc_macro_internal/span.cc",
+  "literal": "libgrust/libproc_macro_internal/literal.cc",
+  "group": "libgrust/libproc_macro_internal/group.cc",
+  "ident": "libgrust/libproc_macro_internal/ident.cc",
+  "punct": "libgrust/libproc_macro_internal/punct.cc",
+  "tokenstream": "libgrust/libproc_macro_internal/tokenstream.cc",
+  "tokentree": "libgrust/libproc_macro_internal/tokentree.cc",
+  "ffistring": "libgrust/libproc_macro_internal/ffistring.cc"
+ },
+ "order": [
+  "ffistring",
+  "group",
+  "ident",
+  "literal",
+  "proc_macro",
+  "punct",
+  "span",
+  "tokenstream",
+  "tokentree"
+ ],
+ "assembly": [
+  "ffistring",
+  "group",
+  "ident",
+  "literal",
+  "proc_macro",
+  "punct",
+  "span",
+  "tokenstream",
+  "tokentree"
+ ],
+ "nm_edges": {
+  "source_keys": 5,
+  "directed_pairs": 11
+ },
+ "expected_compiled": 9,
+ "expected_guarded": 0,
+ "expected_edge_source_keys": 5,
+ "expected_directed_pairs": 11,
+ "smoke_checks": 7,
+ "boundary": "libformat_parser (cargo Rust sources) + libproc_macro (*.rs sources) + rustc-lib are rustc-domain - host has no rustc, build-proof deferred, directory complete; FFIString__new/__drop C-interface declared in ffistring.h but not defined in ffistring.cc (smoke uses member functions only)"
+}

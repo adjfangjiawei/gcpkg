@@ -515,6 +515,19 @@ exact, 0 unclaimed 0 multi-claim"。**nxt 段界双坑实录（本役重大）**
 修正（libgcobol→libga68→libgm2→libada）②.o 双后缀名（.cc.o/.c.o）映射坑。**proof 自建 work/shim 追加物
 同步坑**：全局 shim 追加桩（gthr-default.h 等）proof write_shims 不生成——proof build_env 后 cp 同步全局。
 
+### libgrust（✅ 已拆 9 原子 + 静态库装配面，PROOF OK 7/7 + Rust 域边界记录）
+真构精账（gcc 16.2.0 源，x86_64-linux）：libgrust/ **libproc_macro_internal 9 C++ TU**——{proc_macro span
+literal group ident punct tokenstream tokentree ffistring}.cc = REQUIRED_OFILES（Makefile.am TARGETLIB=
+libproc_macro_internal.a 静态库契约）。**边界记录**：libformat_parser（cargo Rust 源）+libproc_macro（*.rs 源）
++rustc-lib=rustc 域（宿主无 rustc）编证延后目录完整。**oracle 9/9 真编**（gnu++14 -fpermissive+HAVE_CONFIG_H+
+IN_GCC+shim+libproc_macro_internal/gcc/include/libcpp -I 链）。**nm oracle**：内边 5 源键/11 对（0 强双）；
+外 28 符=libc/libstdc++/abi 本体面——**零 gcc 域跨包边（运行时库判例）**。拆形（lib 判例+静态库契约）：9 TU 原子
+kind:lib+装配件 kind:lib+libs [proc_macro_internal]+virtual_files [lib/libproc_macro_internal.a]（.a 契约
+沿 libga68 判例）+assembles 全 9+extract_paths:[]。**PROOF OK**：9/9 真编+9 原子 .a+nm audit+**ffistring 冒烟
+7/7**（ProcMacro::FFIString make_ffistring/clone/to_string/drop——C++ 内存管理真语义实录：clone 深拷贝指针异；
+FFIString__new/__drop C 接口声明在头定义缺于 .cc 实录——冒烟用成员函数面）。审计：**五十三包全绿**——
+"libgrust OK: 9 manifest TUs -> 9 atoms, 5 oracle edges exact, 0 unclaimed 0 multi-claim"。
+
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、
 cxxtools（resolver/server 待判构建产物）——生成器/工具各自 kind，禁混入库。
