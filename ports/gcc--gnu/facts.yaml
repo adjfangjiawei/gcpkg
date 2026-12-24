@@ -143361,17 +143361,163 @@ components:
   libga68:
     kind: lib
     subdir: libga68
-    extract_paths:
-    - libga68
+    extract_paths: []
     binaries: []
-    include_subdirs:
-    - include
+    include_subdirs: []
     lib_subdirs:
     - lib
     libs:
     - ga68
     virtual_files:
     - lib/libga68.a
+    assembles:
+    - ports/gcc--gnu/libga68-libga68
+    - ports/gcc--gnu/libga68-ga68-unistr
+    - ports/gcc--gnu/libga68-ga68-posix
+    - ports/gcc--gnu/libga68-ga68-alloc
+    - ports/gcc--gnu/libga68-ga68-error
+    - ports/gcc--gnu/libga68-ga68-standenv
+    - ports/gcc--gnu/libga68-ga68-math
+  libga68-libga68:
+    kind: lib
+    subdir: libga68
+    extract_paths:
+    - libga68.c
+    - libga68/ga68.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    cflags:
+    - -std=gnu11
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - ga68-libga68
+    virtual_files:
+    - lib/libga68-libga68.a
+  libga68-ga68-unistr:
+    kind: lib
+    subdir: libga68
+    extract_paths:
+    - ga68-unistr.c
+    - libga68/ga68.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    cflags:
+    - -std=gnu11
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - ga68-ga68-unistr
+    virtual_files:
+    - lib/libga68-ga68-unistr.a
+  libga68-ga68-posix:
+    kind: lib
+    subdir: libga68
+    extract_paths:
+    - ga68-posix.c
+    - libga68/ga68.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    cflags:
+    - -std=gnu11
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - ga68-ga68-posix
+    virtual_files:
+    - lib/libga68-ga68-posix.a
+  libga68-ga68-alloc:
+    kind: lib
+    subdir: libga68
+    extract_paths:
+    - ga68-alloc.c
+    - libga68/ga68.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    cflags:
+    - -std=gnu11
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - ga68-ga68-alloc
+    virtual_files:
+    - lib/libga68-ga68-alloc.a
+  libga68-ga68-error:
+    kind: lib
+    subdir: libga68
+    extract_paths:
+    - ga68-error.c
+    - libga68/ga68.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    cflags:
+    - -std=gnu11
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - ga68-ga68-error
+    virtual_files:
+    - lib/libga68-ga68-error.a
+  libga68-ga68-standenv:
+    kind: lib
+    subdir: libga68
+    extract_paths:
+    - ga68-standenv.c
+    - libga68/ga68.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    cflags:
+    - -std=gnu11
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - ga68-ga68-standenv
+    virtual_files:
+    - lib/libga68-ga68-standenv.a
+  libga68-ga68-math:
+    kind: lib
+    subdir: libga68
+    extract_paths:
+    - ga68-math.c
+    - libga68/floor.c
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    cflags:
+    - -std=gnu11
+    include_subdirs:
+    - include
+    - .
+    lib_subdirs:
+    - lib
+    libs:
+    - ga68-ga68-math
+    virtual_files:
+    - lib/libga68-ga68-math.a
   libada:
     kind: data
     subdir: libada

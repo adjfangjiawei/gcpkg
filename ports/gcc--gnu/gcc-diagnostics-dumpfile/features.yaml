@@ -24,9 +24,9 @@ modes:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
       - "ports/gcc--gnu/libiberty-obstack"
-      - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/libiberty-concat"
-      - "ports/gcc--gnu/libiberty-xstrdup"
       - "ports/gcc--gnu/libiberty-fopen-unlocked"
+      - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-xstrdup"
+      - "ports/gcc--gnu/libiberty-concat"
     runtime_dependencies: []
 features: {}

@@ -24,7 +24,7 @@ modes:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-sym-exec-sym-exec-condition"
       - "ports/gcc--gnu/gcc-sym-exec-sym-exec-expression"
-      - "ports/gcc--gnu/libiberty-xmalloc"
       - "ports/gcc--gnu/libiberty-hashtab"
+      - "ports/gcc--gnu/libiberty-xmalloc"
     runtime_dependencies: []
 features: {}

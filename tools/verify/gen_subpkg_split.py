@@ -25665,6 +25665,73 @@ GCOBOL_UNIT_HEADERS = {
     ],
 }
 
+# --------------------------------------------------------------------- libga68
+# Real ledger: 7 TUs (gcc 16.2.0): libga68_la_SOURCES 7 .c (libga68.c ga68-unistr.c ga68-posix.c
+# ga68-alloc.c ga68-error.c ga68-standenv.c ga68-math.c + ga68.h) = Algol68 runtime library.
+# BOUNDARY (recorded): standard.a68.in + posix.a68 are Algol68-language sources built via algol68g -
+# host has no Algol68 compiler -> NOT compiled here, recorded boundary (LIBADD references standard.lo
+# posix.lo). floor.c exists in the directory but is NOT in libga68_la_SOURCES -> not part of the
+# assembly face (directory complete per standard policy).
+# Oracle 8/8 real-compiled (gcc -std=gnu11 -DHAVE_CONFIG_H; 7 SOURCES TUs + floor.c probe).
+# nm oracle: internal edges 4 source keys / 6 directed pairs (0 strong duplicates) + external undefined
+# 27 unique - ALL libc body face (__algol68_main boundary symbol + libc) - ZERO gcc-domain cross-port
+# edges (runtime library precedent).
+# PROOF: real compile + per-atom archives + nm audit + smoke (tools/verify/libga68_split_proof.py).
+GA68_MANIFEST = [
+    "libga68.c",
+    "ga68-unistr.c",
+    "ga68-posix.c",
+    "ga68-alloc.c",
+    "ga68-error.c",
+    "ga68-standenv.c",
+    "ga68-math.c",
+]
+
+GA68_UNITS = [
+    ("libga68", "ga68 unit libga68", ['ga68-alloc'], ["libga68.c"]),
+    ("ga68-unistr", "ga68 unit ga68-unistr", ['ga68-alloc'], ["ga68-unistr.c"]),
+    ("ga68-posix", "ga68 unit ga68-posix", ['ga68-alloc', 'ga68-unistr', 'libga68'], ["ga68-posix.c"]),
+    ("ga68-alloc", "ga68 unit ga68-alloc", ['ga68-error'], ["ga68-alloc.c"]),
+    ("ga68-error", "ga68 unit ga68-error", [], ["ga68-error.c"]),
+    ("ga68-standenv", "ga68 unit ga68-standenv", [], ["ga68-standenv.c"]),
+    ("ga68-math", "ga68 unit ga68-math", [], ["ga68-math.c"]),
+]
+
+GA68_EDGES = {
+    "libga68": {'ga68-alloc'},
+    "ga68-unistr": {'ga68-alloc'},
+    "ga68-posix": {'ga68-alloc', 'ga68-unistr', 'libga68'},
+    "ga68-alloc": {'ga68-error'},
+}
+
+GA68_EXTERNAL = {}
+
+GA68_HEADERS = []
+
+GA68_UNIT_HEADERS = {
+    "libga68": [
+        "libga68/ga68.h",
+    ],
+    "ga68-unistr": [
+        "libga68/ga68.h",
+    ],
+    "ga68-posix": [
+        "libga68/ga68.h",
+    ],
+    "ga68-alloc": [
+        "libga68/ga68.h",
+    ],
+    "ga68-error": [
+        "libga68/ga68.h",
+    ],
+    "ga68-standenv": [
+        "libga68/ga68.h",
+    ],
+    "ga68-math": [
+        "libga68/floor.c",
+    ],
+}
+
 # --------------------------------------------------------------------- gcc-lto
 # Real ledger: 7 TUs (gcc 16.2.0): gcc/lto/*.cc = LTO front end proper (lto1/lto-dump/lto-wrapper).
 # Real construction (lto/Make-lang.in): LTO_OBJS = lto-lang+lto+lto-object+attribs+lto-partition+
@@ -61514,6 +61581,31 @@ PACKAGES = {
         "desc": "GNU GCC COBOL runtime library (libgcobol.so)",
         "manifest_note": "15 TUs (gcc 16.2.0): libgcobol/*.cc 10 (charmaps constants gfileio gmath inspect intrinsic io libgcobol stringbin valconv) + libgcobol/posix/shim/*.cc 4 (errno localtime open stat) = libgcobol_la_SOURCES (Makefile.am 15 entries). BOUNDARY (recorded): xmlparse.cc is a libxml2-dependent TU (libxml/SAX2.h) - host has no libxml2 -> NOT compiled here, recorded boundary (build-proof deferred, directory complete). Oracle 15/15 real-compiled (-std=gnu++14 -fpermissive -DUSE_QUADMATH=1 + quadmath.h full q-function stub face (acosq..tanhq/modfq(__float128,__float128*)/strtoflt128/quadmath_snprintf - libgcobol-fp.h FP128_FUNC macro family) + operator""q gnu++ literal support + libgcobol-fp.h USE_QUADMATH include trigger). nm oracle: internal edges 7 source keys / 16 directed pairs (0 strong duplicates) + external undefined 192 unique - ALL runtime/library body face (libc/libstdc++/abi 152 + compiler-rt soft-fp __*tf3/__*ti3/operator new/delete/__assert_fail 40) - ZERO gcc-domain cross-port edges (runtime library precedent, libobjc/libitm family: body face recorded). Assembly face keeps the lib contract: kind:lib libs [gcobol] + virtual_files [lib/libgcobol.so] + assembles all 15 atoms + empty extract_paths (TUs live in atoms). PROOF: 15/15 real compile + per-atom archives + nm audit + smoke (tools/verify/libgcobol_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
     },
+    "libga68": {
+        "units": GA68_UNITS,
+        "manifest": GA68_MANIFEST,
+        "edges": GA68_EDGES,
+        "assembly": [n for n, _d, _dep, _t in GA68_UNITS],
+        "contract_lib": "ga68",
+        "headers": GA68_HEADERS,
+        "unit_headers": GA68_UNIT_HEADERS,
+        "subdir": "libga68",
+        "assembly_subdir": "libga68",
+        "assembly_kind": "lib",
+        "assembly_binaries": [],
+        "assembly_empty_extract": True,
+        "assembly_include_subdirs": [],
+        "assembly_lib_subdirs": ["lib"],
+        "assembly_libs": ["ga68"],
+        "assembly_virtual_files": ["lib/libga68.a"],
+        "include_subdirs": ["include", "."],
+        "tus_are_full_paths": True,
+        "cspec_defines": ["HAVE_CONFIG_H"],
+        "cspec_cflags": ["-std=gnu11"],
+        "external": GA68_EXTERNAL,
+        "desc": "GNU GCC Algol68 runtime library (libga68.a)",
+        "manifest_note": "7 TUs (gcc 16.2.0): libga68_la_SOURCES 7 .c (libga68.c ga68-unistr.c ga68-posix.c ga68-alloc.c ga68-error.c ga68-standenv.c ga68-math.c + ga68.h) = Algol68 runtime library. BOUNDARY (recorded): standard.a68.in + posix.a68 are Algol68-language sources built via algol68g - host has no Algol68 compiler -> NOT compiled here, recorded boundary (LIBADD references standard.lo posix.lo). floor.c exists in the directory but is NOT in libga68_la_SOURCES -> not part of the assembly face (directory complete per standard policy). Oracle 8/8 real-compiled (gcc -std=gnu11 -DHAVE_CONFIG_H; 7 SOURCES TUs + floor.c probe). nm oracle: internal edges 4 source keys / 6 directed pairs (0 strong duplicates) + external undefined 27 unique - ALL libc body face (__algol68_main boundary symbol + libc) - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the lib contract: kind:lib libs [ga68] + virtual_files [lib/libga68.a] + assembles all 7 atoms + empty extract_paths (TUs live in atoms). PROOF: 7/7 real compile + per-atom archives + nm audit + smoke (tools/verify/libga68_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py",
+    },
     "gcc-jit": {
         "units": GJIT_UNITS,
         "manifest": GJIT_MANIFEST,
@@ -62559,7 +62651,7 @@ def emit():
         P = PACKAGES[pkg]
         facts = open(FACTS).read()
         # package block sits between its own key and the next known sibling key
-        nxt = {"gcc-jit": "  gcc-analyzer:", "gcc-analyzer": "  gcc-rtl-ssa:", "gcc-rtl-ssa": "  gcc-sym-exec:", "gcc-sym-exec": "  gcc-ada:", "gcc-go": "  gcc-m2:", "gcc-d": "  gcc-go:", "libgcobol": "  libga68:", "gcc-lto": "  gcc-jit:", "gcc-objcp": "  gcc-lto:", "gcc-objc": "  gcc-objcp:", "gcc-fortran": "  gcc-objc:", "gcc-cp": "  gcc-fortran:", "gcc-c": "  gcc-cp:", "gcc-text-art": "  gcc-c-family:", "gcc-diagnostics": "  gcc-text-art:", "gcc-common": "  gcc-diagnostics:", "gcc-c-family": "  gcc-c:", "libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
+        nxt = {"gcc-jit": "  gcc-analyzer:", "gcc-analyzer": "  gcc-rtl-ssa:", "gcc-rtl-ssa": "  gcc-sym-exec:", "gcc-sym-exec": "  gcc-ada:", "gcc-go": "  gcc-m2:", "gcc-d": "  gcc-go:", "libgcobol": "  libga68:", "libga68": "  libada:", "gcc-lto": "  gcc-jit:", "gcc-objcp": "  gcc-lto:", "gcc-objc": "  gcc-objcp:", "gcc-fortran": "  gcc-objc:", "gcc-cp": "  gcc-fortran:", "gcc-c": "  gcc-cp:", "gcc-text-art": "  gcc-c-family:", "gcc-diagnostics": "  gcc-text-art:", "gcc-common": "  gcc-diagnostics:", "gcc-c-family": "  gcc-c:", "libcpp": "  libdecnumber:", "libdecnumber": "  libcody:", "libcody": "  libcc1:",
                "libcc1": "  lto-plugin:", "libssp": "  libvtv:", "libvtv": "  sanitizer-common:",
                "libobjc": "  libssp:", "libatomic": "  libquadmath:", "libitm": "  libobjc:", "libquadmath": "  libgfortran:", "libgomp": "  libatomic:", "sanitizer-common": "  sanitizer-interception:", "sanitizer-interception": "  libasan:", "liblsan": "  libhwasan:", "libasan": "  libubsan:", "libubsan": "  libtsan:", "libtsan": "  liblsan:", "libhwasan": "  libgo:", "libsanitizer-backtrace": "  gcc-ginclude:", "libgo": "  libdruntime:", "libgcc": "  libstdc++-cxx98:", "libgfortran": "  libitm:"}[pkg]
         facts = replace_between(facts, "  %s:\n" % pkg, nxt, emit_facts_block(pkg))

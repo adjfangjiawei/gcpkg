@@ -865,6 +865,30 @@ component_build:
   libgcobol-valconv:
     sources:
     - valconv.cc
+  libga68:
+    manifest: "7 TUs (gcc 16.2.0): libga68_la_SOURCES 7 .c (libga68.c ga68-unistr.c ga68-posix.c ga68-alloc.c ga68-error.c ga68-standenv.c ga68-math.c + ga68.h) = Algol68 runtime library. BOUNDARY (recorded): standard.a68.in + posix.a68 are Algol68-language sources built via algol68g - host has no Algol68 compiler -> NOT compiled here, recorded boundary (LIBADD references standard.lo posix.lo). floor.c exists in the directory but is NOT in libga68_la_SOURCES -> not part of the assembly face (directory complete per standard policy). Oracle 8/8 real-compiled (gcc -std=gnu11 -DHAVE_CONFIG_H; 7 SOURCES TUs + floor.c probe). nm oracle: internal edges 4 source keys / 6 directed pairs (0 strong duplicates) + external undefined 27 unique - ALL libc body face (__algol68_main boundary symbol + libc) - ZERO gcc-domain cross-port edges (runtime library precedent). Assembly face keeps the lib contract: kind:lib libs [ga68] + virtual_files [lib/libga68.a] + assembles all 7 atoms + empty extract_paths (TUs live in atoms). PROOF: 7/7 real compile + per-atom archives + nm audit + smoke (tools/verify/libga68_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.libga68-<unit>
+  libga68-libga68:
+    sources:
+    - libga68.c
+  libga68-ga68-unistr:
+    sources:
+    - ga68-unistr.c
+  libga68-ga68-posix:
+    sources:
+    - ga68-posix.c
+  libga68-ga68-alloc:
+    sources:
+    - ga68-alloc.c
+  libga68-ga68-error:
+    sources:
+    - ga68-error.c
+  libga68-ga68-standenv:
+    sources:
+    - ga68-standenv.c
+  libga68-ga68-math:
+    sources:
+    - ga68-math.c
   gcc-jit:
     manifest: "10 TUs (gcc 16.2.0): gcc/jit/*.cc = libgccjit (GCC JIT compiler library, libgccjit.so). jit-w32 is a mingw-conditional TU (Make-lang.in: ifneq (,$(findstring mingw,$(target))) JIT_OBJS += jit/jit-w32.o) - NOT built on linux, recorded boundary. Oracle 10/10 real-compiled (-std=c++14 -DIN_GCC + gen chain + gcc-driver-name.h stub + gt_ggc_m_9tree_node decl stub). nm oracle 8 internal edge source keys / 23 directed pairs (0 strong duplicates, 4754 weak COMDAT) + external undefined 332 unique (gcc-core body face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 8 target atoms - gcc-diagnostics 2 + libiberty 6 (xmalloc 5, concat 2, hashtab 3, safe-ctype 2, xstrdup 2, xstrerror 2). Assembly face keeps the lib contract: kind:lib libs [gccjit] + virtual_files [lib/libgccjit.so, include/libgccjit.h] + assembles all 10 atoms + empty extract_paths (TUs live in atoms). PROOF: 10/10 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_jit_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-jit-<unit>

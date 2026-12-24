@@ -48,11 +48,11 @@ modes:
       - "ports/gcc--gnu/gcc-cp-typeck"
       - "ports/gcc--gnu/gcc-cp-typeck2"
       - "ports/gcc--gnu/libiberty-xstrdup"
-      - "ports/gcc--gnu/gcc-c-family-c-attribs"
-      - "ports/gcc--gnu/gcc-c-family-c-common"
-      - "ports/gcc--gnu/libiberty-splay-tree"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-safe-ctype"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-c-family-c-attribs"
+      - "ports/gcc--gnu/libiberty-splay-tree"
+      - "ports/gcc--gnu/gcc-c-family-c-common"
     runtime_dependencies: []
 features: {}

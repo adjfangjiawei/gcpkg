@@ -29,10 +29,10 @@ modes:
       - "ports/gcc--gnu/gcc-c-c-lang"
       - "ports/gcc--gnu/gcc-c-c-objc-common"
       - "ports/gcc--gnu/gcc-c-c-parser"
-      - "ports/gcc--gnu/gcc-c-family-c-common"
-      - "ports/gcc--gnu/libiberty-splay-tree"
-      - "ports/gcc--gnu/libiberty-obstack"
       - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-obstack"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-splay-tree"
+      - "ports/gcc--gnu/gcc-c-family-c-common"
     runtime_dependencies: []
 features: {}

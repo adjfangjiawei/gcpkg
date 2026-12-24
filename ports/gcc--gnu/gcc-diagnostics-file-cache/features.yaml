@@ -24,9 +24,9 @@ modes:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-diagnostics-dumping"
       - "ports/gcc--gnu/libcpp-files"
-      - "ports/gcc--gnu/libiberty-xmalloc"
-      - "ports/gcc--gnu/libcpp-charset"
-      - "ports/gcc--gnu/libiberty-xstrdup"
       - "ports/gcc--gnu/libiberty-fopen-unlocked"
+      - "ports/gcc--gnu/libcpp-charset"
+      - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-xstrdup"
     runtime_dependencies: []
 features: {}
