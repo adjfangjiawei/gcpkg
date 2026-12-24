@@ -26,7 +26,7 @@ modes:
       - "ports/gcc--gnu/gcc-analyzer-region"
       - "ports/gcc--gnu/gcc-analyzer-region-model"
       - "ports/gcc--gnu/gcc-analyzer-store"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}

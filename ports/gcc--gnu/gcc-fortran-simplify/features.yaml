@@ -40,8 +40,8 @@ modes:
       - "ports/gcc--gnu/gcc-fortran-symbol"
       - "ports/gcc--gnu/gcc-fortran-target-memory"
       - "ports/gcc--gnu/gcc-fortran-trans-types"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/gcc-diagnostics-buffering"
     runtime_dependencies: []
 features: {}

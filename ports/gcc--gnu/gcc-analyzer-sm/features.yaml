@@ -31,7 +31,7 @@ modes:
       - "ports/gcc--gnu/gcc-analyzer-sm-signal"
       - "ports/gcc--gnu/gcc-analyzer-sm-taint"
       - "ports/gcc--gnu/gcc-analyzer-varargs"
-      - "ports/gcc--gnu/gcc-diagnostics-context"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
     runtime_dependencies: []
 features: {}

@@ -23,7 +23,7 @@ modes:
     consume_dependencies:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/gcc-jit-jit-logging"
-      - "ports/gcc--gnu/libiberty-concat"
       - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-concat"
     runtime_dependencies: []
 features: {}

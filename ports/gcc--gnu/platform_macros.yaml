@@ -745,6 +745,81 @@ component_build:
   gcc-go-gospec:
     sources:
     - go/gospec.cc
+  gcc-d:
+    manifest: "24 TUs (gcc 16.2.0): gcc/d/*.cc = D_OBJS (23: d-attribs d-builtins d-codegen d-compiler d-convert d-ctfloat d-diagnostic d-frontend d-gimplify d-incpath d-lang d-longdouble d-port d-target decl expr imports intrinsics modules runtime toir typeinfo types) + d-spec.cc = gdc driver spec (GDC_OBJS = GCC_OBJS d/d-spec.o; gospec/gccspec precedent: standalone atom gcc-d-d-spec). BOUNDARY (recorded): D_FRONTEND_OBJS (114: dmd/* front end, d/access.o..d/visitor-transitive.o) are built from d/dmd/*.d D-language sources via d21 bootstrap - host has no GDC/D compiler -> NOT compiled here, recorded boundary (build-proof deferred, directory complete per standard policy; dmd frontend symbols referenced by d/*.cc recorded as body face). Oracle 24/24 real-compiled (-std=c++14 -DIN_GCC + d/dmd/*.h C++ header chain + gt-d-*.h stubs + gtype-d.h stub + d/lang.opt in options.h (OPT_Wcast_result/OPT_dstartfiles/OPT_nophoboslib/flag_weak_templates/flag_building_libphobos_tests lang.opt vars)). nm oracle: internal edges 21 source keys / 115 directed pairs (0 strong duplicates) + external undefined 780 unique (gcc-core body face + dmd frontend symbols (D_FRONTEND_OBJS body face - boundary) + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms: 23 source TUs -> 15 target atom families (gcc-builtins gcc-cgraph gcc-fold gcc-function gcc-ggc gcc-gimplify gcc-langhooks gcc-options gcc-passes gcc-stor-layout gcc-tree-ir gcc-varasm gcc-wide-int libcpp-line-map libiberty-lbasename/xmalloc/xstrdup/xstrerror/xvasprintf). PROOF: 24/24 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_d_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-d-<unit>
+  gcc-d-d-attribs:
+    sources:
+    - d/d-attribs.cc
+  gcc-d-d-builtins:
+    sources:
+    - d/d-builtins.cc
+  gcc-d-d-codegen:
+    sources:
+    - d/d-codegen.cc
+  gcc-d-d-compiler:
+    sources:
+    - d/d-compiler.cc
+  gcc-d-d-convert:
+    sources:
+    - d/d-convert.cc
+  gcc-d-d-ctfloat:
+    sources:
+    - d/d-ctfloat.cc
+  gcc-d-d-diagnostic:
+    sources:
+    - d/d-diagnostic.cc
+  gcc-d-d-frontend:
+    sources:
+    - d/d-frontend.cc
+  gcc-d-d-gimplify:
+    sources:
+    - d/d-gimplify.cc
+  gcc-d-d-incpath:
+    sources:
+    - d/d-incpath.cc
+  gcc-d-d-lang:
+    sources:
+    - d/d-lang.cc
+  gcc-d-d-longdouble:
+    sources:
+    - d/d-longdouble.cc
+  gcc-d-d-port:
+    sources:
+    - d/d-port.cc
+  gcc-d-d-spec:
+    sources:
+    - d/d-spec.cc
+  gcc-d-d-target:
+    sources:
+    - d/d-target.cc
+  gcc-d-decl:
+    sources:
+    - d/decl.cc
+  gcc-d-expr:
+    sources:
+    - d/expr.cc
+  gcc-d-imports:
+    sources:
+    - d/imports.cc
+  gcc-d-intrinsics:
+    sources:
+    - d/intrinsics.cc
+  gcc-d-modules:
+    sources:
+    - d/modules.cc
+  gcc-d-runtime:
+    sources:
+    - d/runtime.cc
+  gcc-d-toir:
+    sources:
+    - d/toir.cc
+  gcc-d-typeinfo:
+    sources:
+    - d/typeinfo.cc
+  gcc-d-types:
+    sources:
+    - d/types.cc
   gcc-jit:
     manifest: "10 TUs (gcc 16.2.0): gcc/jit/*.cc = libgccjit (GCC JIT compiler library, libgccjit.so). jit-w32 is a mingw-conditional TU (Make-lang.in: ifneq (,$(findstring mingw,$(target))) JIT_OBJS += jit/jit-w32.o) - NOT built on linux, recorded boundary. Oracle 10/10 real-compiled (-std=c++14 -DIN_GCC + gen chain + gcc-driver-name.h stub + gt_ggc_m_9tree_node decl stub). nm oracle 8 internal edge source keys / 23 directed pairs (0 strong duplicates, 4754 weak COMDAT) + external undefined 332 unique (gcc-core body face + C++/libc/abi) + REAL cross-family port edges to kind:lib atoms (text-art precedent): 8 target atoms - gcc-diagnostics 2 + libiberty 6 (xmalloc 5, concat 2, hashtab 3, safe-ctype 2, xstrdup 2, xstrerror 2). Assembly face keeps the lib contract: kind:lib libs [gccjit] + virtual_files [lib/libgccjit.so, include/libgccjit.h] + assembles all 10 atoms + empty extract_paths (TUs live in atoms). PROOF: 10/10 real compile + per-atom archives + nm audit + smoke (tools/verify/gcc_jit_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-jit-<unit>
