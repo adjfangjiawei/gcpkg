@@ -16,7 +16,8 @@
 | **c++tools** | tool | 2 | 单原子打包 | **1 tool 原子=已合规**（Makefile 实证单产物 g++-mapper-server） |
 | lto-plugin | lib | 1 | 合规 | 不动 |
 | gcc-common（common/） | lib | **47（真账）** | 单原子打包 | **✅ 已拆 47 原子 + 装配，PROOF OK 10/10** |
-| gcc-{diagnostics,text-art} | lib | 约 30/15 | 单原子打包 | 逐 TU 拆 |
+| gcc-diagnostics | lib | **46（真账）** | 单原子打包 | **✅ 已拆 46 原子 + 装配，PROOF OK 10/10** |
+| gcc-text-art | lib | 约 15 | 单原子打包 | 逐 TU 拆——下一手 |
 | gcc-c-family | lib | **23（真账）** | 单原子打包 | **✅ 已拆 23 原子 + 装配，PROOF OK 8/8** |
 | gcc-{c,cp,fortran,objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离 |
 | gcc-{jit,analyzer,rtl-ssa,sym-exec} | lib | 数十/件 | 单原子打包 | 逐 TU 拆 |
@@ -170,6 +171,44 @@ empty_optimization_table[0].levels==OPT_LEVELS_NONE、**targetm_common.handle_op
 "gcc-common OK: 47 manifest TUs -> 47 atoms, 46 oracle edges exact, 0 unclaimed 0 multi-claim"。
 管线编译面注记：同 c-family 判例（生成头链编证在 PROOF 脚本，原子携真 defines -DHAVE_CONFIG_H -DIN_GCC +cflags
 -std=c++14 +直含闭包）。
+
+### gcc-diagnostics（✅ 已拆 46 原子 + 装配，PROOF OK 10/10）
+真构精账（gcc 16.2.0 源，x86_64-linux）：**旧估约 30 失真——粗块 extract_paths 全容实数 46 TU**：
+**26 个 diagnostics/*.cc**（gcc/Makefile.in:1879-1908 全入 OBJS-libcommon：buffering/changes/color/context/
+diagnostics-selftests/digraphs/dumping/digraphs-to-dot/digraphs-to-dot-from-cfg/file-cache/output-spec/
+html-sink/sarif-sink/text-sink/lazy-paths/logging/macro-unwinding/option-classifier/paths/paths-output/
+physical-location-maker/source-printing/state-graphs-to-dot/selftest-context/selftest-logical-locations/
+selftest-paths）+**3 个 custom-sarif-properties/*.cc**（cfg/digraphs/state-graphs，OBJS-libcommon:1876-1878）+
+**17 个顶层件**（diagnostic-global-context/gcc-diagnostic-spec/json-diagnostic 入 OBJS-libcommon；dumpfile/
+gcc-attribute-urlifier/gcc-rich-location/diagnostic-context-rich-location/simple-diagnostic-path/
+tree-diagnostic/tree-diagnostic-cfg/tree-diagnostic-client-data-hooks/tree-dump/tree-logical-location 入 OBJS；
+gcc-urlifier 入 GCC_OBJS 驱动；libgdiagnostics 入 libgdiagnostics.la；sarif-replay+libsarifreplay 入
+SARIF_REPLAY_OBJS 二进制）。**oracle 46/46 全可编**（宿主无关库码零守卫——g++12.2.0 -std=c++14 -DIN_GCC + 真 gen
+生成头链 + **4 个外科 configure 宏真值**：DIAGNOSTICS_COLOR_DEFAULT=DIAGNOSTICS_COLOR_AUTO（configure.ac:7639
+默认——枚举值名在 color.h 用处展开）、DIAGNOSTICS_URLS_DEFAULT=DIAGNOSTICS_URL_AUTO（configure.ac:7667）、
+DOCUMENTATION_ROOT_URL="https://gcc.gnu.org/onlinedocs/gcc-16.2.0/"（configure.ac:1108 默认+BASE-VER 16.2.0
+docroot 后缀——`*.[123456].0` 命中 16.2.0）、TARGET_NAME="x86_64-linux-gnu"（Makefile.in:2738 以
+`-DTARGET_NAME=\"$(target_noncanonical)\"` 命令行传入非 config.h）。**nm oracle**：内边 **35 源键/122 有向对**
+（0 强双定义——全 46 可装，c-family 同式；枢纽 context 28 被引/diagnostic-global-context 11/dumping 10/file-cache 7/
+text-sink 7）+外部未定义面 394 唯一符（302 gcc-core C++ mangled+23 libc+69 C）。**外边判谳（与 c-family/common
+本体面判例分岔——铁证更强）**：**libgdiagnostics.so 链接规则（Makefile.in:2459-2464）显式链 libcommon.a+CPPLIB+
+LIBINTL+LIBICONV+LIBBACKTRACE+@LIBS@（libiberty）**——即真跨族 port 边：libiberty 15 原子（xmalloc/xstrdup/xstrndup/
+xstrerror/xasprintf/xvasprintf/concat/lbasename/fopen-unlocked/argv/getpwd/hashtab/cp-demangle/obstack/safe-ctype——
+符号经 libiberty.a 成员表精确归属）+libcpp-charset（cpp_wcwidth/cpp_valid_utf8_p/cpp_check_utf8_bom/
+cpp_byte_column_to_display_column/cpp_display_width_computation）+libcpp-files（cpp_get_converted_source）+
+ports/libbacktrace--ianlancetaylor（backtrace_create_state/backtrace_full）+ports/gcc--gnu/gcc-text-art
+（text_art::unicode_theme::get_cppchar——粗 port 存活）；余 gcc-core 面与 json::parse_utf8_string（libsarifreplay）
+在 cc1/宿主二进制链时解。**PROOF OK（tools/verify/gcc_diagnostics_split_proof.py + gcc_diagnostics_frozen.json
+自含）**：真 gen 模式建生成头链+诊断 configure 宏→**46/46 真编**→46 原子档+libgcc_diag.a（全 46 装配）→nm 审 0 强双定义
+（弱 COMDAT 头内联正常）+内边 35 源键/122 有向对复核→**color/logging 冒烟 10/10 "GCC-DIAGNOSTICS SMOKE OK 10/10"**
+（color+logging 原子+真 libiberty.a 实链）——colorize_start(false,"error")==""/colorize_stop(false)==""/colorize_init(NO)
+==false/colorize_init(YES)==true（GCC_COLORS 未设→默认表）/colorize_start(true,"error")==粗红 SGR（\33[01;31m\33[K
+——gcc_color_defaults 表实证）/colorize_stop(true)==SGR_RESET（\33[m\33[K）/colorize_start(true,"warning")==粗品红
+（\33[01;35m\33[K）/colorize_start(true,未知)==""/logger::get_indent()==0 初值/连两次 inc_depth 后 ==4。外科坑账：
+logging.h 需 rich-location.h 先含（rich_location 类型缺）；GATHER_STATISTICS=0 缺则 hash-set.h 败；color.o 的
+parse_envvar_value 用 xmalloc→链真 libiberty.a（兼证 libiberty 边）。审计：三十六包全绿——"gcc-diagnostics OK:
+46 manifest TUs -> 46 atoms, 35 oracle edges exact, 0 unclaimed 0 multi-claim"。直含闭包 46 件 6-92 头/TU
+（tree-diagnostic-cfg 92 最宽、color 6 最窄；190 唯一头）入 unit_headers。
 
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、

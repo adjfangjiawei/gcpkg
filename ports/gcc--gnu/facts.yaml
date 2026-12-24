@@ -5396,7 +5396,7 @@ components:
     virtual_files:
     - lib/libgcc_common-default.a
   gcc-diagnostics:
-    kind: lib
+    kind: lib-assembled
     subdir: gcc/diagnostics
     extract_paths:
     - gcc/diagnostics
@@ -5447,6 +5447,3473 @@ components:
     - gcc_diag
     virtual_files:
     - lib/libgcc_diag.a
+    assembles:
+    - ports/gcc--gnu/gcc-diagnostics-custom-sarif-cfg
+    - ports/gcc--gnu/gcc-diagnostics-custom-sarif-digraphs
+    - ports/gcc--gnu/gcc-diagnostics-custom-sarif-state-graphs
+    - ports/gcc--gnu/gcc-diagnostics-diagnostic-context-rich-location
+    - ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context
+    - ports/gcc--gnu/gcc-diagnostics-buffering
+    - ports/gcc--gnu/gcc-diagnostics-changes
+    - ports/gcc--gnu/gcc-diagnostics-color
+    - ports/gcc--gnu/gcc-diagnostics-context
+    - ports/gcc--gnu/gcc-diagnostics-diagnostics-selftests
+    - ports/gcc--gnu/gcc-diagnostics-digraphs-to-dot-from-cfg
+    - ports/gcc--gnu/gcc-diagnostics-digraphs-to-dot
+    - ports/gcc--gnu/gcc-diagnostics-digraphs
+    - ports/gcc--gnu/gcc-diagnostics-dumping
+    - ports/gcc--gnu/gcc-diagnostics-file-cache
+    - ports/gcc--gnu/gcc-diagnostics-html-sink
+    - ports/gcc--gnu/gcc-diagnostics-lazy-paths
+    - ports/gcc--gnu/gcc-diagnostics-logging
+    - ports/gcc--gnu/gcc-diagnostics-macro-unwinding
+    - ports/gcc--gnu/gcc-diagnostics-option-classifier
+    - ports/gcc--gnu/gcc-diagnostics-output-spec
+    - ports/gcc--gnu/gcc-diagnostics-paths-output
+    - ports/gcc--gnu/gcc-diagnostics-paths
+    - ports/gcc--gnu/gcc-diagnostics-physical-location-maker
+    - ports/gcc--gnu/gcc-diagnostics-sarif-sink
+    - ports/gcc--gnu/gcc-diagnostics-selftest-context
+    - ports/gcc--gnu/gcc-diagnostics-selftest-logical-locations
+    - ports/gcc--gnu/gcc-diagnostics-selftest-paths
+    - ports/gcc--gnu/gcc-diagnostics-source-printing
+    - ports/gcc--gnu/gcc-diagnostics-state-graphs-to-dot
+    - ports/gcc--gnu/gcc-diagnostics-text-sink
+    - ports/gcc--gnu/gcc-diagnostics-dumpfile
+    - ports/gcc--gnu/gcc-diagnostics-gcc-attribute-urlifier
+    - ports/gcc--gnu/gcc-diagnostics-gcc-diagnostic-spec
+    - ports/gcc--gnu/gcc-diagnostics-gcc-rich-location
+    - ports/gcc--gnu/gcc-diagnostics-gcc-urlifier
+    - ports/gcc--gnu/gcc-diagnostics-json-diagnostic
+    - ports/gcc--gnu/gcc-diagnostics-libgdiagnostics
+    - ports/gcc--gnu/gcc-diagnostics-libsarifreplay
+    - ports/gcc--gnu/gcc-diagnostics-sarif-replay
+    - ports/gcc--gnu/gcc-diagnostics-simple-diagnostic-path
+    - ports/gcc--gnu/gcc-diagnostics-tree-diagnostic-cfg
+    - ports/gcc--gnu/gcc-diagnostics-tree-diagnostic-client-data-hooks
+    - ports/gcc--gnu/gcc-diagnostics-tree-diagnostic
+    - ports/gcc--gnu/gcc-diagnostics-tree-dump
+    - ports/gcc--gnu/gcc-diagnostics-tree-logical-location
+  gcc-diagnostics-custom-sarif-cfg:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/custom-sarif-properties/cfg.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/custom-sarif-properties/cfg.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-custom-sarif-cfg
+    virtual_files:
+    - lib/libgcc_diag-custom-sarif-cfg.a
+  gcc-diagnostics-custom-sarif-digraphs:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/custom-sarif-properties/digraphs.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/custom-sarif-properties/digraphs.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-custom-sarif-digraphs
+    virtual_files:
+    - lib/libgcc_diag-custom-sarif-digraphs.a
+  gcc-diagnostics-custom-sarif-state-graphs:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/custom-sarif-properties/state-graphs.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/custom-sarif-properties/state-graphs.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-custom-sarif-state-graphs
+    virtual_files:
+    - lib/libgcc_diag-custom-sarif-state-graphs.a
+  gcc-diagnostics-diagnostic-context-rich-location:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostic-context-rich-location.cc
+    - gcc/align.h
+    - gcc/array-traits.h
+    - gcc/backend.h
+    - gcc/basic-block.h
+    - gcc/bitmap.h
+    - gcc/builtins.def
+    - gcc/cfg-flags.def
+    - gcc/cfg.h
+    - gcc/cfganal.h
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/diagnostic-context-rich-location.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/event-id.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/lazy-paths.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/paths.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/dominance.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/function.h
+    - gcc/gcc-rich-location.h
+    - gcc/ggc.h
+    - gcc/gimple-expr.h
+    - gcc/gimple-iterator.h
+    - gcc/gimple.def
+    - gcc/gimple.h
+    - gcc/gsstruct.def
+    - gcc/gtm-builtins.def
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/internal-fn.def
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sanitizer.def
+    - gcc/sbitmap.h
+    - gcc/signop.h
+    - gcc/simple-diagnostic-path.h
+    - gcc/statistics.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/tree-cfg.h
+    - gcc/tree-core.h
+    - gcc/tree-logical-location.h
+    - gcc/tree-ssa-alias.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-diagnostic-context-rich-location
+    virtual_files:
+    - lib/libgcc_diag-diagnostic-context-rich-location.a
+  gcc-diagnostics-diagnostic-global-context:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostic-global-context.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-diagnostic-global-context
+    virtual_files:
+    - lib/libgcc_diag-diagnostic-global-context.a
+  gcc-diagnostics-buffering:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/buffering.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/buffering.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/dumping.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-buffering
+    virtual_files:
+    - lib/libgcc_diag-buffering.a
+  gcc-diagnostics-changes:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/changes.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/changes.h
+    - gcc/diagnostics/color.h
+    - gcc/diagnostics/file-cache.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/typed-splay-tree.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-changes
+    virtual_files:
+    - lib/libgcc_diag-changes.a
+  gcc-diagnostics-color:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/color.cc
+    - gcc/color-macros.h
+    - gcc/diagnostics/color.h
+    - gcc/diagnostics/url.h
+    - gcc/hwint.h
+    - gcc/selftest.h
+    - gcc/system.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-color
+    virtual_files:
+    - lib/libgcc_diag-color.a
+  gcc-diagnostics-context:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/context.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/buffering.h
+    - gcc/diagnostics/changes.h
+    - gcc/diagnostics/client-data-hooks.h
+    - gcc/diagnostics/color.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/diagram.h
+    - gcc/diagnostics/dumping.h
+    - gcc/diagnostics/event-id.h
+    - gcc/diagnostics/file-cache.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/metadata.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/paths.h
+    - gcc/diagnostics/sarif-sink.h
+    - gcc/diagnostics/selftest-context.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/text-sink.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print-urlifier.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/box-drawing.h
+    - gcc/text-art/canvas.h
+    - gcc/text-art/theme.h
+    - gcc/text-art/types.h
+    - gcc/typed-splay-tree.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-context
+    virtual_files:
+    - lib/libgcc_diag-context.a
+  gcc-diagnostics-diagnostics-selftests:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/diagnostics-selftests.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/diagnostics-selftests.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-diagnostics-selftests
+    virtual_files:
+    - lib/libgcc_diag-diagnostics-selftests.a
+  gcc-diagnostics-digraphs-to-dot-from-cfg:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/digraphs-to-dot-from-cfg.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/custom-sarif-properties/cfg.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/digraphs-to-dot.h
+    - gcc/diagnostics/digraphs.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/sarif-sink.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/graphviz.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/tristate.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - gcc/xml-printer.h
+    - gcc/xml.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-digraphs-to-dot-from-cfg
+    virtual_files:
+    - lib/libgcc_diag-digraphs-to-dot-from-cfg.a
+  gcc-diagnostics-digraphs-to-dot:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/digraphs-to-dot.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/digraphs-to-dot.h
+    - gcc/diagnostics/digraphs.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/sarif-sink.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/graphviz.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/tristate.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - gcc/xml-printer.h
+    - gcc/xml.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-digraphs-to-dot
+    virtual_files:
+    - lib/libgcc_diag-digraphs-to-dot.a
+  gcc-diagnostics-digraphs:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/digraphs.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/custom-sarif-properties/digraphs.h
+    - gcc/custom-sarif-properties/state-graphs.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/digraphs-to-dot.h
+    - gcc/diagnostics/digraphs.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/sarif-sink.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/graphviz.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/tristate.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-digraphs
+    virtual_files:
+    - lib/libgcc_diag-digraphs.a
+  gcc-diagnostics-dumping:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/dumping.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/dumping.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-dumping
+    virtual_files:
+    - lib/libgcc_diag-dumping.a
+  gcc-diagnostics-file-cache:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/file-cache.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/dumping.h
+    - gcc/diagnostics/file-cache.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-file-cache
+    virtual_files:
+    - lib/libgcc_diag-file-cache.a
+  gcc-diagnostics-html-sink:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/html-sink.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/buffering.h
+    - gcc/diagnostics/changes.h
+    - gcc/diagnostics/client-data-hooks.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/digraphs.h
+    - gcc/diagnostics/dumping.h
+    - gcc/diagnostics/event-id.h
+    - gcc/diagnostics/html-sink.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/metadata.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/paths.h
+    - gcc/diagnostics/sarif-sink.h
+    - gcc/diagnostics/selftest-context.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/state-graphs.h
+    - gcc/diagnostics/text-sink.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/graphviz.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print-format-impl.h
+    - gcc/pretty-print-urlifier.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest-xml.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/tristate.h
+    - gcc/typed-splay-tree.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - gcc/xml-printer.h
+    - gcc/xml.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-html-sink
+    virtual_files:
+    - lib/libgcc_diag-html-sink.a
+  gcc-diagnostics-lazy-paths:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/lazy-paths.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/event-id.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/lazy-paths.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/paths.h
+    - gcc/diagnostics/selftest-context.h
+    - gcc/diagnostics/selftest-logical-locations.h
+    - gcc/diagnostics/selftest-paths.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/text-sink.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-lazy-paths
+    virtual_files:
+    - lib/libgcc_diag-lazy-paths.a
+  gcc-diagnostics-logging:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/logging.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-logging
+    virtual_files:
+    - lib/libgcc_diag-logging.a
+  gcc-diagnostics-macro-unwinding:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/macro-unwinding.cc
+    - gcc/align.h
+    - gcc/builtins.def
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/macro-unwinding.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/text-sink.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/gtm-builtins.def
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/internal-fn.def
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sanitizer.def
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/tree-core.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-macro-unwinding
+    virtual_files:
+    - lib/libgcc_diag-macro-unwinding.a
+  gcc-diagnostics-option-classifier:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/option-classifier.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-option-classifier
+    virtual_files:
+    - lib/libgcc_diag-option-classifier.a
+  gcc-diagnostics-output-spec:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/output-spec.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/color.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/html-sink.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/output-spec.h
+    - gcc/diagnostics/sarif-sink.h
+    - gcc/diagnostics/selftest-context.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/text-sink.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print-markup.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-output-spec
+    virtual_files:
+    - lib/libgcc_diag-output-spec.a
+  gcc-diagnostics-paths-output:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/paths-output.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/color.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/event-id.h
+    - gcc/diagnostics/file-cache.h
+    - gcc/diagnostics/html-sink.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/macro-unwinding.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/paths.h
+    - gcc/diagnostics/selftest-context.h
+    - gcc/diagnostics/selftest-logical-locations.h
+    - gcc/diagnostics/selftest-paths.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-effects.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/text-sink.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/gcc-rich-location.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print-markup.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/box-drawing.h
+    - gcc/text-art/canvas.h
+    - gcc/text-art/theme.h
+    - gcc/text-art/types.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - gcc/xml-printer.h
+    - gcc/xml.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-paths-output
+    virtual_files:
+    - lib/libgcc_diag-paths-output.a
+  gcc-diagnostics-paths:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/paths.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/digraphs.h
+    - gcc/diagnostics/event-id.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/paths.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/state-graphs.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/tristate.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-paths
+    virtual_files:
+    - lib/libgcc_diag-paths.a
+  gcc-diagnostics-physical-location-maker:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/physical-location-maker.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/dumping.h
+    - gcc/diagnostics/physical-location-maker.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-physical-location-maker
+    virtual_files:
+    - lib/libgcc_diag-physical-location-maker.a
+  gcc-diagnostics-sarif-sink:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/sarif-sink.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/buffering.h
+    - gcc/diagnostics/client-data-hooks.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/diagram.h
+    - gcc/diagnostics/digraphs.h
+    - gcc/diagnostics/dumping.h
+    - gcc/diagnostics/event-id.h
+    - gcc/diagnostics/file-cache.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/metadata.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/paths.h
+    - gcc/diagnostics/sarif-sink.h
+    - gcc/diagnostics/selftest-context.h
+    - gcc/diagnostics/selftest-source-printing.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/state-graphs.h
+    - gcc/diagnostics/text-sink.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/ordered-hash-map.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print-format-impl.h
+    - gcc/pretty-print-urlifier.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sbitmap.h
+    - gcc/selftest-json.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/canvas.h
+    - gcc/text-art/types.h
+    - gcc/text-range-label.h
+    - gcc/tristate.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - gcc/xml.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-sarif-sink
+    virtual_files:
+    - lib/libgcc_diag-sarif-sink.a
+  gcc-diagnostics-selftest-context:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/selftest-context.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/selftest-context.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-selftest-context
+    virtual_files:
+    - lib/libgcc_diag-selftest-context.a
+  gcc-diagnostics-selftest-logical-locations:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/selftest-logical-locations.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/dumping.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/selftest-logical-locations.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-selftest-logical-locations
+    virtual_files:
+    - lib/libgcc_diag-selftest-logical-locations.a
+  gcc-diagnostics-selftest-paths:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/selftest-paths.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/event-id.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/paths.h
+    - gcc/diagnostics/selftest-logical-locations.h
+    - gcc/diagnostics/selftest-paths.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-selftest-paths
+    virtual_files:
+    - lib/libgcc_diag-selftest-paths.a
+  gcc-diagnostics-source-printing:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/source-printing.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/color.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/file-cache.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/selftest-context.h
+    - gcc/diagnostics/selftest-source-printing.h
+    - gcc/diagnostics/source-printing-effects.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/gcc-rich-location.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/box-drawing.h
+    - gcc/text-art/canvas.h
+    - gcc/text-art/theme.h
+    - gcc/text-art/types.h
+    - gcc/text-range-label.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - gcc/xml-printer.h
+    - gcc/xml.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-source-printing
+    virtual_files:
+    - lib/libgcc_diag-source-printing.a
+  gcc-diagnostics-state-graphs-to-dot:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/state-graphs-to-dot.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/custom-sarif-properties/state-graphs.h
+    - gcc/diagnostics/digraphs.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/state-graphs.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/graphviz.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/tristate.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    - gcc/xml-printer.h
+    - gcc/xml.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-state-graphs-to-dot
+    virtual_files:
+    - lib/libgcc_diag-state-graphs-to-dot.a
+  gcc-diagnostics-text-sink:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/diagnostics/text-sink.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/buffering.h
+    - gcc/diagnostics/client-data-hooks.h
+    - gcc/diagnostics/color.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/diagram.h
+    - gcc/diagnostics/dumping.h
+    - gcc/diagnostics/event-id.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/metadata.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/paths.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/text-sink.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/text-art/box-drawing.h
+    - gcc/text-art/canvas.h
+    - gcc/text-art/theme.h
+    - gcc/text-art/types.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-text-sink
+    virtual_files:
+    - lib/libgcc_diag-text-sink.a
+  gcc-diagnostics-dumpfile:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/dumpfile.cc
+    - gcc/align.h
+    - gcc/array-traits.h
+    - gcc/backend.h
+    - gcc/basic-block.h
+    - gcc/bitmap.h
+    - gcc/builtins.def
+    - gcc/cfg-flags.def
+    - gcc/cfg.h
+    - gcc/cgraph.h
+    - gcc/cif-code.def
+    - gcc/context.h
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/event-id.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/url.h
+    - gcc/dominance.h
+    - gcc/double-int.h
+    - gcc/dump-context.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/function.h
+    - gcc/ggc.h
+    - gcc/gimple-expr.h
+    - gcc/gimple-pretty-print.h
+    - gcc/gimple.def
+    - gcc/gimple.h
+    - gcc/gsstruct.def
+    - gcc/gtm-builtins.def
+    - gcc/hard-reg-set.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/insn-notes.def
+    - gcc/internal-fn.def
+    - gcc/ipa-param-manipulation.h
+    - gcc/ipa-ref.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/langhooks.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/optinfo-emit-json.h
+    - gcc/optinfo.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print-format-impl.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/reg-notes.def
+    - gcc/rtl.def
+    - gcc/rtl.h
+    - gcc/sanitizer.def
+    - gcc/sbitmap.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/spellcheck.h
+    - gcc/statistics.h
+    - gcc/stringpool.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/timevar.def
+    - gcc/timevar.h
+    - gcc/tree-cfg.h
+    - gcc/tree-core.h
+    - gcc/tree-pass.h
+    - gcc/tree-pretty-print.h
+    - gcc/tree-ssa-alias.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-dumpfile
+    virtual_files:
+    - lib/libgcc_diag-dumpfile.a
+  gcc-diagnostics-gcc-attribute-urlifier:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/gcc-attribute-urlifier.cc
+    - gcc/align.h
+    - gcc/array-traits.h
+    - gcc/attr-urls.def
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/gcc-urlifier.h
+    - gcc/ggc.h
+    - gcc/hard-reg-set.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print-urlifier.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/target-insns.def
+    - gcc/target.def
+    - gcc/target.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-gcc-attribute-urlifier
+    virtual_files:
+    - lib/libgcc_diag-gcc-attribute-urlifier.a
+  gcc-diagnostics-gcc-diagnostic-spec:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/gcc-diagnostic-spec.cc
+    - gcc/align.h
+    - gcc/array-traits.h
+    - gcc/backend.h
+    - gcc/basic-block.h
+    - gcc/bitmap.h
+    - gcc/builtins.def
+    - gcc/cfg-flags.def
+    - gcc/cfg.h
+    - gcc/cgraph.h
+    - gcc/cif-code.def
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/diagnostics/url.h
+    - gcc/dominance.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/function.h
+    - gcc/gcc-diagnostic-spec.h
+    - gcc/ggc.h
+    - gcc/gtm-builtins.def
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/internal-fn.def
+    - gcc/ipa-param-manipulation.h
+    - gcc/ipa-ref.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sanitizer.def
+    - gcc/sbitmap.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/tree-core.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-gcc-diagnostic-spec
+    virtual_files:
+    - lib/libgcc_diag-gcc-diagnostic-spec.a
+  gcc-diagnostics-gcc-rich-location:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/gcc-rich-location.cc
+    - gcc/alias.h
+    - gcc/align.h
+    - gcc/array-traits.h
+    - gcc/builtins.def
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/file-cache.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/gcc-rich-location.h
+    - gcc/ggc.h
+    - gcc/gtm-builtins.def
+    - gcc/hard-reg-set.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/insn-notes.def
+    - gcc/internal-fn.def
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/print-tree.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/reg-notes.def
+    - gcc/rtl.def
+    - gcc/rtl.h
+    - gcc/sanitizer.def
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/tree-core.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-gcc-rich-location
+    virtual_files:
+    - lib/libgcc_diag-gcc-rich-location.a
+  gcc-diagnostics-gcc-urlifier:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/gcc-urlifier.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/gcc-urlifier.def
+    - gcc/gcc-urlifier.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print-urlifier.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-gcc-urlifier
+    virtual_files:
+    - lib/libgcc_diag-gcc-urlifier.a
+  gcc-diagnostics-json-diagnostic:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/json-diagnostic.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/client-data-hooks.h
+    - gcc/diagnostics/color.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/dumping.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/physical-location-maker.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/text-sink.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json-diagnostic.h
+    - gcc/json-parsing.h
+    - gcc/json.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print-markup.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-json-diagnostic
+    virtual_files:
+    - lib/libgcc_diag-json-diagnostic.a
+  gcc-diagnostics-libgdiagnostics:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/libgdiagnostics.cc
+    - gcc/align.h
+    - gcc/auto-obstack.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/changes.h
+    - gcc/diagnostics/client-data-hooks.h
+    - gcc/diagnostics/color.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/digraphs.h
+    - gcc/diagnostics/dumping.h
+    - gcc/diagnostics/event-id.h
+    - gcc/diagnostics/file-cache.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/metadata.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/output-spec.h
+    - gcc/diagnostics/paths.h
+    - gcc/diagnostics/physical-location-maker.h
+    - gcc/diagnostics/sarif-sink.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/state-graphs.h
+    - gcc/diagnostics/text-sink.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/lazily-created.h
+    - gcc/libgdiagnostics-private.h
+    - gcc/libgdiagnostics.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print-format-impl.h
+    - gcc/pretty-print-markup.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/tristate.h
+    - gcc/typed-splay-tree.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-libgdiagnostics
+    virtual_files:
+    - lib/libgcc_diag-libgdiagnostics.a
+  gcc-diagnostics-libsarifreplay:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/libsarifreplay.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json-parsing.h
+    - gcc/json.h
+    - gcc/libgdiagnostics++.h
+    - gcc/libgdiagnostics-private.h
+    - gcc/libgdiagnostics.h
+    - gcc/libsarifreplay.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sarif-spec-urls.def
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-libsarifreplay
+    virtual_files:
+    - lib/libgcc_diag-libsarifreplay.a
+  gcc-diagnostics-sarif-replay:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/sarif-replay.cc
+    - gcc/align.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/libgdiagnostics++.h
+    - gcc/libgdiagnostics.h
+    - gcc/libsarifreplay.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-sarif-replay
+    virtual_files:
+    - lib/libgcc_diag-sarif-replay.a
+  gcc-diagnostics-simple-diagnostic-path:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/simple-diagnostic-path.cc
+    - gcc/align.h
+    - gcc/builtins.def
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/event-id.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/paths.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/gtm-builtins.def
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/internal-fn.def
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sanitizer.def
+    - gcc/selftest.h
+    - gcc/signop.h
+    - gcc/simple-diagnostic-path.h
+    - gcc/statistics.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/tree-core.h
+    - gcc/tree-logical-location.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-simple-diagnostic-path
+    virtual_files:
+    - lib/libgcc_diag-simple-diagnostic-path.a
+  gcc-diagnostics-tree-diagnostic-cfg:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/tree-diagnostic-cfg.cc
+    - gcc/align.h
+    - gcc/array-traits.h
+    - gcc/basic-block.h
+    - gcc/bitmap.h
+    - gcc/builtins.def
+    - gcc/cfg-flags.def
+    - gcc/cfg.h
+    - gcc/cfganal.h
+    - gcc/cfghooks.h
+    - gcc/cfgloop.h
+    - gcc/cfgloopmanip.h
+    - gcc/channels.h
+    - gcc/context.h
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/custom-sarif-properties/cfg.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/digraphs.h
+    - gcc/diagnostics/dumping.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/dominance.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/function.h
+    - gcc/ggc.h
+    - gcc/graph.h
+    - gcc/gtm-builtins.def
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/internal-fn.def
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/opts-diagnostic.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/predict.def
+    - gcc/predict.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/pub-sub.h
+    - gcc/real.h
+    - gcc/sanitizer.def
+    - gcc/sbitmap.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/timevar.def
+    - gcc/timevar.h
+    - gcc/topics/pass-events.h
+    - gcc/tree-core.h
+    - gcc/tree-diagnostic-sink-extensions.h
+    - gcc/tree-logical-location.h
+    - gcc/tree-pass.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/tristate.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-tree-diagnostic-cfg
+    virtual_files:
+    - lib/libgcc_diag-tree-diagnostic-cfg.a
+  gcc-diagnostics-tree-diagnostic-client-data-hooks:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/tree-diagnostic-client-data-hooks.cc
+    - gcc/align.h
+    - gcc/builtins.def
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/client-data-hooks.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/sarif-sink.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/gtm-builtins.def
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/highlev-plugin-common.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/internal-fn.def
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/json.h
+    - gcc/langhooks.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/plugin.def
+    - gcc/plugin.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sanitizer.def
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/timevar.def
+    - gcc/timevar.h
+    - gcc/tree-core.h
+    - gcc/tree-logical-location.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-tree-diagnostic-client-data-hooks
+    virtual_files:
+    - lib/libgcc_diag-tree-diagnostic-client-data-hooks.a
+  gcc-diagnostics-tree-diagnostic:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/tree-diagnostic.cc
+    - gcc/align.h
+    - gcc/builtins.def
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/client-data-hooks.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/sink.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/text-sink.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/gimple-pretty-print.h
+    - gcc/gtm-builtins.def
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/internal-fn.def
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/langhooks.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/opts-diagnostic.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sanitizer.def
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/tree-core.h
+    - gcc/tree-diagnostic-sink-extensions.h
+    - gcc/tree-diagnostic.h
+    - gcc/tree-pretty-print.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-tree-diagnostic
+    virtual_files:
+    - lib/libgcc_diag-tree-diagnostic.a
+  gcc-diagnostics-tree-dump:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/tree-dump.cc
+    - gcc/align.h
+    - gcc/builtins.def
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/gtm-builtins.def
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/internal-fn.def
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/langhooks.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sanitizer.def
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/tree-core.h
+    - gcc/tree-dump.h
+    - gcc/tree-iterator.h
+    - gcc/tree-pretty-print.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-tree-dump
+    virtual_files:
+    - lib/libgcc_diag-tree-dump.a
+  gcc-diagnostics-tree-logical-location:
+    kind: lib
+    subdir: gcc/diagnostics
+    extract_paths:
+    - gcc/tree-logical-location.cc
+    - gcc/align.h
+    - gcc/builtins.def
+    - gcc/coretypes.h
+    - gcc/coroutine-builtins.def
+    - gcc/diagnostics/dumping.h
+    - gcc/diagnostics/logical-locations.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/gtm-builtins.def
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/internal-fn.def
+    - gcc/intl.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/langhooks.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/omp-builtins.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sanitizer.def
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/sync-builtins.def
+    - gcc/system.h
+    - gcc/tree-core.h
+    - gcc/tree-logical-location.h
+    - gcc/tree.h
+    - gcc/treestruct.def
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_diag-tree-logical-location
+    virtual_files:
+    - lib/libgcc_diag-tree-logical-location.a
   gcc-text-art:
     kind: lib
     subdir: gcc/text-art
