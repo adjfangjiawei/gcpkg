@@ -658,6 +658,150 @@ component_build:
   libdecnumber-host-ieee128:
     sources:
     - bid/host-ieee128.c
+  gcc-common:
+    manifest: "gcc/common/ = 47 .cc TUs (gcc 16.2.0): common/common-targhooks.cc (gcc/Makefile.in:1930 OBJS-libcommon-target member, default_* hook implementations) + 45 per-arch common/config/<arch>/<arch>-common.cc targetm_common implementations (config.gcc:3778-3780 common_out_file, exactly one selected per build) + common/config/default-common.cc (config.gcc:3782 fallback when target_has_targetm_common=no); x86_64-linux real construction = 2 TUs (common-targhooks.o + i386-common.o); the other 45 arch variants are distinct functional atoms (each defines targetm_common plus its own arch symbol set: 异符号=异原子) whose compile needs the arch's own option macros (OPT_*/MASK_*/arch enums/arch generated headers) = cross-build-only, recorded as 编证延后 boundary with directory complete; oracle: 20/47 real-compiled on x86_64-linux (common-targhooks + default + 18 arch-option-free variants) with -std=c++14 -DIN_GCC plus the real gcc generated-header chain (config.h/bconfig.h/tm.h/options.h/insn-*.h family/configargs.h/version.h + genhooks-generated target-hooks-def.h/c-target-hooks-def.h/common-target-hooks-def.h); nm oracle 19 internal edges (all compiled variants -> targhooks default_* hooks; source-level TARGETM_COMMON_INITIALIZER macro expansion proves the same edge for all 46 variants) and targetm_common strong-data defined once per variant (19x across the compiled face -> assembling more than one variant would duplicate it, so the assembly carries the x86_64-linux selected face only, libdecnumber dpd/bid precedent); external undefined surface 9 unique (6 gcc-core C++ hooks/diagnostics/vec + sprintf + xmalloc/xrealloc from the cc1 libiberty link face) is the compiler-proper core face resolved at cc1/driver link time, not a cross-family port edge; PROOF: 20/47 real compile + libgcc_common.a assembly (targhooks+i386) + targetm_common/hook smoke (tools/verify/gcc_common_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
+    sources: []   # the assembly compiles nothing; members live in component_build.gcc-common-<unit>
+  gcc-common-targhooks:
+    sources:
+    - common-targhooks.cc
+  gcc-common-aarch64:
+    sources:
+    - config/aarch64/aarch64-common.cc
+  gcc-common-alpha:
+    sources:
+    - config/alpha/alpha-common.cc
+  gcc-common-arc:
+    sources:
+    - config/arc/arc-common.cc
+  gcc-common-arm:
+    sources:
+    - config/arm/arm-common.cc
+  gcc-common-avr:
+    sources:
+    - config/avr/avr-common.cc
+  gcc-common-bfin:
+    sources:
+    - config/bfin/bfin-common.cc
+  gcc-common-bpf:
+    sources:
+    - config/bpf/bpf-common.cc
+  gcc-common-c6x:
+    sources:
+    - config/c6x/c6x-common.cc
+  gcc-common-cris:
+    sources:
+    - config/cris/cris-common.cc
+  gcc-common-csky:
+    sources:
+    - config/csky/csky-common.cc
+  gcc-common-epiphany:
+    sources:
+    - config/epiphany/epiphany-common.cc
+  gcc-common-fr30:
+    sources:
+    - config/fr30/fr30-common.cc
+  gcc-common-frv:
+    sources:
+    - config/frv/frv-common.cc
+  gcc-common-gcn:
+    sources:
+    - config/gcn/gcn-common.cc
+  gcc-common-h8300:
+    sources:
+    - config/h8300/h8300-common.cc
+  gcc-common-i386:
+    sources:
+    - config/i386/i386-common.cc
+  gcc-common-ia64:
+    sources:
+    - config/ia64/ia64-common.cc
+  gcc-common-iq2000:
+    sources:
+    - config/iq2000/iq2000-common.cc
+  gcc-common-lm32:
+    sources:
+    - config/lm32/lm32-common.cc
+  gcc-common-loongarch:
+    sources:
+    - config/loongarch/loongarch-common.cc
+  gcc-common-m32r:
+    sources:
+    - config/m32r/m32r-common.cc
+  gcc-common-m68k:
+    sources:
+    - config/m68k/m68k-common.cc
+  gcc-common-mcore:
+    sources:
+    - config/mcore/mcore-common.cc
+  gcc-common-microblaze:
+    sources:
+    - config/microblaze/microblaze-common.cc
+  gcc-common-mips:
+    sources:
+    - config/mips/mips-common.cc
+  gcc-common-mmix:
+    sources:
+    - config/mmix/mmix-common.cc
+  gcc-common-mn10300:
+    sources:
+    - config/mn10300/mn10300-common.cc
+  gcc-common-msp430:
+    sources:
+    - config/msp430/msp430-common.cc
+  gcc-common-nds32:
+    sources:
+    - config/nds32/nds32-common.cc
+  gcc-common-nvptx:
+    sources:
+    - config/nvptx/nvptx-common.cc
+  gcc-common-or1k:
+    sources:
+    - config/or1k/or1k-common.cc
+  gcc-common-pa:
+    sources:
+    - config/pa/pa-common.cc
+  gcc-common-pdp11:
+    sources:
+    - config/pdp11/pdp11-common.cc
+  gcc-common-pru:
+    sources:
+    - config/pru/pru-common.cc
+  gcc-common-riscv:
+    sources:
+    - config/riscv/riscv-common.cc
+  gcc-common-rs6000:
+    sources:
+    - config/rs6000/rs6000-common.cc
+  gcc-common-rx:
+    sources:
+    - config/rx/rx-common.cc
+  gcc-common-s390:
+    sources:
+    - config/s390/s390-common.cc
+  gcc-common-sh:
+    sources:
+    - config/sh/sh-common.cc
+  gcc-common-sparc:
+    sources:
+    - config/sparc/sparc-common.cc
+  gcc-common-v850:
+    sources:
+    - config/v850/v850-common.cc
+  gcc-common-vax:
+    sources:
+    - config/vax/vax-common.cc
+  gcc-common-visium:
+    sources:
+    - config/visium/visium-common.cc
+  gcc-common-xstormy16:
+    sources:
+    - config/xstormy16/xstormy16-common.cc
+  gcc-common-xtensa:
+    sources:
+    - config/xtensa/xtensa-common.cc
+  gcc-common-default:
+    sources:
+    - config/default-common.cc
   gcc-c-family:
     manifest: "gcc/Makefile.in C_COMMON_OBJS (21 TUs shared by all C-family front ends: c-common/c-cppbuiltin/c-dump/c-format/c-gimplify/c-indentation/c-lex/c-omp/c-opts/c-pch/c-ppoutput/c-pragma/c-pretty-print/c-semantics/c-ada-spec/c-ubsan/known-headers/c-attribs/c-warn/c-spellcheck/c-type-mismatch) + c-family/stub-objc.o (c/Make-lang.in C_OBJS + cp/Make-lang.in CXX_OBJS) + c-family/cppspec.o (gcc/Makefile.in:1941,2367 cpp driver rule) = 23 TUs; real construction x86_64-linux gcc 16.2.0; oracle: 23/23 real-compiled with -std=c++14 -DIN_GCC plus the real gcc generated-header chain (config.h/bconfig.h/tm.h/options.h/insn-constants.h/insn-modes.h/insn-flags.h/insn-attr.h/insn-attr-common.h/insn-config.h/insn-codes.h/insn-opinit.h/insn-target-def.h/genrtl.h/tree-check.h/configargs.h/version.h/gt-*.h stand-ins rendered or gen-mode generated); nm oracle 45 internal edges (0 strong duplicate symbols, 476 weak COMDAT header-inline); external undefined surface 742 unique (602 gcc-core C++ mangled + 119 libc + 19 gcc-core C + 2 libgcc internal) is the compiler-proper core face resolved at cc1/cc1plus/cc1obj link time, not a cross-family port edge; PROOF: 23/23 real compile + libgcc_cfam.a assembly + known-headers smoke 8/8 (tools/verify/gcc_cfamily_split_proof.py); split per G1 unit by tools/verify/gen_subpkg_split.py"
     sources: []   # the assembly compiles nothing; members live in component_build.gcc-c-family-<unit>

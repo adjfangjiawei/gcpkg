@@ -15,7 +15,7 @@
 | **fixincludes** | tool | 7 | 单原子打包 | **1 tool 原子=已合规**（fixincl 二进制=单功能点，G5 内部阶段不拆） |
 | **c++tools** | tool | 2 | 单原子打包 | **1 tool 原子=已合规**（Makefile 实证单产物 g++-mapper-server） |
 | lto-plugin | lib | 1 | 合规 | 不动 |
-| gcc-common（common/） | lib | 约 120 | 单原子打包 | 逐 TU 拆（大件）——下一手 |
+| gcc-common（common/） | lib | **47（真账）** | 单原子打包 | **✅ 已拆 47 原子 + 装配，PROOF OK 10/10** |
 | gcc-{diagnostics,text-art} | lib | 约 30/15 | 单原子打包 | 逐 TU 拆 |
 | gcc-c-family | lib | **23（真账）** | 单原子打包 | **✅ 已拆 23 原子 + 装配，PROOF OK 8/8** |
 | gcc-{c,cp,fortran,objc,objcp,lto} | tool | 数十 TU/件 | 单原子打包 | 各件内逐 TU+生成器分离 |
@@ -127,6 +127,49 @@ get_c_stdlib_header_for_name(printf)==<stdio.h>/(malloc)==<stdlib.h>/(unknown)==
 审计：三十四包全绿——"gcc-c-family OK: 23 manifest TUs -> 23 atoms, 17 oracle edges exact, 0 unclaimed 0 multi-claim"。
 管线编译面注记：gcc 生成头链（tm.h/options.h/insn-*.h）不可静态渲染（真 gen 工具跑 md 生成）——原子携真 defines
 （-DHAVE_CONFIG_H -DIN_GCC）+cflags（-std=c++14）+直含闭包，生成头链编证在 PROOF 脚本（libgcc 判例同形）。
+
+### gcc-common（✅ 已拆 47 原子 + 装配，PROOF OK 10/10）
+真构精账（gcc 16.2.0 源，x86_64-linux）：**旧估约 120 系 flat-cluster 抽样失真——common/ 目录实数 47 个 .cc**：
+**common/common-targhooks.cc**（gcc/Makefile.in:1930 OBJS-libcommon-target 成员——default_compute_multilib/
+default_target_handle_option/default_get_valid_option_values/default_except_unwind_info/dwarf2_·sjlj_except_unwind_info
+默认钩子实现）+**45 个架构件 common/config/<arch>/<arch>-common.cc**（config.gcc:3778-3780 `common_out_file`
+`"$cpu_type/$cpu_type-common.cc"`——每次构建恰选其一：aarch64/alpha/arc/arm/avr/bfin/bpf/c6x/cris/csky/epiphany/
+fr30/frv/gcn/h8300/i386/ia64/iq2000/lm32/loongarch/m32r/m68k/mcore/microblaze/mips/mmix/mn10300/msp430/
+nds32/nvptx/or1k/pa/pdp11/pru/riscv/rs6000/rx/s390/sh/sparc/v850/vax/visium/xstormy16/xtensa）+**common/config/
+default-common.cc**（config.gcc:3782 `target_has_targetm_common=no` 落点——最小通用 targetm_common 初始化器）。
+**x86_64-linux 真构仅 2 TU**（common-targhooks.o + i386-common.o——i386 `target_has_targetm_common=yes`）；其余 45 架构件
+为**异符号异原子**（每件除共享 `targetm_common` 外自带独有符号集：i386 有 ix86_handle_option/ix86_get_valid_option_values/
+processor_names/processor_alias_table，aarch64 有 aarch64_set_asm_isa_flags/aarch64_get_required_features 等——cp-demangle
+双主面与 cow 四对"异符→异原子"判例同形），仅在跨构该架构时可编（需该架构自身 opt 宏 OPT_*/MASK_*、架构枚举、
+架构生成头如 arm-cpu-cdata.h）=**编证延后边界、目录完整**（libgfortran r17/c17 架构守卫"各保 1 原子"判例同形）。
+装配面按 **libdecnumber dpd/bid 判例=只收宿主选定面**：assembles [gcc-common-targhooks, gcc-common-i386]——nm 实证
+`targetm_common` 在每个变体均为**强 D 符**（编成面 19 重），多装即强重定义；契约全保（libs:[gcc_common]+
+virtual_files:[lib/libgcc_common.a] + port 名存活——umbrella optional 引用）。**oracle 20/47 可编**（common-targhooks
++default+18 个无架构 opt 宏变体：bpf/c6x/csky/fr30/gcn/h8300/i386/iq2000/lm32/loongarch/microblaze/mmix/or1k/sparc/
+vax/visium/xstormy16/xtensa；g++12.2.0 stand-in -std=c++14 -DIN_GCC + 真 gen 模式生成头链）——**genhooks 三面新链**
+（gcc/Makefile.in:2957-2982：`genhooks "Target Hook"`→target-hooks-def.h/`"C Target Hook"`→c-family/c-target-hooks-def.h/
+`"Common Target Hook"`→common/common-target-hooks-def.h——TARGETM_COMMON_INITIALIZER 展开即引 default_* 钩子，全变体
+→targhooks 边源级可证）。27 守卫件失败形态全匹配架构守卫样（OPT_*/MASK_* 未声明、arch 枚举缺、`#error "align this with
+config.gcc"`、arm-cpu-cdata.h 生成头缺、gcc_options 无 x_bfin_* 字段）=真跨构专件非环境败。**nm oracle**：内边 **19 有向
+符号边**（19 编成变体全指 targhooks 的 default_* 钩子——i386 仅 default_compute_multilib 1 符因其余钩子被 i386 覆写）；
+targetm_common 强 D 符 19 重；外部未定义面仅 **9 唯一符**（6 gcc-core C++ hook_void_gcc_options/hook_bool_bool_gcc_optionsp_false/
+warning_at/error/error_at/vec_prefix::calculate_allocation_1 + libc sprintf + xmalloc/xrealloc 来自 cc1 的 libiberty
+链面）=编译器本体核面（c-family 同判：非跨族 port 边）。直含闭包 47 件 37-66 头/TU（aarch64 66 最宽、targhooks 37 最窄；
+82 唯一头）入 unit_headers；extract_paths 全 `gcc/common/` 全路径形（tarball 实有 3 个 common/ 目录——gcc/d/dmd/common、
+libphobos/libdruntime/config/common 撞名风险，`*/` 通配短形会串扰）。**PROOF OK（tools/verify/gcc_common_split_proof.py +
+gcc_common_frozen.json 自含）**：真 gen 模式建生成头链（含 genhooks 三面）→**20/47 真编+27 守卫样全匹配**→20 原子档+
+libgcc_common.a（targhooks+i386）→nm 审 0 强双定义（面内 19 弱 COMDAT）+targetm_common 恰一次（i386）+内边 19→
+**libgcc_common 面冒烟 10/10 "GCC-COMMON SMOKE OK 10/10"**（libcc1 冒烟桩范式：gcc-core 桩 error/error_at/warning_at
+（bool 返回！）/vec_prefix::calculate_allocation_1/xmalloc/xrealloc——**system.h 投毒 malloc/realloc 坑**：法=
+really_call_malloc/realloc 旁路宏）——sjlj_except_unwind_info()==UI_SJLJ、dwarf2_except_unwind_info()==UI_DWARF2、
+default_except_unwind_info()==UI_DWARF2（x86_64 DWARF2_UNWIND_INFO）、default_target_handle_option()==true、
+default_compute_multilib(...,"m64",...)=="m64"（恒等返回）、default_get_valid_option_values()==空 vec、
+empty_optimization_table[0].levels==OPT_LEVELS_NONE、**targetm_common.handle_option==ix86_handle_option（i386 接线）**、
+**targetm_common.compute_multilib==default_compute_multilib（nm oracle 边的运行时事实）**、targetm_common.except_unwind_info()
+==UI_DWARF2（i386 覆写面——i386_except_unwind_info 系 static 不可外引，改行为检）。审计：三十五包全绿——
+"gcc-common OK: 47 manifest TUs -> 47 atoms, 46 oracle edges exact, 0 unclaimed 0 multi-claim"。
+管线编译面注记：同 c-family 判例（生成头链编证在 PROOF 脚本，原子携真 defines -DHAVE_CONFIG_H -DIN_GCC +cflags
+-std=c++14 +直含闭包）。
 
 ## 3. 工具型补遗
 makeucnid/makeuname2c（libcpp 生成器）、gen*38（gcc 生成器已判工具）、fixincl（fixincludes）、

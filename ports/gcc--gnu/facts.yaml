@@ -2452,7 +2452,7 @@ components:
     libs: []
     virtual_files: []
   gcc-common:
-    kind: lib
+    kind: lib-assembled
     subdir: gcc/common
     extract_paths:
     - gcc/common
@@ -2465,6 +2465,2936 @@ components:
     - gcc_common
     virtual_files:
     - lib/libgcc_common.a
+    assembles:
+    - ports/gcc--gnu/gcc-common-targhooks
+    - ports/gcc--gnu/gcc-common-i386
+  gcc-common-targhooks:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/common-targhooks.cc
+    - gcc/align.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-targhooks
+    virtual_files:
+    - lib/libgcc_common-targhooks.a
+  gcc-common-aarch64:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/aarch64/aarch64-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/config/aarch64/aarch64-arches.def
+    - gcc/config/aarch64/aarch64-cores.def
+    - gcc/config/aarch64/aarch64-feature-deps.h
+    - gcc/config/aarch64/aarch64-option-extensions.def
+    - gcc/config/arm/aarch-common.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memmodel.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-aarch64
+    virtual_files:
+    - lib/libgcc_common-aarch64.a
+  gcc-common-alpha:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/alpha/alpha-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-alpha
+    virtual_files:
+    - lib/libgcc_common-alpha.a
+  gcc-common-arc:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/arc/arc-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-arc
+    virtual_files:
+    - lib/libgcc_common-arc.a
+  gcc-common-arm:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/arm/arm-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memmodel.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/sbitmap.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-arm
+    virtual_files:
+    - lib/libgcc_common-arm.a
+  gcc-common-avr:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/avr/avr-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostic.h
+    - gcc/diagnostics/column-options.h
+    - gcc/diagnostics/context-options.h
+    - gcc/diagnostics/context.h
+    - gcc/diagnostics/counters.h
+    - gcc/diagnostics/diagnostic-info.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/logging.h
+    - gcc/diagnostics/option-classifier.h
+    - gcc/diagnostics/option-id-manager.h
+    - gcc/diagnostics/option-id.h
+    - gcc/diagnostics/output-file.h
+    - gcc/diagnostics/source-printing-options.h
+    - gcc/diagnostics/url.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/lazily-created.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/pretty-print.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/unique-argv.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-avr
+    virtual_files:
+    - lib/libgcc_common-avr.a
+  gcc-common-bfin:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/bfin/bfin-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memmodel.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-bfin
+    virtual_files:
+    - lib/libgcc_common-bfin.a
+  gcc-common-bpf:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/bpf/bpf-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/config/bpf/bpf-protos.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-bpf
+    virtual_files:
+    - lib/libgcc_common-bpf.a
+  gcc-common-c6x:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/c6x/c6x-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memmodel.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-c6x
+    virtual_files:
+    - lib/libgcc_common-c6x.a
+  gcc-common-cris:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/cris/cris-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-cris
+    virtual_files:
+    - lib/libgcc_common-cris.a
+  gcc-common-csky:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/csky/csky-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-csky
+    virtual_files:
+    - lib/libgcc_common-csky.a
+  gcc-common-epiphany:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/epiphany/epiphany-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-epiphany
+    virtual_files:
+    - lib/libgcc_common-epiphany.a
+  gcc-common-fr30:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/fr30/fr30-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-fr30
+    virtual_files:
+    - lib/libgcc_common-fr30.a
+  gcc-common-frv:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/frv/frv-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-frv
+    virtual_files:
+    - lib/libgcc_common-frv.a
+  gcc-common-gcn:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/gcn/gcn-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-gcn
+    virtual_files:
+    - lib/libgcc_common-gcn.a
+  gcc-common-h8300:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/h8300/h8300-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-h8300
+    virtual_files:
+    - lib/libgcc_common-h8300.a
+  gcc-common-i386:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/i386/i386-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memmodel.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-i386
+    virtual_files:
+    - lib/libgcc_common-i386.a
+  gcc-common-ia64:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/ia64/ia64-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memmodel.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-ia64
+    virtual_files:
+    - lib/libgcc_common-ia64.a
+  gcc-common-iq2000:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/iq2000/iq2000-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-iq2000
+    virtual_files:
+    - lib/libgcc_common-iq2000.a
+  gcc-common-lm32:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/lm32/lm32-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-lm32
+    virtual_files:
+    - lib/libgcc_common-lm32.a
+  gcc-common-loongarch:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/loongarch/loongarch-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-loongarch
+    virtual_files:
+    - lib/libgcc_common-loongarch.a
+  gcc-common-m32r:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/m32r/m32r-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-m32r
+    virtual_files:
+    - lib/libgcc_common-m32r.a
+  gcc-common-m68k:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/m68k/m68k-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-m68k
+    virtual_files:
+    - lib/libgcc_common-m68k.a
+  gcc-common-mcore:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/mcore/mcore-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-mcore
+    virtual_files:
+    - lib/libgcc_common-mcore.a
+  gcc-common-microblaze:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/microblaze/microblaze-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-microblaze
+    virtual_files:
+    - lib/libgcc_common-microblaze.a
+  gcc-common-mips:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/mips/mips-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-mips
+    virtual_files:
+    - lib/libgcc_common-mips.a
+  gcc-common-mmix:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/mmix/mmix-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-mmix
+    virtual_files:
+    - lib/libgcc_common-mmix.a
+  gcc-common-mn10300:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/mn10300/mn10300-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-mn10300
+    virtual_files:
+    - lib/libgcc_common-mn10300.a
+  gcc-common-msp430:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/msp430/msp430-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-msp430
+    virtual_files:
+    - lib/libgcc_common-msp430.a
+  gcc-common-nds32:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/nds32/nds32-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-nds32
+    virtual_files:
+    - lib/libgcc_common-nds32.a
+  gcc-common-nvptx:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/nvptx/nvptx-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memmodel.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-nvptx
+    virtual_files:
+    - lib/libgcc_common-nvptx.a
+  gcc-common-or1k:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/or1k/or1k-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-or1k
+    virtual_files:
+    - lib/libgcc_common-or1k.a
+  gcc-common-pa:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/pa/pa-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-pa
+    virtual_files:
+    - lib/libgcc_common-pa.a
+  gcc-common-pdp11:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/pdp11/pdp11-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-pdp11
+    virtual_files:
+    - lib/libgcc_common-pdp11.a
+  gcc-common-pru:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/pru/pru-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-pru
+    virtual_files:
+    - lib/libgcc_common-pru.a
+  gcc-common-riscv:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/riscv/riscv-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/common/config/riscv/riscv-ext-bitmask.def
+    - gcc/config/riscv/riscv-cores.def
+    - gcc/config/riscv/riscv-ext-andes.def
+    - gcc/config/riscv/riscv-ext-corev.def
+    - gcc/config/riscv/riscv-ext-mips.def
+    - gcc/config/riscv/riscv-ext-sifive.def
+    - gcc/config/riscv/riscv-ext-spacemit.def
+    - gcc/config/riscv/riscv-ext-thead.def
+    - gcc/config/riscv/riscv-ext-ventana.def
+    - gcc/config/riscv/riscv-ext.def
+    - gcc/config/riscv/riscv-feature-bits.h
+    - gcc/config/riscv/riscv-profiles.def
+    - gcc/config/riscv/riscv-protos.h
+    - gcc/config/riscv/riscv-subset.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memmodel.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-riscv
+    virtual_files:
+    - lib/libgcc_common-riscv.a
+  gcc-common-rs6000:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/rs6000/rs6000-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-rs6000
+    virtual_files:
+    - lib/libgcc_common-rs6000.a
+  gcc-common-rx:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/rx/rx-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-rx
+    virtual_files:
+    - lib/libgcc_common-rx.a
+  gcc-common-s390:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/s390/s390-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-s390
+    virtual_files:
+    - lib/libgcc_common-s390.a
+  gcc-common-sh:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/sh/sh-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-sh
+    virtual_files:
+    - lib/libgcc_common-sh.a
+  gcc-common-sparc:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/sparc/sparc-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-sparc
+    virtual_files:
+    - lib/libgcc_common-sparc.a
+  gcc-common-v850:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/v850/v850-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/diagnostic-core.h
+    - gcc/diagnostics/kinds.def
+    - gcc/diagnostics/kinds.h
+    - gcc/diagnostics/option-id.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/flag-types.h
+    - gcc/flags.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/opts.h
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-v850
+    virtual_files:
+    - lib/libgcc_common-v850.a
+  gcc-common-vax:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/vax/vax-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-vax
+    virtual_files:
+    - lib/libgcc_common-vax.a
+  gcc-common-visium:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/visium/visium-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-visium
+    virtual_files:
+    - lib/libgcc_common-visium.a
+  gcc-common-xstormy16:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/xstormy16/xstormy16-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-xstormy16
+    virtual_files:
+    - lib/libgcc_common-xstormy16.a
+  gcc-common-xtensa:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/xtensa/xtensa-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-xtensa
+    virtual_files:
+    - lib/libgcc_common-xtensa.a
+  gcc-common-default:
+    kind: lib
+    subdir: gcc/common
+    extract_paths:
+    - gcc/common/config/default-common.cc
+    - gcc/align.h
+    - gcc/common/common-target-def.h
+    - gcc/common/common-target-hooks-def.h
+    - gcc/common/common-target.def
+    - gcc/common/common-target.h
+    - gcc/common/common-targhooks.h
+    - gcc/coretypes.h
+    - gcc/double-int.h
+    - gcc/dumpfile.h
+    - gcc/fixed-value.h
+    - gcc/ggc.h
+    - gcc/hash-map-traits.h
+    - gcc/hash-map.h
+    - gcc/hash-set.h
+    - gcc/hash-table.h
+    - gcc/hash-traits.h
+    - gcc/hooks.h
+    - gcc/hwint.h
+    - gcc/inchash.h
+    - gcc/input.h
+    - gcc/is-a.h
+    - gcc/iterator-utils.h
+    - gcc/machmode.h
+    - gcc/mem-stats-traits.h
+    - gcc/mem-stats.h
+    - gcc/memory-block.h
+    - gcc/mode-classes.def
+    - gcc/poly-int-types.h
+    - gcc/poly-int.h
+    - gcc/profile-count.h
+    - gcc/real.h
+    - gcc/signop.h
+    - gcc/statistics.h
+    - gcc/system.h
+    - gcc/target-hooks-macros.h
+    - gcc/vec.h
+    - gcc/wide-int-print.h
+    - gcc/wide-int.h
+    binaries: []
+    defines:
+    - HAVE_CONFIG_H
+    - IN_GCC
+    cflags:
+    - -std=c++14
+    include_subdirs:
+    - include
+    lib_subdirs:
+    - lib
+    libs:
+    - gcc_common-default
+    virtual_files:
+    - lib/libgcc_common-default.a
   gcc-diagnostics:
     kind: lib
     subdir: gcc/diagnostics
