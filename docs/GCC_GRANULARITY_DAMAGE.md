@@ -1062,6 +1062,19 @@ gcc-ada Ada 主体 2319 .adb/.ads（宿主无 GNAT）/ gcc-m2 Modula-2 主体 56
 
 **清洁环境全量连跑复验**（最终定谳）：修复后最终环境一次干净连跑 `bash tools/verify/run_all_proofs.sh`（gcc 源树/全局桩面供体/lbt 上游 clone 三依赖就绪）——**46/46 全 rc=0 且输出含 PROOF OK，零败零修一次过**（gcc_rust 190-atom/libgcc 336 archives+33-check/libgfortran 906 archives+31-check/libstdc++ 222-atom 等重头全数首跑即绿）——战役完满收官之最终实证。
 
+### llvm 役一（直编可行性突破：demangle+support 双库 PROOF OK，2026-12-25）
+
+**背景**：`ports/llvm-project` 141 库级原子（facts.yaml components 段）此前零真编实证——_common.lua source 模式的 `stage_libs` 仅写虚拟标记文件（`ELF_VIRTUAL_LLVM_LIB_23_1_7`）、tool 分支只编第一个源——PORTS.md 判"粗粒度/待源码驱动重建…需配套 clang 构建链"。宿主无 cmake/ninja/clang，仅 g++ 12.2。
+
+**役一实证**（`tools/verify/llvm_direct_proof.py <llvm-project-src-root> <work>`，清洁环境重放一次全绿）：
+- **源码**：codeload 镜像 `https://codeload.github.com/llvm/llvm-project/tar.gz/refs/tags/llvmorg-23.1.7`（sha256=`c1ae583704cd0dbe66cc4face8b5ce4c1a0e2424cc019812cea5c2fb739ccea2`，解压 `.granularity/llvmsrc/`，2.6G；官方 release 资产 TLS 封——codeload 镜像判例同 gcc--gnu 先例）
+- **生成头**：`llvm/Config/{config.h,llvm-config.h,abi-breaking.h}` Linux x86_64 真值自上游 `*.cmake` 模板逐条展开——**判语级坑：`#define HAVE_X 0` 会被 `#ifdef X` 判真**（Path.inc st_atimespec/Process.inc malloc/malloc.h/Threading.inc pthread_set_name_np 三处实锤）——**0 值一律 `/* #undef X */` 形**；`HAVE_SYSEXITS_H` 须在 llvm-config.h（ExitCodes.h 只 include 它）；`HAVE_PTHREAD_SET_NAME_NP`（BSD 形）必须 undef（Linux 用 SETNAME_NP 无下划线形）
+- **llvm/demangle**：6/6 TU 直编 → `libLLVMDemangle.a`（nm 1024 定义符号）→ 冒烟 **7/7**（itanium `foo(int)`/noparams `foo`/rust `mycrate::foo`/dlang `demangle.test`+`D main`/msvc `void __cdecl foo(int)`——API 真形 `itaniumDemangle(string_view, bool)` 返回 malloc 串须 free；dlang 例取自 `llvm/unittests/Demangle/DLangDemangleTest.cpp` 真例）
+- **llvm/support**：172 TU 直编（167 .cpp g++ + regcomp/regerror/regexec/regfree/regstrlcpy 五件 gcc -std=c11）→ `libLLVMSupport.a`（nm 5661 定义符号）→ 冒烟 **10/10**（APInt 128 位加乘/StringRef split/ends_with/SmallVector 100 元素/sys::path filename+replace_extension/VersionTuple——**语义坑：`tryParse` 返 true=解析失败**/raw_ostream 格式化）。**include 链真账**：`-I libc`（APFloat 的 `shared/math.h` 在 `libc/shared/`）+ `-I third-party/siphash/include`（SipHash.cpp 的 vendored 头）——**二者均为必编件非边界**（CMakeLists 无条件列）——**facts.yaml `exclude_paths: [BLAKE3, xxhash.cpp, rpmalloc]` 中 xxhash.cpp 判定有误**（APInt hash_value 链依赖 xxh3_64bits；`LLVM_ENABLE_SYSTEM_XXHASH` undef 后编入即解）——下役修账
+- **结论**：**g++ 12.2 `-std=c++17` 直编 llvm 库完全可行，"需配套 clang 构建链"判语被实证打破**；support 依赖 demangle（Signals.o→itaniumDemangle）真构建同形，双库链通。
+
+**待续（役二+）**：余 139 原子逐库直编（llvm/config 生成头链→targetparser/tablegen/binaryformat→…→clang 系）、_common.lua lib 分支真编循环（替 stage_libs 虚拟标记）、facts exclude_paths 修账、platform_macros config_headers 补 abi-breaking.h spec、gate 172 收口（_common.lua 645→110 行）+E_HOST_MUTATION_FORBIDDEN 红线修。
+
 ## 5. 证据位与判据
 **46 proof 全量回归一键重放**=`bash tools/verify/run_all_proofs.sh`（收官审计固化件，依赖与判据见脚本头注：/tmp/gccsrc/gcc-src 源树、全局桩面超集供体、/tmp/lbt_upstream=ianlancetaylor/libbacktrace master clone——libbacktrace 补丁规则锚定上游形非 gcc 内嵌版）；结果落 /tmp/regress_final_results.txt，判据 46/46 rc=0 PROOF OK。
 nm oracle 实编位=/tmp/subpkgnm（易失，结论冻结本文）。真 TU/内含件判据：libdecnumber Makefile.in
