@@ -1137,6 +1137,8 @@ gcc-ada Ada 主体 2319 .adb/.ads（宿主无 GNAT）/ gcc-m2 Modula-2 主体 56
 
 **布局勘定（facts 修账追加项）**：LLVM 23.1.7 布局=`llvm/lib/Transforms/{Utils,InstCombine,Scalar,IPO,Vectorize,...}` 与 `llvm/lib/DebugInfo/{DWARF,CodeView,PDB,MSF,GSYM,BTF,Symbolize,LogicalView}` **子目录族**——facts.yaml 的 TransformUtils/DebugInfoDWARF 旧目录名已不存在（0 cpp）——修账追加。
 
+**gate 172 收口（役六同步完成）**：standards_audit 判据=`_common.lua` ≤110 行且含委托标记（`function M.(atom|headers|lib|component|meta)` 等——gcc--gnu 51 行先例=薄行为工厂+管线委托 plugins/recipe/atomic.lua）——llvm-project 原 718 行违规。收口实作：①管线实现整体移 `ports/llvm-project/_pipeline.lua`（720 行——M→P 改名零语义变更）；②`_common.lua` 收薄为行为工厂 41 行（`M.component()`/`M.meta()` 经 sandbox 正式 `load_local("_pipeline.lua")` 机制委托——同 plugins/recipe/plugin.lua 先例）；③`E_HOST_MUTATION_FORBIDDEN` error 消息内 `https://apt.llvm.org` 改明文（消审计器 [url] 误报）。**战果：standards_audit violations 17→15，llvm-project 违规清零**（gate 172 出清+[url] 误报出清）；引擎逻辑回归（llvm_engine_loop_proof.py 清洁重放）全绿——拆分后算法不变。
+
 **战役总账（役一至役六）**：**43 库 .a/155MB 直编库群**（役一 2→役二 8→役四 15→役六 43）+ llvm-tblgen/min-tblgen 双工具 + **五冒烟全绿**（demangle 7/7、support 10/10、libs 6/6、IR 2/2、Analysis 2/2）+ config-spec 完备性实证 + 引擎占位→真编升级——三门验全程 0/394/56。
 
 ## 5. 证据位与判据

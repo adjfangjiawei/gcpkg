@@ -52,20 +52,32 @@ int main() {
 def sh(cmd, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, **kw)
 
-def compile_dir(srcroot, objdir, flags, base):
-    ok, fails = 0, []
-    for dirpath, dirnames, filenames in os.walk(srcroot):
-        dirnames.sort()
+# 平台条件件真边界（Windows 专属——Linux 不可编，沿 gcc/ada 判例记边界）：
+#   DebugInfo/PDB/DIA/*（DIA SDK/ATL——#include <atlbase.h>）
+PLATFORM_BOUNDARY_DIRS = ("DebugInfo/PDB/DIA",)
+
+def compile_dir(srcroot, objdir, flags, base, recursive=True):
+    ok, fails, boundary = 0, [], []
+    if recursive:
+        it = os.walk(srcroot)
+    else:
+        it = [(srcroot, [], sorted(os.listdir(srcroot)))]
+    for dirpath, dirnames, filenames in it:
+        if recursive: dirnames.sort()
+        rel_dir = os.path.relpath(dirpath, base).replace(os.sep, "/")
+        if any(rel_dir == b or rel_dir.startswith(b + "/") for b in PLATFORM_BOUNDARY_DIRS):
+            boundary.append(rel_dir + " (Windows-only: atlbase.h/DIA SDK)")
+            continue
         for f in sorted(filenames):
             if not f.endswith(".cpp"): continue
             p = os.path.join(dirpath, f)
-            rel = os.path.relpath(p, base).replace("/", "_")[:-4]
+            rel = os.path.relpath(p, base).replace(os.sep, "_")[:-4]
             o = os.path.join(objdir, rel + ".o")
             if os.path.exists(o): ok += 1; continue
             r = sh(flags + ["-c", p, "-o", o])
             if r.returncode != 0: fails.append((rel, r.stderr[-400:]))
             else: ok += 1
-    return ok, fails
+    return ok, fails, boundary
 
 def main():
     if len(sys.argv) < 3: print(__doc__); return 2
@@ -98,8 +110,9 @@ def main():
     if r.returncode != 0 or not os.path.exists(os.path.join(adir, "TargetLibraryInfo.inc")):
         print("FAIL gen TargetLibraryInfo.inc"); print(r.stderr[-400:]); return 1
     oa = os.path.join(work, "obj_Analysis"); os.makedirs(oa)
-    na, fa = compile_dir(os.path.join(llvm, "lib", "Analysis"), oa, CXX, os.path.join(llvm, "lib", "Analysis"))
+    na, fa, ba = compile_dir(os.path.join(llvm, "lib", "Analysis"), oa, CXX, os.path.join(llvm, "lib", "Analysis"))
     if fa: print("FAIL Analysis", fa[0]); return 1
+    for b in ba: print("BOUNDARY:", b)
     sh(["ar", "rcs", os.path.join(libd, "libLLVMAnalysis.a")] + [os.path.join(oa, x) for x in sorted(os.listdir(oa))])
     r = sh(["nm", "--defined-only", os.path.join(libd, "libLLVMAnalysis.a")])
     asyms = sum(1 for l in r.stdout.splitlines() if len(l.split()) >= 3 and l.split()[1] in "TWRDBVW")
@@ -131,8 +144,9 @@ def main():
     ox = os.path.join(work, "obj_X86"); os.makedirs(ox)
     CXX_X86 = CXX + ["-I" + os.path.join(work, "include", "llvm", "Target", "X86"),
                      "-I" + os.path.join(llvm, "lib", "Target", "X86")]
-    nx, fx = compile_dir(os.path.join(llvm, "lib", "Target", "X86"), ox, CXX_X86, os.path.join(llvm, "lib", "Target", "X86"))
+    nx, fx, bx = compile_dir(os.path.join(llvm, "lib", "Target", "X86"), ox, CXX_X86, os.path.join(llvm, "lib", "Target", "X86"))
     if fx: print("FAIL X86", fx[0]); return 1
+    for b in bx: print("BOUNDARY:", b)
     sh(["ar", "rcs", os.path.join(libd, "libLLVMX86CodeGen.a")] + [os.path.join(ox, x) for x in sorted(os.listdir(ox))])
     r = sh(["nm", "--defined-only", os.path.join(libd, "libLLVMX86CodeGen.a")])
     xsyms = sum(1 for l in r.stdout.splitlines() if len(l.split()) >= 3 and l.split()[1] in "TWRDBVW")
@@ -151,10 +165,10 @@ def main():
     agg = {}
     for name, sub in extra_dirs:
         od = os.path.join(work, "obj_" + sub.replace("/", "_")); os.makedirs(od, exist_ok=True)
-        nn, ff = compile_dir(os.path.join(llvm, "lib", sub), od, CXX + ["-I" + os.path.join(llvm, "lib", sub)],
-                             os.path.join(llvm, "lib", sub))
-        if ff and name not in ("Transforms",):  # Transforms/IPO 2 件生成头依赖——记边界容差
-            if sub == "Transforms/IPO": continue
+        nn, ff, bb = compile_dir(os.path.join(llvm, "lib", sub), od, CXX + ["-I" + os.path.join(llvm, "lib", sub)],
+                                  os.path.join(llvm, "lib", sub), recursive=False)  # 顶层形（子目录族分列——PDB/DIA 平台边界）
+        for b in bb: print("BOUNDARY:", b)
+        if ff and name not in ("Transforms",):
             print("FAIL compile", sub, ff[0]); return 1
         agg.setdefault(name, []).extend([os.path.join(od, x) for x in sorted(os.listdir(od)) if x.endswith(".o")])
     agg_syms = {}
