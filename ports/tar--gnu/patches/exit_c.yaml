@@ -1,0 +1,16 @@
+# Which atom each function of src/exit.c belongs to; statics that several atoms use become external.
+schema: 1
+source_file: "src/exit.c"
+rules:
+  - desc: "fatal-exit begins"
+    find: "void (*fatal_exit_hook) (void);\n"
+    replace: "#if defined(TAR_ATOM_FATAL_EXIT)\nvoid (*fatal_exit_hook) (void);\n"
+  - desc: "fatal-exit ends"
+    find: "\nvoid\nxalloc_die (void)\n"
+    replace: "#else\nvoid fatal_exit (void);\n#endif  // TAR_ATOM_FATAL_EXIT\n\nvoid\nxalloc_die (void)\n"
+  - desc: "memory-exhausted begins"
+    find: "void\nxalloc_die (void)\n"
+    replace: "#if defined(TAR_ATOM_MEMORY_EXHAUSTED)\nvoid\nxalloc_die (void)\n"
+  - desc: "memory-exhausted ends"
+    find: "  fatal_exit ();\n}\n"
+    replace: "  fatal_exit ();\n}\n#endif  // TAR_ATOM_MEMORY_EXHAUSTED\n"

@@ -1,0 +1,38 @@
+schema: 2
+port: ports/nlohmann-json--nlohmann/iterators
+version: "3.12.0"
+version_range: "3.0.0..3.99.99"
+license: "MIT"
+homepage: "https://github.com/nlohmann/json"
+description: "迭代器体系：iter_impl、reverse、primitive、items() 迭代代理与 string_utils"
+url_template: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/{version}"
+abi_surface: header
+compat_ring: 0
+exports_link_artifacts: false
+stdlib_support: [libstdc++, libc++]
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.12.0"
+      sha256: "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187"
+      strip: 1
+      extract_paths:
+        - "*/include/nlohmann/detail/iterators/internal_iterator.hpp"
+        - "*/include/nlohmann/detail/iterators/iter_impl.hpp"
+        - "*/include/nlohmann/detail/iterators/iteration_proxy.hpp"
+        - "*/include/nlohmann/detail/iterators/json_reverse_iterator.hpp"
+        - "*/include/nlohmann/detail/iterators/primitive_iterator.hpp"
+        - "*/include/nlohmann/detail/string_utils.hpp"
+        - "*/LICENSE.MIT"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/nlohmann-json--nlohmann/core-types"
+      - "ports/nlohmann-json--nlohmann/exceptions"
+      - "ports/nlohmann-json--nlohmann/headers"
+      - "ports/nlohmann-json--nlohmann/meta"
+      - "ports/nlohmann-json--nlohmann/type-traits"
+    runtime_dependencies: []
+features: {}

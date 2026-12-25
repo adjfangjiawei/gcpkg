@@ -26,6 +26,5 @@ modes:
     consume_dependencies:
     - ports/skia--google/config
     - ports/skia--google/skcms
-    - ports/libpng--pnggroup/libpng
     runtime_dependencies: []
 features: {}

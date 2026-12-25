@@ -1,0 +1,9 @@
+# Upstream's install step replaces the EXPORT placeholder in the public headers.
+schema: 1
+source_file: "include/attributes.h"
+rules:
+  - desc: "EXPORT becomes extern"
+    find: "EXPORT int"
+    replace: "extern int"
+    min_matches: 10
+    max_matches: 10

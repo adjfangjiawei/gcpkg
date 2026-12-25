@@ -1,0 +1,57 @@
+schema: 2
+port: ports/libdivsufsort--y-256
+version: "2.0.1"
+version_range: "2.0.0..2.99.99"
+license: "MIT"
+homepage: "https://github.com/y-256/libdivsufsort"
+description: "Suffix array construction, search and Burrows-Wheeler transform"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libdivsufsort--y-256/libdivsufsort[mode=external]"]
+    runtime_dependencies: ["ports/libdivsufsort--y-256/libdivsufsort[mode=external]"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libdivsufsort--y-256/libdivsufsort[mode=apt]"]
+    runtime_dependencies: ["ports/libdivsufsort--y-256/libdivsufsort[mode=apt]"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libdivsufsort--y-256/libdivsufsort[mode=brew]"]
+    runtime_dependencies: ["ports/libdivsufsort--y-256/libdivsufsort[mode=brew]"]
+  source:
+    scope: store
+    portable: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    runtime_dependencies: []
+features:
+  headers:
+    default: true
+    consume_dependencies: ["ports/libdivsufsort--y-256/headers"]
+    description: "Public header divsufsort.h"
+  libdivsufsort:
+    default: true
+    consume_dependencies: ["ports/libdivsufsort--y-256/libdivsufsort"]
+    runtime_dependencies: ["ports/libdivsufsort--y-256/libdivsufsort"]
+    description: "Suffix sorting library assembled from its atoms"
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Prefer static library mode"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Prefer shared library mode"

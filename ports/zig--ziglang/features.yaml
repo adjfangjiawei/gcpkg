@@ -197,6 +197,20 @@ features:
       - "ports/zig--ziglang/std-zig"
       - "ports/zig--ziglang/std-zip"
       - "ports/zig--ziglang/std-zon"
+      - "ports/zig--ziglang/std-assembly"
+      - "ports/zig--ziglang/std-c"
+      - "ports/zig--ziglang/std-containers"
+      - "ports/zig--ziglang/std-dynamic-library"
+      - "ports/zig--ziglang/std-leb128"
+      - "ports/zig--ziglang/std-log"
+      - "ports/zig--ziglang/std-object-formats"
+      - "ports/zig--ziglang/std-progress"
+      - "ports/zig--ziglang/std-semver"
+      - "ports/zig--ziglang/std-simd"
+      - "ports/zig--ziglang/std-start"
+      - "ports/zig--ziglang/std-thread"
+      - "ports/zig--ziglang/std-uri"
+      - "ports/zig--ziglang/std-valgrind"
   sanitizers:
     default: false
     description: "Include bundled TSan, UBSan & Fuzzer runtimes"
@@ -204,3 +218,29 @@ features:
       - "ports/zig--ziglang/libtsan"
       - "ports/zig--ziglang/ubsan-rt"
       - "ports/zig--ziglang/fuzzer"
+  compiler-src:
+    default: false
+    description: "Opt-in Zig compiler tool-source functional atoms (Maker/aro/translate-c/objcopy/objdump/reduce/resinator/test-runner; reference source shipped in lib/compiler)"
+    runtime_requires:
+      - "ports/zig--ziglang/compiler-aro"
+      - "ports/zig--ziglang/compiler-configurer"
+      - "ports/zig--ziglang/compiler-maker"
+      - "ports/zig--ziglang/compiler-objcopy"
+      - "ports/zig--ziglang/compiler-objdump"
+      - "ports/zig--ziglang/compiler-reduce"
+      - "ports/zig--ziglang/compiler-resinator"
+      - "ports/zig--ziglang/compiler-std-docs"
+      - "ports/zig--ziglang/compiler-test-runner"
+      - "ports/zig--ziglang/compiler-translate-c"
+      - "ports/zig--ziglang/compiler-util"
+  autodoc:
+    default: false
+    description: "Opt-in Zig autodoc web viewer (lib/docs) & LLDB pretty-printers (lib/lldb)"
+    runtime_requires:
+      - "ports/zig--ziglang/docs"
+      - "ports/zig--ziglang/lldb"
+  dist-meta:
+    default: false
+    description: "Zig distribution license & readme files"
+    runtime_requires:
+      - "ports/zig--ziglang/dist-meta"

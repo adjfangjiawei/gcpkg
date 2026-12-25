@@ -25,5 +25,16 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-malloc
+    - ports/skia--google/base-tdarray
+    - ports/skia--google/colorfilter-blend
+    - ports/skia--google/colorfilter-compose
+    - ports/skia--google/colorfilter-gaussian
+    - ports/skia--google/curve-geometry
+    - ports/skia--google/matrix
+    - ports/skia--google/path-core
+    - ports/skia--google/point-rect
+    - ports/skia--google/poly-utils
+    - ports/skia--google/vertices-mesh
     runtime_dependencies: []
 features: {}

@@ -1,0 +1,85 @@
+# §7.0.4 split of src/util.cc (ninja 1.12.1) by function.
+# Every atom compiles the same patched copy; its NINJA_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "src/util.cc"
+rules:
+  - desc: "messages begins"
+    find: "void Fatal(const char* msg, ...) {"
+    replace: |-
+      #if defined(NINJA_ATOM_MESSAGES)
+      void Fatal(const char* msg, ...) {
+  - desc: "messages ends; canonicalize-path begins"
+    find: "void CanonicalizePath(string* path, uint64_t* slash_bits) {"
+    replace: |-
+      #endif  // NINJA_ATOM_MESSAGES
+      #if defined(NINJA_ATOM_CANONICALIZE_PATH)
+      void CanonicalizePath(string* path, uint64_t* slash_bits) {
+  - desc: "canonicalize-path ends; shell-escape begins"
+    find: "static inline bool IsKnownShellSafeCharacter(char ch) {"
+    replace: |-
+      #endif  // NINJA_ATOM_CANONICALIZE_PATH
+      #if defined(NINJA_ATOM_SHELL_ESCAPE)
+      static inline bool IsKnownShellSafeCharacter(char ch) {
+  - desc: "shell-escape ends; read-file begins"
+    find: "int ReadFile(const string& path, string* contents, string* err) {"
+    replace: |-
+      #endif  // NINJA_ATOM_SHELL_ESCAPE
+      #if defined(NINJA_ATOM_READ_FILE)
+      int ReadFile(const string& path, string* contents, string* err) {
+  - desc: "read-file ends; close-on-exec begins"
+    find: "void SetCloseOnExec(int fd) {"
+    replace: |-
+      #endif  // NINJA_ATOM_READ_FILE
+      #if defined(NINJA_ATOM_CLOSE_ON_EXEC)
+      void SetCloseOnExec(int fd) {
+  - desc: "close-on-exec ends; spellcheck begins"
+    find: "const char* SpellcheckStringV(const string& text,"
+    replace: |-
+      #endif  // NINJA_ATOM_CLOSE_ON_EXEC
+      #if defined(NINJA_ATOM_SPELLCHECK)
+      const char* SpellcheckStringV(const string& text,
+  - desc: "spellcheck ends; messages begins"
+    find: |-
+      #ifdef _WIN32
+      string GetLastErrorString() {
+    replace: |-
+      #endif  // NINJA_ATOM_SPELLCHECK
+      #if defined(NINJA_ATOM_MESSAGES)
+      #ifdef _WIN32
+      string GetLastErrorString() {
+  - desc: "messages ends; ansi-escape begins"
+    find: "bool islatinalpha(int c) {"
+    replace: |-
+      #endif  // NINJA_ATOM_MESSAGES
+      #if defined(NINJA_ATOM_ANSI_ESCAPE)
+      bool islatinalpha(int c) {
+  - desc: "ansi-escape ends; processor-count begins"
+    find: |-
+      #if defined(linux) || defined(__GLIBC__)
+      std::pair<int64_t, bool> readCount(const std::string& path) {
+    replace: |-
+      #endif  // NINJA_ATOM_ANSI_ESCAPE
+      #if defined(NINJA_ATOM_PROCESSOR_COUNT)
+      #if defined(linux) || defined(__GLIBC__)
+      std::pair<int64_t, bool> readCount(const std::string& path) {
+  - desc: "processor-count ends; load-average begins"
+    find: "#if defined(_WIN32) || defined(__CYGWIN__)"
+    replace: |-
+      #endif  // NINJA_ATOM_PROCESSOR_COUNT
+      #if defined(NINJA_ATOM_LOAD_AVERAGE)
+      #if defined(_WIN32) || defined(__CYGWIN__)
+  - desc: "load-average ends; line-printer begins"
+    find: "string ElideMiddle(const string& str, size_t width) {"
+    replace: |-
+      #endif  // NINJA_ATOM_LOAD_AVERAGE
+      #if defined(NINJA_ATOM_LINE_PRINTER)
+      string ElideMiddle(const string& str, size_t width) {
+  - desc: "line-printer ends; deps-log begins"
+    find: "bool Truncate(const string& path, size_t size, string* err) {"
+    replace: |-
+      #endif  // NINJA_ATOM_LINE_PRINTER
+      #if defined(NINJA_ATOM_DEPS_LOG)
+      bool Truncate(const string& path, size_t size, string* err) {
+  - desc: "deps-log ends"
+    find: "  return true;\n}"
+    replace: "  return true;\n}\n#endif  // NINJA_ATOM_DEPS_LOG"

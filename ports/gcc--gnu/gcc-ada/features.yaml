@@ -3,10 +3,9 @@ port: ports/gcc--gnu/gcc-ada
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: GNU Ada (GNAT) compiler frontend"
-abi_surface: tool
+description: "GNU GCC 16.2.0 functional atom: gcc-ada thin assembly (libgcc_ada.a over the default-variant unit atoms)"
+abi_surface: c
 compat_ring: 0
-exports_link_artifacts: false
 default_mode: source
 modes:
   source:
@@ -14,16 +13,41 @@ modes:
     portable: true
     mutates_host: false
     source:
-      url: "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
-      sha256: "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
     build_dependencies:
       - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
-      - "ports/gcc--gnu/libiberty"
-      - "ports/gcc--gnu/libcpp"
-      - "ports/gcc--gnu/gcc-common"
-      - "ports/gcc--gnu/gcc-diagnostics"
+      - "ports/gcc--gnu/gcc-ada-adadecode"
+      - "ports/gcc--gnu/gcc-ada-adaint"
+      - "ports/gcc--gnu/gcc-ada-argv"
+      - "ports/gcc--gnu/gcc-ada-aux-io"
+      - "ports/gcc--gnu/gcc-ada-cio"
+      - "ports/gcc--gnu/gcc-ada-cstreams"
+      - "ports/gcc--gnu/gcc-ada-ctrl_c"
+      - "ports/gcc--gnu/gcc-ada-env"
+      - "ports/gcc--gnu/gcc-ada-errno"
+      - "ports/gcc--gnu/gcc-ada-exit"
+      - "ports/gcc--gnu/gcc-ada-expect"
+      - "ports/gcc--gnu/gcc-ada-final"
+      - "ports/gcc--gnu/gcc-ada-init"
+      - "ports/gcc--gnu/gcc-ada-initialize"
+      - "ports/gcc--gnu/gcc-ada-link"
+      - "ports/gcc--gnu/gcc-ada-locales"
+      - "ports/gcc--gnu/gcc-ada-mkdir"
+      - "ports/gcc--gnu/gcc-ada-raise"
+      - "ports/gcc--gnu/gcc-ada-rtfinal"
+      - "ports/gcc--gnu/gcc-ada-rtinit"
+      - "ports/gcc--gnu/gcc-ada-seh_init"
+      - "ports/gcc--gnu/gcc-ada-socket"
+      - "ports/gcc--gnu/gcc-ada-sysdep"
+      - "ports/gcc--gnu/gcc-ada-targext"
+      - "ports/gcc--gnu/gcc-ada-terminals"
+      - "ports/gcc--gnu/gcc-ada-tracebak"
+      - "ports/gcc--gnu/gcc-ada-version"
     runtime_dependencies: []
 features: {}

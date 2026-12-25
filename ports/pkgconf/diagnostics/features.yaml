@@ -1,0 +1,30 @@
+schema: 2
+port: ports/pkgconf/diagnostics
+version: "2.3.0"
+version_range: "2.0.0..2.99.99"
+license: "ISC"
+homepage: "https://gitea.treehouse.systems/ariadne/pkgconf"
+description: "Message handlers of a pkgconf client"
+no_example_reason: "Error, warning and trace callbacks that every other atom reports through; have no output of their own."
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://distfiles.ariadne.space/pkgconf/pkgconf-2.3.0.tar.xz"
+      sha256: "3a9080ac51d03615e7c1910a0a2a8df08424892b5f13b0628a204d3fcce0ea8b"
+      strip: 1
+      extract_paths: ["libpkgconf/client.c"]
+    build_dependencies:
+      - "plugins/acquire/http-tar[xz]"
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/recipe[meta]"
+    consume_dependencies:
+      - "ports/pkgconf/config"
+      - port: "ports/pkgconf/bsdstubs"
+        visibility: public
+    runtime_dependencies: []
+features: {}

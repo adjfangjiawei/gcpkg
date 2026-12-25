@@ -1,0 +1,29 @@
+schema: 2
+port: ports/bzip2--sourceware/bzip2recover
+version: "1.0.8"
+version_range: "1.0.0..6.99.99"
+license: "bzip2-1.0.6"
+homepage: "https://sourceware.org/bzip2/"
+description: "Recovery of intact blocks from a damaged .bz2 file"
+abi_surface: tool
+compat_ring: 1
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
+      sha256: "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
+      strip: 1
+      extract_paths: ["bzip2recover.c"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/bzip2--sourceware/headers"
+    runtime_dependencies: []
+features: {}

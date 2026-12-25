@@ -23,5 +23,10 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-malloc
+    - ports/skia--google/image-filter-core
+    - ports/skia--google/imagefilter-crop
+    - ports/skia--google/matrix
+    - ports/skia--google/point-rect
     runtime_dependencies: []
 features: {}

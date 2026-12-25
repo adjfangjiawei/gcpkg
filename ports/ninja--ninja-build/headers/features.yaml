@@ -55,5 +55,6 @@ modes:
         - "src/win32port.h"
     build_dependencies:
       - "plugins/acquire/http-tar[gz]"
+      - "plugins/recipe[meta]"
     runtime_dependencies: []
 features: {}

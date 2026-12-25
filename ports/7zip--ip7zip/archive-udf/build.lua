@@ -1,2 +1,1 @@
-local common = load_local("../_common.lua")
-return common.atom()
+return load_local("../_common.lua").atom()

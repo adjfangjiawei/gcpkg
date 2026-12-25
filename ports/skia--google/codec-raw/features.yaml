@@ -24,7 +24,5 @@ modes:
     consume_dependencies:
     - ports/skia--google/config
     - ports/skia--google/skcms
-    - ports/dng-sdk--adobe
-    - ports/piex--google
     runtime_dependencies: []
 features: {}

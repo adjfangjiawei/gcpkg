@@ -24,5 +24,18 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-math
+    - ports/skia--google/binary-buffer
+    - ports/skia--google/blur-engine
+    - ports/skia--google/imagefilter-blend
+    - ports/skia--google/imagefilter-blur
+    - ports/skia--google/imagefilter-lighting
+    - ports/skia--google/imagefilter-shader
+    - ports/skia--google/mask
+    - ports/skia--google/matrix
+    - ports/skia--google/paint
+    - ports/skia--google/point-rect
+    - ports/skia--google/shader-base
+    - ports/skia--google/shader-blend
     runtime_dependencies: []
 features: {}

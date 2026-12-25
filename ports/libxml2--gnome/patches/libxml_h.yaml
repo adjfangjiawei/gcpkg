@@ -1,0 +1,7 @@
+# Shared atoms reach each other's internal functions, which libxml2.so hides.
+schema: 1
+source_file: "libxml.h"
+rules:
+  - desc: "XML_HIDDEN hides nothing in a shared atom"
+    find: "#if !defined(_WIN32) && \\\n    !defined(__CYGWIN__) && \\\n"
+    replace: "#if !defined(_WIN32) && \\\n    !defined(__CYGWIN__) && \\\n    !defined(XML_ATOM_SHARED) && \\\n"

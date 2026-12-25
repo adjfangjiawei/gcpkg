@@ -1,0 +1,31 @@
+# §7.0.4 split of src/graph.cc (ninja 1.12.1) by function.
+# Every atom compiles the same patched copy; its NINJA_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "src/graph.cc"
+rules:
+  - desc: "graph begins"
+    find: "bool Node::Stat(DiskInterface* disk_interface, string* err) {"
+    replace: |-
+      #if defined(NINJA_ATOM_GRAPH)
+      bool Node::Stat(DiskInterface* disk_interface, string* err) {
+  - desc: "graph ends; dependency-scan begins"
+    find: "bool DependencyScan::RecomputeDirty(Node* initial_node,"
+    replace: |-
+      #endif  // NINJA_ATOM_GRAPH
+      #if defined(NINJA_ATOM_DEPENDENCY_SCAN)
+      bool DependencyScan::RecomputeDirty(Node* initial_node,
+  - desc: "dependency-scan ends; graph begins"
+    find: "bool Edge::AllInputsReady() const {"
+    replace: |-
+      #endif  // NINJA_ATOM_DEPENDENCY_SCAN
+      #if defined(NINJA_ATOM_GRAPH)
+      bool Edge::AllInputsReady() const {
+  - desc: "graph ends; implicit-deps begins"
+    find: "bool ImplicitDepLoader::LoadDeps(Edge* edge, string* err) {"
+    replace: |-
+      #endif  // NINJA_ATOM_GRAPH
+      #if defined(NINJA_ATOM_IMPLICIT_DEPS)
+      bool ImplicitDepLoader::LoadDeps(Edge* edge, string* err) {
+  - desc: "implicit-deps ends"
+    find: "  return edge->inputs_.end() - edge->order_only_deps_ - count;\n}"
+    replace: "  return edge->inputs_.end() - edge->order_only_deps_ - count;\n}\n#endif  // NINJA_ATOM_IMPLICIT_DEPS"

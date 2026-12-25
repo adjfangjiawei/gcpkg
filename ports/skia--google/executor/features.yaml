@@ -24,8 +24,8 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
-    - ports/skia--google/base-semaphore
     - ports/skia--google/base-deque
     - ports/skia--google/base-malloc
+    - ports/skia--google/base-semaphore
     runtime_dependencies: []
 features: {}

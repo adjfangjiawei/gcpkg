@@ -1,0 +1,124 @@
+# §7.0.4 split of lib/dictBuilder/zdict.c (zstd 1.5.7) by function.
+# Every atom compiles the same patched copy; its ZSTD_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "lib/dictBuilder/zdict.c"
+rules:
+  - desc: "suffix sorting comes from ports/libdivsufsort--y-256; only zdict-legacy uses it"
+    find: "#include \"divsufsort.h\""
+    replace: |-
+      #if defined(ZSTD_ATOM_ZDICT_LEGACY)
+      #  include <divsufsort.h>   /* ports/libdivsufsort--y-256 */
+      #endif
+  - desc: "libdivsufsort has no OpenMP argument"
+    find: "divsufsort((const unsigned char*)buffer, suffix, (int)bufferSize, 0)"
+    replace: "divsufsort((const sauchar_t*)buffer, (saidx_t*)suffix, (saidx_t)bufferSize)"
+  - desc: "export ZDICT_totalSampleSize (zdict-finalize) to sibling atoms"
+    find: "static size_t ZDICT_totalSampleSize("
+    replace: "size_t ZDICT_totalSampleSize("
+  - desc: "export ZDICT_addEntropyTablesFromBuffer_advanced (zdict-finalize) to sibling atoms"
+    find: "static size_t ZDICT_addEntropyTablesFromBuffer_advanced("
+    replace: "size_t ZDICT_addEntropyTablesFromBuffer_advanced("
+  - desc: "zdict-legacy begins at MINRATIO"
+    find: |-
+      /*
+       * Copyright (c) Meta Platforms, Inc. and affiliates.
+    replace: |-
+      #if defined(ZSTD_ATOM_ZDICT_LEGACY)
+      /*
+       * Copyright (c) Meta Platforms, Inc. and affiliates.
+  - desc: "zdict-legacy ends"
+    find: |-
+      /*-**************************************
+      *  Compiler Options
+    replace: |-
+      #endif /* ZSTD_ATOM_ZDICT_LEGACY */
+      /*-**************************************
+      *  Compiler Options
+  - desc: "zdict-finalize begins at KB"
+    find: |-
+      /*-*************************************
+      *  Constants
+    replace: |-
+      #if defined(ZSTD_ATOM_ZDICT_FINALIZE)
+      /*-*************************************
+      *  Constants
+  - desc: "zdict-finalize ends"
+    find: "#define MB *(1 <<20)"
+    replace: |-
+      #endif /* ZSTD_ATOM_ZDICT_FINALIZE */
+      #define MB *(1 <<20)
+  - desc: "zdict-legacy begins at DICTLISTSIZE_DEFAULT"
+    find: "#define DICTLISTSIZE_DEFAULT 10000"
+    replace: |-
+      #if defined(ZSTD_ATOM_ZDICT_LEGACY)
+      #define DICTLISTSIZE_DEFAULT 10000
+  - desc: "zdict-legacy ends"
+    find: |-
+      /*-*************************************
+      *  Console display
+    replace: |-
+      #endif /* ZSTD_ATOM_ZDICT_LEGACY */
+      /*-*************************************
+      *  Console display
+  - desc: "zdict-legacy begins at ZDICT_clockSpan .. ZDICT_printHex"
+    find: "static clock_t ZDICT_clockSpan(clock_t nPrevious) { return clock() - nPrevious; }"
+    replace: |-
+      #if defined(ZSTD_ATOM_ZDICT_LEGACY)
+      static clock_t ZDICT_clockSpan(clock_t nPrevious) { return clock() - nPrevious; }
+  - desc: "zdict-legacy ends; zdict-finalize begins at ZDICT_isError .. ZDICT_getErrorName"
+    find: |-
+      /*-********************************************************
+      *  Helper functions
+    replace: |-
+      #endif /* ZSTD_ATOM_ZDICT_LEGACY */
+      #if defined(ZSTD_ATOM_ZDICT_FINALIZE)
+      /*-********************************************************
+      *  Helper functions
+  - desc: "zdict-finalize ends; zdict-header begins at ZDICT_getDictID .. ZDICT_getDictHeaderSize"
+    find: "unsigned ZDICT_getDictID(const void* dictBuffer, size_t dictSize)"
+    replace: |-
+      #endif /* ZSTD_ATOM_ZDICT_FINALIZE */
+      #if defined(ZSTD_ATOM_ZDICT_HEADER)
+      unsigned ZDICT_getDictID(const void* dictBuffer, size_t dictSize)
+  - desc: "zdict-header ends; zdict-legacy begins at ZDICT_count .. ZDICT_fillNoise"
+    find: |-
+      /*-********************************************************
+      *  Dictionary training functions
+    replace: |-
+      #endif /* ZSTD_ATOM_ZDICT_HEADER */
+      #if defined(ZSTD_ATOM_ZDICT_LEGACY)
+      /*-********************************************************
+      *  Dictionary training functions
+  - desc: "zdict-legacy ends; zdict-finalize begins at ZDICT_countEStats .. ZDICT_addEntropyTablesFromBuffer_advanced"
+    find: |-
+      typedef struct
+      {
+    replace: |-
+      #endif /* ZSTD_ATOM_ZDICT_LEGACY */
+      #if defined(ZSTD_ATOM_ZDICT_FINALIZE)
+      typedef struct
+      {
+  - desc: "zdict-finalize ends; zdict-legacy begins at ZDICT_trainFromBuffer_unsafe_legacy .. ZDICT_trainFromBuffer_legacy"
+    find: "/*! ZDICT_trainFromBuffer_unsafe_legacy() :"
+    replace: |-
+      #else  /* exported by zdict-finalize */
+      size_t ZDICT_totalSampleSize(const size_t* fileSizes, unsigned nbFiles);
+      size_t ZDICT_addEntropyTablesFromBuffer_advanced( void* dictBuffer, size_t dictContentSize, size_t dictBufferCapacity, const void* samplesBuffer, const size_t* samplesSizes, unsigned nbSamples, ZDICT_params_t params);
+      #endif /* ZSTD_ATOM_ZDICT_FINALIZE */
+      #if defined(ZSTD_ATOM_ZDICT_LEGACY)
+      /*! ZDICT_trainFromBuffer_unsafe_legacy() :
+  - desc: "zdict-legacy ends; fastcover begins at ZDICT_trainFromBuffer"
+    find: "size_t ZDICT_trainFromBuffer(void* dictBuffer, size_t dictBufferCapacity,"
+    replace: |-
+      #endif /* ZSTD_ATOM_ZDICT_LEGACY */
+      #if defined(ZSTD_ATOM_FASTCOVER)
+      size_t ZDICT_trainFromBuffer(void* dictBuffer, size_t dictBufferCapacity,
+  - desc: "fastcover ends; zdict-finalize begins at ZDICT_addEntropyTablesFromBuffer"
+    find: "size_t ZDICT_addEntropyTablesFromBuffer(void* dictBuffer, size_t dictContentSize, size_t dictBufferCapacity,"
+    replace: |-
+      #endif /* ZSTD_ATOM_FASTCOVER */
+      #if defined(ZSTD_ATOM_ZDICT_FINALIZE)
+      size_t ZDICT_addEntropyTablesFromBuffer(void* dictBuffer, size_t dictContentSize, size_t dictBufferCapacity,
+  - desc: "zdict-finalize ends"
+    find: "                                                     params);\n}\n"
+    replace: "                                                     params);\n}\n\n#endif /* ZSTD_ATOM_ZDICT_FINALIZE */"

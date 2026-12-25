@@ -4,7 +4,8 @@ version: "2.14.5"
 version_range: "2.9.0..7.99.99"
 license: "MIT"
 homepage: "https://gitlab.gnome.org/GNOME/libxml2"
-description: "Atomic libxml2 XML & SAX2 parser engine"
+description: "XML grammar"
+no_example_reason: "Productions driven by an entry point; exercised through ports/libxml2--gnome/parse-document."
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -16,13 +17,54 @@ modes:
       url: "https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.5.tar.xz"
       sha256: "03d006f3537616833c16c53addcdc32a0eb20e55443cba4038307e3fa7d8d44b"
       strip: 1
-      extract_paths: ["parser.c", "parserInternals.c", "SAX2.c", "entities.c", "valid.c", "libxml.h", "timsort.h"]
+      extract_paths: ["parser.c", "config.h.cmake.in"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cc"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-    consume_dependencies: ["ports/libxml2--gnome/headers", "ports/libxml2--gnome/encoding-io"]
+    consume_dependencies:
+      - "ports/libxml2--gnome/headers"
+      - port: "ports/libxml2--gnome/allocator"
+        visibility: public
+      - port: "ports/libxml2--gnome/string"
+        visibility: public
+      - port: "ports/libxml2--gnome/utf8"
+        visibility: public
+      - port: "ports/libxml2--gnome/char"
+        visibility: public
+      - port: "ports/libxml2--gnome/dict"
+        visibility: public
+      - port: "ports/libxml2--gnome/hash"
+        visibility: public
+      - port: "ports/libxml2--gnome/uri"
+        visibility: public
+      - port: "ports/libxml2--gnome/buffer"
+        visibility: public
+      - port: "ports/libxml2--gnome/parser-error"
+        visibility: public
+      - port: "ports/libxml2--gnome/input-buffer"
+        visibility: public
+      - port: "ports/libxml2--gnome/qname"
+        visibility: public
+      - port: "ports/libxml2--gnome/dtd-lookup"
+        visibility: public
+      - port: "ports/libxml2--gnome/tree"
+        visibility: public
+      - port: "ports/libxml2--gnome/dtd"
+        visibility: public
+      - port: "ports/libxml2--gnome/tree-copy"
+        visibility: public
+      - port: "ports/libxml2--gnome/parser-context"
+        visibility: public
+      - port: "ports/libxml2--gnome/resource-loader"
+        visibility: public
+      - port: "ports/libxml2--gnome/valid"
+        visibility: public
+      - port: "ports/libxml2--gnome/sax2-locator"
+        visibility: public
+      - port: "ports/libxml2--gnome/sax2-entity"
+        visibility: public
     runtime_dependencies: []
 features:
   static:

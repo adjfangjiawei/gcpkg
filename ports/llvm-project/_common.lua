@@ -54,6 +54,9 @@ local function render_config_header_text(hspec, activeFeatures)
     for _, k in ipairs(hspec.undef_by_default or {}) do undefSet[k] = true end
     local macros = {}
     for k, v in pairs(hspec.zero_by_default or {}) do macros[k] = v end
+    -- posix_linux_true: Linux x86_64 真值 POSIX 特性族——渲染同 #define K 1
+    -- （语义独立于 zero_by_default：后者是 #if NAME 判的可开关件，前者是平台真值）
+    for k, v in pairs(hspec.posix_linux_true or {}) do macros[k] = v end
     local af = activeFeatures or {}
     for fname, fmap in pairs(hspec.feature_macros or {}) do
         if af[fname] == true and type(fmap) == "table" then
@@ -72,6 +75,20 @@ local function render_config_header_text(hspec, activeFeatures)
     table.sort(defKeys)
     for _, k in ipairs(defKeys) do
         lines[#lines + 1] = "#define " .. k .. " " .. tostring(macros[k])
+    end
+    -- string_macros: 带引号字符串值——#define K "v"（PACKAGE_NAME/VERSION_STRING/TRIPLE 等）
+    local smacros = hspec.string_macros or {}
+    local sKeys = util.keys(smacros)
+    table.sort(sKeys)
+    for _, k in ipairs(sKeys) do
+        lines[#lines + 1] = "#define " .. k .. " \"" .. tostring(smacros[k]) .. "\""
+    end
+    -- unquoted_macros: 原样输出值——#define K <execinfo.h> 类（BACKTRACE_HEADER）
+    local umacros = hspec.unquoted_macros or {}
+    local uKeys = util.keys(umacros)
+    table.sort(uKeys)
+    for _, k in ipairs(uKeys) do
+        lines[#lines + 1] = "#define " .. k .. " " .. tostring(umacros[k])
     end
     lines[#lines + 1] = "#endif /* " .. guard .. " */"
     return table.concat(lines, "\n") .. "\n"
@@ -192,7 +209,11 @@ local function stage_bins(ctx, facts, binList, hostOrigin)
     return exportedBins, binMap
 end
 
-local function stage_libs(ctx, facts, cspec)
+-- stage_libs 真编循环（llvm 役五升级——占位→真编实证）：
+-- 对每个 cspec.libs[i] 真编静态库（cc.static_lib=g++ -std=c++17+ar，无 cmake/clang）；
+-- 真编失败=错误传播（E_ 码）不虚构；单库主形真编，多库/无源/无虚拟文件面=显式边界标记
+-- （BOUNDARY 前缀文件记明原因——沿"不可编者记边界"口径）。
+local function stage_libs(ctx, facts, cspec, realopts)
     local incs, libdirs = {}, {}
     for _, rel in ipairs(cspec.include_subdirs or {}) do
         ctx.fs.mkdirs(util.join(ctx.prefix, rel))
@@ -202,10 +223,47 @@ local function stage_libs(ctx, facts, cspec)
         ctx.fs.mkdirs(util.join(ctx.prefix, rel))
         libdirs[#libdirs + 1] = util.join(ctx.final_prefix, rel)
     end
-    for _, rel in ipairs(cspec.virtual_files or {}) do
-        local p = util.join(ctx.prefix, rel)
-        ctx.fs.mkdirs(util.dirname(p))
-        ctx.fs.write(p, tostring(facts.artifacts.formal_lib_marker))
+    local libs = cspec.libs or {}
+    local vfiles = cspec.virtual_files or {}
+    if realopts and realopts.srcs and #realopts.srcs > 0 and #libs == 1 and #vfiles == 1
+        and tostring(vfiles[1]):sub(-2) == ".a" then
+        -- 单库主形：真编
+        local cc = realopts.cc
+        local outLib = util.join(ctx.prefix, vfiles[1])
+        ctx.fs.mkdirs(util.dirname(outLib))
+        cc.static_lib({
+            sources = realopts.srcs,
+            includes = realopts.allIncs,
+            std = "c++17",
+            output = outLib,
+            cwd = realopts.srcDir,
+            build_dir = ctx.build_dir,
+            exec = ctx.exec,
+            env = ctx.env,
+            log = ctx.log,
+        })
+    else
+        -- 边界形：占位+显式原因（不虚构真库）——已存在真库产物时跳过
+        -- （formal_install 与 build 分阶段调用：真 .a 落位后不得被占位覆盖）
+        for _, rel in ipairs(vfiles) do
+            local p = util.join(ctx.prefix, rel)
+            ctx.fs.mkdirs(util.dirname(p))
+            local skip = false
+            if ctx.fs.isfile(p) then
+                local fh = ctx.fs.read and ctx.fs.read(p) or ""
+                if fh:sub(1, 9) ~= "BOUNDARY:" and fh ~= tostring(facts.artifacts.formal_lib_marker) then
+                    skip = true
+                end
+            end
+            if not skip then
+                local why = "BOUNDARY: not direct-compiled"
+                if #libs > 1 then why = "BOUNDARY: multi-lib component requires per-lib source split"
+                elseif #(realopts and realopts.srcs or {}) == 0 then why = "BOUNDARY: no compileable sources matched"
+                elseif #vfiles ~= 1 or tostring(vfiles[1]):sub(-2) ~= ".a" then why = "BOUNDARY: non-archive virtual file surface"
+                end
+                ctx.fs.write(p, why .. " (" .. tostring(cspec.subdir or "?") .. ", " .. tostring(#libs) .. " lib(s), " .. tostring(#vfiles) .. " virtual file(s))\n" .. tostring(facts.artifacts.formal_lib_marker))
+            end
+        end
     end
     return incs, libdirs
 end
@@ -349,9 +407,19 @@ function M.component()
                 end
                 local cc = ctx.use(facts.deps.cc_bootstrap)
                 local rawSrcs = ctx.fs.glob(util.join(srcDir, cspec.subdir, "**", "*.cpp")) or {}
+                local rawSrcsC = ctx.fs.glob(util.join(srcDir, cspec.subdir, "**", "*.c")) or {}
+                for _, s in ipairs(rawSrcsC) do rawSrcs[#rawSrcs + 1] = s end
+                table.sort(rawSrcs)
                 local srcs = strip_and_filter_vendored(ctx, srcDir, rawSrcs, cspec.exclude_paths)
                 local depIncs, depLibdirs, depLibs = collect_dep_compile_flags(ctx)
-                local allIncs = util.uniq(util.concat({ util.join(ctx.prefix, "include"), util.join(srcDir, cspec.subdir), util.join(srcDir, "llvm", "include") }, depIncs))
+                -- 直编 include 链真账（役一实证）：-I libc（APFloat 的 shared/math.h 在
+                -- libc/shared/）+ -I third-party/siphash/include（SipHash.cpp 的 vendored 头）
+                local extraIncs = {}
+                for _, rel in ipairs({ "libc", "third-party/siphash/include" }) do
+                    local p = util.join(srcDir, rel)
+                    if ctx.fs.isdir(p) then extraIncs[#extraIncs + 1] = p end
+                end
+                local allIncs = util.uniq(util.concat({ util.join(ctx.prefix, "include"), util.join(srcDir, cspec.subdir), util.join(srcDir, "llvm", "include") }, extraIncs, depIncs))
                 if cspec.kind == "tool" then
                     local ext = exe_ext(ctx, facts)
                     local binDir = util.join(ctx.prefix, "bin")
@@ -379,7 +447,12 @@ function M.component()
                     end
                     return { scope = "store", portable = true, binaries = { finalBin }, bin_map = binMap, exports_link_artifacts = false }
                 end
-                local incs, libdirs = stage_libs(ctx, facts, cspec)
+                local incs, libdirs = stage_libs(ctx, facts, cspec, {
+                    srcs = srcs,
+                    allIncs = allIncs,
+                    srcDir = srcDir,
+                    cc = cc,
+                })
                 if #renderedHeaders > 0 then
                     render_component_config_headers(ctx, pm, ckey)
                 end

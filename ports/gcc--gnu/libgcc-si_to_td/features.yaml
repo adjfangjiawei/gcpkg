@@ -1,0 +1,27 @@
+schema: 2
+port: ports/gcc--gnu/libgcc-si_to_td
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: libgcc (config/libbid/_si_to_td.c [FINE_GRAINED_LIBRARIES L_si_to_td WIDTH] -> __bid_floatsitd; libgcc.a member)"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libgcc-bid_from_int"
+    runtime_dependencies: []
+features: {}

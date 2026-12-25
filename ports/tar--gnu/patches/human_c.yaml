@@ -1,0 +1,16 @@
+# Which atom each function of gnu/human.c belongs to; statics that several atoms use become external.
+schema: 1
+source_file: "gnu/human.c"
+rules:
+  - desc: "gnulib-human-readable begins"
+    find: "static const char power_letter[] =\n"
+    replace: "#if defined(TAR_ATOM_GNULIB_HUMAN_READABLE)\nstatic const char power_letter[] =\n"
+  - desc: "gnulib-human-readable ends"
+    find: "\n\n/* The default block size used for output.  This number may change in\n"
+    replace: "#endif  // TAR_ATOM_GNULIB_HUMAN_READABLE\n\n\n/* The default block size used for output.  This number may change in\n"
+  - desc: "gnulib-human-options begins"
+    find: "static char const *const block_size_args[] = { \"human-readable\", \"si\", 0 };\n"
+    replace: "#if defined(TAR_ATOM_GNULIB_HUMAN_OPTIONS)\nstatic char const *const block_size_args[] = { \"human-readable\", \"si\", 0 };\n"
+  - desc: "gnulib-human-options ends"
+    find: "  return e;\n}\n"
+    replace: "  return e;\n}\n#endif  // TAR_ATOM_GNULIB_HUMAN_OPTIONS\n"

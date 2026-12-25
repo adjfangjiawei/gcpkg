@@ -99,7 +99,7 @@ L0  极简 C++20 + Lua 5.4 微内核 (Source/Core/ 13 文件 + lua/ 25 文件)
 | :--- | :--- | :--- |
 | **`plugins/`** | **110 个**纯 `gcpkg` 扩展插件（Lua 逻辑或小型原生 `.so` 桥接，不含上游第三方软件源码，零静态数据硬编码于 `.lua`） | **环境六维因子**：`binfmt/{elf,macho,pe,wasm}`、`os/{linux,macos,windows,freebsd,android}`、`arch/{x86_64,aarch64,armv7,riscv64,ppc64,ppc64le,loongarch64,wasm32}`、`runtime/{glibc,musl,bionic,freebsd-libc,darwin-libsystem,ucrt,msvcrt,libc++,libstdc++,msvc-stl}`、`hw/{cuda,rocm,vulkan,metal}`、`profiles/compose`<br>**源码获取与版本控制**：`acquire/{source-acquire,libcurl,libarchive,curl-http,gnu-tar,7zip-archive,gnu-patch,http-tar,sha256-core,sha256sum,proxy}`、`vcs/{git,hg,svn}`<br>**安装渠道**：`channels/{apt,dnf,pacman,apk,zypper,pkg,brew,macports,nix,winget,scoop,choco,system,external,pkgconfig,vcpkg,conan}`<br>**工具链、策略与构建系统**：`toolchain/{c-toolchain,compdb,intercept,pkgconfig,drivers/{clang,gcc,msvc,zig}}`、`policy/atomic`、`systems/{cc,make,autotools,cmake,ninja,meson,gn,cargo,zig,go,npm,python,cabal,dune,dub,fpm,asdf}`、`recipe`<br>**工作区、迁移、远程注册表与运行时**：`workspace`、`store/{local,ssh,websocket,adb,cas}`、`registry/{http,http-server}`、`relocate/{patchelf,text,codesign}`、`migrate`、`sandbox/linux-bwrap`、`io/pty`、`ipc/blob`、`flash/openocd`、`runtime-hooks/xdg-session`、`adhoc` |
 | **`sys-ports/`** | **10 个**活跃 OS 包管理器 CLI 薄封装（及按需扩展的 OS/内核/硬件驱动边界端口） | `sys-ports/{apt,dnf,pacman,apk,zypper,pkg,brew,winget,scoop,choco}-cli` |
-| **`ports/`** | **558 个**活跃上游软件功能点原子端口（9 个按 `ports/curl` 尺度重建的核心家族） | `ports/llvm-project/*`（23.1.7，141 端口，含官方 `apt-llvm`）、`ports/7zip--ip7zip/*`（26.06，83 端口）、`ports/gcc--gnu/*`（16.2.0，58 端口）、`ports/winsdk--microsoft/*`（10.0.28000.3231，56 端口）、`ports/zig--ziglang/*`（0.17.1，52 端口）、`ports/tar--gnu/*`（1.35，51 端口）、`ports/msvc--microsoft/*`（19.44.35230，49 端口）、`ports/curl/*`（48 端口标杆）、`ports/pkgconf/*`（20 端口） |
+| **`ports/`** | **1824 个**活跃上游软件功能点原子端口（23 个核心家族，其中 17 个已按 `ports/curl` 尺度完成代码行级原子化真机验收，见 [PORTS.md](PORTS.md) §4） | `ports/llvm-project/*`（23.1.7，141 端口，含官方 `apt-llvm`）、`ports/7zip--ip7zip/*`（26.06，378 端口）、`ports/gcc--gnu/*`（16.2.0，57 端口）、`ports/winsdk--microsoft/*`（10.0.28000.3231，56 端口）、`ports/zig--ziglang/*`（0.17.1，52 端口）、`ports/tar--gnu/*`（1.35，290 端口）、`ports/msvc--microsoft/*`（19.44.35230，50 端口）、`ports/curl/*`（123 端口标杆）、`ports/pkgconf/*`（27 端口） |
 
 每个 Port/Plugin 目录均严守**数据与行为彻底分离**：
 - **静态真源（`.yaml`）**：`features.yaml`、`facts.yaml`、`atoms.yaml`、`platform_macros.yaml`（所有版本号、URL、SHA-256、依赖 ID、宏表、渠道映射均置于 YAML）；
@@ -198,3 +198,12 @@ L0  极简 C++20 + Lua 5.4 微内核 (Source/Core/ 13 文件 + lua/ 25 文件)
 - **多构建系统依赖注入**：安装 `plugins/workspace` 后，`gcpkg inject` 与 `gcpkg workspace build` 在项目 `.gcpkg/inject/` 下生成同一依赖视图的多种原生格式（CMake、Meson、GN、Makefile、Shell env、pkg-config、JSON 与 Conan）。详见 [DEPENDENCY_INJECTION.md](DEPENDENCY_INJECTION.md)。
 - **统一编译数据库**：`plugins/toolchain/compdb` 汇总 CMake / Meson / GN / Ninja 与各依赖槽位的 `compdb/*.json`，归一化并合并输出项目根 `compile_commands.json` 供 `clangd` 使用。详见 [TOOLCHAIN.md](TOOLCHAIN.md)。
 - **Store 自包含插件运行时**：安装可执行 Port 时自动将行为脚本快照固化至 `<store>/pkg/<slot_key>/share/gcpkg/{run.lua,use.lua}`，`gcpkg run` 严格按 `runtime_dependencies` 闭包与全轴 ABI 门禁加载原生 `.so` 插件并编排 `service`/`task` 拓扑，脱离源码仓库亦可直接运行。详见 [PLUGINS_AND_RUNTIME.md](PLUGINS_AND_RUNTIME.md)。
+
+## 8. 聚合伞包的代码生成机制（`flattenable_registry` 与 glue 专有源）
+
+原子化家族中，上游若维护**全局静态注册表**（如 Skia 的 flattenable 工厂注册），按行级原子拆分后注册点会散落进各叶子原子，聚合库必须把注册信号重新收拢。`schema: 2` 为此提供两类声明机制（`ports/skia--google/atoms.yaml` 为首个完整实践）：
+
+- **`flattenable_registry:`（生成注册 TU）**：声明注册钩子（如 `SkFlattenable::InitializeFlattenablesIfNeeded`）与需要静态注册的原子集合，`_common.lua` 在聚合 `libskia` 的 staging 期生成一个注册翻译单元（`gcpkg_skia_global_init.o`，调用 `PrivateInitializer::InitEffects/InitImageFilters` 等初始化入口）编入聚合归档。该 TU 是聚合包的**声明产物**，不属任何叶子原子——与上游未拆分构建做符号对照时，差集中恰为这 2 个生成符号，属预期且可解释。
+- **`glue_sources:`（glue 专有源）**：只编入聚合、不属任何功能原子的粘合源（如 `SkPngEncoder::Encode`/`RegisterFlattenablesIfNeeded` 这类跨模块编排体）。符号对照中出现在"未拆分 − 原子并集"差集内的此类符号 = glue 专有，按声明闭包属正常机制。
+
+**依赖双真源约定**（含环家族强制）：`atoms.yaml` 的 `atom_deps` 记录**全推导闭包**（如实保留环，供边界审计）；`features.yaml` 的 `consume` 只放 DFS 破反边后的 DAG（planner 无环约束）。`tools/verify/nmcheck.py` 按此双真源口径审计（环只查 consume、边越界只查 atom_deps）。详见 [PORTS.md](PORTS.md) §4 与 [tools/verify/README.md](../tools/verify/README.md)。

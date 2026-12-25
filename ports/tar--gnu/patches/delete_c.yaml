@@ -1,0 +1,22 @@
+# Which atom each function of src/delete.c belongs to; statics that several atoms use become external.
+schema: 1
+source_file: "src/delete.c"
+rules:
+  - desc: "member-delete begins"
+    find: "static union block *new_record;\n"
+    replace: "#if defined(TAR_ATOM_MEMBER_DELETE)\nstatic union block *new_record;\n"
+  - desc: "member-delete ends"
+    find: "\n/* FIXME: This module should not directly handle the following\n"
+    replace: "#endif  // TAR_ATOM_MEMBER_DELETE\n\n/* FIXME: This module should not directly handle the following\n"
+  - desc: "transfer-totals begins"
+    find: "/* The number of records skipped at the start of the archive, when\n"
+    replace: "#if defined(TAR_ATOM_TRANSFER_TOTALS)\n/* The number of records skipped at the start of the archive, when\n"
+  - desc: "transfer-totals ends"
+    find: "\n/* Move archive descriptor by COUNT records worth.  If COUNT is\n"
+    replace: "#else\nextern off_t records_skipped;\n#endif  // TAR_ATOM_TRANSFER_TOTALS\n\n/* Move archive descriptor by COUNT records worth.  If COUNT is\n"
+  - desc: "member-delete begins"
+    find: "/* Move archive descriptor by COUNT records worth.  If COUNT is\n"
+    replace: "#if defined(TAR_ATOM_MEMBER_DELETE)\n/* Move archive descriptor by COUNT records worth.  If COUNT is\n"
+  - desc: "member-delete ends"
+    find: "  names_notfound ();\n}\n"
+    replace: "  names_notfound ();\n}\n#endif  // TAR_ATOM_MEMBER_DELETE\n"

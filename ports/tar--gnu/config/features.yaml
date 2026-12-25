@@ -3,9 +3,12 @@ port: ports/tar--gnu/config
 version: "1.35"
 version_range: "1.28..2.99"
 license: "GPL-3.0-or-later"
-description: "GNU tar 1.35 L0 generated config.h, rmt-command.h, attr/xattr.h & internal headers"
+homepage: "https://www.gnu.org/software/tar/"
+description: "Headers of GNU tar and of its gnulib modules, with config.h"
+no_example_reason: "L0 headers without compiled symbols; consumed by all ports/tar--gnu/* atoms."
 abi_surface: c
 compat_ring: 1
+exports_link_artifacts: false
 default_mode: source
 modes:
   source:
@@ -14,7 +17,27 @@ modes:
     source:
       url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
       sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+      strip: 1
+      extract_paths:
+        - "*/config.h.in"
+        - "*/gnu/*.h"
+        - "*/gnu/*/*.h"
+        - "*/lib/*.h"
+        - "*/src/*.h"
+        - "*/gnu/anytostr.c"
+        - "*/gnu/at-func.c"
+        - "*/gnu/fnmatch_loop.c"
+        - "*/gnu/full-write.c"
+        - "*/gnu/malloc/dynarray-skeleton.c"
+        - "*/gnu/nstrftime.c"
+        - "*/gnu/regcomp.c"
+        - "*/gnu/regex_internal.c"
+        - "*/gnu/regexec.c"
+        - "*/gnu/safe-read.c"
+        - "*/gnu/strtol.c"
+        - "*/gnu/xstrtol.c"
+        - "*/COPYING"
     build_dependencies:
       - "plugins/acquire/http-tar"
+      - "plugins/recipe"
     runtime_dependencies: []
-features: {}

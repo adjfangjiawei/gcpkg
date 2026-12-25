@@ -23,5 +23,12 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-malloc
+    - ports/skia--google/binary-buffer
+    - ports/skia--google/flattenable
+    - ports/skia--google/image-filter-core
+    - ports/skia--google/imagefilter-crop
+    - ports/skia--google/paint
+    - ports/skia--google/shader-base
     runtime_dependencies: []
 features: {}

@@ -1,0 +1,38 @@
+schema: 2
+port: ports/gcc--gnu/libgfortran-list_read
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: libgfortran (io/list_read.c -> _gfortrani_finish_list_read, _gfortrani_list_formatted_read, _gfortrani_namelist_read; libgfortran.la member)"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libgfortran-compile_options"
+      - "ports/gcc--gnu/libgfortran-environ"
+      - "ports/gcc--gnu/libgfortran-error"
+      - "ports/gcc--gnu/libgfortran-fbuf"
+      - "ports/gcc--gnu/libgfortran-memory"
+      - "ports/gcc--gnu/libgfortran-read"
+      - "ports/gcc--gnu/libgfortran-size_from_kind"
+      - "ports/gcc--gnu/libgfortran-string"
+      - "ports/gcc--gnu/libgfortran-string_intrinsics"
+      - "ports/gcc--gnu/libgfortran-transfer"
+      - "ports/gcc--gnu/libgfortran-unit"
+      - "ports/gcc--gnu/libgfortran-write"
+    runtime_dependencies: []
+features: {}

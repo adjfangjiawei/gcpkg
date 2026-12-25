@@ -27,9 +27,9 @@ modes:
     consume_dependencies:
     - ports/skia--google/config
     - ports/skia--google/pdf-deflate
-    - ports/skia--google/pdf-subset
-    - ports/skia--google/pdf-types
     - ports/skia--google/pdf-fonts
     - ports/skia--google/pdf-graphics
+    - ports/skia--google/pdf-subset
+    - ports/skia--google/pdf-types
     runtime_dependencies: []
 features: {}

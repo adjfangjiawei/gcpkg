@@ -1,0 +1,46 @@
+# §7.0.4 split of lib/utils.c (libdivsufsort 2.0.1) by function.
+# Every atom compiles the same patched copy; its DIVSUFSORT_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "lib/utils.c"
+rules:
+  - desc: "inverse-bw-transform begins at binarysearch_lower"
+    find: "/*- Private Function -*/"
+    replace: |-
+      #if defined(DIVSUFSORT_ATOM_INVERSE_BW_TRANSFORM)
+      /*- Private Function -*/
+  - desc: "inverse-bw-transform ends; bw-transform begins at bw_transform"
+    find: "/*- Functions -*/"
+    replace: |-
+      #endif /* DIVSUFSORT_ATOM_INVERSE_BW_TRANSFORM */
+      #if defined(DIVSUFSORT_ATOM_BW_TRANSFORM)
+      /*- Functions -*/
+  - desc: "bw-transform ends; inverse-bw-transform begins at inverse_bw_transform"
+    find: "/* Inverse Burrows-Wheeler transform. */"
+    replace: |-
+      #endif /* DIVSUFSORT_ATOM_BW_TRANSFORM */
+      #if defined(DIVSUFSORT_ATOM_INVERSE_BW_TRANSFORM)
+      /* Inverse Burrows-Wheeler transform. */
+  - desc: "inverse-bw-transform ends; sufcheck begins at sufcheck"
+    find: "/* Checks the suffix array SA of the string T. */"
+    replace: |-
+      #endif /* DIVSUFSORT_ATOM_INVERSE_BW_TRANSFORM */
+      #if defined(DIVSUFSORT_ATOM_SUFCHECK)
+      /* Checks the suffix array SA of the string T. */
+  - desc: "sufcheck ends; sa-search begins at _compare .. sa_search"
+    find: |-
+      static
+      int
+    replace: |-
+      #endif /* DIVSUFSORT_ATOM_SUFCHECK */
+      #if defined(DIVSUFSORT_ATOM_SA_SEARCH)
+      static
+      int
+  - desc: "sa-search ends; sa-simplesearch begins at sa_simplesearch"
+    find: "/* Search for the character c in the string T. */"
+    replace: |-
+      #endif /* DIVSUFSORT_ATOM_SA_SEARCH */
+      #if defined(DIVSUFSORT_ATOM_SA_SIMPLESEARCH)
+      /* Search for the character c in the string T. */
+  - desc: "sa-simplesearch ends"
+    find: "          half -= (rsize & 1) ^ 1;\n        }\n      }\n\n      break;\n    }\n  }\n\n  if(idx != NULL) { *idx = (0 < (k - j)) ? j : i; }\n  return k - j;\n}\n"
+    replace: "          half -= (rsize & 1) ^ 1;\n        }\n      }\n\n      break;\n    }\n  }\n\n  if(idx != NULL) { *idx = (0 < (k - j)) ? j : i; }\n  return k - j;\n}\n\n#endif /* DIVSUFSORT_ATOM_SA_SIMPLESEARCH */"

@@ -1,0 +1,97 @@
+# §7.0.4 split of threads.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "threads.c"
+rules:
+  - desc: "modules that need set-up are named by xmlLinkedModules(), not here"
+    find: "#if defined(LIBXML_XPATH_ENABLED)\n    xmlInitXPathInternal();\n#endif\n"
+    replace: "    xmlLinkedModules();\n"
+  - desc: "the module list of a program that links single atoms is empty"
+    find: "static void\nxmlInitParserInternal(void) {\n"
+    replace: "/* Sets up modules that nothing below them may refer to. The assembled library brings its own definition. */\nXML_HIDDEN void xmlLinkedModules(void);\n#if defined(XML_ATOM_LINKED_MODULES)\nvoid\nxmlLinkedModules(void) {\n}\n#endif\n\nstatic void\nxmlInitParserInternal(void) {\n"
+  - desc: "onceControl: one variable for all atoms, owned by globals"
+    find: "static pthread_once_t onceControl = PTHREAD_ONCE_INIT;\n"
+    replace: "#define onceControl xmlOnceControl\n#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN pthread_once_t onceControl = PTHREAD_ONCE_INIT;\n#else\nXML_HIDDEN extern pthread_once_t onceControl;\n#endif\n"
+  - desc: "onceControl: one variable for all atoms, owned by globals"
+    find: "static INIT_ONCE onceControl = INIT_ONCE_STATIC_INIT;\n"
+    replace: "#define onceControl xmlOnceControl\n#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN INIT_ONCE onceControl = INIT_ONCE_STATIC_INIT;\n#else\nXML_HIDDEN extern INIT_ONCE onceControl;\n#endif\n"
+  - desc: "onceControl: one variable for all atoms, owned by globals"
+    find: "static int onceControl = 0;\n"
+    replace: "#define onceControl xmlOnceControl\n#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN int onceControl = 0;\n#else\nXML_HIDDEN extern int onceControl;\n#endif\n"
+  - desc: "xmlParserInitialized: one variable for all atoms, owned by globals"
+    find: "static int xmlParserInitialized = 0;\n"
+    replace: "#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN int xmlParserInitialized = 0;\n#else\nXML_HIDDEN extern int xmlParserInitialized;\n#endif\n"
+  - desc: "export xmlCleanupThreadsInternal (globals) to sibling atoms"
+    find: |-
+      static void
+      xmlCleanupThreadsInternal(
+    replace: |-
+      XML_HIDDEN void
+      xmlCleanupThreadsInternal(
+  - desc: "globals begins at xmlLibraryLock"
+    find: |-
+      /*
+       * TODO: this module still uses malloc/free and not xmlMalloc/xmlFree
+    replace: |-
+      #if defined(XML_ATOM_GLOBALS)
+      /*
+       * TODO: this module still uses malloc/free and not xmlMalloc/xmlFree
+  - desc: "globals ends; threads begins at xmlInitMutex .. xmlRMutexUnlock"
+    find: |-
+      /**
+       * xmlInitMutex:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_THREADS)
+      /**
+       * xmlInitMutex:
+  - desc: "threads ends; globals begins at xmlLockLibrary .. xmlInitThreads"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tLibrary wide thread interfaces\t\t\t*"
+    replace: "#endif /* XML_ATOM_THREADS */\n#if defined(XML_ATOM_GLOBALS)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tLibrary wide thread interfaces\t\t\t*"
+  - desc: "globals ends; cleanup begins at xmlCleanupThreads"
+    find: |-
+      /**
+       * xmlCleanupThreads:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_CLEANUP)
+      /**
+       * xmlCleanupThreads:
+  - desc: "cleanup ends; globals begins at xmlInitThreadsInternal .. xmlCleanupThreadsInternal"
+    find: |-
+      static void
+      xmlInitThreadsInternal(void) {
+    replace: |-
+      #endif /* XML_ATOM_CLEANUP */
+      #if defined(XML_ATOM_GLOBALS)
+      static void
+      xmlInitThreadsInternal(void) {
+  - desc: "globals ends"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tLibrary wide initialization\t\t\t*"
+    replace: "#else  /* exported by globals */\nvoid xmlCleanupThreadsInternal(void);\n#endif /* XML_ATOM_GLOBALS */\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tLibrary wide initialization\t\t\t*"
+  - desc: "linked-modules begins at xmlLinkedModules"
+    find: "#if defined(XML_ATOM_LINKED_MODULES)"
+    replace: |-
+      #if defined(XML_ATOM_LINKED_MODULES)
+      #if defined(XML_ATOM_LINKED_MODULES)
+  - desc: "linked-modules ends; globals begins at xmlInitParserInternal .. xmlInitParser"
+    find: |-
+      static void
+      xmlInitParserInternal(void) {
+    replace: |-
+      #endif /* XML_ATOM_LINKED_MODULES */
+      #if defined(XML_ATOM_GLOBALS)
+      static void
+      xmlInitParserInternal(void) {
+  - desc: "globals ends; cleanup begins at xmlCleanupParser .. xmlDestructor"
+    find: |-
+      /**
+       * xmlCleanupParser:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_CLEANUP)
+      /**
+       * xmlCleanupParser:
+  - desc: "cleanup ends"
+    find: "        xmlCleanupParser();\n}\n#endif\n"
+    replace: "        xmlCleanupParser();\n}\n#endif\n\n#endif /* XML_ATOM_CLEANUP */"

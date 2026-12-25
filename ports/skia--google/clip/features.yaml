@@ -27,5 +27,18 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-deque
+    - ports/skia--google/base-log
+    - ports/skia--google/base-malloc
+    - ports/skia--google/base-tdarray
+    - ports/skia--google/device
+    - ports/skia--google/matrix
+    - ports/skia--google/path-core
+    - ports/skia--google/point-rect
+    - ports/skia--google/region
+    - ports/skia--google/rrect
+    - ports/skia--google/scan-path
+    - ports/skia--google/shader-blend
+    - ports/skia--google/shadow-tessellator
     runtime_dependencies: []
 features: {}

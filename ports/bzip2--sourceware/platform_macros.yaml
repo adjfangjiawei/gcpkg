@@ -1,4 +1,4 @@
-# Atomic platform facts for ports/bzip2--sourceware 1.0.8 (ZERO static values in Lua!)
+# Platform facts and atom specs for ports/bzip2--sourceware 1.0.8 (static data lives here, not in Lua)
 schema: 1
 family: ports/bzip2--sourceware
 version: "1.0.8"
@@ -19,16 +19,24 @@ deps:
   headers: "ports/bzip2--sourceware/headers"
   primary_lib: "ports/bzip2--sourceware/libbz2"
   cli: "ports/bzip2--sourceware/cli"
-include_subdirs: ["."]
+  cli_list: ["ports/bzip2--sourceware/bzip2recover"]
+defines:
+  base: ["_FILE_OFFSET_BITS=64"]
 headers:
   source_header: "bzlib.h"
   install_header: "bzlib.h"
+  internal:
+    root: "share/bzip2-internal"
+    files: ["bzlib.h", "bzlib_private.h"]
+    atom_header_dir: "bzip2"
+    atom_headers:
+      huffman: "bzlib_private.h"
   license_src: "LICENSE"
   license_dst: "share/licenses/bzip2/LICENSE"
   cmake_package: "BZip2Headers"
   cmake_target: "BZip2::headers"
   pc_name: "bzip2-headers"
-  pc_description: "Canonical public header for bzip2 (bzlib.h)"
+  pc_description: "bzip2 header"
   formal_stub: "/* formal ports/bzip2--sourceware 1.0.8 header */\n"
 abi_defaults:
   default_os: "linux"
@@ -61,79 +69,168 @@ artifacts:
 external:
   virtual_host_bin_dir: "/__gcpkg_sim__/host/bzip2--sourceware/bin"
 atoms:
-  tables:
-    lib_name: "bz2_tables"
-    cmake_package: "bzip2Tables"
-    cmake_target: "BZip2::tables"
-    pc_name: "bzip2-tables"
-    pc_description: "Atomic bzip2 CRC-32 and randomisation tables"
-    sources: ["crctable.c", "randtable.c"]
-    atom_deps: []
+  crctable:
+    lib_name: "bz2_crctable"
+    cmake_package: "bzip2Crctable"
+    cmake_target: "BZip2::crctable"
+    pc_name: "bzip2-crctable"
+    pc_description: "CRC-32 lookup table of bzip2"
+    sources: ["crctable.c"]
+  randtable:
+    lib_name: "bz2_randtable"
+    cmake_package: "bzip2Randtable"
+    cmake_target: "BZip2::randtable"
+    pc_name: "bzip2-randtable"
+    pc_description: "Randomisation table of old bzip2 files"
+    sources: ["randtable.c"]
+  assert:
+    lib_name: "bz2_assert"
+    cmake_package: "bzip2Assert"
+    cmake_target: "BZip2::assert"
+    pc_name: "bzip2-assert"
+    pc_description: "Report for a failed internal check"
+    sources:
+      - { src: "bzlib.c", patch: "patches/bzlib.yaml" }
+    defines: ["BZ2_ATOM_ASSERT"]
   huffman:
     lib_name: "bz2_huffman"
     cmake_package: "bzip2Huffman"
     cmake_target: "BZip2::huffman"
     pc_name: "bzip2-huffman"
-    pc_description: "Atomic bzip2 blocksort and Huffman coding tables"
-    sources: ["huffman.c", "blocksort.c"]
-    atom_deps: []
+    pc_description: "Huffman code construction"
+    sources: ["huffman.c"]
+    atom_deps: ["assert"]
+  blocksort:
+    lib_name: "bz2_blocksort"
+    cmake_package: "bzip2Blocksort"
+    cmake_target: "BZip2::blocksort"
+    pc_name: "bzip2-blocksort"
+    pc_description: "Block sort of the Burrows-Wheeler transform"
+    sources: ["blocksort.c"]
+    atom_deps: ["assert"]
   compress:
     lib_name: "bz2_compress"
     cmake_package: "bzip2Compress"
     cmake_target: "BZip2::compress"
     pc_name: "bzip2-compress"
-    pc_description: "Atomic bzip2 block compressor"
+    pc_description: "Encoder for one sorted block"
     sources: ["compress.c"]
-    atom_deps:
-      - { id: "ports/bzip2--sourceware/tables", lib: "bz2_tables", cmake_package: "bzip2Tables", cmake_target: "BZip2::tables", pc_name: "bzip2-tables" }
-      - { id: "ports/bzip2--sourceware/huffman", lib: "bz2_huffman", cmake_package: "bzip2Huffman", cmake_target: "BZip2::huffman", pc_name: "bzip2-huffman" }
+    atom_deps: ["assert", "huffman", "blocksort"]
   decompress:
     lib_name: "bz2_decompress"
     cmake_package: "bzip2Decompress"
     cmake_target: "BZip2::decompress"
     pc_name: "bzip2-decompress"
-    pc_description: "Atomic bzip2 block decompressor"
-    sources: ["decompress.c"]
-    atom_deps:
-      - { id: "ports/bzip2--sourceware/tables", lib: "bz2_tables", cmake_package: "bzip2Tables", cmake_target: "BZip2::tables", pc_name: "bzip2-tables" }
-      - { id: "ports/bzip2--sourceware/huffman", lib: "bz2_huffman", cmake_package: "bzip2Huffman", cmake_target: "BZip2::huffman", pc_name: "bzip2-huffman" }
-  bzlib:
-    lib_name: "bz2_bzlib"
-    cmake_package: "bzip2Bzlib"
-    cmake_target: "BZip2::bzlib"
-    pc_name: "bzip2-bzlib"
-    pc_description: "Atomic bzip2 streaming public API layer"
-    sources: ["bzlib.c"]
-    atom_deps:
-      - { id: "ports/bzip2--sourceware/compress", lib: "bz2_compress", cmake_package: "bzip2Compress", cmake_target: "BZip2::compress", pc_name: "bzip2-compress" }
-      - { id: "ports/bzip2--sourceware/decompress", lib: "bz2_decompress", cmake_package: "bzip2Decompress", cmake_target: "BZip2::decompress", pc_name: "bzip2-decompress" }
+    pc_description: "Decoder for one block"
+    sources:
+      - "decompress.c"
+      - { src: "bzlib.c", patch: "patches/bzlib.yaml" }
+    defines: ["BZ2_ATOM_DECOMPRESS"]
+    atom_deps: ["randtable", "assert", "huffman"]
+  compress-stream:
+    lib_name: "bz2_compress_stream"
+    cmake_package: "bzip2CompressStream"
+    cmake_target: "BZip2::compress_stream"
+    pc_name: "bzip2-compress-stream"
+    pc_description: "Streaming compression"
+    sources:
+      - { src: "bzlib.c", patch: "patches/bzlib.yaml" }
+    defines: ["BZ2_ATOM_COMPRESS_STREAM"]
+    atom_deps: ["crctable", "compress"]
+  decompress-stream:
+    lib_name: "bz2_decompress_stream"
+    cmake_package: "bzip2DecompressStream"
+    cmake_target: "BZip2::decompress_stream"
+    pc_name: "bzip2-decompress-stream"
+    pc_description: "Streaming decompression"
+    sources:
+      - { src: "bzlib.c", patch: "patches/bzlib.yaml" }
+    defines: ["BZ2_ATOM_DECOMPRESS_STREAM"]
+    atom_deps: ["crctable", "randtable", "decompress"]
+  buffer-compress:
+    lib_name: "bz2_buffer_compress"
+    cmake_package: "bzip2BufferCompress"
+    cmake_target: "BZip2::buffer_compress"
+    pc_name: "bzip2-buffer-compress"
+    pc_description: "One-call compression of a whole buffer"
+    sources:
+      - { src: "bzlib.c", patch: "patches/bzlib.yaml" }
+    defines: ["BZ2_ATOM_BUFFER_COMPRESS"]
+    atom_deps: ["compress-stream"]
+  buffer-decompress:
+    lib_name: "bz2_buffer_decompress"
+    cmake_package: "bzip2BufferDecompress"
+    cmake_target: "BZip2::buffer_decompress"
+    pc_name: "bzip2-buffer-decompress"
+    pc_description: "One-call decompression of a whole buffer"
+    sources:
+      - { src: "bzlib.c", patch: "patches/bzlib.yaml" }
+    defines: ["BZ2_ATOM_BUFFER_DECOMPRESS"]
+    atom_deps: ["decompress-stream"]
+  file-write:
+    lib_name: "bz2_file_write"
+    cmake_package: "bzip2FileWrite"
+    cmake_target: "BZip2::file_write"
+    pc_name: "bzip2-file-write"
+    pc_description: "Compressed output to a FILE stream"
+    sources:
+      - { src: "bzlib.c", patch: "patches/bzlib.yaml" }
+    defines: ["BZ2_ATOM_FILE_WRITE"]
+    atom_deps: ["compress-stream"]
+  file-read:
+    lib_name: "bz2_file_read"
+    cmake_package: "bzip2FileRead"
+    cmake_target: "BZip2::file_read"
+    pc_name: "bzip2-file-read"
+    pc_description: "Compressed input from a FILE stream"
+    sources:
+      - { src: "bzlib.c", patch: "patches/bzlib.yaml" }
+    defines: ["BZ2_ATOM_FILE_READ"]
+    atom_deps: ["decompress-stream"]
+  bzopen:
+    lib_name: "bz2_bzopen"
+    cmake_package: "bzip2Bzopen"
+    cmake_target: "BZip2::bzopen"
+    pc_name: "bzip2-bzopen"
+    pc_description: "Compressed files behind a gzopen-like handle"
+    sources:
+      - { src: "bzlib.c", patch: "patches/bzlib.yaml" }
+    defines: ["BZ2_ATOM_BZOPEN"]
+    atom_deps: ["file-read", "file-write"]
 libbz2:
   lib_name: "bz2"
   cmake_package: "BZip2"
   cmake_target: "BZip2::BZip2"
   pc_name: "bzip2"
-  pc_description: "Standard libbz2 compression library"
+  pc_description: "bzip2 compression library"
   base_atoms:
-    - { id: "ports/bzip2--sourceware/tables", lib: "bz2_tables" }
-    - { id: "ports/bzip2--sourceware/huffman", lib: "bz2_huffman" }
-    - { id: "ports/bzip2--sourceware/compress", lib: "bz2_compress" }
-    - { id: "ports/bzip2--sourceware/decompress", lib: "bz2_decompress" }
-    - { id: "ports/bzip2--sourceware/bzlib", lib: "bz2_bzlib" }
+    - "crctable"
+    - "randtable"
+    - "assert"
+    - "huffman"
+    - "blocksort"
+    - "compress"
+    - "decompress"
+    - "compress-stream"
+    - "decompress-stream"
+    - "buffer-compress"
+    - "buffer-decompress"
+    - "file-write"
+    - "file-read"
+    - "bzopen"
 cli:
   exe_name: "bzip2"
   sources: ["bzip2.c"]
   aliases: ["bunzip2", "bzcat"]
   link_deps:
     - { id: "ports/bzip2--sourceware/libbz2", lib: "bz2" }
+bzip2recover:
+  exe_name: "bzip2recover"
+  sources: ["bzip2recover.c"]
 umbrella:
   cmake_package: "BZip2"
   cmake_config_file: "BZip2Config.cmake"
   guard_prop: "_GCPKG_BZIP2__SOURCEWARE_META_KEY"
   members:
     - { id: "ports/bzip2--sourceware/headers", pkg: "BZip2Headers" }
-    - { id: "ports/bzip2--sourceware/tables", pkg: "bzip2Tables" }
-    - { id: "ports/bzip2--sourceware/huffman", pkg: "bzip2Huffman" }
-    - { id: "ports/bzip2--sourceware/compress", pkg: "bzip2Compress" }
-    - { id: "ports/bzip2--sourceware/decompress", pkg: "bzip2Decompress" }
-    - { id: "ports/bzip2--sourceware/bzlib", pkg: "bzip2Bzlib" }
     - { id: "ports/bzip2--sourceware/libbz2", pkg: "BZip2" }

@@ -125,11 +125,11 @@ components:
     include_subdirs: ["include", "include/clang/Config"]
     virtual_files: ["include/clang/Config/config.h", "include/clang/Basic/Version.inc"]
   "llvm/demangle": { kind: "lib", subdir: "llvm/lib/Demangle", extract_paths: ["llvm/lib/Demangle"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMDemangle"], virtual_files: ["lib/libLLVMDemangle.a"] }
-  "llvm/support": { kind: "lib", subdir: "llvm/lib/Support", extract_paths: ["llvm/lib/Support"], exclude_paths: ["llvm/lib/Support/BLAKE3", "llvm/lib/Support/xxhash.cpp", "llvm/lib/Support/rpmalloc"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMSupport"], virtual_files: ["lib/libLLVMSupport.a"] }
+  "llvm/support": { kind: "lib", subdir: "llvm/lib/Support", extract_paths: ["llvm/lib/Support", "third-party/siphash/include", "libc/shared"], exclude_paths: ["llvm/lib/Support/BLAKE3", "llvm/lib/Support/rpmalloc"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMSupport"], virtual_files: ["lib/libLLVMSupport.a"] }
   "llvm/targetparser": { kind: "lib", subdir: "llvm/lib/TargetParser", extract_paths: ["llvm/lib/TargetParser"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMTargetParser"], virtual_files: ["lib/libLLVMTargetParser.a"] }
   "llvm/tablegen": { kind: "lib", subdir: "llvm/lib/TableGen", extract_paths: ["llvm/lib/TableGen"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMTableGen"], virtual_files: ["lib/libLLVMTableGen.a"] }
   "llvm/binaryformat": { kind: "lib", subdir: "llvm/lib/BinaryFormat", extract_paths: ["llvm/lib/BinaryFormat"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMBinaryFormat"], virtual_files: ["lib/libLLVMBinaryFormat.a"] }
-  "llvm/bitstream": { kind: "lib", subdir: "llvm/lib/Bitstream", extract_paths: ["llvm/lib/Bitstream"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMBitstreamReader"], virtual_files: ["lib/libLLVMBitstreamReader.a"] }
+  "llvm/bitstream": { kind: "lib", subdir: "llvm/lib/Bitstream", extract_paths: ["llvm/lib/Bitstream"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMBitstreamReader", "LLVMBitstreamWriter"], virtual_files: ["lib/libLLVMBitstreamReader.a", "lib/libLLVMBitstreamWriter.a"] }
   "llvm/remarks": { kind: "lib", subdir: "llvm/lib/Remarks", extract_paths: ["llvm/lib/Remarks"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMRemarks"], virtual_files: ["lib/libLLVMRemarks.a"] }
   "llvm/option": { kind: "lib", subdir: "llvm/lib/Option", extract_paths: ["llvm/lib/Option"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMOption"], virtual_files: ["lib/libLLVMOption.a"] }
   "llvm/textapi": { kind: "lib", subdir: "llvm/lib/TextAPI", extract_paths: ["llvm/lib/TextAPI"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMTextAPI"], virtual_files: ["lib/libLLVMTextAPI.a"] }
@@ -170,7 +170,7 @@ components:
   "llvm/windowsmanifest": { kind: "lib", subdir: "llvm/lib/WindowsManifest", extract_paths: ["llvm/lib/WindowsManifest"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMWindowsManifest"], virtual_files: ["lib/libLLVMWindowsManifest.a"] }
   "llvm/xray": { kind: "lib", subdir: "llvm/lib/XRay", extract_paths: ["llvm/lib/XRay"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMXRay"], virtual_files: ["lib/libLLVMXRay.a"] }
   "llvm/abi": { kind: "lib", subdir: "llvm/lib/ABI", extract_paths: ["llvm/lib/ABI"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMABI"], virtual_files: ["lib/libLLVMABI.a"] }
-  "llvm/tools/llvm-tblgen": { kind: "tool", subdir: "llvm/tools/llvm-tblgen", extract_paths: ["llvm/tools/llvm-tblgen"], binaries: ["llvm-tblgen"] }
+  "llvm/tools/llvm-tblgen": { kind: "tool", subdir: "llvm/utils/TableGen", extract_paths: ["llvm/utils/TableGen", "llvm/lib/TableGen", "llvm/lib/CodeGenTypes"], binaries: ["llvm-tblgen"] }
   "llvm/tools/llvm-ar": { kind: "tool", subdir: "llvm/tools/llvm-ar", extract_paths: ["llvm/tools/llvm-ar"], binaries: ["llvm-ar", "llvm-ranlib", "llvm-lib", "llvm-dlltool"] }
   "llvm/tools/llvm-nm": { kind: "tool", subdir: "llvm/tools/llvm-nm", extract_paths: ["llvm/tools/llvm-nm"], binaries: ["llvm-nm"] }
   "llvm/tools/llvm-objcopy": { kind: "tool", subdir: "llvm/tools/llvm-objcopy", extract_paths: ["llvm/tools/llvm-objcopy"], binaries: ["llvm-objcopy", "llvm-strip"] }

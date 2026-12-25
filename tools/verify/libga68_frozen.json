@@ -1,0 +1,39 @@
+{
+ "tus": {
+  "libga68": "libga68.c",
+  "ga68-unistr": "ga68-unistr.c",
+  "ga68-posix": "ga68-posix.c",
+  "ga68-alloc": "ga68-alloc.c",
+  "ga68-error": "ga68-error.c",
+  "ga68-standenv": "ga68-standenv.c",
+  "ga68-math": "ga68-math.c"
+ },
+ "order": [
+  "libga68",
+  "ga68-unistr",
+  "ga68-posix",
+  "ga68-alloc",
+  "ga68-error",
+  "ga68-standenv",
+  "ga68-math"
+ ],
+ "assembly": [
+  "libga68",
+  "ga68-unistr",
+  "ga68-posix",
+  "ga68-alloc",
+  "ga68-error",
+  "ga68-standenv",
+  "ga68-math"
+ ],
+ "nm_edges": {
+  "source_keys": 4,
+  "directed_pairs": 6
+ },
+ "expected_compiled": 7,
+ "expected_guarded": 0,
+ "expected_edge_source_keys": 4,
+ "expected_directed_pairs": 6,
+ "smoke_checks": 9,
+ "boundary": "standard.a68.in + posix.a68 Algol68-language sources (host has no algol68g) - build-proof deferred, directory complete; floor.c not in libga68_la_SOURCES"
+}

@@ -27,5 +27,14 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-log
+    - ports/skia--google/base-malloc
+    - ports/skia--google/base-tdarray
+    - ports/skia--google/curve-geometry
+    - ports/skia--google/edge-builder
+    - ports/skia--google/path-helpers
+    - ports/skia--google/point-rect
+    - ports/skia--google/rrect
+    - ports/skia--google/trace-id
     runtime_dependencies: []
 features: {}

@@ -1,0 +1,14 @@
+# §7.0.4 split of CPP/7zip/Archive/FatHandler.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Archive/FatHandler.cpp"
+rules:
+  - desc: "arc-probe-fat begins"
+    find: "API_FUNC_IsArc IsArc_Fat(const Byte *p, size_t size)\n{"
+    replace: "#if defined(Z7_ATOM_ARC_PROBE_FAT)\nAPI_FUNC_IsArc IsArc_Fat(const Byte *p, size_t size)\n{"
+  - desc: "arc-probe-fat ends; archive-fat begins"
+    find: "class CItem"
+    replace: "#endif  // Z7_ATOM_ARC_PROBE_FAT\n#if defined(Z7_ATOM_ARCHIVE_FAT)\nclass CItem"
+  - desc: "archive-fat ends; shared code"
+    find: "}}"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_FAT\n}}"

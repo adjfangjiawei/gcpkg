@@ -23,5 +23,10 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-arena-alloc
+    - ports/skia--google/matrix
+    - ports/skia--google/pixmap
+    - ports/skia--google/point-rect
+    - ports/skia--google/vertices-mesh
     runtime_dependencies: []
 features: {}

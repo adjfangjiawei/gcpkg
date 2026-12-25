@@ -23,5 +23,10 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/canvas
+    - ports/skia--google/canvas-nway
+    - ports/skia--google/image-info
+    - ports/skia--google/paint
+    - ports/skia--google/pixmap
     runtime_dependencies: []
 features: {}

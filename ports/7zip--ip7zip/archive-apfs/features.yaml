@@ -1,0 +1,75 @@
+schema: 2
+port: ports/7zip--ip7zip/archive-apfs
+version: "26.06"
+version_range: "21.00..29.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://github.com/ip7z/7zip"
+description: "APFS images"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++, msvc-stl]
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
+      sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
+      strip: 1
+      extract_paths: ["*/CPP/7zip/Archive/ApfsHandler.cpp"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/7zip--ip7zip/config"
+      - port: "ports/7zip--ip7zip/c-alloc"
+        visibility: public
+      - port: "ports/7zip--ip7zip/c-sha256"
+        visibility: public
+      - port: "ports/7zip--ip7zip/com-ids"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-time"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-time-text"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-propvariant"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-flag-text"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-utf"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-int-to-string"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-utils"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-memory-in"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-extents-in"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-progress"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-copy-coder"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-registry"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-prop-types"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-item-name"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-decmpfs"
+        visibility: public
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

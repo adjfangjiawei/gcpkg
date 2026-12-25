@@ -1,0 +1,23 @@
+# §7.0.4 split of CPP/7zip/Archive/MbrHandler.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Archive/MbrHandler.cpp"
+rules:
+  - desc: "archive-mbr begins"
+    find: "struct CChs"
+    replace: "#if defined(Z7_ATOM_ARCHIVE_MBR)\nstruct CChs"
+  - desc: "archive-mbr ends; shared code"
+    find: "const char *GetFileSystem(ISequentialInStream *stream, UInt64 partitionSize);"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_MBR\nconst char *GetFileSystem(ISequentialInStream *stream, UInt64 partitionSize);"
+  - desc: "archive-mbr begins"
+    find: "HRESULT CHandler::ReadTables(IInStream *stream, UInt32 baseLba, UInt32 lba, unsigned level)"
+    replace: "#if defined(Z7_ATOM_ARCHIVE_MBR)\nHRESULT CHandler::ReadTables(IInStream *stream, UInt32 baseLba, UInt32 lba, unsigned level)"
+  - desc: "archive-mbr ends; arc-probe-partition begins"
+    find: "static const Byte k_Ntfs_Signature[] = { 'N', 'T', 'F', 'S', ' ', ' ', ' ', ' ', 0 };"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_MBR\n#if defined(Z7_ATOM_ARC_PROBE_PARTITION)\nstatic const Byte k_Ntfs_Signature[] = { 'N', 'T', 'F', 'S', ' ', ' ', ' ', ' ', 0 };"
+  - desc: "arc-probe-partition ends; archive-mbr begins"
+    find: "Z7_COM7F_IMF(CHandler::Open(IInStream *stream,"
+    replace: "#endif  // Z7_ATOM_ARC_PROBE_PARTITION\n#if defined(Z7_ATOM_ARCHIVE_MBR)\nZ7_COM7F_IMF(CHandler::Open(IInStream *stream,"
+  - desc: "archive-mbr ends; shared code"
+    find: "}}"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_MBR\n}}"

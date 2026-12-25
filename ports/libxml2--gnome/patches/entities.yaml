@@ -1,0 +1,115 @@
+# §7.0.4 split of entities.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "entities.c"
+rules:
+  - desc: "export xmlFreeEntityWrapper (tree) to sibling atoms"
+    find: |-
+      static void
+      xmlFreeEntityWrapper(
+    replace: |-
+      XML_HIDDEN void
+      xmlFreeEntityWrapper(
+  - desc: "dtd-lookup begins at xmlEntityLt"
+    find: |-
+      /*
+       * The XML predefined entities.
+    replace: |-
+      #if defined(XML_ATOM_DTD_LOOKUP)
+      /*
+       * The XML predefined entities.
+  - desc: "dtd-lookup ends; tree begins at xmlFreeEntity"
+    find: |-
+      /*
+       * xmlFreeEntity:
+    replace: |-
+      #endif /* XML_ATOM_DTD_LOOKUP */
+      #if defined(XML_ATOM_TREE)
+      /*
+       * xmlFreeEntity:
+  - desc: "tree ends; entities begins at xmlCreateEntity .. xmlAddEntity"
+    find: |-
+      /*
+       * xmlCreateEntity:
+    replace: |-
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_ENTITIES)
+      /*
+       * xmlCreateEntity:
+  - desc: "entities ends; dtd-lookup begins at xmlGetPredefinedEntity"
+    find: |-
+      /**
+       * xmlGetPredefinedEntity:
+    replace: |-
+      #endif /* XML_ATOM_ENTITIES */
+      #if defined(XML_ATOM_DTD_LOOKUP)
+      /**
+       * xmlGetPredefinedEntity:
+  - desc: "dtd-lookup ends; entities begins at xmlAddDtdEntity .. xmlNewEntity"
+    find: |-
+      /**
+       * xmlAddDtdEntity:
+    replace: |-
+      #endif /* XML_ATOM_DTD_LOOKUP */
+      #if defined(XML_ATOM_ENTITIES)
+      /**
+       * xmlAddDtdEntity:
+  - desc: "entities ends; dtd-lookup begins at xmlGetEntityFromTable .. xmlGetDocEntity"
+    find: |-
+      /**
+       * xmlGetEntityFromTable:
+    replace: |-
+      #endif /* XML_ATOM_ENTITIES */
+      #if defined(XML_ATOM_DTD_LOOKUP)
+      /**
+       * xmlGetEntityFromTable:
+  - desc: "dtd-lookup ends; escape begins at xmlSerializeHexCharRef .. xmlEncodeSpecialChars"
+    find: |-
+      /*
+       * xmlSerializeHexCharRef:
+    replace: |-
+      #endif /* XML_ATOM_DTD_LOOKUP */
+      #if defined(XML_ATOM_ESCAPE)
+      /*
+       * xmlSerializeHexCharRef:
+  - desc: "escape ends; entities begins at xmlCreateEntitiesTable"
+    find: |-
+      /**
+       * xmlCreateEntitiesTable:
+    replace: |-
+      #endif /* XML_ATOM_ESCAPE */
+      #if defined(XML_ATOM_ENTITIES)
+      /**
+       * xmlCreateEntitiesTable:
+  - desc: "entities ends; tree begins at xmlFreeEntityWrapper .. xmlFreeEntitiesTable"
+    find: |-
+      /**
+       * xmlFreeEntityWrapper:
+    replace: |-
+      #endif /* XML_ATOM_ENTITIES */
+      #if defined(XML_ATOM_TREE)
+      /**
+       * xmlFreeEntityWrapper:
+  - desc: "tree ends; entities begins at xmlCopyEntity .. xmlCopyEntitiesTable"
+    find: |-
+      /**
+       * xmlCopyEntity:
+    replace: |-
+      #else  /* exported by tree */
+      void xmlFreeEntityWrapper(void *entity, const xmlChar *name ATTRIBUTE_UNUSED);
+      #endif /* XML_ATOM_TREE */
+      #if defined(XML_ATOM_ENTITIES)
+      /**
+       * xmlCopyEntity:
+  - desc: "entities ends; dump-dtd begins at xmlDumpEntityDecl .. xmlDumpEntitiesTable"
+    find: "#ifdef LIBXML_OUTPUT_ENABLED"
+    replace: |-
+      #endif /* XML_ATOM_ENTITIES */
+      #if defined(XML_ATOM_DUMP_DTD)
+      #ifdef LIBXML_OUTPUT_ENABLED
+  - desc: "dump-dtd ends"
+    find: "#endif /* LIBXML_OUTPUT_ENABLED */\n"
+    replace: |-
+      #endif /* LIBXML_OUTPUT_ENABLED */
+
+      #endif /* XML_ATOM_DUMP_DTD */

@@ -47,7 +47,7 @@ abi_defaults:
   min_glibc: "2.35"
 
 cflags:
-  posix: ["-std=c++17"]
+  posix: ["-std=c++17", "-fvisibility=hidden", "-fvisibility-inlines-hidden"]
   windows: ["/std:c++17"]
   windows_shared_define: "FMT_LIB_EXPORT"
 
@@ -74,7 +74,7 @@ atoms:
     pc_description: "Atomic {fmt} core formatting engine (src/format.cc)"
     sources: ["src/format.cc"]
     include_subdirs: ["include"]
-    defines: []
+    defines: ["FMT_LIB_EXPORT"]
   os:
     lib_name: "fmt_os"
     cmake_package: "fmtOs"
@@ -83,7 +83,7 @@ atoms:
     pc_description: "Atomic {fmt} OS buffered file/pipe formatting unit (src/os.cc)"
     sources: ["src/os.cc"]
     include_subdirs: ["include"]
-    defines: []
+    defines: ["FMT_LIB_EXPORT"]
     atom_deps:
       - { id: "ports/fmt--fmtlib/format", lib: "fmt_format", cmake_package: "fmtFormat", cmake_target: "fmt::format", pc_name: "fmt-format" }
 

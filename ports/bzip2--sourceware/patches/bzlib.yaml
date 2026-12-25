@@ -1,0 +1,172 @@
+# §7.0.4 split of bzlib.c (bzip2 1.0.8) by function.
+# Every atom compiles the same patched copy; its BZ2_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "bzlib.c"
+rules:
+  - desc: "assert begins at BZ2_bz__AssertH__fail"
+    find: |-
+      /*---------------------------------------------------*/
+      /*--- Compression stuff                           ---*/
+    replace: |-
+      #if defined(BZ2_ATOM_ASSERT)
+      /*---------------------------------------------------*/
+      /*--- Compression stuff                           ---*/
+  - desc: "assert ends"
+    find: |-
+      /*---------------------------------------------------*/
+      static
+      int bz_config_ok ( void )
+    replace: |-
+      #endif /* BZ2_ATOM_ASSERT */
+      /*---------------------------------------------------*/
+      static
+      int bz_config_ok ( void )
+  - desc: "compress-stream begins at prepare_new_block .. BZ2_bzCompressEnd"
+    find: |-
+      /*---------------------------------------------------*/
+      static
+      void prepare_new_block ( EState* s )
+    replace: |-
+      #if defined(BZ2_ATOM_COMPRESS_STREAM)
+      /*---------------------------------------------------*/
+      static
+      void prepare_new_block ( EState* s )
+  - desc: "compress-stream ends; decompress-stream begins at BZ2_bzDecompressInit .. unRLE_obuf_to_output_FAST"
+    find: |-
+      /*---------------------------------------------------*/
+      /*--- Decompression stuff                         ---*/
+    replace: |-
+      #endif /* BZ2_ATOM_COMPRESS_STREAM */
+      #if defined(BZ2_ATOM_DECOMPRESS_STREAM)
+      /*---------------------------------------------------*/
+      /*--- Decompression stuff                         ---*/
+  - desc: "decompress-stream ends; decompress begins at BZ2_indexIntoF"
+    find: |-
+      /*---------------------------------------------------*/
+      __inline__ Int32 BZ2_indexIntoF ( Int32 indx, Int32 *cftab )
+    replace: |-
+      #endif /* BZ2_ATOM_DECOMPRESS_STREAM */
+      #if defined(BZ2_ATOM_DECOMPRESS)
+      /*---------------------------------------------------*/
+      __inline__ Int32 BZ2_indexIntoF ( Int32 indx, Int32 *cftab )
+  - desc: "decompress ends; decompress-stream begins at unRLE_obuf_to_output_SMALL .. BZ2_bzDecompressEnd"
+    find: |-
+      /*---------------------------------------------------*/
+      /* Return  True iff data corruption is discovered.
+         Returns False if there is no problem.
+      */
+      static
+      Bool unRLE_obuf_to_output_SMALL ( DState* s )
+    replace: |-
+      #endif /* BZ2_ATOM_DECOMPRESS */
+      #if defined(BZ2_ATOM_DECOMPRESS_STREAM)
+      /*---------------------------------------------------*/
+      /* Return  True iff data corruption is discovered.
+         Returns False if there is no problem.
+      */
+      static
+      Bool unRLE_obuf_to_output_SMALL ( DState* s )
+  - desc: "decompress-stream ends"
+    find: |-
+      #ifndef BZ_NO_STDIO
+      /*---------------------------------------------------*/
+      /*--- File I/O stuff                              ---*/
+    replace: |-
+      #endif /* BZ2_ATOM_DECOMPRESS_STREAM */
+      #ifndef BZ_NO_STDIO
+      /*---------------------------------------------------*/
+      /*--- File I/O stuff                              ---*/
+  - desc: "file-read begins at myfeof"
+    find: "/*---------------------------------------------*/"
+    replace: |-
+      #if defined(BZ2_ATOM_FILE_READ)
+      /*---------------------------------------------*/
+  - desc: "file-read ends; file-write begins at BZ2_bzWriteOpen .. BZ2_bzWriteClose64"
+    find: "/*---------------------------------------------------*/\nBZFILE* BZ_API(BZ2_bzWriteOpen) "
+    replace: "#endif /* BZ2_ATOM_FILE_READ */\n#if defined(BZ2_ATOM_FILE_WRITE)\n/*---------------------------------------------------*/\nBZFILE* BZ_API(BZ2_bzWriteOpen) "
+  - desc: "file-write ends; file-read begins at BZ2_bzReadOpen .. BZ2_bzReadGetUnused"
+    find: "/*---------------------------------------------------*/\nBZFILE* BZ_API(BZ2_bzReadOpen) "
+    replace: "#endif /* BZ2_ATOM_FILE_WRITE */\n#if defined(BZ2_ATOM_FILE_READ)\n/*---------------------------------------------------*/\nBZFILE* BZ_API(BZ2_bzReadOpen) "
+  - desc: "file-read ends"
+    find: "   *unused = bzf->strm.next_in;\n}"
+    replace: "   *unused = bzf->strm.next_in;\n}\n#endif /* BZ2_ATOM_FILE_READ */"
+  - desc: "buffer-compress begins at BZ2_bzBuffToBuffCompress"
+    find: |-
+      /*---------------------------------------------------*/
+      /*--- Misc convenience stuff                      ---*/
+    replace: |-
+      #if defined(BZ2_ATOM_BUFFER_COMPRESS)
+      /*---------------------------------------------------*/
+      /*--- Misc convenience stuff                      ---*/
+  - desc: "buffer-compress ends; buffer-decompress begins at BZ2_bzBuffToBuffDecompress"
+    find: "/*---------------------------------------------------*/\nint BZ_API(BZ2_bzBuffToBuffDecompress) "
+    replace: "#endif /* BZ2_ATOM_BUFFER_COMPRESS */\n#if defined(BZ2_ATOM_BUFFER_DECOMPRESS)\n/*---------------------------------------------------*/\nint BZ_API(BZ2_bzBuffToBuffDecompress) "
+  - desc: "buffer-decompress ends; assert begins at BZ2_bzlibVersion"
+    find: |-
+      /*---------------------------------------------------*/
+      /*--
+         Code contributed by Yoshioka Tsuneo (tsuneo@rr.iij4u.or.jp)
+    replace: |-
+      #endif /* BZ2_ATOM_BUFFER_DECOMPRESS */
+      #if defined(BZ2_ATOM_ASSERT)
+      /*---------------------------------------------------*/
+      /*--
+         Code contributed by Yoshioka Tsuneo (tsuneo@rr.iij4u.or.jp)
+  - desc: "assert ends"
+    find: |-
+      #ifndef BZ_NO_STDIO
+      /*---------------------------------------------------*/
+
+      #if defined(_WIN32) || defined(OS2) || defined(MSDOS)
+    replace: |-
+      #endif /* BZ2_ATOM_ASSERT */
+      #ifndef BZ_NO_STDIO
+      /*---------------------------------------------------*/
+
+      #if defined(_WIN32) || defined(OS2) || defined(MSDOS)
+  - desc: "bzopen begins at SET_BINARY_MODE"
+    find: "#   define SET_BINARY_MODE(file) setmode(fileno(file),O_BINARY)"
+    replace: |-
+      #if defined(BZ2_ATOM_BZOPEN)
+      #   define SET_BINARY_MODE(file) setmode(fileno(file),O_BINARY)
+  - desc: "bzopen ends"
+    find: "#   define SET_BINARY_MODE(file) setmode(fileno(file),O_BINARY)"
+    replace: |-
+      #   define SET_BINARY_MODE(file) setmode(fileno(file),O_BINARY)
+      #endif /* BZ2_ATOM_BZOPEN */
+  - desc: "bzopen begins at SET_BINARY_MODE"
+    find: |-
+      #else
+      #   define SET_BINARY_MODE(file)
+    replace: |-
+      #else
+      #if defined(BZ2_ATOM_BZOPEN)
+      #   define SET_BINARY_MODE(file)
+  - desc: "bzopen ends"
+    find: |-
+      #   define SET_BINARY_MODE(file)
+      #endif
+    replace: |-
+      #   define SET_BINARY_MODE(file)
+      #endif /* BZ2_ATOM_BZOPEN */
+      #endif
+  - desc: "bzopen begins at bzopen_or_bzdopen .. BZ2_bzerror"
+    find: |-
+      static
+      BZFILE * bzopen_or_bzdopen
+    replace: |-
+      #if defined(BZ2_ATOM_BZOPEN)
+      static
+      BZFILE * bzopen_or_bzdopen
+  - desc: "bzopen ends"
+    find: |-
+      #endif
+
+
+      /*-------------------------------------------------------------*/
+    replace: |-
+      #endif /* BZ2_ATOM_BZOPEN */
+      #endif
+
+
+      /*-------------------------------------------------------------*/

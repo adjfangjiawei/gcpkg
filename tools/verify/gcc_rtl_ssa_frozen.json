@@ -1,0 +1,52 @@
+{
+ "tus": {
+  "accesses": "rtl-ssa/accesses.cc",
+  "blocks": "rtl-ssa/blocks.cc",
+  "changes": "rtl-ssa/changes.cc",
+  "functions": "rtl-ssa/functions.cc",
+  "insns": "rtl-ssa/insns.cc",
+  "movement": "rtl-ssa/movement.cc"
+ },
+ "order": [
+  "accesses",
+  "blocks",
+  "changes",
+  "functions",
+  "insns",
+  "movement"
+ ],
+ "assembly": [
+  "accesses",
+  "blocks",
+  "changes",
+  "functions",
+  "insns",
+  "movement"
+ ],
+ "nm_edges": {
+  "accesses": [
+   "insns"
+  ],
+  "blocks": [
+   "accesses",
+   "insns"
+  ],
+  "changes": [
+   "accesses",
+   "blocks",
+   "insns"
+  ],
+  "functions": [
+   "blocks"
+  ],
+  "insns": [
+   "accesses",
+   "blocks"
+  ]
+ },
+ "expected_compiled": 6,
+ "expected_guarded": 0,
+ "expected_edge_source_keys": 5,
+ "expected_directed_pairs": 9,
+ "smoke_checks": 3
+}

@@ -1,0 +1,17 @@
+# patchelf.h becomes a header other programs can include: guard, missing includes, the functions and options that
+# several atoms share, and names for the two instantiations.
+schema: 1
+source_file: "src/patchelf.h"
+rules:
+  - desc: "guard; includes that patchelf.cc used to provide"
+    find: "#include <map>\n#include <memory>\n"
+    replace: "#ifndef GCPKG_PATCHELF_H\n#define GCPKG_PATCHELF_H\n#include <cassert>\n#include <cstddef>\n#include <cstdint>\n#include <functional>\n#include <limits>\n#include <map>\n#include <memory>\n"
+  - desc: "more includes that patchelf.cc used to provide"
+    find: "#include <string>\n#include <vector>\n"
+    replace: "#include <string>\n#include <string_view>\n#include <type_traits>\n#include <unordered_map>\n#include <vector>\n"
+  - desc: "file access and options shared by the atoms"
+    find: "using FileContents = std::shared_ptr<std::vector<unsigned char>>;\n"
+    replace: "using FileContents = std::shared_ptr<std::vector<unsigned char>>;\n\nnamespace patchelf {\nFileContents readFile(const std::string & fileName, std::size_t cutOff = std::numeric_limits<std::size_t>::max());\nvoid writeFile(const std::string & fileName, const FileContents & contents);\nextern bool debugMode;      // trace every change on stderr\nextern bool forceRPath;     // write DT_RPATH instead of DT_RUNPATH\nextern bool noSort;         // keep the order of program headers, section headers\nextern int forcedPageSize;  // page size of the target, or -1 for the default of its architecture\n}\n"
+  - desc: "names for the 32-bit and 64-bit instantiation; end of guard"
+    find: "    }\n};\n"
+    replace: "    }\n};\n\nusing ElfFile32 = ElfFile<Elf32_Ehdr, Elf32_Phdr, Elf32_Shdr, Elf32_Addr, Elf32_Off, Elf32_Dyn, Elf32_Sym, Elf32_Versym, Elf32_Verdef, Elf32_Verdaux, Elf32_Verneed, Elf32_Vernaux, Elf32_Rel, Elf32_Rela, 32>;\nusing ElfFile64 = ElfFile<Elf64_Ehdr, Elf64_Phdr, Elf64_Shdr, Elf64_Addr, Elf64_Off, Elf64_Dyn, Elf64_Sym, Elf64_Versym, Elf64_Verdef, Elf64_Verdaux, Elf64_Verneed, Elf64_Vernaux, Elf64_Rel, Elf64_Rela, 64>;\n#endif  // GCPKG_PATCHELF_H\n"

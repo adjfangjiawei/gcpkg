@@ -1,0 +1,95 @@
+schema: 2
+port: ports/7zip--ip7zip/archive-7z-update
+version: "26.06"
+version_range: "21.00..29.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://github.com/ip7z/7zip"
+description: "Update of 7z archives"
+no_example_reason: "Stage of a format handler, works on its private structs; exercised through ports/7zip--ip7zip/archive-7z."
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++, msvc-stl]
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
+      sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
+      strip: 1
+      extract_paths: ["*/CPP/7zip/Archive/7z/7zUpdate.cpp", "*/CPP/7zip/Archive/7z/7zFolderInStream.cpp"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/7zip--ip7zip/config"
+      - port: "ports/7zip--ip7zip/c-threads"
+        visibility: public
+      - port: "ports/7zip--ip7zip/c-crc32"
+        visibility: public
+      - port: "ports/7zip--ip7zip/com-ids"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-bstr"
+        visibility: public
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/win-propvariant"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string-to-int"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-path-compare"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-utils"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-out-buffer"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-binder"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-thread"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-method-props"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-progress"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-copy-coder"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-delta"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-bcj"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-bcj2"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-branch-ppc"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-branch-ia64"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-branch-arm"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-branch-armt"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-branch-sparc"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-branch-arm64"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-branch-riscv"
+        visibility: public
+      - port: "ports/7zip--ip7zip/archive-7z-in"
+        visibility: public
+      - port: "ports/7zip--ip7zip/archive-7z-out"
+        visibility: public
+      - port: "ports/7zip--ip7zip/archive-7z-encode"
+        visibility: public
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

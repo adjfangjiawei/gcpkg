@@ -4,12 +4,11 @@ version: "1.35"
 version_range: "1.28..2.99"
 license: "GPL-3.0-or-later"
 homepage: "https://www.gnu.org/software/tar/"
-description: "GNU tar 1.35 archiver umbrella (Stage-0 external, 10 OS channels, and 31-subport atomic Store source build)"
+description: "Archiver of the GNU project"
 abi_surface: tool
 compat_ring: 0
 exports_link_artifacts: false
 default_mode: external
-
 modes:
   external:
     scope: system
@@ -29,7 +28,7 @@ modes:
     portable: true
     mutates_host: false
     build_dependencies:
-      - "plugins/recipe[meta]"
+      - "plugins/recipe"
     runtime_dependencies:
       - "ports/tar--gnu/cli"
   apt:
@@ -65,7 +64,7 @@ modes:
     runtime_dependencies: []
     channel: { provider: "plugins/channels/brew", package: "gnu-tar" }
   apk:
-    when: { os: "linux", libc: "musl" }
+    when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
@@ -116,27 +115,27 @@ modes:
 features:
   rmt:
     default: false
-    description: "Include GNU remote magnetic tape daemon (ports/tar--gnu/rmt)"
+    description: "Install the tape server rmt as well"
     runtime_requires: ["ports/tar--gnu/rmt"]
   acl:
     default: false
-    description: "Enable POSIX ACL preservation via standalone ports/acl--savannah"
+    description: "Store and restore POSIX access control lists with ports/acl--savannah (Linux)"
     runtime_requires: ["ports/tar--gnu/cli[acl]"]
   selinux:
     default: false
-    description: "Enable SELinux security context preservation via standalone ports/libselinux--selinuxproject"
+    description: "Store and restore SELinux contexts with ports/libselinux--selinuxproject (Linux)"
     runtime_requires: ["ports/tar--gnu/cli[selinux]"]
   xattrs:
     default: false
-    description: "Enable extended filesystem attributes via standalone ports/attr--savannah"
+    description: "Store and restore extended attributes (Linux); already on by default in ports/tar--gnu/cli"
     runtime_requires: ["ports/tar--gnu/cli[xattrs]"]
   iconv:
     default: false
-    description: "Enable filename character-set conversion via standalone ports/libiconv--gnu"
+    description: "Convert file names in pax headers with ports/libiconv--gnu on macOS; elsewhere the C library does it anyway"
     runtime_requires: ["ports/tar--gnu/cli[iconv]"]
   nls:
     default: false
-    description: "Enable Native Language Support via standalone ports/gettext--gnu"
+    description: "Look messages up with the gettext of the C library (Linux); the catalogs are not installed"
     runtime_requires: ["ports/tar--gnu/cli[nls]"]
   gzip:
     default: false

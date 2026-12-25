@@ -3,10 +3,9 @@ port: ports/gcc--gnu/gcc-d
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: GNU D language (GDC) compiler frontend"
-abi_surface: tool
+description: "GNU GCC 16.2.0 functional atom: gcc-d thin assembly (libgcc_d.a over the default-variant unit atoms)"
+abi_surface: c
 compat_ring: 0
-exports_link_artifacts: false
 default_mode: source
 modes:
   source:
@@ -14,16 +13,57 @@ modes:
     portable: true
     mutates_host: false
     source:
-      url: "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
-      sha256: "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
     build_dependencies:
       - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
-      - "ports/gcc--gnu/libiberty"
-      - "ports/gcc--gnu/libcpp"
-      - "ports/gcc--gnu/gcc-common"
-      - "ports/gcc--gnu/gcc-diagnostics"
+      - "ports/gcc--gnu/gcc-d-d-attribs"
+      - "ports/gcc--gnu/gcc-d-d-builtins"
+      - "ports/gcc--gnu/gcc-d-d-codegen"
+      - "ports/gcc--gnu/gcc-d-d-compiler"
+      - "ports/gcc--gnu/gcc-d-d-convert"
+      - "ports/gcc--gnu/gcc-d-d-ctfloat"
+      - "ports/gcc--gnu/gcc-d-d-diagnostic"
+      - "ports/gcc--gnu/gcc-d-d-frontend"
+      - "ports/gcc--gnu/gcc-d-d-gimplify"
+      - "ports/gcc--gnu/gcc-d-d-incpath"
+      - "ports/gcc--gnu/gcc-d-d-lang"
+      - "ports/gcc--gnu/gcc-d-d-longdouble"
+      - "ports/gcc--gnu/gcc-d-d-port"
+      - "ports/gcc--gnu/gcc-d-d-spec"
+      - "ports/gcc--gnu/gcc-d-d-target"
+      - "ports/gcc--gnu/gcc-d-decl"
+      - "ports/gcc--gnu/gcc-d-expr"
+      - "ports/gcc--gnu/gcc-d-imports"
+      - "ports/gcc--gnu/gcc-d-intrinsics"
+      - "ports/gcc--gnu/gcc-d-modules"
+      - "ports/gcc--gnu/gcc-d-runtime"
+      - "ports/gcc--gnu/gcc-d-toir"
+      - "ports/gcc--gnu/gcc-d-typeinfo"
+      - "ports/gcc--gnu/gcc-d-types"
+      - "ports/gcc--gnu/gcc-builtins"
+      - "ports/gcc--gnu/gcc-cgraph"
+      - "ports/gcc--gnu/gcc-fold"
+      - "ports/gcc--gnu/gcc-function"
+      - "ports/gcc--gnu/gcc-ggc"
+      - "ports/gcc--gnu/gcc-gimplify"
+      - "ports/gcc--gnu/gcc-langhooks"
+      - "ports/gcc--gnu/gcc-options"
+      - "ports/gcc--gnu/gcc-passes"
+      - "ports/gcc--gnu/gcc-stor-layout"
+      - "ports/gcc--gnu/gcc-tree-ir"
+      - "ports/gcc--gnu/gcc-varasm"
+      - "ports/gcc--gnu/gcc-wide-int"
+      - "ports/gcc--gnu/libcpp-line-map"
+      - "ports/gcc--gnu/libiberty-lbasename"
+      - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-xstrdup"
+      - "ports/gcc--gnu/libiberty-xstrerror"
+      - "ports/gcc--gnu/libiberty-xvasprintf"
     runtime_dependencies: []
 features: {}

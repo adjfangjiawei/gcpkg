@@ -25,6 +25,11 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/codec-registry
+    - ports/skia--google/codec-swizzler
+    - ports/skia--google/color-space
+    - ports/skia--google/data-stream
+    - ports/skia--google/image-info
     - ports/skia--google/skcms
     runtime_dependencies: []
 features: {}

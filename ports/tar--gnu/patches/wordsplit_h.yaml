@@ -1,0 +1,7 @@
+# Relative include: programs outside the family reach this header without the family's include directories.
+schema: 1
+source_file: "lib/wordsplit.h"
+rules:
+  - desc: "include attribute.h by its place in the tree"
+    find: "#include <attribute.h>\n"
+    replace: "#include \"../gnu/attribute.h\"\n"

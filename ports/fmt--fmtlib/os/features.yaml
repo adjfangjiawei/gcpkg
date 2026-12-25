@@ -26,7 +26,8 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/fmt--fmtlib/headers"
-      - "ports/fmt--fmtlib/format"
+      - port: "ports/fmt--fmtlib/format"
+        visibility: public
     runtime_dependencies: []
 features:
   static:

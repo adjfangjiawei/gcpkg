@@ -1,0 +1,18 @@
+schema: 1
+source_file: "include/CLI/impl/ExtraValidators_inl.hpp"
+rules:
+  - desc: "normalize parent-relative include ExtraValidators"
+    find: '#include "../ExtraValidators.hpp"'
+    replace: '#include <CLI/ExtraValidators.hpp>'
+  - desc: "normalize parent-relative include Encoding"
+    find: '#include "../Encoding.hpp"'
+    replace: '#include <CLI/Encoding.hpp>'
+  - desc: "normalize parent-relative include Macros"
+    find: '#include "../Macros.hpp"'
+    replace: '#include <CLI/Macros.hpp>'
+  - desc: "normalize parent-relative include StringTools"
+    find: '#include "../StringTools.hpp"'
+    replace: '#include <CLI/StringTools.hpp>'
+  - desc: "normalize parent-relative include TypeTools"
+    find: '#include "../TypeTools.hpp"'
+    replace: '#include <CLI/TypeTools.hpp>'

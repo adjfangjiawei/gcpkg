@@ -14,11 +14,13 @@ modes:
     portable: true
     mutates_host: false
     source:
-      url: "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
-      sha256: "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
     build_dependencies:
       - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/libiberty"

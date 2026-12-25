@@ -4,7 +4,7 @@ version: 148.0.0
 version_range: 130.0.0..160.99.99
 license: BSD-3-Clause
 homepage: https://skia.org
-description: Thin-assembled Skia 2D graphics library from strict <=5-file single-concept atoms (zero atom C++ recompilation)
+description: Thin-assembled Skia 2D graphics library from single-concept semantic atoms per ATOMIC_GRANULARITY.md §3 (zero atom C++ recompilation)
 abi_surface: cpp
 compat_ring: 1
 default_mode: source
@@ -191,8 +191,7 @@ modes:
     - ports/skia--google/pathops-curves
     - ports/skia--google/pathops-line-intersect
     - ports/skia--google/pathops-tsect
-    - ports/skia--google/pathops-topology
-    - ports/skia--google/pathops-coincidence
+    - ports/skia--google/pathops-engine
     - ports/skia--google/pathops-ops
     - ports/skia--google/sksl-lexer
     - ports/skia--google/sksl-parser

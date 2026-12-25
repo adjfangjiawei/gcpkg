@@ -4,7 +4,8 @@ version: "1.0.8"
 version_range: "1.0.0..6.99.99"
 license: "bzip2-1.0.6"
 homepage: "https://sourceware.org/bzip2/"
-description: "Atomic bzip2 block compressor"
+description: "Encoder for one sorted block"
+no_example_reason: "Works on the private EState; exercised through ports/bzip2--sourceware/compress-stream."
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -16,13 +17,20 @@ modes:
       url: "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
       sha256: "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
       strip: 1
-      extract_paths: ["compress.c", "bzlib.h", "bzlib_private.h"]
+      extract_paths: ["compress.c"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cc"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-    consume_dependencies: ["ports/bzip2--sourceware/headers", "ports/bzip2--sourceware/tables", "ports/bzip2--sourceware/huffman"]
+    consume_dependencies:
+      - "ports/bzip2--sourceware/headers"
+      - port: "ports/bzip2--sourceware/assert"
+        visibility: public
+      - port: "ports/bzip2--sourceware/huffman"
+        visibility: public
+      - port: "ports/bzip2--sourceware/blocksort"
+        visibility: public
     runtime_dependencies: []
 features:
   static:

@@ -1,0 +1,81 @@
+schema: 2
+port: ports/libdivsufsort--y-256/libdivsufsort
+version: "2.0.1"
+version_range: "2.0.0..2.99.99"
+license: "MIT"
+homepage: "https://github.com/y-256/libdivsufsort"
+description: "Suffix sorting library assembled from its prebuilt atoms"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libdivsufsort"
+      provides_features: ["static", "shared"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libdivsufsort-dev"
+      provides_features: ["static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "libdivsufsort"
+      provides_features: ["static", "shared"]
+  source:
+    scope: store
+    portable: true
+    build_dependencies:
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+      - port: "ports/libdivsufsort--y-256/sssort[static]"
+        profile: target
+      - port: "ports/libdivsufsort--y-256/trsort[static]"
+        profile: target
+      - port: "ports/libdivsufsort--y-256/bstar-sort[static]"
+        profile: target
+      - port: "ports/libdivsufsort--y-256/divsufsort[static]"
+        profile: target
+      - port: "ports/libdivsufsort--y-256/divbwt[static]"
+        profile: target
+      - port: "ports/libdivsufsort--y-256/bw-transform[static]"
+        profile: target
+      - port: "ports/libdivsufsort--y-256/inverse-bw-transform[static]"
+        profile: target
+      - port: "ports/libdivsufsort--y-256/sufcheck[static]"
+        profile: target
+      - port: "ports/libdivsufsort--y-256/sa-search[static]"
+        profile: target
+      - port: "ports/libdivsufsort--y-256/sa-simplesearch[static]"
+        profile: target
+    consume_dependencies: ["ports/libdivsufsort--y-256/headers"]
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Assemble static libdivsufsort.a from prebuilt atoms"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Assemble shared libdivsufsort.so from prebuilt atoms"

@@ -1,0 +1,25 @@
+# §7.0.4 split of src/state.cc (ninja 1.12.1) by function.
+# Every atom compiles the same patched copy; its NINJA_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "src/state.cc"
+rules:
+  - desc: "pool begins"
+    find: "void Pool::EdgeScheduled(const Edge& edge) {"
+    replace: |-
+      #if defined(NINJA_ATOM_POOL)
+      void Pool::EdgeScheduled(const Edge& edge) {
+  - desc: "pool ends; graph begins"
+    find: "Pool State::kDefaultPool(\"\", 0);"
+    replace: |-
+      #endif  // NINJA_ATOM_POOL
+      #if defined(NINJA_ATOM_GRAPH)
+      Pool State::kDefaultPool("", 0);
+  - desc: "graph ends; state begins"
+    find: "State::State() {"
+    replace: |-
+      #endif  // NINJA_ATOM_GRAPH
+      #if defined(NINJA_ATOM_STATE)
+      State::State() {
+  - desc: "state ends"
+    find: "    }\n  }\n}"
+    replace: "    }\n  }\n}\n#endif  // NINJA_ATOM_STATE"

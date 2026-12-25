@@ -1,0 +1,28 @@
+# §7.0.4 split of lib/decompress/zstd_decompress_block.c (zstd 1.5.7) by function.
+# Every atom compiles the same patched copy; its ZSTD_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "lib/decompress/zstd_decompress_block.c"
+rules:
+  - desc: "decompress-block begins at ZSTD_copy4 .. ZSTD_blockSizeMax"
+    find: |-
+      /*_*******************************************************
+      *  Memory operations
+    replace: |-
+      #if defined(ZSTD_ATOM_DECOMPRESS_BLOCK)
+      /*_*******************************************************
+      *  Memory operations
+  - desc: "decompress-block ends; frame-size begins at ZSTD_getcBlockSize"
+    find: "/*! ZSTD_getcBlockSize() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_DECOMPRESS_BLOCK */
+      #if defined(ZSTD_ATOM_FRAME_SIZE)
+      /*! ZSTD_getcBlockSize() :
+  - desc: "frame-size ends; decompress-block begins at ZSTD_allocateLiteralsBuffer .. ZSTD_decompressBlock"
+    find: "/* Allocate buffer for literals, either overlapping current dst, or split between dst and litExtraBuffer, or stored entirely within litExtraBuffer */"
+    replace: |-
+      #endif /* ZSTD_ATOM_FRAME_SIZE */
+      #if defined(ZSTD_ATOM_DECOMPRESS_BLOCK)
+      /* Allocate buffer for literals, either overlapping current dst, or split between dst and litExtraBuffer, or stored entirely within litExtraBuffer */
+  - desc: "decompress-block ends"
+    find: "    return ZSTD_decompressBlock_deprecated(dctx, dst, dstCapacity, src, srcSize);\n}\n"
+    replace: "    return ZSTD_decompressBlock_deprecated(dctx, dst, dstCapacity, src, srcSize);\n}\n\n#endif /* ZSTD_ATOM_DECOMPRESS_BLOCK */"

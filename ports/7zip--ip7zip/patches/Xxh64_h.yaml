@@ -1,0 +1,7 @@
+# Change to C/Xxh64.h (7-Zip 26.06)
+schema: 1
+source_file: "C/Xxh64.h"
+rules:
+  - desc: "CXxh64State holds the state of xxHash"
+    find: "  UInt64 v[4];\n} CXxh64State;"
+    replace: "  UInt64 v[11];  // XXH64_state_t, see patches/xxh64_xxhash.c\n} CXxh64State;"

@@ -4,7 +4,7 @@ version: "2.5.2"
 version_range: "2.4.0..3.99.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://savannah.nongnu.org/projects/attr"
-description: "Extended filesystem attributes (xattr) library family (headers, syscalls, copy, libattr)"
+description: "Extended file attribute family"
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -49,12 +49,16 @@ features:
   headers:
     default: true
     consume_dependencies: ["ports/attr--savannah/headers"]
-    description: "L0 public headers for ports/attr--savannah"
+    description: "Public libattr headers"
   libattr:
     default: true
     consume_dependencies: ["ports/attr--savannah/libattr"]
     runtime_dependencies: ["ports/attr--savannah/libattr"]
-    description: "Thin-assembled standard attr library"
+    description: "libattr assembled from its atoms"
+  cli:
+    default: true
+    runtime_dependencies: ["ports/attr--savannah/attr", "ports/attr--savannah/getfattr", "ports/attr--savannah/setfattr"]
+    description: "Command-line tools attr, getfattr, setfattr"
   static:
     default: true
     conflicts: ["shared"]

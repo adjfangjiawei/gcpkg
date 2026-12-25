@@ -1,0 +1,290 @@
+# §7.0.4 split of relaxng.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "relaxng.c"
+rules:
+  - desc: "export xmlRngVErrMemory (relaxng-parser) to sibling atoms"
+    find: |-
+      static void
+      xmlRngVErrMemory(
+    replace: |-
+      XML_HIDDEN void
+      xmlRngVErrMemory(
+  - desc: "export xmlRngVErr (relaxng-parser) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(4,0)
+      xmlRngVErr(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(4,0)
+      xmlRngVErr(
+  - desc: "export xmlRelaxNGPopErrors (relaxng-parser) to sibling atoms"
+    find: |-
+      static void
+      xmlRelaxNGPopErrors(
+    replace: |-
+      XML_HIDDEN void
+      xmlRelaxNGPopErrors(
+  - desc: "export xmlRelaxNGDumpValidError (relaxng-parser) to sibling atoms"
+    find: |-
+      static void
+      xmlRelaxNGDumpValidError(
+    replace: |-
+      XML_HIDDEN void
+      xmlRelaxNGDumpValidError(
+  - desc: "export xmlRelaxNGAddValidError (relaxng-parser) to sibling atoms"
+    find: |-
+      static void
+      xmlRelaxNGAddValidError(
+    replace: |-
+      XML_HIDDEN void
+      xmlRelaxNGAddValidError(
+  - desc: "export xmlRelaxNGIsBlank (relaxng-parser) to sibling atoms"
+    find: |-
+      static int
+      xmlRelaxNGIsBlank(
+    replace: |-
+      XML_HIDDEN int
+      xmlRelaxNGIsBlank(
+  - desc: "export xmlRelaxNGNormalize (relaxng-parser) to sibling atoms"
+    find: "static xmlChar *xmlRelaxNGNormalize("
+    replace: "XML_HIDDEN xmlChar *xmlRelaxNGNormalize("
+  - desc: "export xmlRelaxNGNormalize (relaxng-parser) to sibling atoms"
+    find: |-
+      static xmlChar *
+      xmlRelaxNGNormalize(
+    replace: |-
+      XML_HIDDEN xmlChar *
+      xmlRelaxNGNormalize(
+  - desc: "export xmlRelaxNGElementMatch (relaxng-parser) to sibling atoms"
+    find: "static int xmlRelaxNGElementMatch("
+    replace: "XML_HIDDEN int xmlRelaxNGElementMatch("
+  - desc: "export xmlRelaxNGElementMatch (relaxng-parser) to sibling atoms"
+    find: |-
+      static int
+      xmlRelaxNGElementMatch(
+    replace: |-
+      XML_HIDDEN int
+      xmlRelaxNGElementMatch(
+  - desc: "relaxng-parser begins at xmlRelaxNGNs"
+    find: |-
+      /*
+       * The Relax-NG namespace
+    replace: |-
+      #if defined(XML_ATOM_RELAXNG_PARSER)
+      /*
+       * The Relax-NG namespace
+  - desc: "relaxng-parser ends"
+    find: "typedef struct _xmlRelaxNGSchema xmlRelaxNGSchema;"
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_PARSER */
+      typedef struct _xmlRelaxNGSchema xmlRelaxNGSchema;
+  - desc: "relaxng-parser begins at xmlRelaxNGContentType"
+    find: |-
+      typedef enum {
+          XML_RELAXNG_CONTENT_ERROR = -1,
+    replace: |-
+      #if defined(XML_ATOM_RELAXNG_PARSER)
+      typedef enum {
+          XML_RELAXNG_CONTENT_ERROR = -1,
+  - desc: "relaxng-parser ends"
+    find: "typedef struct _xmlRelaxNGGrammar xmlRelaxNGGrammar;"
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_PARSER */
+      typedef struct _xmlRelaxNGGrammar xmlRelaxNGGrammar;
+  - desc: "relaxng-parser begins at IS_NULLABLE"
+    find: "#define IS_NULLABLE\t\t(1 << 0)"
+    replace: "#if defined(XML_ATOM_RELAXNG_PARSER)\n#define IS_NULLABLE\t\t(1 << 0)"
+  - desc: "relaxng-parser ends"
+    find: "#define IS_MIXED\t\t(1 << 3)"
+    replace: "#endif /* XML_ATOM_RELAXNG_PARSER */\n#define IS_MIXED\t\t(1 << 3)"
+  - desc: "relaxng-parser begins at IS_PROCESSED"
+    find: "#define IS_PROCESSED\t\t(1 << 5)"
+    replace: "#if defined(XML_ATOM_RELAXNG_PARSER)\n#define IS_PROCESSED\t\t(1 << 5)"
+  - desc: "relaxng-parser ends"
+    find: "struct _xmlRelaxNGDefine {"
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_PARSER */
+      struct _xmlRelaxNGDefine {
+  - desc: "relaxng-parser begins at XML_RELAXNG_IN_ATTRIBUTE"
+    find: "#define XML_RELAXNG_IN_ATTRIBUTE\t(1 << 0)"
+    replace: "#if defined(XML_ATOM_RELAXNG_PARSER)\n#define XML_RELAXNG_IN_ATTRIBUTE\t(1 << 0)"
+  - desc: "relaxng-parser ends"
+    find: "struct _xmlRelaxNGParserCtxt {"
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_PARSER */
+      struct _xmlRelaxNGParserCtxt {
+  - desc: "relaxng-parser begins at FLAGS_NEGATIVE"
+    find: "#define FLAGS_NEGATIVE\t\t2"
+    replace: "#if defined(XML_ATOM_RELAXNG_PARSER)\n#define FLAGS_NEGATIVE\t\t2"
+  - desc: "relaxng-parser ends; relaxng-validator begins at FLAGS_MIXED_CONTENT"
+    find: "#define FLAGS_MIXED_CONTENT\t4"
+    replace: "#endif /* XML_ATOM_RELAXNG_PARSER */\n#if defined(XML_ATOM_RELAXNG_VALIDATOR)\n#define FLAGS_MIXED_CONTENT\t4"
+  - desc: "relaxng-validator ends; relaxng-parser begins at FLAGS_NOERROR"
+    find: "#define FLAGS_NOERROR\t\t8"
+    replace: "#endif /* XML_ATOM_RELAXNG_VALIDATOR */\n#if defined(XML_ATOM_RELAXNG_PARSER)\n#define FLAGS_NOERROR\t\t8"
+  - desc: "relaxng-parser ends"
+    find: |-
+      /**
+       * xmlRelaxNGInterleaveGroup:
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_PARSER */
+      /**
+       * xmlRelaxNGInterleaveGroup:
+  - desc: "relaxng-validator begins at MAX_ATTR"
+    find: |-
+      /**
+       * xmlRelaxNGValidState:
+    replace: |-
+      #if defined(XML_ATOM_RELAXNG_VALIDATOR)
+      /**
+       * xmlRelaxNGValidState:
+  - desc: "relaxng-validator ends"
+    find: "typedef struct _xmlRelaxNGValidState xmlRelaxNGValidState;"
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_VALIDATOR */
+      typedef struct _xmlRelaxNGValidState xmlRelaxNGValidState;
+  - desc: "relaxng-parser begins at xmlRngPErrMemory .. xmlRngVErr"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tSome factorized error routines\t\t\t\t*"
+    replace: "#if defined(XML_ATOM_RELAXNG_PARSER)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tSome factorized error routines\t\t\t\t*"
+  - desc: "relaxng-parser ends"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tPreliminary type checking interfaces\t\t\t*"
+    replace: "#else  /* exported by relaxng-parser */\nvoid xmlRngVErrMemory(xmlRelaxNGValidCtxtPtr ctxt);\nvoid LIBXML_ATTR_FORMAT(4,0) xmlRngVErr(xmlRelaxNGValidCtxtPtr ctxt, xmlNodePtr node, int error, const char *msg, const xmlChar * str1, const xmlChar * str2);\n#endif /* XML_ATOM_RELAXNG_PARSER */\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tPreliminary type checking interfaces\t\t\t*"
+  - desc: "relaxng-parser begins at xmlRelaxNGFreeGrammar"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tAllocation functions\t\t\t\t*"
+    replace: "#if defined(XML_ATOM_RELAXNG_PARSER)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tAllocation functions\t\t\t\t*"
+  - desc: "relaxng-parser ends; relaxng-validator begins at xmlRelaxNGEqualValidState"
+    find: "static int xmlRelaxNGEqualValidState(xmlRelaxNGValidCtxtPtr ctxt"
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_PARSER */
+      #if defined(XML_ATOM_RELAXNG_VALIDATOR)
+      static int xmlRelaxNGEqualValidState(xmlRelaxNGValidCtxtPtr ctxt
+  - desc: "relaxng-validator ends; relaxng-parser begins at xmlRelaxNGFreeDocument .. xmlRelaxNGFreeDefine"
+    find: |-
+      /**
+       * xmlRelaxNGFreeDocument:
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_VALIDATOR */
+      #if defined(XML_ATOM_RELAXNG_PARSER)
+      /**
+       * xmlRelaxNGFreeDocument:
+  - desc: "relaxng-parser ends; relaxng-validator begins at xmlRelaxNGNewStates .. xmlRelaxNGFreeValidState"
+    find: |-
+      /**
+       * xmlRelaxNGNewStates:
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_PARSER */
+      #if defined(XML_ATOM_RELAXNG_VALIDATOR)
+      /**
+       * xmlRelaxNGNewStates:
+  - desc: "relaxng-validator ends; relaxng-parser begins at xmlRelaxParserSetFlag .. xmlRelaxNGValidErrorPush"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tSemi internal functions\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_RELAXNG_VALIDATOR */\n#if defined(XML_ATOM_RELAXNG_PARSER)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tSemi internal functions\t\t\t\t*"
+  - desc: "relaxng-parser ends; relaxng-validator begins at xmlRelaxNGValidErrorPop"
+    find: |-
+      /**
+       * xmlRelaxNGValidErrorPop:
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_PARSER */
+      #if defined(XML_ATOM_RELAXNG_VALIDATOR)
+      /**
+       * xmlRelaxNGValidErrorPop:
+  - desc: "relaxng-validator ends; relaxng-parser begins at xmlRelaxNGDocumentPush .. xmlRelaxNGLoadExternalRef"
+    find: |-
+      /**
+       * xmlRelaxNGDocumentPush:
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_VALIDATOR */
+      #if defined(XML_ATOM_RELAXNG_PARSER)
+      /**
+       * xmlRelaxNGDocumentPush:
+  - desc: "relaxng-parser ends; relaxng-validator begins at VALID_ERR"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tError functions\t\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_RELAXNG_PARSER */\n#if defined(XML_ATOM_RELAXNG_VALIDATOR)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tError functions\t\t\t\t\t*"
+  - desc: "relaxng-validator ends"
+    find: "#define VALID_ERR2(a, b) xmlRelaxNGAddValidError(ctxt, a, b, NULL, 0);"
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_VALIDATOR */
+      #define VALID_ERR2(a, b) xmlRelaxNGAddValidError(ctxt, a, b, NULL, 0);
+  - desc: "relaxng-validator begins at VALID_ERR2P"
+    find: "#define VALID_ERR2P(a, b) xmlRelaxNGAddValidError(ctxt, a, b, NULL, 1);"
+    replace: |-
+      #if defined(XML_ATOM_RELAXNG_VALIDATOR)
+      #define VALID_ERR2P(a, b) xmlRelaxNGAddValidError(ctxt, a, b, NULL, 1);
+  - desc: "relaxng-validator ends; relaxng-parser begins at xmlRelaxNGDefName .. xmlRelaxNGAddValidError"
+    find: "static const char *"
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_VALIDATOR */
+      #if defined(XML_ATOM_RELAXNG_PARSER)
+      static const char *
+  - desc: "relaxng-parser ends"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tType library hooks\t\t\t\t*"
+    replace: "#else  /* exported by relaxng-parser */\nvoid xmlRelaxNGPopErrors(xmlRelaxNGValidCtxtPtr ctxt, int level);\nvoid xmlRelaxNGDumpValidError(xmlRelaxNGValidCtxtPtr ctxt);\nvoid xmlRelaxNGAddValidError(xmlRelaxNGValidCtxtPtr ctxt, xmlRelaxNGValidErr err, const xmlChar * arg1, const xmlChar * arg2, int dup);\n#endif /* XML_ATOM_RELAXNG_PARSER */\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tType library hooks\t\t\t\t*"
+  - desc: "relaxng-parser begins at xmlRelaxNGSchemaTypeHave .. xmlRelaxNGTryCompile"
+    find: |-
+      /**
+       * xmlRelaxNGSchemaTypeHave:
+    replace: |-
+      #if defined(XML_ATOM_RELAXNG_PARSER)
+      /**
+       * xmlRelaxNGSchemaTypeHave:
+  - desc: "relaxng-parser ends"
+    find: "XML_HIDDEN int xmlRelaxNGElementMatch(xmlRelaxNGValidCtxtPtr ctxt,"
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_PARSER */
+      XML_HIDDEN int xmlRelaxNGElementMatch(xmlRelaxNGValidCtxtPtr ctxt,
+  - desc: "relaxng-parser begins at xmlRelaxNGIsNullable .. xmlRelaxNGDumpTree"
+    find: |-
+      /**
+       * xmlRelaxNGIsNullable:
+    replace: |-
+      #if defined(XML_ATOM_RELAXNG_PARSER)
+      /**
+       * xmlRelaxNGIsNullable:
+  - desc: "relaxng-parser ends; relaxng-validator begins at xmlRelaxNGValidateCompiledCallback .. xmlRelaxNGSkipIgnored"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tValidation of compiled content\t\t\t\t*"
+    replace: "#else  /* exported by relaxng-parser */\nint xmlRelaxNGIsBlank(xmlChar * str);\n#endif /* XML_ATOM_RELAXNG_PARSER */\n#if defined(XML_ATOM_RELAXNG_VALIDATOR)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tValidation of compiled content\t\t\t\t*"
+  - desc: "relaxng-validator ends; relaxng-parser begins at xmlRelaxNGNormalize"
+    find: |-
+      /**
+       * xmlRelaxNGNormalize:
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_VALIDATOR */
+      #if defined(XML_ATOM_RELAXNG_PARSER)
+      /**
+       * xmlRelaxNGNormalize:
+  - desc: "relaxng-parser ends; relaxng-validator begins at xmlRelaxNGValidateDatatype .. xmlRelaxNGValidateDefinitionList"
+    find: |-
+      /**
+       * xmlRelaxNGValidateDatatype:
+    replace: |-
+      #else  /* exported by relaxng-parser */
+      xmlChar * xmlRelaxNGNormalize(xmlRelaxNGValidCtxtPtr ctxt, const xmlChar * str);
+      #endif /* XML_ATOM_RELAXNG_PARSER */
+      #if defined(XML_ATOM_RELAXNG_VALIDATOR)
+      /**
+       * xmlRelaxNGValidateDatatype:
+  - desc: "relaxng-validator ends; relaxng-parser begins at xmlRelaxNGElementMatch"
+    find: |-
+      /**
+       * xmlRelaxNGElementMatch:
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_VALIDATOR */
+      #if defined(XML_ATOM_RELAXNG_PARSER)
+      /**
+       * xmlRelaxNGElementMatch:
+  - desc: "relaxng-parser ends; relaxng-validator begins at xmlRelaxNGBestState .. xmlRelaxNGValidateDoc"
+    find: |-
+      /**
+       * xmlRelaxNGBestState:
+    replace: |-
+      #else  /* exported by relaxng-parser */
+      XML_HIDDEN int xmlRelaxNGElementMatch(xmlRelaxNGValidCtxtPtr ctxt, xmlRelaxNGDefinePtr define, xmlNodePtr elem);
+      #endif /* XML_ATOM_RELAXNG_PARSER */
+      #if defined(XML_ATOM_RELAXNG_VALIDATOR)
+      /**
+       * xmlRelaxNGBestState:
+  - desc: "relaxng-validator ends"
+    find: "#endif /* LIBXML_RELAXNG_ENABLED */"
+    replace: |-
+      #endif /* XML_ATOM_RELAXNG_VALIDATOR */
+      #endif /* LIBXML_RELAXNG_ENABLED */

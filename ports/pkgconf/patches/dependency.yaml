@@ -1,0 +1,56 @@
+# §7.0.4 split of libpkgconf/dependency.c (pkgconf 2.3.0) by function.
+# Every atom compiles the same patched copy; its PKGCONF_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "libpkgconf/dependency.c"
+rules:
+  - desc: "dependency begins at parse_state_t"
+    find: |-
+      /*
+       * !doc
+       *
+       * libpkgconf `dependency` module
+    replace: |-
+      #if defined(PKGCONF_ATOM_DEPENDENCY)
+      /*
+       * !doc
+       *
+       * libpkgconf `dependency` module
+  - desc: "dependency ends"
+    find: "#define DEBUG_PARSE 0"
+    replace: |-
+      #endif /* PKGCONF_ATOM_DEPENDENCY */
+      #define DEBUG_PARSE 0
+  - desc: "dependency begins at dependency_to_str .. pkgconf_dependency_append"
+    find: "static const char *"
+    replace: |-
+      #if defined(PKGCONF_ATOM_DEPENDENCY)
+      static const char *
+  - desc: "dependency ends; pkg-lifetime begins at pkgconf_dependency_free_one .. pkgconf_dependency_free"
+    find: |-
+      /*
+       * !doc
+       *
+       * .. c:function:: void pkgconf_dependency_free_one(pkgconf_dependency_t *dep)
+    replace: |-
+      #endif /* PKGCONF_ATOM_DEPENDENCY */
+      #if defined(PKGCONF_ATOM_PKG_LIFETIME)
+      /*
+       * !doc
+       *
+       * .. c:function:: void pkgconf_dependency_free_one(pkgconf_dependency_t *dep)
+  - desc: "pkg-lifetime ends; dependency begins at pkgconf_dependency_parse_str .. pkgconf_dependency_copy"
+    find: |-
+      /*
+       * !doc
+       *
+       * .. c:function:: void pkgconf_dependency_parse_str(pkgconf_list_t *deplist_head, const char *depends)
+    replace: |-
+      #endif /* PKGCONF_ATOM_PKG_LIFETIME */
+      #if defined(PKGCONF_ATOM_DEPENDENCY)
+      /*
+       * !doc
+       *
+       * .. c:function:: void pkgconf_dependency_parse_str(pkgconf_list_t *deplist_head, const char *depends)
+  - desc: "dependency ends"
+    find: "\treturn pkgconf_dependency_ref(client, new_dep);\n}\n"
+    replace: "\treturn pkgconf_dependency_ref(client, new_dep);\n}\n\n#endif /* PKGCONF_ATOM_DEPENDENCY */"

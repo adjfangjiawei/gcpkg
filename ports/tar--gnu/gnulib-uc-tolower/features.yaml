@@ -1,0 +1,38 @@
+schema: 2
+port: ports/tar--gnu/gnulib-uc-tolower
+version: "1.35"
+version_range: "1.28..2.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://www.gnu.org/software/tar/"
+description: "Lower case of a Unicode character"
+no_example_reason: "Declared only in gnulib's own <unicase.h>; exercised through ports/tar--gnu/cli."
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    when: { libc: "musl" }
+    scope: store
+    portable: true
+    source:
+      url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
+      sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+      strip: 1
+      extract_paths: ["*/gnu/unicase/tolower.c"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/tar--gnu/config"
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

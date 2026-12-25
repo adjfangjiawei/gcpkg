@@ -1,0 +1,1979 @@
+# §7.0.4 split of xmlschemas.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "xmlschemas.c"
+rules:
+  - desc: "export xmlSchemaItemTypeToStr (schema-value) to sibling atoms"
+    find: |-
+      static const xmlChar *
+      xmlSchemaItemTypeToStr(
+    replace: |-
+      XML_HIDDEN const xmlChar *
+      xmlSchemaItemTypeToStr(
+  - desc: "export xmlSchemaGetComponentTypeStr (schema-value) to sibling atoms"
+    find: |-
+      static const xmlChar *
+      xmlSchemaGetComponentTypeStr(
+    replace: |-
+      XML_HIDDEN const xmlChar *
+      xmlSchemaGetComponentTypeStr(
+    min_matches: 2
+    max_matches: 2
+  - desc: "export xmlSchemaGetComponentNode (schema-value) to sibling atoms"
+    find: |-
+      static xmlNodePtr
+      xmlSchemaGetComponentNode(
+    replace: |-
+      XML_HIDDEN xmlNodePtr
+      xmlSchemaGetComponentNode(
+  - desc: "export xmlSchemaFormatQName (schema-value) to sibling atoms"
+    find: |-
+      static const xmlChar*
+      xmlSchemaFormatQName(
+    replace: |-
+      XML_HIDDEN const xmlChar*
+      xmlSchemaFormatQName(
+  - desc: "export xmlSchemaGetComponentQName (schema-value) to sibling atoms"
+    find: |-
+      static const xmlChar*
+      xmlSchemaGetComponentQName(
+    replace: |-
+      XML_HIDDEN const xmlChar*
+      xmlSchemaGetComponentQName(
+  - desc: "export xmlSchemaGetComponentDesignation (schema-value) to sibling atoms"
+    find: |-
+      static const xmlChar*
+      xmlSchemaGetComponentDesignation(
+    replace: |-
+      XML_HIDDEN const xmlChar*
+      xmlSchemaGetComponentDesignation(
+  - desc: "export xmlSchemaGetCanonValueWhtspExt_1 (schema-value) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaGetCanonValueWhtspExt_1(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaGetCanonValueWhtspExt_1(
+  - desc: "export xmlSchemaGetCanonValueWhtspExt (schema-value) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaGetCanonValueWhtspExt(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaGetCanonValueWhtspExt(
+  - desc: "export xmlSchemaFormatItemForReport (schema-value) to sibling atoms"
+    find: |-
+      static xmlChar*
+      xmlSchemaFormatItemForReport(
+    replace: |-
+      XML_HIDDEN xmlChar*
+      xmlSchemaFormatItemForReport(
+  - desc: "export xmlSchemaPErrMemory (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaPErrMemory(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaPErrMemory(
+  - desc: "export xmlSchemaPErrFull (schema-value) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(11,12)
+      xmlSchemaPErrFull(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(11,12)
+      xmlSchemaPErrFull(
+  - desc: "export xmlSchemaVErrMemory (schema-context) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaVErrMemory(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaVErrMemory(
+  - desc: "export xmlSchemaErr4Line (schema-value) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(6,0)
+      xmlSchemaErr4Line(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(6,0)
+      xmlSchemaErr4Line(
+  - desc: "export xmlSchemaErr4 (schema-value) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(4,0)
+      xmlSchemaErr4(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(4,0)
+      xmlSchemaErr4(
+  - desc: "export xmlSchemaErr (schema-value) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(4,0)
+      xmlSchemaErr(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(4,0)
+      xmlSchemaErr(
+  - desc: "export xmlSchemaFormatNodeForError (schema-value) to sibling atoms"
+    find: |-
+      static xmlChar *
+      xmlSchemaFormatNodeForError(
+    replace: |-
+      XML_HIDDEN xmlChar *
+      xmlSchemaFormatNodeForError(
+  - desc: "export xmlSchemaInternalErr2 (schema-value) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(3,0)
+      xmlSchemaInternalErr2(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(3,0)
+      xmlSchemaInternalErr2(
+  - desc: "export xmlSchemaInternalErr (schema-value) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaInternalErr(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaInternalErr(
+  - desc: "export xmlSchemaInternalErr (schema-value) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(3,0)
+      xmlSchemaInternalErr(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(3,0)
+      xmlSchemaInternalErr(
+  - desc: "export xmlSchemaCustomErr4 (schema-value) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(5,0)
+      xmlSchemaCustomErr4(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(5,0)
+      xmlSchemaCustomErr4(
+  - desc: "export xmlSchemaCustomErr (schema-value) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(5,0)
+      xmlSchemaCustomErr(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(5,0)
+      xmlSchemaCustomErr(
+  - desc: "export xmlSchemaCustomWarning (schema-parser) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(5,0)
+      xmlSchemaCustomWarning(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(5,0)
+      xmlSchemaCustomWarning(
+  - desc: "export xmlSchemaIsGlobalItem (schema-value) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaIsGlobalItem(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaIsGlobalItem(
+  - desc: "export xmlSchemaSimpleTypeErr (schema-value) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaSimpleTypeErr(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaSimpleTypeErr(
+  - desc: "export xmlSchemaNewSchema (schema-parser) to sibling atoms"
+    find: |-
+      static xmlSchemaPtr
+      xmlSchemaNewSchema(
+    replace: |-
+      XML_HIDDEN xmlSchemaPtr
+      xmlSchemaNewSchema(
+  - desc: "export xmlSchemaNewAnnot (schema-item) to sibling atoms"
+    find: |-
+      static xmlSchemaAnnotPtr
+      xmlSchemaNewAnnot(
+    replace: |-
+      XML_HIDDEN xmlSchemaAnnotPtr
+      xmlSchemaNewAnnot(
+  - desc: "export xmlSchemaItemListCreate (schema-item) to sibling atoms"
+    find: |-
+      static xmlSchemaItemListPtr
+      xmlSchemaItemListCreate(
+    replace: |-
+      XML_HIDDEN xmlSchemaItemListPtr
+      xmlSchemaItemListCreate(
+  - desc: "export xmlSchemaItemListGrow (schema-item) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaItemListGrow(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaItemListGrow(
+  - desc: "export xmlSchemaItemListAddSize (schema-item) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaItemListAddSize(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaItemListAddSize(
+  - desc: "export xmlSchemaItemListAdd (schema-parser) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaItemListAdd(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaItemListAdd(
+  - desc: "export xmlSchemaItemListFree (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaItemListFree(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaItemListFree(
+  - desc: "export xmlSchemaAddItemSize (schema-item) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaAddItemSize(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaAddItemSize(
+  - desc: "export xmlSchemaFreeAnnot (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeAnnot(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeAnnot(
+  - desc: "export xmlSchemaFreeNotation (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeNotation(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeNotation(
+  - desc: "export xmlSchemaFreeAttribute (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeAttribute(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeAttribute(
+  - desc: "export xmlSchemaFreeAttributeUse (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeAttributeUse(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeAttributeUse(
+  - desc: "export xmlSchemaFreeAttributeUseProhib (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeAttributeUseProhib(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeAttributeUseProhib(
+  - desc: "export xmlSchemaFreeWildcardNsSet (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeWildcardNsSet(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeWildcardNsSet(
+  - desc: "export xmlSchemaFreeAttributeGroup (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeAttributeGroup(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeAttributeGroup(
+  - desc: "export xmlSchemaFreeQNameRef (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeQNameRef(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeQNameRef(
+  - desc: "export xmlSchemaFreeIDCStateObjList (schema-context) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeIDCStateObjList(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeIDCStateObjList(
+  - desc: "export xmlSchemaFreeIDC (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeIDC(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeIDC(
+  - desc: "export xmlSchemaFreeElement (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeElement(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeElement(
+  - desc: "export xmlSchemaFreeModelGroupDef (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeModelGroupDef(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeModelGroupDef(
+  - desc: "export xmlSchemaFreeModelGroup (schema-item) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaFreeModelGroup(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaFreeModelGroup(
+  - desc: "export xmlSchemaGetElem (schema-parser) to sibling atoms"
+    find: |-
+      static xmlSchemaElementPtr
+      xmlSchemaGetElem(
+    replace: |-
+      XML_HIDDEN xmlSchemaElementPtr
+      xmlSchemaGetElem(
+  - desc: "export xmlSchemaGetType (schema-parser) to sibling atoms"
+    find: |-
+      static xmlSchemaTypePtr
+      xmlSchemaGetType(
+    replace: |-
+      XML_HIDDEN xmlSchemaTypePtr
+      xmlSchemaGetType(
+  - desc: "export xmlSchemaGetAttributeDecl (schema-parser) to sibling atoms"
+    find: |-
+      static xmlSchemaAttributePtr
+      xmlSchemaGetAttributeDecl(
+    replace: |-
+      XML_HIDDEN xmlSchemaAttributePtr
+      xmlSchemaGetAttributeDecl(
+  - desc: "export xmlSchemaIsBlank (schema-parser) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaIsBlank(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaIsBlank(
+  - desc: "export xmlSchemaNewQNameRef (schema-item) to sibling atoms"
+    find: |-
+      static xmlSchemaQNameRefPtr
+      xmlSchemaNewQNameRef(
+    replace: |-
+      XML_HIDDEN xmlSchemaQNameRefPtr
+      xmlSchemaNewQNameRef(
+  - desc: "export xmlSchemaSubstGroupFree (schema-context) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaSubstGroupFree(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaSubstGroupFree(
+  - desc: "export xmlSchemaSubstGroupFreeEntry (schema-context) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaSubstGroupFreeEntry(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaSubstGroupFreeEntry(
+  - desc: "export xmlSchemaRedefListFree (schema-context) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaRedefListFree(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaRedefListFree(
+  - desc: "export xmlSchemaConstructionCtxtFree (schema-context) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaConstructionCtxtFree(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaConstructionCtxtFree(
+  - desc: "export xmlSchemaConstructionCtxtCreate (schema-parser) to sibling atoms"
+    find: |-
+      static xmlSchemaConstructionCtxtPtr
+      xmlSchemaConstructionCtxtCreate(
+    replace: |-
+      XML_HIDDEN xmlSchemaConstructionCtxtPtr
+      xmlSchemaConstructionCtxtCreate(
+  - desc: "export xmlSchemaNewParserCtxtUseDict (schema-parser) to sibling atoms"
+    find: |-
+      static xmlSchemaParserCtxtPtr
+      xmlSchemaNewParserCtxtUseDict(
+    replace: |-
+      XML_HIDDEN xmlSchemaParserCtxtPtr
+      xmlSchemaNewParserCtxtUseDict(
+  - desc: "export xmlSchemaParseNewDocWithContext (schema-parser) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaParseNewDocWithContext(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaParseNewDocWithContext(
+  - desc: "export xmlSchemaBuildAbsoluteURI (schema-parser) to sibling atoms"
+    find: |-
+      static const xmlChar *
+      xmlSchemaBuildAbsoluteURI(
+    replace: |-
+      XML_HIDDEN const xmlChar *
+      xmlSchemaBuildAbsoluteURI(
+  - desc: "export xmlSchemaAddSchemaDoc (schema-parser) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaAddSchemaDoc(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaAddSchemaDoc(
+  - desc: "export xmlSchemaIsDerivedFromBuiltInType (schema-parser) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaIsDerivedFromBuiltInType(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaIsDerivedFromBuiltInType(
+  - desc: "export xmlSchemaGetPrimitiveType (schema-value) to sibling atoms"
+    find: |-
+      static xmlSchemaTypePtr
+      xmlSchemaGetPrimitiveType(
+    replace: |-
+      XML_HIDDEN xmlSchemaTypePtr
+      xmlSchemaGetPrimitiveType(
+  - desc: "export xmlSchemaCheckCVCWildcardNamespace (schema-parser) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaCheckCVCWildcardNamespace(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaCheckCVCWildcardNamespace(
+  - desc: "export xmlSchemaGetUnionSimpleTypeMemberTypes (schema-value) to sibling atoms"
+    find: |-
+      static xmlSchemaTypeLinkPtr
+      xmlSchemaGetUnionSimpleTypeMemberTypes(
+    replace: |-
+      XML_HIDDEN xmlSchemaTypeLinkPtr
+      xmlSchemaGetUnionSimpleTypeMemberTypes(
+    min_matches: 2
+    max_matches: 2
+  - desc: "export xmlSchemaIsParticleEmptiable (schema-parser) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaIsParticleEmptiable(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaIsParticleEmptiable(
+  - desc: "export xmlSchemaCheckCOSDerivedOK (schema-parser) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaCheckCOSDerivedOK(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaCheckCOSDerivedOK(
+  - desc: "export xmlSchemaAreValuesEqual (schema-value) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaAreValuesEqual(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaAreValuesEqual(
+  - desc: "export xmlSchemaFixupComponents (schema-parser) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaFixupComponents(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaFixupComponents(
+  - desc: "export xmlSchemaFacetTypeToString (schema-value) to sibling atoms"
+    find: |-
+      static const xmlChar *
+      xmlSchemaFacetTypeToString(
+    replace: |-
+      XML_HIDDEN const xmlChar *
+      xmlSchemaFacetTypeToString(
+    min_matches: 2
+    max_matches: 2
+  - desc: "export xmlSchemaGetWhiteSpaceFacetValue (schema-value) to sibling atoms"
+    find: |-
+      static xmlSchemaWhitespaceValueType
+      xmlSchemaGetWhiteSpaceFacetValue(
+    replace: |-
+      XML_HIDDEN xmlSchemaWhitespaceValueType
+      xmlSchemaGetWhiteSpaceFacetValue(
+    min_matches: 2
+    max_matches: 2
+  - desc: "export xmlSchemaLookupNamespace (schema-value) to sibling atoms"
+    find: |-
+      static const xmlChar *
+      xmlSchemaLookupNamespace(
+    replace: |-
+      XML_HIDDEN const xmlChar *
+      xmlSchemaLookupNamespace(
+  - desc: "export xmlSchemaIDCFreeKey (schema-context) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaIDCFreeKey(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaIDCFreeKey(
+  - desc: "export xmlSchemaIDCFreeBinding (schema-context) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaIDCFreeBinding(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaIDCFreeBinding(
+  - desc: "export xmlFreeIDCHashEntry (schema-context) to sibling atoms"
+    find: |-
+      static void
+      xmlFreeIDCHashEntry (
+    replace: |-
+      XML_HIDDEN void
+      xmlFreeIDCHashEntry (
+  - desc: "export xmlSchemaIDCFreeMatcherList (schema-validator) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaIDCFreeMatcherList(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaIDCFreeMatcherList(
+  - desc: "export xmlSchemaValidatorPushAttribute (schema-validator) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaValidatorPushAttribute(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaValidatorPushAttribute(
+  - desc: "export xmlSchemaClearElemInfo (schema-context) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaClearElemInfo(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaClearElemInfo(
+  - desc: "export xmlSchemaNormalizeValue (schema-value) to sibling atoms"
+    find: |-
+      static xmlChar *
+      xmlSchemaNormalizeValue(
+    replace: |-
+      XML_HIDDEN xmlChar *
+      xmlSchemaNormalizeValue(
+  - desc: "export xmlSchemaVCheckCVCSimpleType (schema-value) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaVCheckCVCSimpleType(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaVCheckCVCSimpleType(
+    min_matches: 2
+    max_matches: 2
+  - desc: "export xmlSchemaClearAttrInfos (schema-context) to sibling atoms"
+    find: |-
+      static void
+      xmlSchemaClearAttrInfos(
+    replace: |-
+      XML_HIDDEN void
+      xmlSchemaClearAttrInfos(
+  - desc: "export xmlSchemaValidatorPushElem (schema-validator) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaValidatorPushElem(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaValidatorPushElem(
+  - desc: "export xmlSchemaValidatorPopElem (schema-validator) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaValidatorPopElem(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaValidatorPopElem(
+  - desc: "export xmlSchemaVPushText (schema-validator) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaVPushText(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaVPushText(
+  - desc: "export xmlSchemaValidateElem (schema-validator) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaValidateElem(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaValidateElem(
+  - desc: "export xmlSchemaVReaderWalk (schema-parser) to sibling atoms"
+    find: |-
+      static int
+      xmlSchemaVReaderWalk(
+    replace: |-
+      XML_HIDDEN int
+      xmlSchemaVReaderWalk(
+  - desc: "schema-parser begins at ENABLE_REDEFINE"
+    find: "/* #define WXS_ELEM_DECL_CONS_ENABLED */"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /* #define WXS_ELEM_DECL_CONS_ENABLED */
+  - desc: "schema-parser ends"
+    find: |-
+      #ifdef LIBXML_READER_ENABLED
+      /* #define XML_SCHEMA_READER_ENABLED */
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #ifdef LIBXML_READER_ENABLED
+      /* #define XML_SCHEMA_READER_ENABLED */
+  - desc: "schema-parser begins at UNBOUNDED"
+    find: "#define UNBOUNDED (1 << 30)"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define UNBOUNDED (1 << 30)
+  - desc: "schema-parser ends"
+    find: "#define XML_SCHEMAS_NO_NAMESPACE (const xmlChar *) \"##\""
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define XML_SCHEMAS_NO_NAMESPACE (const xmlChar *) "##"
+  - desc: "schema-parser begins at xmlSchemaNs"
+    find: |-
+      /*
+       * The XML Schemas namespaces
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /*
+       * The XML Schemas namespaces
+  - desc: "schema-parser ends"
+    find: "static const xmlChar *xmlSchemaInstanceNs = (const xmlChar *)"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      static const xmlChar *xmlSchemaInstanceNs = (const xmlChar *)
+  - desc: "schema-validator begins at xmlNamespaceNs"
+    find: "static const xmlChar *xmlNamespaceNs = (const xmlChar *)"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      static const xmlChar *xmlNamespaceNs = (const xmlChar *)
+  - desc: "schema-validator ends"
+    find: |-
+      /*
+      * Come casting macros.
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      /*
+      * Come casting macros.
+  - desc: "schema-parser begins at PCTXT_CAST"
+    find: "#define PCTXT_CAST (xmlSchemaParserCtxtPtr)"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define PCTXT_CAST (xmlSchemaParserCtxtPtr)
+  - desc: "schema-parser ends"
+    find: "#define VCTXT_CAST (xmlSchemaValidCtxtPtr)"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define VCTXT_CAST (xmlSchemaValidCtxtPtr)
+  - desc: "schema-parser begins at WXS_TREE_CAST"
+    find: "#define WXS_TREE_CAST (xmlSchemaTreeItemPtr)"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define WXS_TREE_CAST (xmlSchemaTreeItemPtr)
+  - desc: "schema-parser ends"
+    find: "#define WXS_PTC_CAST (xmlSchemaParticlePtr)"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define WXS_PTC_CAST (xmlSchemaParticlePtr)
+  - desc: "schema-parser begins at WXS_ELEM_CAST"
+    find: "#define WXS_ELEM_CAST (xmlSchemaElementPtr)"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define WXS_ELEM_CAST (xmlSchemaElementPtr)
+  - desc: "schema-parser ends"
+    find: "#define WXS_ATTR_USE_CAST (xmlSchemaAttributeUsePtr)"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define WXS_ATTR_USE_CAST (xmlSchemaAttributeUsePtr)
+  - desc: "schema-parser begins at WXS_ATTR_PROHIB_CAST"
+    find: "#define WXS_ATTR_PROHIB_CAST (xmlSchemaAttributeUseProhibPtr)"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define WXS_ATTR_PROHIB_CAST (xmlSchemaAttributeUseProhibPtr)
+  - desc: "schema-parser ends"
+    find: "#define WXS_MODEL_GROUP_CAST (xmlSchemaModelGroupPtr)"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define WXS_MODEL_GROUP_CAST (xmlSchemaModelGroupPtr)
+  - desc: "schema-parser begins at WXS_IDC_CAST"
+    find: "#define WXS_IDC_CAST (xmlSchemaIDCPtr)"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define WXS_IDC_CAST (xmlSchemaIDCPtr)
+  - desc: "schema-parser ends"
+    find: "#define WXS_LIST_CAST (xmlSchemaItemListPtr)"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define WXS_LIST_CAST (xmlSchemaItemListPtr)
+  - desc: "schema-parser begins at WXS_SUBST_HEAD"
+    find: "#define WXS_SUBST_HEAD(item) (item)->refDecl"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define WXS_SUBST_HEAD(item) (item)->refDecl
+  - desc: "schema-parser ends"
+    find: |-
+      /*
+      * Macros for attribute declarations.
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      /*
+      * Macros for attribute declarations.
+  - desc: "schema-parser begins at WXS_ATTRUSE_DECL_NAME"
+    find: "#define WXS_ATTRUSE_DECL_NAME(au) (WXS_ATTRUSE_DECL(au))->name"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define WXS_ATTRUSE_DECL_NAME(au) (WXS_ATTRUSE_DECL(au))->name
+  - desc: "schema-parser ends"
+    find: |-
+      /*
+      * Macros for particles.
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      /*
+      * Macros for particles.
+  - desc: "schema-parser begins at WXS_PARTICLE_TERM"
+    find: "#define WXS_PARTICLE_TERM(p) (WXS_PARTICLE(p))->children"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define WXS_PARTICLE_TERM(p) (WXS_PARTICLE(p))->children
+  - desc: "schema-parser ends"
+    find: "#define WXS_PARTICLE_MODEL(p) WXS_MODEL_GROUP_CAST WXS_PARTICLE(p)->children"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define WXS_PARTICLE_MODEL(p) WXS_MODEL_GROUP_CAST WXS_PARTICLE(p)->children
+  - desc: "schema-parser begins at WXS_MODELGROUPDEF_MODEL"
+    find: |-
+      /*
+      * Macros for model groups definitions.
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /*
+      * Macros for model groups definitions.
+  - desc: "schema-parser ends"
+    find: "#define WXS_IS_COMPLEX(i) \\"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define WXS_IS_COMPLEX(i) \
+  - desc: "schema-parser begins at WXS_IS_RESTRICTION"
+    find: "#define WXS_IS_RESTRICTION(t) \\"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define WXS_IS_RESTRICTION(t) \
+  - desc: "schema-parser ends"
+    find: "#define WXS_TYPE_IS_GLOBAL(t) ((t)->flags & XML_SCHEMAS_TYPE_GLOBAL)"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define WXS_TYPE_IS_GLOBAL(t) ((t)->flags & XML_SCHEMAS_TYPE_GLOBAL)
+  - desc: "schema-parser begins at WXS_TYPE_IS_LOCAL"
+    find: "#define WXS_TYPE_IS_LOCAL(t) (((t)->flags & XML_SCHEMAS_TYPE_GLOBAL) == 0)"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define WXS_TYPE_IS_LOCAL(t) (((t)->flags & XML_SCHEMAS_TYPE_GLOBAL) == 0)
+  - desc: "schema-parser ends"
+    find: |-
+      /*
+      * Macros for exclusively for complex types.
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      /*
+      * Macros for exclusively for complex types.
+  - desc: "schema-parser begins at WXS_TYPE_CONTENTTYPE"
+    find: "#define WXS_TYPE_CONTENTTYPE(t) (t)->subtypes"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define WXS_TYPE_CONTENTTYPE(t) (t)->subtypes
+  - desc: "schema-parser ends; schema-value begins at WXS_LIST_ITEMTYPE"
+    find: |-
+      /*
+      * Macros for exclusively for simple types.
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      /*
+      * Macros for exclusively for simple types.
+  - desc: "schema-value ends"
+    find: "#define WXS_IS_ATOMIC(t) (t->flags & XML_SCHEMAS_TYPE_VARIETY_ATOMIC)"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #define WXS_IS_ATOMIC(t) (t->flags & XML_SCHEMAS_TYPE_VARIETY_ATOMIC)
+  - desc: "schema-parser begins at WXS_HAS_BUCKETS"
+    find: "#define WXS_HAS_BUCKETS(ctx) \\"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define WXS_HAS_BUCKETS(ctx) \
+  - desc: "schema-parser ends"
+    find: "#define WXS_BUCKET(ctx) WXS_CONSTRUCTOR((ctx))->bucket"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define WXS_BUCKET(ctx) WXS_CONSTRUCTOR((ctx))->bucket
+  - desc: "schema-parser begins at WXS_ADD_GLOBAL"
+    find: "#define WXS_ADD_GLOBAL(ctx, item) \\"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define WXS_ADD_GLOBAL(ctx, item) \
+  - desc: "schema-parser ends; schema-validator begins at WXS_ILIST_IS_EMPTY"
+    find: |-
+      /*
+      * xmlSchemaItemList macros.
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      /*
+      * xmlSchemaItemList macros.
+  - desc: "schema-validator ends; schema-parser begins at IS_SCHEMA"
+    find: |-
+      /*
+      * Misc macros.
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /*
+      * Misc macros.
+  - desc: "schema-parser ends"
+    find: "#define FREE_AND_NULL(str) if ((str) != NULL) { xmlFree((xmlChar *) (str)); str = NULL; }"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define FREE_AND_NULL(str) if ((str) != NULL) { xmlFree((xmlChar *) (str)); str = NULL; }
+  - desc: "schema-parser begins at WXS_ARE_DEFAULT_STR_EQUAL"
+    find: |-
+      /*
+      * Since we put the default/fixed values into the dict, we can
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /*
+      * Since we put the default/fixed values into the dict, we can
+  - desc: "schema-parser ends; schema-validator begins at INODE_NILLED"
+    find: "#define INODE_NILLED(item) (item->flags & XML_SCHEMA_ELEM_INFO_NILLED)"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define INODE_NILLED(item) (item->flags & XML_SCHEMA_ELEM_INFO_NILLED)
+  - desc: "schema-validator ends"
+    find: "#define CAN_PARSE_SCHEMA(b) (((b)->doc != NULL) && ((b)->parsed == 0))"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #define CAN_PARSE_SCHEMA(b) (((b)->doc != NULL) && ((b)->parsed == 0))
+  - desc: "schema-parser begins at HFAILURE"
+    find: "#define HFAILURE if (res == -1) goto exit_failure;"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define HFAILURE if (res == -1) goto exit_failure;
+  - desc: "schema-parser ends"
+    find: |-
+      /*
+      * Some flags used for various schema constraints.
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      /*
+      * Some flags used for various schema constraints.
+  - desc: "schema-parser begins at SUBSET_LIST"
+    find: "#define SUBSET_LIST         1<<3"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define SUBSET_LIST         1<<3
+  - desc: "schema-parser ends"
+    find: "typedef struct _xmlSchemaNodeInfo xmlSchemaNodeInfo;"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      typedef struct _xmlSchemaNodeInfo xmlSchemaNodeInfo;
+  - desc: "schema-parser begins at XML_SCHEMA_SCHEMA_MAIN"
+    find: "#define XML_SCHEMA_SCHEMA_MAIN 0"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define XML_SCHEMA_SCHEMA_MAIN 0
+  - desc: "schema-parser ends"
+    find: "#define XML_SCHEMA_SCHEMA_IMPORT 1"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define XML_SCHEMA_SCHEMA_IMPORT 1
+  - desc: "schema-parser begins at XML_SCHEMA_SCHEMA_INCLUDE"
+    find: "#define XML_SCHEMA_SCHEMA_INCLUDE 2"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define XML_SCHEMA_SCHEMA_INCLUDE 2
+  - desc: "schema-parser ends"
+    find: |-
+      /**
+       * xmlSchemaSchemaRelation:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      /**
+       * xmlSchemaSchemaRelation:
+  - desc: "schema-parser begins at XML_SCHEMA_BUCKET_MARKED"
+    find: "#define XML_SCHEMA_BUCKET_MARKED 1<<0"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define XML_SCHEMA_BUCKET_MARKED 1<<0
+  - desc: "schema-parser ends"
+    find: "struct _xmlSchemaBucket {"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      struct _xmlSchemaBucket {
+  - desc: "schema-parser begins at xmlSchemaInclude"
+    find: |-
+      /*
+      * (extends xmlSchemaBucket)
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /*
+      * (extends xmlSchemaBucket)
+  - desc: "schema-parser ends"
+    find: |-
+      /**
+       * xmlSchemaBasicItem:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      /**
+       * xmlSchemaBasicItem:
+  - desc: "schema-parser begins at xmlSchemaAnnotItem"
+    find: |-
+      /**
+       * xmlSchemaAnnotItem:
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /**
+       * xmlSchemaAnnotItem:
+  - desc: "schema-parser ends"
+    find: |-
+      /**
+       * xmlSchemaTreeItem:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      /**
+       * xmlSchemaTreeItem:
+  - desc: "schema-parser begins at XML_SCHEMA_ATTR_USE_FIXED"
+    find: "#define XML_SCHEMA_ATTR_USE_FIXED 1<<0"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define XML_SCHEMA_ATTR_USE_FIXED 1<<0
+  - desc: "schema-parser ends"
+    find: |-
+      /**
+       * xmlSchemaAttributeUsePtr:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      /**
+       * xmlSchemaAttributeUsePtr:
+  - desc: "schema-parser begins at SCHEMAS_PARSE_OPTIONS"
+    find: "#define SCHEMAS_PARSE_OPTIONS XML_PARSE_NOENT"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define SCHEMAS_PARSE_OPTIONS XML_PARSE_NOENT
+  - desc: "schema-parser ends"
+    find: "struct _xmlSchemaParserCtxt {"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      struct _xmlSchemaParserCtxt {
+  - desc: "schema-parser begins at XML_SCHEMA_MODEL_GROUP_DEF_MARKED"
+    find: "#define XML_SCHEMA_MODEL_GROUP_DEF_MARKED 1<<0"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define XML_SCHEMA_MODEL_GROUP_DEF_MARKED 1<<0
+  - desc: "schema-parser ends"
+    find: |-
+      /**
+       * xmlSchemaModelGroupDef:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      /**
+       * xmlSchemaModelGroupDef:
+  - desc: "schema-validator begins at XPATH_STATE_OBJ_TYPE_IDC_SELECTOR"
+    find: "#define XPATH_STATE_OBJ_TYPE_IDC_SELECTOR 1"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define XPATH_STATE_OBJ_TYPE_IDC_SELECTOR 1
+  - desc: "schema-validator ends"
+    find: "#define XPATH_STATE_OBJ_MATCHES -2"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #define XPATH_STATE_OBJ_MATCHES -2
+  - desc: "schema-validator begins at IDC_MATCHER"
+    find: "#define IDC_MATCHER 0"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define IDC_MATCHER 0
+  - desc: "schema-validator ends"
+    find: |-
+      /**
+       * xmlSchemaIDCMatcher:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      /**
+       * xmlSchemaIDCMatcher:
+  - desc: "schema-validator begins at XML_SCHEMA_ELEM_INFO_NILLED"
+    find: "#define XML_SCHEMA_ELEM_INFO_NILLED            (1<<2)"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define XML_SCHEMA_ELEM_INFO_NILLED            (1<<2)
+  - desc: "schema-validator ends"
+    find: "#define XML_SCHEMA_ELEM_INFO_EMPTY             (1<<5)"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #define XML_SCHEMA_ELEM_INFO_EMPTY             (1<<5)
+  - desc: "schema-validator begins at XML_SCHEMA_ELEM_INFO_HAS_ELEM_CONTENT"
+    find: "#define XML_SCHEMA_ELEM_INFO_HAS_ELEM_CONTENT  (1<<7)"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define XML_SCHEMA_ELEM_INFO_HAS_ELEM_CONTENT  (1<<7)
+  - desc: "schema-validator ends"
+    find: |-
+      /**
+       * xmlSchemaNodeInfo:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      /**
+       * xmlSchemaNodeInfo:
+  - desc: "schema-validator begins at XML_SCHEMAS_ATTR_UNKNOWN"
+    find: "#define XML_SCHEMAS_ATTR_UNKNOWN 1"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define XML_SCHEMAS_ATTR_UNKNOWN 1
+  - desc: "schema-validator ends"
+    find: "#define XML_SCHEMAS_ATTR_PROHIBITED 3"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #define XML_SCHEMAS_ATTR_PROHIBITED 3
+  - desc: "schema-validator begins at XML_SCHEMAS_ATTR_ERR_MISSING"
+    find: "#define XML_SCHEMAS_ATTR_ERR_MISSING 4"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define XML_SCHEMAS_ATTR_ERR_MISSING 4
+  - desc: "schema-validator ends"
+    find: "#define XML_SCHEMAS_ATTR_VALIDATE_VALUE 9"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #define XML_SCHEMAS_ATTR_VALIDATE_VALUE 9
+  - desc: "schema-validator begins at XML_SCHEMAS_ATTR_ERR_WILD_STRICT_NO_DECL"
+    find: "#define XML_SCHEMAS_ATTR_ERR_WILD_STRICT_NO_DECL 10"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define XML_SCHEMAS_ATTR_ERR_WILD_STRICT_NO_DECL 10
+  - desc: "schema-validator ends"
+    find: "#define XML_SCHEMAS_ATTR_HAS_ATTR_USE 11"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #define XML_SCHEMAS_ATTR_HAS_ATTR_USE 11
+  - desc: "schema-validator begins at XML_SCHEMAS_ATTR_WILD_SKIP"
+    find: "#define XML_SCHEMAS_ATTR_WILD_SKIP 13"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define XML_SCHEMAS_ATTR_WILD_SKIP 13
+  - desc: "schema-validator ends"
+    find: "typedef struct _xmlSchemaAttrInfo xmlSchemaAttrInfo;"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      typedef struct _xmlSchemaAttrInfo xmlSchemaAttrInfo;
+  - desc: "schema-validator begins at XML_SCHEMA_VALID_CTXT_FLAG_STREAM"
+    find: "#define XML_SCHEMA_VALID_CTXT_FLAG_STREAM 1"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define XML_SCHEMA_VALID_CTXT_FLAG_STREAM 1
+  - desc: "schema-validator ends"
+    find: |-
+      /**
+       * xmlSchemaValidCtxt:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      /**
+       * xmlSchemaValidCtxt:
+  - desc: "schema-parser begins at xmlSchemaParseInclude"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tSome predeclarations\t\t\t\t*"
+    replace: "#if defined(XML_ATOM_SCHEMA_PARSER)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tSome predeclarations\t\t\t\t*"
+  - desc: "schema-parser ends"
+    find: |-
+      XML_HIDDEN const xmlChar *
+      xmlSchemaFacetTypeToString(xmlSchemaTypeType type);
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      XML_HIDDEN const xmlChar *
+      xmlSchemaFacetTypeToString(xmlSchemaTypeType type);
+  - desc: "schema-parser begins at xmlSchemaParseImport"
+    find: |-
+      static int
+      xmlSchemaParseImport(xmlSchemaParserCtxtPtr ctxt, xmlSchemaPtr schema,
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      static int
+      xmlSchemaParseImport(xmlSchemaParserCtxtPtr ctxt, xmlSchemaPtr schema,
+  - desc: "schema-parser ends; schema-validator begins at xmlSchemaClearValidCtxt"
+    find: |-
+      static void
+      xmlSchemaClearValidCtxt(xmlSchemaValidCtxtPtr vctxt);
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      static void
+      xmlSchemaClearValidCtxt(xmlSchemaValidCtxtPtr vctxt);
+  - desc: "schema-validator ends"
+    find: |-
+      XML_HIDDEN xmlSchemaWhitespaceValueType
+      xmlSchemaGetWhiteSpaceFacetValue(xmlSchemaTypePtr type);
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      XML_HIDDEN xmlSchemaWhitespaceValueType
+      xmlSchemaGetWhiteSpaceFacetValue(xmlSchemaTypePtr type);
+  - desc: "schema-parser begins at xmlSchemaParseModelGroup"
+    find: "static xmlSchemaTreeItemPtr\nxmlSchemaParseModelGroup(xmlSchemaParserCtxtPtr ctxt, xmlSchemaPtr schema,\n\t\t\t xmlNodePtr node, xmlSchemaTypeType type,\n\t\t\t int withParticle);"
+    replace: "#if defined(XML_ATOM_SCHEMA_PARSER)\nstatic xmlSchemaTreeItemPtr\nxmlSchemaParseModelGroup(xmlSchemaParserCtxtPtr ctxt, xmlSchemaPtr schema,\n\t\t\t xmlNodePtr node, xmlSchemaTypeType type,\n\t\t\t int withParticle);"
+  - desc: "schema-parser ends"
+    find: |-
+      XML_HIDDEN const xmlChar *
+      xmlSchemaGetComponentTypeStr(xmlSchemaBasicItemPtr item);
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      XML_HIDDEN const xmlChar *
+      xmlSchemaGetComponentTypeStr(xmlSchemaBasicItemPtr item);
+  - desc: "schema-parser begins at xmlSchemaCheckCOSSTDerivedOK"
+    find: |-
+      static int
+      xmlSchemaCheckCOSSTDerivedOK(xmlSchemaAbstractCtxtPtr ctxt,
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      static int
+      xmlSchemaCheckCOSSTDerivedOK(xmlSchemaAbstractCtxtPtr ctxt,
+  - desc: "schema-parser ends; schema-value begins at xmlSchemaItemTypeToStr .. xmlSchemaGetComponentNode"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tHelper functions\t\t\t        *"
+    replace: "#endif /* XML_ATOM_SCHEMA_PARSER */\n#if defined(XML_ATOM_SCHEMA_VALUE)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tHelper functions\t\t\t        *"
+  - desc: "schema-value ends; schema-parser begins at xmlSchemaGetNextComponent"
+    find: |-
+      #if 0
+      /**
+       * xmlSchemaGetNextComponent:
+    replace: |-
+      #else  /* exported by schema-value */
+      const xmlChar * xmlSchemaItemTypeToStr(xmlSchemaTypeType type);
+      const xmlChar * xmlSchemaGetComponentTypeStr(xmlSchemaBasicItemPtr item);
+      xmlNodePtr xmlSchemaGetComponentNode(xmlSchemaBasicItemPtr item);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #if 0
+      /**
+       * xmlSchemaGetNextComponent:
+  - desc: "schema-parser ends; schema-value begins at xmlSchemaFormatQName"
+    find: |-
+      /**
+       * xmlSchemaFormatQName:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      /**
+       * xmlSchemaFormatQName:
+  - desc: "schema-value ends; schema-parser begins at xmlSchemaFormatQNameNs"
+    find: |-
+      static const xmlChar*
+      xmlSchemaFormatQNameNs(xmlChar **buf, xmlNsPtr ns, const xmlChar *localName)
+    replace: |-
+      #else  /* exported by schema-value */
+      const xmlChar* xmlSchemaFormatQName(xmlChar **buf, const xmlChar *namespaceName, const xmlChar *localName);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      static const xmlChar*
+      xmlSchemaFormatQNameNs(xmlChar **buf, xmlNsPtr ns, const xmlChar *localName)
+  - desc: "schema-parser ends; schema-value begins at xmlSchemaGetComponentName"
+    find: |-
+      static const xmlChar *
+      xmlSchemaGetComponentName(xmlSchemaBasicItemPtr item)
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      static const xmlChar *
+      xmlSchemaGetComponentName(xmlSchemaBasicItemPtr item)
+  - desc: "schema-value ends; schema-parser begins at xmlSchemaGetQNameRefName"
+    find: "#define xmlSchemaGetQNameRefName(r) (WXS_QNAME_CAST (r))->name"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define xmlSchemaGetQNameRefName(r) (WXS_QNAME_CAST (r))->name
+  - desc: "schema-parser ends; schema-value begins at xmlSchemaGetComponentTargetNs .. xmlSchemaGetComponentDesignation"
+    find: |-
+      /*
+      static const xmlChar *
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      /*
+      static const xmlChar *
+  - desc: "schema-value ends; schema-validator begins at xmlSchemaGetIDCDesignation"
+    find: |-
+      static const xmlChar*
+      xmlSchemaGetIDCDesignation(xmlChar **buf, xmlSchemaIDCPtr idc)
+    replace: |-
+      #else  /* exported by schema-value */
+      const xmlChar* xmlSchemaGetComponentQName(xmlChar **buf, void *item);
+      const xmlChar* xmlSchemaGetComponentDesignation(xmlChar **buf, void *item);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      static const xmlChar*
+      xmlSchemaGetIDCDesignation(xmlChar **buf, xmlSchemaIDCPtr idc)
+  - desc: "schema-validator ends; schema-value begins at xmlSchemaWildcardPCToString .. xmlSchemaGetCanonValueWhtspExt"
+    find: |-
+      /**
+       * xmlSchemaWildcardPCToString:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      /**
+       * xmlSchemaWildcardPCToString:
+  - desc: "schema-value ends; schema-validator begins at xmlSchemaGetCanonValueHash"
+    find: |-
+      static int
+      xmlSchemaGetCanonValueHash(xmlSchemaValPtr val,
+    replace: |-
+      #else  /* exported by schema-value */
+      int xmlSchemaGetCanonValueWhtspExt_1(xmlSchemaValPtr val, xmlSchemaWhitespaceValueType ws, xmlChar **retValue, int for_hash);
+      int xmlSchemaGetCanonValueWhtspExt(xmlSchemaValPtr val, xmlSchemaWhitespaceValueType ws, xmlChar **retValue);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      static int
+      xmlSchemaGetCanonValueHash(xmlSchemaValPtr val,
+  - desc: "schema-validator ends; schema-value begins at xmlSchemaFormatItemForReport .. xmlSchemaFormatFacetEnumSet"
+    find: |-
+      /**
+       * xmlSchemaFormatItemForReport:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      /**
+       * xmlSchemaFormatItemForReport:
+  - desc: "schema-value ends; schema-item begins at xmlSchemaPErrMemory"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tError functions\t\t\t\t        *"
+    replace: "#else  /* exported by schema-value */\nxmlChar* xmlSchemaFormatItemForReport(xmlChar **buf, const xmlChar *itemDes, xmlSchemaBasicItemPtr item, xmlNodePtr itemNode);\n#endif /* XML_ATOM_SCHEMA_VALUE */\n#if defined(XML_ATOM_SCHEMA_ITEM)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tError functions\t\t\t\t        *"
+  - desc: "schema-item ends; schema-value begins at xmlSchemaPErrFull"
+    find: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(11,12)
+      xmlSchemaPErrFull(xmlSchemaParserCtxtPtr ctxt, xmlNodePtr node, int code,
+    replace: |-
+      #else  /* exported by schema-item */
+      void xmlSchemaPErrMemory(xmlSchemaParserCtxtPtr ctxt);
+      #endif /* XML_ATOM_SCHEMA_ITEM */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(11,12)
+      xmlSchemaPErrFull(xmlSchemaParserCtxtPtr ctxt, xmlNodePtr node, int code,
+  - desc: "schema-value ends; schema-parser begins at xmlSchemaPErr .. xmlSchemaPErrExt"
+    find: |-
+      /**
+       * xmlSchemaPErr:
+    replace: |-
+      #else  /* exported by schema-value */
+      void LIBXML_ATTR_FORMAT(11,12) xmlSchemaPErrFull(xmlSchemaParserCtxtPtr ctxt, xmlNodePtr node, int code, xmlErrorLevel level, const char *file, int line, const xmlChar *str1, const xmlChar *str2, const xmlChar *str3, int col, const char *msg, ...);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /**
+       * xmlSchemaPErr:
+  - desc: "schema-parser ends; schema-context begins at xmlSchemaVErrMemory"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tAllround error functions\t\t\t*"
+    replace: "#endif /* XML_ATOM_SCHEMA_PARSER */\n#if defined(XML_ATOM_SCHEMA_CONTEXT)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tAllround error functions\t\t\t*"
+  - desc: "schema-context ends; schema-value begins at xmlSchemaVErrFull"
+    find: "static void LIBXML_ATTR_FORMAT(11,12)"
+    replace: |-
+      #else  /* exported by schema-context */
+      void xmlSchemaVErrMemory(xmlSchemaValidCtxtPtr ctxt);
+      #endif /* XML_ATOM_SCHEMA_CONTEXT */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      static void LIBXML_ATTR_FORMAT(11,12)
+  - desc: "schema-value ends"
+    find: "#define WXS_ERROR_TYPE_ERROR 1"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #define WXS_ERROR_TYPE_ERROR 1
+  - desc: "schema-value begins at xmlSchemaErr4Line .. xmlSchemaInternalErr"
+    find: |-
+      /**
+       * xmlSchemaErr4Line:
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      /**
+       * xmlSchemaErr4Line:
+  - desc: "schema-value ends; schema-parser begins at xmlSchemaPInternalErr"
+    find: |-
+      #if 0
+      static void LIBXML_ATTR_FORMAT(3,0)
+    replace: |-
+      #else  /* exported by schema-value */
+      void LIBXML_ATTR_FORMAT(6,0) xmlSchemaErr4Line(xmlSchemaAbstractCtxtPtr ctxt, xmlErrorLevel errorLevel, int code, xmlNodePtr node, int line, const char *msg, const xmlChar *str1, const xmlChar *str2, const xmlChar *str3, const xmlChar *str4);
+      void LIBXML_ATTR_FORMAT(4,0) xmlSchemaErr4(xmlSchemaAbstractCtxtPtr actxt, int error, xmlNodePtr node, const char *msg, const xmlChar *str1, const xmlChar *str2, const xmlChar *str3, const xmlChar *str4);
+      void LIBXML_ATTR_FORMAT(4,0) xmlSchemaErr(xmlSchemaAbstractCtxtPtr actxt, int error, xmlNodePtr node, const char *msg, const xmlChar *str1, const xmlChar *str2);
+      xmlChar * xmlSchemaFormatNodeForError(xmlChar ** msg, xmlSchemaAbstractCtxtPtr actxt, xmlNodePtr node);
+      void LIBXML_ATTR_FORMAT(3,0) xmlSchemaInternalErr2(xmlSchemaAbstractCtxtPtr actxt, const char *funcName, const char *message, const xmlChar *str1, const xmlChar *str2);
+      void LIBXML_ATTR_FORMAT(3,0) xmlSchemaInternalErr(xmlSchemaAbstractCtxtPtr actxt, const char *funcName, const char *message);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #if 0
+      static void LIBXML_ATTR_FORMAT(3,0)
+  - desc: "schema-parser ends; schema-value begins at xmlSchemaCustomErr4 .. xmlSchemaCustomErr"
+    find: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(5,0)
+      xmlSchemaCustomErr4(xmlSchemaAbstractCtxtPtr actxt,
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(5,0)
+      xmlSchemaCustomErr4(xmlSchemaAbstractCtxtPtr actxt,
+  - desc: "schema-value ends; schema-parser begins at xmlSchemaCustomWarning"
+    find: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(5,0)
+      xmlSchemaCustomWarning(xmlSchemaAbstractCtxtPtr actxt,
+    replace: |-
+      #else  /* exported by schema-value */
+      void LIBXML_ATTR_FORMAT(5,0) xmlSchemaCustomErr4(xmlSchemaAbstractCtxtPtr actxt, xmlParserErrors error, xmlNodePtr node, xmlSchemaBasicItemPtr item, const char *message, const xmlChar *str1, const xmlChar *str2, const xmlChar *str3, const xmlChar *str4);
+      void LIBXML_ATTR_FORMAT(5,0) xmlSchemaCustomErr(xmlSchemaAbstractCtxtPtr actxt, xmlParserErrors error, xmlNodePtr node, xmlSchemaBasicItemPtr item, const char *message, const xmlChar *str1, const xmlChar *str2);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(5,0)
+      xmlSchemaCustomWarning(xmlSchemaAbstractCtxtPtr actxt,
+  - desc: "schema-parser ends; schema-validator begins at xmlSchemaKeyrefErr"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(5,0)
+      xmlSchemaKeyrefErr(xmlSchemaValidCtxtPtr vctxt,
+    replace: |-
+      #else  /* exported by schema-parser */
+      void LIBXML_ATTR_FORMAT(5,0) xmlSchemaCustomWarning(xmlSchemaAbstractCtxtPtr actxt, xmlParserErrors error, xmlNodePtr node, xmlSchemaTypePtr type ATTRIBUTE_UNUSED, const char *message, const xmlChar *str1, const xmlChar *str2, const xmlChar *str3);
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      static void LIBXML_ATTR_FORMAT(5,0)
+      xmlSchemaKeyrefErr(xmlSchemaValidCtxtPtr vctxt,
+  - desc: "schema-validator ends; schema-value begins at xmlSchemaEvalErrorNodeType .. xmlSchemaSimpleTypeErr"
+    find: |-
+      static int
+      xmlSchemaEvalErrorNodeType(xmlSchemaAbstractCtxtPtr actxt,
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      static int
+      xmlSchemaEvalErrorNodeType(xmlSchemaAbstractCtxtPtr actxt,
+  - desc: "schema-value ends; schema-validator begins at xmlSchemaFormatErrorNodeQName .. xmlSchemaComplexTypeErr"
+    find: |-
+      static const xmlChar *
+      xmlSchemaFormatErrorNodeQName(xmlChar ** str,
+    replace: |-
+      #else  /* exported by schema-value */
+      int xmlSchemaIsGlobalItem(xmlSchemaTypePtr item);
+      void xmlSchemaSimpleTypeErr(xmlSchemaAbstractCtxtPtr actxt, xmlParserErrors error, xmlNodePtr node, const xmlChar *value, xmlSchemaTypePtr type, int displayValue);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      static const xmlChar *
+      xmlSchemaFormatErrorNodeQName(xmlChar ** str,
+  - desc: "schema-validator ends; schema-value begins at xmlSchemaFacetErr"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(8,0)
+      xmlSchemaFacetErr(xmlSchemaAbstractCtxtPtr actxt,
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      static void LIBXML_ATTR_FORMAT(8,0)
+      xmlSchemaFacetErr(xmlSchemaAbstractCtxtPtr actxt,
+  - desc: "schema-value ends; schema-validator begins at VERROR"
+    find: "#define VERROR(err, type, msg) \\"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define VERROR(err, type, msg) \
+  - desc: "schema-validator ends"
+    find: "#define VERROR_INT(func, msg) xmlSchemaInternalErr(ACTXT_CAST vctxt, func, msg);"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #define VERROR_INT(func, msg) xmlSchemaInternalErr(ACTXT_CAST vctxt, func, msg);
+  - desc: "schema-parser begins at PERROR_INT2"
+    find: "#define PERROR_INT2(func, msg) xmlSchemaInternalErr(ACTXT_CAST ctxt, func, msg);"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #define PERROR_INT2(func, msg) xmlSchemaInternalErr(ACTXT_CAST ctxt, func, msg);
+  - desc: "schema-parser ends"
+    find: "#define AERROR_INT(func, msg) xmlSchemaInternalErr(actxt, func, msg);"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #define AERROR_INT(func, msg) xmlSchemaInternalErr(actxt, func, msg);
+  - desc: "schema-parser begins at xmlSchemaPMissingAttrErr .. xmlSchemaNewSchema"
+    find: |-
+      /**
+       * xmlSchemaPMissingAttrErr:
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /**
+       * xmlSchemaPMissingAttrErr:
+  - desc: "schema-parser ends; schema-item begins at xmlSchemaNewFacet .. xmlSchemaItemListCreate"
+    find: |-
+      /**
+       * xmlSchemaNewFacet:
+    replace: |-
+      #else  /* exported by schema-parser */
+      xmlSchemaPtr xmlSchemaNewSchema(xmlSchemaParserCtxtPtr ctxt);
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_ITEM)
+      /**
+       * xmlSchemaNewFacet:
+  - desc: "schema-item ends; schema-validator begins at xmlSchemaItemListClear"
+    find: |-
+      static void
+      xmlSchemaItemListClear(xmlSchemaItemListPtr list)
+    replace: |-
+      #else  /* exported by schema-item */
+      xmlSchemaAnnotPtr xmlSchemaNewAnnot(xmlSchemaParserCtxtPtr ctxt, xmlNodePtr node);
+      xmlSchemaItemListPtr xmlSchemaItemListCreate(void);
+      #endif /* XML_ATOM_SCHEMA_ITEM */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      static void
+      xmlSchemaItemListClear(xmlSchemaItemListPtr list)
+  - desc: "schema-validator ends; schema-item begins at xmlSchemaItemListGrow .. xmlSchemaItemListAddSize"
+    find: |-
+      XML_HIDDEN int
+      xmlSchemaItemListGrow(xmlSchemaItemListPtr list, int initialSize)
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_ITEM)
+      XML_HIDDEN int
+      xmlSchemaItemListGrow(xmlSchemaItemListPtr list, int initialSize)
+  - desc: "schema-item ends; schema-parser begins at xmlSchemaItemListAdd .. xmlSchemaItemListRemove"
+    find: |-
+      XML_HIDDEN int
+      xmlSchemaItemListAdd(xmlSchemaItemListPtr list, void *item)
+    replace: |-
+      #else  /* exported by schema-item */
+      int xmlSchemaItemListGrow(xmlSchemaItemListPtr list, int initialSize);
+      int xmlSchemaItemListAddSize(xmlSchemaItemListPtr list, int initialSize, void *item);
+      #endif /* XML_ATOM_SCHEMA_ITEM */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      XML_HIDDEN int
+      xmlSchemaItemListAdd(xmlSchemaItemListPtr list, void *item)
+  - desc: "schema-parser ends; schema-item begins at xmlSchemaItemListFree"
+    find: |-
+      /**
+       * xmlSchemaItemListFree:
+    replace: |-
+      #else  /* exported by schema-parser */
+      int xmlSchemaItemListAdd(xmlSchemaItemListPtr list, void *item);
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_ITEM)
+      /**
+       * xmlSchemaItemListFree:
+  - desc: "schema-item ends; schema-parser begins at xmlSchemaBucketFree .. xmlSchemaBucketCreate"
+    find: |-
+      static void
+      xmlSchemaBucketFree(xmlSchemaBucketPtr bucket)
+    replace: |-
+      #else  /* exported by schema-item */
+      void xmlSchemaItemListFree(xmlSchemaItemListPtr list);
+      #endif /* XML_ATOM_SCHEMA_ITEM */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      static void
+      xmlSchemaBucketFree(xmlSchemaBucketPtr bucket)
+  - desc: "schema-parser ends; schema-item begins at xmlSchemaAddItemSize .. xmlSchemaFreeTypeLinkList"
+    find: |-
+      XML_HIDDEN int
+      xmlSchemaAddItemSize(xmlSchemaItemListPtr *list, int initialSize, void *item)
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_ITEM)
+      XML_HIDDEN int
+      xmlSchemaAddItemSize(xmlSchemaItemListPtr *list, int initialSize, void *item)
+  - desc: "schema-item ends; schema-context begins at xmlSchemaFreeIDCStateObjList"
+    find: |-
+      XML_HIDDEN void
+      xmlSchemaFreeIDCStateObjList(xmlSchemaIDCStateObjPtr sto)
+    replace: |-
+      #else  /* exported by schema-item */
+      int xmlSchemaAddItemSize(xmlSchemaItemListPtr *list, int initialSize, void *item);
+      void xmlSchemaFreeAnnot(xmlSchemaAnnotPtr annot);
+      void xmlSchemaFreeNotation(xmlSchemaNotationPtr nota);
+      void xmlSchemaFreeAttribute(xmlSchemaAttributePtr attr);
+      void xmlSchemaFreeAttributeUse(xmlSchemaAttributeUsePtr use);
+      void xmlSchemaFreeAttributeUseProhib(xmlSchemaAttributeUseProhibPtr prohib);
+      void xmlSchemaFreeWildcardNsSet(xmlSchemaWildcardNsPtr set);
+      void xmlSchemaFreeAttributeGroup(xmlSchemaAttributeGroupPtr attrGr);
+      void xmlSchemaFreeQNameRef(xmlSchemaQNameRefPtr item);
+      #endif /* XML_ATOM_SCHEMA_ITEM */
+      #if defined(XML_ATOM_SCHEMA_CONTEXT)
+      XML_HIDDEN void
+      xmlSchemaFreeIDCStateObjList(xmlSchemaIDCStateObjPtr sto)
+  - desc: "schema-context ends; schema-item begins at xmlSchemaFreeIDC .. xmlSchemaFreeModelGroup"
+    find: |-
+      /**
+       * xmlSchemaFreeIDC:
+    replace: |-
+      #else  /* exported by schema-context */
+      void xmlSchemaFreeIDCStateObjList(xmlSchemaIDCStateObjPtr sto);
+      #endif /* XML_ATOM_SCHEMA_CONTEXT */
+      #if defined(XML_ATOM_SCHEMA_ITEM)
+      /**
+       * xmlSchemaFreeIDC:
+  - desc: "schema-item ends; schema-parser begins at xmlSchemaComponentListFree .. xmlSchemaGetProp"
+    find: |-
+      static void
+      xmlSchemaComponentListFree(xmlSchemaItemListPtr list)
+      {
+    replace: |-
+      #else  /* exported by schema-item */
+      void xmlSchemaFreeIDC(xmlSchemaIDCPtr idcDef);
+      void xmlSchemaFreeElement(xmlSchemaElementPtr elem);
+      void xmlSchemaFreeModelGroupDef(xmlSchemaModelGroupDefPtr item);
+      void xmlSchemaFreeModelGroup(xmlSchemaModelGroupPtr item);
+      #endif /* XML_ATOM_SCHEMA_ITEM */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      static void
+      xmlSchemaComponentListFree(xmlSchemaItemListPtr list)
+      {
+  - desc: "schema-parser ends"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tParsing functions\t\t\t\t*\n *\t\t\t\t\t\t\t\t\t*\n ************************************************************************/\n\n#define WXS_FIND_GLOBAL_ITEM(slot)\t\t\t\\"
+    replace: "#endif /* XML_ATOM_SCHEMA_PARSER */\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tParsing functions\t\t\t\t*\n *\t\t\t\t\t\t\t\t\t*\n ************************************************************************/\n\n#define WXS_FIND_GLOBAL_ITEM(slot)\t\t\t\\"
+  - desc: "schema-parser begins at xmlSchemaGetElem .. xmlSchemaGetGroup"
+    find: |-
+      /**
+       * xmlSchemaGetElem:
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /**
+       * xmlSchemaGetElem:
+  - desc: "schema-parser ends; schema-value begins at xmlSchemaGetNotation"
+    find: |-
+      static xmlSchemaNotationPtr
+      xmlSchemaGetNotation(xmlSchemaPtr schema,
+    replace: |-
+      #else  /* exported by schema-parser */
+      xmlSchemaElementPtr xmlSchemaGetElem(xmlSchemaPtr schema, const xmlChar * name, const xmlChar * nsName);
+      xmlSchemaTypePtr xmlSchemaGetType(xmlSchemaPtr schema, const xmlChar * name, const xmlChar * nsName);
+      xmlSchemaAttributePtr xmlSchemaGetAttributeDecl(xmlSchemaPtr schema, const xmlChar * name, const xmlChar * nsName);
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      static xmlSchemaNotationPtr
+      xmlSchemaGetNotation(xmlSchemaPtr schema,
+  - desc: "schema-value ends; schema-parser begins at xmlSchemaGetIDC .. xmlSchemaAddType"
+    find: |-
+      static xmlSchemaIDCPtr
+      xmlSchemaGetIDC(xmlSchemaPtr schema,
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      static xmlSchemaIDCPtr
+      xmlSchemaGetIDC(xmlSchemaPtr schema,
+  - desc: "schema-parser ends; schema-item begins at xmlSchemaNewQNameRef"
+    find: |-
+      XML_HIDDEN xmlSchemaQNameRefPtr
+      xmlSchemaNewQNameRef(xmlSchemaParserCtxtPtr pctxt,
+    replace: |-
+      #else  /* exported by schema-parser */
+      int xmlSchemaIsBlank(xmlChar * str, int len);
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_ITEM)
+      XML_HIDDEN xmlSchemaQNameRefPtr
+      xmlSchemaNewQNameRef(xmlSchemaParserCtxtPtr pctxt,
+  - desc: "schema-item ends; schema-parser begins at xmlSchemaAddAttributeUseProhib .. xmlSchemaAddWildcard"
+    find: "static xmlSchemaAttributeUseProhibPtr"
+    replace: |-
+      #else  /* exported by schema-item */
+      xmlSchemaQNameRefPtr xmlSchemaNewQNameRef(xmlSchemaParserCtxtPtr pctxt, xmlSchemaTypeType refType, const xmlChar *refName, const xmlChar *refNs);
+      #endif /* XML_ATOM_SCHEMA_ITEM */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      static xmlSchemaAttributeUseProhibPtr
+  - desc: "schema-parser ends; schema-context begins at xmlSchemaSubstGroupFree .. xmlSchemaSubstGroupFreeEntry"
+    find: |-
+      XML_HIDDEN void
+      xmlSchemaSubstGroupFree(xmlSchemaSubstGroupPtr group)
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_CONTEXT)
+      XML_HIDDEN void
+      xmlSchemaSubstGroupFree(xmlSchemaSubstGroupPtr group)
+  - desc: "schema-context ends; schema-parser begins at xmlSchemaSubstGroupAdd .. xmlSchemaSchemaRelationFree"
+    find: |-
+      static xmlSchemaSubstGroupPtr
+      xmlSchemaSubstGroupAdd(xmlSchemaParserCtxtPtr pctxt,
+    replace: |-
+      #else  /* exported by schema-context */
+      void xmlSchemaSubstGroupFree(xmlSchemaSubstGroupPtr group);
+      void xmlSchemaSubstGroupFreeEntry(void *group, const xmlChar *name ATTRIBUTE_UNUSED);
+      #endif /* XML_ATOM_SCHEMA_CONTEXT */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      static xmlSchemaSubstGroupPtr
+      xmlSchemaSubstGroupAdd(xmlSchemaParserCtxtPtr pctxt,
+  - desc: "schema-parser ends; schema-context begins at xmlSchemaRedefListFree .. xmlSchemaConstructionCtxtFree"
+    find: |-
+      XML_HIDDEN void
+      xmlSchemaRedefListFree(xmlSchemaRedefPtr redef)
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_CONTEXT)
+      XML_HIDDEN void
+      xmlSchemaRedefListFree(xmlSchemaRedefPtr redef)
+  - desc: "schema-context ends; schema-parser begins at xmlSchemaConstructionCtxtCreate .. xmlSchemaNewParserCtxtUseDict"
+    find: |-
+      XML_HIDDEN xmlSchemaConstructionCtxtPtr
+      xmlSchemaConstructionCtxtCreate(xmlDictPtr dict)
+    replace: |-
+      #else  /* exported by schema-context */
+      void xmlSchemaRedefListFree(xmlSchemaRedefPtr redef);
+      void xmlSchemaConstructionCtxtFree(xmlSchemaConstructionCtxtPtr con);
+      #endif /* XML_ATOM_SCHEMA_CONTEXT */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      XML_HIDDEN xmlSchemaConstructionCtxtPtr
+      xmlSchemaConstructionCtxtCreate(xmlDictPtr dict)
+  - desc: "schema-parser ends; schema-validator begins at xmlSchemaCreatePCtxtOnVCtxt"
+    find: |-
+      static int
+      xmlSchemaCreatePCtxtOnVCtxt(xmlSchemaValidCtxtPtr vctxt)
+    replace: |-
+      #else  /* exported by schema-parser */
+      xmlSchemaConstructionCtxtPtr xmlSchemaConstructionCtxtCreate(xmlDictPtr dict);
+      xmlSchemaParserCtxtPtr xmlSchemaNewParserCtxtUseDict(const char *URL, xmlDictPtr dict);
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      static int
+      xmlSchemaCreatePCtxtOnVCtxt(xmlSchemaValidCtxtPtr vctxt)
+  - desc: "schema-validator ends; schema-parser begins at xmlSchemaGetSchemaBucket .. xmlSchemaNewDocParserCtxt"
+    find: |-
+      /**
+       * xmlSchemaGetSchemaBucket:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /**
+       * xmlSchemaGetSchemaBucket:
+  - desc: "schema-parser ends; schema-context begins at xmlSchemaFreeParserCtxt"
+    find: |-
+      /**
+       * xmlSchemaFreeParserCtxt:
+    replace: |-
+      #else  /* exported by schema-parser */
+      int xmlSchemaParseNewDocWithContext(xmlSchemaParserCtxtPtr pctxt, xmlSchemaPtr schema, xmlSchemaBucketPtr bucket);
+      const xmlChar * xmlSchemaBuildAbsoluteURI(xmlDictPtr dict, const xmlChar* location, xmlNodePtr ctxtNode);
+      int xmlSchemaAddSchemaDoc(xmlSchemaParserCtxtPtr pctxt, int type, const xmlChar *schemaLocation, xmlDocPtr schemaDoc, const char *schemaBuffer, int schemaBufferLen, xmlNodePtr invokingNode, const xmlChar *sourceTargetNamespace, const xmlChar *importNamespace, xmlSchemaBucketPtr *bucket);
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_CONTEXT)
+      /**
+       * xmlSchemaFreeParserCtxt:
+  - desc: "schema-context ends; schema-parser begins at xmlSchemaBuildContentModelForSubstGroup .. xmlSchemaQueryBuiltInType"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tBuilding the content models\t\t\t*"
+    replace: "#endif /* XML_ATOM_SCHEMA_CONTEXT */\n#if defined(XML_ATOM_SCHEMA_PARSER)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tBuilding the content models\t\t\t*"
+  - desc: "schema-parser ends; schema-value begins at xmlSchemaGetPrimitiveType"
+    find: |-
+      /**
+       * xmlSchemaGetPrimitiveType:
+    replace: |-
+      #else  /* exported by schema-parser */
+      int xmlSchemaIsDerivedFromBuiltInType(xmlSchemaTypePtr type, int valType);
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      /**
+       * xmlSchemaGetPrimitiveType:
+  - desc: "schema-value ends; schema-parser begins at xmlSchemaGetBuiltInTypeAncestor .. xmlSchemaTypeFinalContains"
+    find: |-
+      #if 0
+      /**
+       * xmlSchemaGetBuiltInTypeAncestor:
+    replace: |-
+      #else  /* exported by schema-value */
+      xmlSchemaTypePtr xmlSchemaGetPrimitiveType(xmlSchemaTypePtr type);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #if 0
+      /**
+       * xmlSchemaGetBuiltInTypeAncestor:
+  - desc: "schema-parser ends; schema-value begins at xmlSchemaGetUnionSimpleTypeMemberTypes"
+    find: |-
+      /**
+       * xmlSchemaGetUnionSimpleTypeMemberTypes:
+    replace: |-
+      #else  /* exported by schema-parser */
+      int xmlSchemaCheckCVCWildcardNamespace(xmlSchemaWildcardPtr wild, const xmlChar* ns);
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      /**
+       * xmlSchemaGetUnionSimpleTypeMemberTypes:
+  - desc: "schema-value ends; schema-parser begins at xmlSchemaGetParticleTotalRangeMin .. xmlSchemaCreateVCtxtOnPCtxt"
+    find: |-
+      #if 0
+      /**
+       * xmlSchemaGetParticleTotalRangeMin:
+    replace: |-
+      #else  /* exported by schema-value */
+      xmlSchemaTypeLinkPtr xmlSchemaGetUnionSimpleTypeMemberTypes(xmlSchemaTypePtr type);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #if 0
+      /**
+       * xmlSchemaGetParticleTotalRangeMin:
+  - desc: "schema-parser ends"
+    find: "XML_HIDDEN int\nxmlSchemaVCheckCVCSimpleType(xmlSchemaAbstractCtxtPtr actxt,\n\t\t\t     xmlNodePtr node,\n\t\t\t     xmlSchemaTypePtr type,\n\t\t\t     const xmlChar *value,\n\t\t\t     xmlSchemaValPtr *retVal,\n\t\t\t     int fireErrors,\n\t\t\t     int normalize,\n\t\t\t     int isNormalized);"
+    replace: "#else  /* exported by schema-parser */\nint xmlSchemaIsParticleEmptiable(xmlSchemaParticlePtr particle);\n#endif /* XML_ATOM_SCHEMA_PARSER */\nXML_HIDDEN int\nxmlSchemaVCheckCVCSimpleType(xmlSchemaAbstractCtxtPtr actxt,\n\t\t\t     xmlNodePtr node,\n\t\t\t     xmlSchemaTypePtr type,\n\t\t\t     const xmlChar *value,\n\t\t\t     xmlSchemaValPtr *retVal,\n\t\t\t     int fireErrors,\n\t\t\t     int normalize,\n\t\t\t     int isNormalized);"
+  - desc: "schema-parser begins at xmlSchemaParseCheckCOSValidDefault .. xmlSchemaResolveModelGroupParticleReferences"
+    find: |-
+      /**
+       * xmlSchemaParseCheckCOSValidDefault:
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /**
+       * xmlSchemaParseCheckCOSValidDefault:
+  - desc: "schema-parser ends; schema-value begins at xmlSchemaAreValuesEqual"
+    find: |-
+      XML_HIDDEN int
+      xmlSchemaAreValuesEqual(xmlSchemaValPtr x,
+    replace: |-
+      #else  /* exported by schema-parser */
+      int xmlSchemaCheckCOSDerivedOK(xmlSchemaAbstractCtxtPtr actxt, xmlSchemaTypePtr type, xmlSchemaTypePtr baseType, int set);
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      XML_HIDDEN int
+      xmlSchemaAreValuesEqual(xmlSchemaValPtr x,
+  - desc: "schema-value ends; schema-parser begins at xmlSchemaResolveAttrUseReferences .. xmlSchemaParse"
+    find: |-
+      /**
+       * xmlSchemaResolveAttrUseReferences:
+    replace: |-
+      #else  /* exported by schema-value */
+      int xmlSchemaAreValuesEqual(xmlSchemaValPtr x, xmlSchemaValPtr y);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /**
+       * xmlSchemaResolveAttrUseReferences:
+  - desc: "schema-parser ends; schema-context begins at xmlSchemaSetParserErrors .. xmlSchemaGetParserErrors"
+    find: |-
+      /**
+       * xmlSchemaSetParserErrors:
+    replace: |-
+      #else  /* exported by schema-parser */
+      int xmlSchemaFixupComponents(xmlSchemaParserCtxtPtr pctxt, xmlSchemaBucketPtr rootBucket);
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_CONTEXT)
+      /**
+       * xmlSchemaSetParserErrors:
+  - desc: "schema-context ends; schema-parser begins at xmlSchemaSetResourceLoader"
+    find: |-
+      /**
+       * xmlSchemaSetResourceLoader:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_CONTEXT */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      /**
+       * xmlSchemaSetResourceLoader:
+  - desc: "schema-parser ends; schema-value begins at xmlSchemaFacetTypeToString .. xmlSchemaGetWhiteSpaceFacetValue"
+    find: |-
+      /**
+       * xmlSchemaFacetTypeToString:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_PARSER */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      /**
+       * xmlSchemaFacetTypeToString:
+  - desc: "schema-value ends; schema-validator begins at xmlSchemaAssembleByLocation .. xmlSchemaAssembleByXSI"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tSimple type validation\t\t\t\t*"
+    replace: "#else  /* exported by schema-value */\nconst xmlChar * xmlSchemaFacetTypeToString(xmlSchemaTypeType type);\nxmlSchemaWhitespaceValueType xmlSchemaGetWhiteSpaceFacetValue(xmlSchemaTypePtr type);\n#endif /* XML_ATOM_SCHEMA_VALUE */\n#if defined(XML_ATOM_SCHEMA_VALIDATOR)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tSimple type validation\t\t\t\t*"
+  - desc: "schema-validator ends; schema-value begins at xmlSchemaLookupNamespace .. xmlSchemaValidateNotation"
+    find: |-
+      XML_HIDDEN const xmlChar *
+      xmlSchemaLookupNamespace(xmlSchemaValidCtxtPtr vctxt,
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      XML_HIDDEN const xmlChar *
+      xmlSchemaLookupNamespace(xmlSchemaValidCtxtPtr vctxt,
+  - desc: "schema-value ends; schema-validator begins at xmlSchemaVAddNodeQName .. xmlSchemaIDCAcquireTargetList"
+    find: |-
+      static int
+      xmlSchemaVAddNodeQName(xmlSchemaValidCtxtPtr vctxt,
+    replace: |-
+      #else  /* exported by schema-value */
+      const xmlChar * xmlSchemaLookupNamespace(xmlSchemaValidCtxtPtr vctxt, const xmlChar *prefix);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      static int
+      xmlSchemaVAddNodeQName(xmlSchemaValidCtxtPtr vctxt,
+  - desc: "schema-validator ends; schema-context begins at xmlSchemaIDCFreeKey .. xmlFreeIDCHashEntry"
+    find: |-
+      /**
+       * xmlSchemaIDCFreeKey:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_CONTEXT)
+      /**
+       * xmlSchemaIDCFreeKey:
+  - desc: "schema-context ends; schema-validator begins at xmlSchemaIDCFreeMatcherList"
+    find: |-
+      /**
+       * xmlSchemaIDCFreeMatcherList:
+    replace: |-
+      #else  /* exported by schema-context */
+      void xmlSchemaIDCFreeKey(xmlSchemaPSVIIDCKeyPtr key);
+      void xmlSchemaIDCFreeBinding(xmlSchemaPSVIIDCBindingPtr bind);
+      void xmlFreeIDCHashEntry (void *payload, const xmlChar *name ATTRIBUTE_UNUSED);
+      #endif /* XML_ATOM_SCHEMA_CONTEXT */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      /**
+       * xmlSchemaIDCFreeMatcherList:
+  - desc: "schema-validator ends; schema-context begins at xmlSchemaIDCReleaseMatcherList"
+    find: |-
+      /**
+       * xmlSchemaIDCReleaseMatcherList:
+    replace: |-
+      #else  /* exported by schema-validator */
+      void xmlSchemaIDCFreeMatcherList(xmlSchemaIDCMatcherPtr matcher);
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_CONTEXT)
+      /**
+       * xmlSchemaIDCReleaseMatcherList:
+  - desc: "schema-context ends; schema-validator begins at xmlSchemaIDCAddStateObject .. xmlSchemaValidatorPushAttribute"
+    find: |-
+      /**
+       * xmlSchemaIDCAddStateObject:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_CONTEXT */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      /**
+       * xmlSchemaIDCAddStateObject:
+  - desc: "schema-validator ends; schema-context begins at xmlSchemaClearElemInfo"
+    find: |-
+      /**
+       * xmlSchemaClearElemInfo:
+    replace: |-
+      #else  /* exported by schema-validator */
+      int xmlSchemaValidatorPushAttribute(xmlSchemaValidCtxtPtr vctxt, xmlNodePtr attrNode, int nodeLine, const xmlChar *localName, const xmlChar *nsName, int ownedNames, xmlChar *value, int ownedValue);
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_CONTEXT)
+      /**
+       * xmlSchemaClearElemInfo:
+  - desc: "schema-context ends; schema-validator begins at xmlSchemaGetFreshElemInfo"
+    find: |-
+      /**
+       * xmlSchemaGetFreshElemInfo:
+    replace: |-
+      #else  /* exported by schema-context */
+      void xmlSchemaClearElemInfo(xmlSchemaValidCtxtPtr vctxt, xmlSchemaNodeInfoPtr ielem);
+      #endif /* XML_ATOM_SCHEMA_CONTEXT */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      /**
+       * xmlSchemaGetFreshElemInfo:
+  - desc: "schema-validator ends; schema-value begins at xmlSchemaValidateFacets .. xmlSchemaVCheckCVCSimpleType"
+    find: |-
+      static int
+      xmlSchemaValidateFacets(xmlSchemaAbstractCtxtPtr actxt,
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_VALUE)
+      static int
+      xmlSchemaValidateFacets(xmlSchemaAbstractCtxtPtr actxt,
+  - desc: "schema-value ends; schema-validator begins at xmlSchemaVExpandQName .. xmlSchemaVAttributesSimple"
+    find: |-
+      static int
+      xmlSchemaVExpandQName(xmlSchemaValidCtxtPtr vctxt,
+    replace: |-
+      #else  /* exported by schema-value */
+      xmlChar * xmlSchemaNormalizeValue(xmlSchemaTypePtr type, const xmlChar *value);
+      int xmlSchemaVCheckCVCSimpleType(xmlSchemaAbstractCtxtPtr actxt, xmlNodePtr node, xmlSchemaTypePtr type, const xmlChar *value, xmlSchemaValPtr *retVal, int fireErrors, int normalize, int isNormalized);
+      #endif /* XML_ATOM_SCHEMA_VALUE */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      static int
+      xmlSchemaVExpandQName(xmlSchemaValidCtxtPtr vctxt,
+  - desc: "schema-validator ends; schema-context begins at xmlSchemaClearAttrInfos"
+    find: |-
+      /*
+      * Cleanup currently used attribute infos.
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_CONTEXT)
+      /*
+      * Cleanup currently used attribute infos.
+  - desc: "schema-context ends; schema-validator begins at xmlSchemaVAttributesComplex .. xmlSchemaValidateChildElem"
+    find: |-
+      /*
+      * 3.4.4 Complex Type Definition Validation Rules
+      *   Element Locally Valid (Complex Type) (cvc-complex-type)
+    replace: |-
+      #else  /* exported by schema-context */
+      void xmlSchemaClearAttrInfos(xmlSchemaValidCtxtPtr vctxt);
+      #endif /* XML_ATOM_SCHEMA_CONTEXT */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      /*
+      * 3.4.4 Complex Type Definition Validation Rules
+      *   Element Locally Valid (Complex Type) (cvc-complex-type)
+  - desc: "schema-validator ends"
+    find: "#define XML_SCHEMA_PUSH_TEXT_CREATED 2"
+    replace: |-
+      #else  /* exported by schema-validator */
+      int xmlSchemaValidatorPushElem(xmlSchemaValidCtxtPtr vctxt);
+      int xmlSchemaValidatorPopElem(xmlSchemaValidCtxtPtr vctxt);
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #define XML_SCHEMA_PUSH_TEXT_CREATED 2
+  - desc: "schema-validator begins at xmlSchemaVPushText .. xmlSchemaValidateElem"
+    find: "#define XML_SCHEMA_PUSH_TEXT_VOLATILE 3"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define XML_SCHEMA_PUSH_TEXT_VOLATILE 3
+  - desc: "schema-validator ends; schema-parser begins at xmlSchemaVReaderWalk"
+    find: |-
+      #ifdef XML_SCHEMA_READER_ENABLED
+      XML_HIDDEN int
+    replace: |-
+      #else  /* exported by schema-validator */
+      int xmlSchemaVPushText(xmlSchemaValidCtxtPtr vctxt, int nodeType, const xmlChar *value, int len, int mode, int *consumed);
+      int xmlSchemaValidateElem(xmlSchemaValidCtxtPtr vctxt);
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_PARSER)
+      #ifdef XML_SCHEMA_READER_ENABLED
+      XML_HIDDEN int
+  - desc: "schema-parser ends; schema-validator begins at xmlSchemaSAXHandleText .. xmlSchemaSAXHandleEndElementNs"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tSAX validation handlers\t\t\t\t*"
+    replace: "#else  /* exported by schema-parser */\nint xmlSchemaVReaderWalk(xmlSchemaValidCtxtPtr vctxt);\n#endif /* XML_ATOM_SCHEMA_PARSER */\n#if defined(XML_ATOM_SCHEMA_VALIDATOR)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tSAX validation handlers\t\t\t\t*"
+  - desc: "schema-validator ends; schema-context begins at xmlSchemaNewValidCtxt"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tValidation interfaces\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_SCHEMA_VALIDATOR */\n#if defined(XML_ATOM_SCHEMA_CONTEXT)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tValidation interfaces\t\t\t\t*"
+  - desc: "schema-context ends; schema-validator begins at xmlSchemaValidateSetFilename .. xmlSchemaClearValidCtxt"
+    find: |-
+      /**
+       * xmlSchemaValidateSetFilename:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_CONTEXT */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      /**
+       * xmlSchemaValidateSetFilename:
+  - desc: "schema-validator ends; schema-context begins at xmlSchemaFreeValidCtxt"
+    find: |-
+      /**
+       * xmlSchemaFreeValidCtxt:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_CONTEXT)
+      /**
+       * xmlSchemaFreeValidCtxt:
+  - desc: "schema-context ends; schema-validator begins at xmlSchemaIsValid"
+    find: |-
+      /**
+       * xmlSchemaIsValid:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_CONTEXT */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      /**
+       * xmlSchemaIsValid:
+  - desc: "schema-validator ends; schema-context begins at xmlSchemaSetValidErrors .. xmlSchemaGetValidErrors"
+    find: |-
+      /**
+       * xmlSchemaSetValidErrors:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #if defined(XML_ATOM_SCHEMA_CONTEXT)
+      /**
+       * xmlSchemaSetValidErrors:
+  - desc: "schema-context ends; schema-validator begins at xmlSchemaSetValidOptions .. xmlSchemaValidateDoc"
+    find: |-
+      /**
+       * xmlSchemaSetValidOptions:
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_CONTEXT */
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      /**
+       * xmlSchemaSetValidOptions:
+  - desc: "schema-validator ends"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tFunction and data for SAX streaming API\t\t\t*"
+    replace: "#endif /* XML_ATOM_SCHEMA_VALIDATOR */\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tFunction and data for SAX streaming API\t\t\t*"
+  - desc: "schema-validator begins at XML_SAX_PLUG_MAGIC"
+    find: "#define XML_SAX_PLUG_MAGIC 0xdc43ba21"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      #define XML_SAX_PLUG_MAGIC 0xdc43ba21
+  - desc: "schema-validator ends"
+    find: "struct _xmlSchemaSAXPlug {"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      struct _xmlSchemaSAXPlug {
+  - desc: "schema-validator begins at internalSubsetSplit .. xmlSchemaValidCtxtGetParserCtxt"
+    find: "/* All those functions just bounces to the user provided SAX handlers */"
+    replace: |-
+      #if defined(XML_ATOM_SCHEMA_VALIDATOR)
+      /* All those functions just bounces to the user provided SAX handlers */
+  - desc: "schema-validator ends"
+    find: "#endif /* LIBXML_SCHEMAS_ENABLED */"
+    replace: |-
+      #endif /* XML_ATOM_SCHEMA_VALIDATOR */
+      #endif /* LIBXML_SCHEMAS_ENABLED */

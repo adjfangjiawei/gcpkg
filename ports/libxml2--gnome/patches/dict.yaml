@@ -1,0 +1,97 @@
+# §7.0.4 split of dict.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "dict.c"
+rules:
+  - desc: "xmlDictMutex: one variable for all atoms, owned by globals"
+    find: "static xmlMutex xmlDictMutex;\n"
+    replace: "#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN xmlMutex xmlDictMutex;\n#else\nXML_HIDDEN extern xmlMutex xmlDictMutex;\n#endif\n"
+  - desc: "export xoroshiro64ss (random) to sibling atoms"
+    find: |-
+      static unsigned
+      xoroshiro64ss(
+    replace: |-
+      XML_HIDDEN unsigned
+      xoroshiro64ss(
+  - desc: "dict begins at MAX_FILL_NUM"
+    find: "#define MAX_FILL_NUM 7"
+    replace: |-
+      #if defined(XML_ATOM_DICT)
+      #define MAX_FILL_NUM 7
+  - desc: "dict ends"
+    find: "typedef struct _xmlDictStrings xmlDictStrings;"
+    replace: |-
+      #endif /* XML_ATOM_DICT */
+      typedef struct _xmlDictStrings xmlDictStrings;
+  - desc: "dict begins at xmlInitializeDict"
+    find: |-
+      /**
+       * xmlInitializeDict:
+    replace: |-
+      #if defined(XML_ATOM_DICT)
+      /**
+       * xmlInitializeDict:
+  - desc: "dict ends; globals begins at xmlInitDictInternal"
+    find: |-
+      /**
+       * xmlInitDictInternal:
+    replace: |-
+      #endif /* XML_ATOM_DICT */
+      #if defined(XML_ATOM_GLOBALS)
+      /**
+       * xmlInitDictInternal:
+  - desc: "globals ends; dict begins at xmlDictCleanup"
+    find: |-
+      /**
+       * xmlDictCleanup:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_DICT)
+      /**
+       * xmlDictCleanup:
+  - desc: "dict ends; globals begins at xmlCleanupDictInternal"
+    find: |-
+      /**
+       * xmlCleanupDictInternal:
+    replace: |-
+      #endif /* XML_ATOM_DICT */
+      #if defined(XML_ATOM_GLOBALS)
+      /**
+       * xmlCleanupDictInternal:
+  - desc: "globals ends; dict begins at xmlDictAddString .. xmlDictQLookup"
+    find: |-
+      /*
+       * xmlDictAddString:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_DICT)
+      /*
+       * xmlDictAddString:
+  - desc: "dict ends"
+    find: |-
+      /*
+       * Pseudo-random generator
+    replace: |-
+      #endif /* XML_ATOM_DICT */
+      /*
+       * Pseudo-random generator
+  - desc: "random begins at xmlInitRandom .. xmlGlobalRandom"
+    find: "static xmlMutex xmlRngMutex;"
+    replace: |-
+      #define xoroshiro64ss xmlXoroshiro64ss  /* the linker sees it under the prefix of the library */
+      #if defined(XML_ATOM_RANDOM)
+      static xmlMutex xmlRngMutex;
+  - desc: "random ends; globals begins at xmlRandom"
+    find: |-
+      /*
+       * xmlRandom:
+    replace: |-
+      #else  /* exported by random */
+      ATTRIBUTE_NO_SANITIZE_INTEGER unsigned xoroshiro64ss(unsigned *s);
+      #endif /* XML_ATOM_RANDOM */
+      #if defined(XML_ATOM_GLOBALS)
+      /*
+       * xmlRandom:
+  - desc: "globals ends"
+    find: "    return(xoroshiro64ss(xmlGetLocalRngState()));\n}\n\n"
+    replace: "    return(xoroshiro64ss(xmlGetLocalRngState()));\n}\n\n\n#endif /* XML_ATOM_GLOBALS */"

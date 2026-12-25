@@ -23,5 +23,8 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/clip
+    - ports/skia--google/path-core
+    - ports/skia--google/pathops-ops
     runtime_dependencies: []
 features: {}

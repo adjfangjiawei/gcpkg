@@ -1,0 +1,249 @@
+# §7.0.4 split of lib/decompress/zstd_decompress.c (zstd 1.5.7) by function.
+# Every atom compiles the same patched copy; its ZSTD_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "lib/decompress/zstd_decompress.c"
+rules:
+  - desc: "readSkippableFrameSize() is called by sibling atoms: give the exported symbol the ZSTD_ prefix"
+    find: "#include \"../common/bits.h\"  /* ZSTD_highbit32 */"
+    replace: |-
+      #include "../common/bits.h"  /* ZSTD_highbit32 */
+      #define readSkippableFrameSize ZSTD_readSkippableFrameSize
+  - desc: "export ZSTD_startingInputLength (frame-header) to sibling atoms"
+    find: "static size_t ZSTD_startingInputLength("
+    replace: "size_t ZSTD_startingInputLength("
+  - desc: "export ZSTD_initDCtx_internal (dctx) to sibling atoms"
+    find: "static void ZSTD_initDCtx_internal("
+    replace: "void ZSTD_initDCtx_internal("
+  - desc: "export ZSTD_createDCtx_internal (dctx) to sibling atoms"
+    find: "static ZSTD_DCtx* ZSTD_createDCtx_internal("
+    replace: "ZSTD_DCtx* ZSTD_createDCtx_internal("
+  - desc: "export ZSTD_DCtx_selectFrameDDict (dctx) to sibling atoms"
+    find: "static void ZSTD_DCtx_selectFrameDDict("
+    replace: "void ZSTD_DCtx_selectFrameDDict("
+  - desc: "export ZSTD_frameHeaderSize_internal (frame-header) to sibling atoms"
+    find: "static size_t ZSTD_frameHeaderSize_internal("
+    replace: "size_t ZSTD_frameHeaderSize_internal("
+  - desc: "export readSkippableFrameSize (skippable-frame) to sibling atoms"
+    find: "static size_t readSkippableFrameSize("
+    replace: "size_t readSkippableFrameSize("
+  - desc: "export ZSTD_decodeFrameHeader (decompress-bufferless) to sibling atoms"
+    find: "static size_t ZSTD_decodeFrameHeader("
+    replace: "size_t ZSTD_decodeFrameHeader("
+  - desc: "export ZSTD_findFrameCompressedSize_advanced (frame-size) to sibling atoms"
+    find: "static size_t ZSTD_findFrameCompressedSize_advanced("
+    replace: "size_t ZSTD_findFrameCompressedSize_advanced("
+  - desc: "export ZSTD_copyRawBlock (decompress-block) to sibling atoms"
+    find: "static size_t ZSTD_copyRawBlock("
+    replace: "size_t ZSTD_copyRawBlock("
+  - desc: "export ZSTD_setRleBlock (decompress-block) to sibling atoms"
+    find: "static size_t ZSTD_setRleBlock("
+    replace: "size_t ZSTD_setRleBlock("
+  - desc: "export ZSTD_DCtx_trace_end (decompress-bufferless) to sibling atoms"
+    find: "static void ZSTD_DCtx_trace_end("
+    replace: "void ZSTD_DCtx_trace_end("
+  - desc: "export ZSTD_getDDict (dctx) to sibling atoms"
+    find: "static ZSTD_DDict const* ZSTD_getDDict("
+    replace: "ZSTD_DDict const* ZSTD_getDDict("
+  - desc: "export ZSTD_nextSrcSizeToDecompressWithInputSize (decompress-bufferless) to sibling atoms"
+    find: "static size_t ZSTD_nextSrcSizeToDecompressWithInputSize("
+    replace: "size_t ZSTD_nextSrcSizeToDecompressWithInputSize("
+  - desc: "export ZSTD_isSkipFrame (decompress-bufferless) to sibling atoms"
+    find: "static int ZSTD_isSkipFrame("
+    replace: "int ZSTD_isSkipFrame("
+  - desc: "dctx begins at ZSTD_DDictHashSet_getIndex .. ZSTD_estimateDCtxSize"
+    find: "/*************************************"
+    replace: |-
+      #if defined(ZSTD_ATOM_DCTX)
+      /*************************************
+  - desc: "dctx ends; frame-header begins at ZSTD_startingInputLength"
+    find: "size_t ZSTD_startingInputLength(ZSTD_format_e format)"
+    replace: |-
+      #endif /* ZSTD_ATOM_DCTX */
+      #if defined(ZSTD_ATOM_FRAME_HEADER)
+      size_t ZSTD_startingInputLength(ZSTD_format_e format)
+  - desc: "frame-header ends; dctx begins at ZSTD_DCtx_resetParameters .. ZSTD_DCtx_selectFrameDDict"
+    find: "static void ZSTD_DCtx_resetParameters(ZSTD_DCtx* dctx)"
+    replace: |-
+      #else  /* exported by frame-header */
+      size_t ZSTD_startingInputLength(ZSTD_format_e format);
+      #endif /* ZSTD_ATOM_FRAME_HEADER */
+      #if defined(ZSTD_ATOM_DCTX)
+      static void ZSTD_DCtx_resetParameters(ZSTD_DCtx* dctx)
+  - desc: "dctx ends; frame-header begins at ZSTD_isFrame"
+    find: |-
+      /*-*************************************************************
+       *   Frame header decoding
+    replace: |-
+      #else  /* exported by dctx */
+      void ZSTD_initDCtx_internal(ZSTD_DCtx* dctx);
+      ZSTD_DCtx* ZSTD_createDCtx_internal(ZSTD_customMem customMem);
+      void ZSTD_DCtx_selectFrameDDict(ZSTD_DCtx* dctx);
+      #endif /* ZSTD_ATOM_DCTX */
+      #if defined(ZSTD_ATOM_FRAME_HEADER)
+      /*-*************************************************************
+       *   Frame header decoding
+  - desc: "frame-header ends; skippable-frame begins at ZSTD_isSkippableFrame"
+    find: "/*! ZSTD_isSkippableFrame() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_FRAME_HEADER */
+      #if defined(ZSTD_ATOM_SKIPPABLE_FRAME)
+      /*! ZSTD_isSkippableFrame() :
+  - desc: "skippable-frame ends; frame-header begins at ZSTD_frameHeaderSize_internal .. ZSTD_getFrameContentSize"
+    find: "/** ZSTD_frameHeaderSize_internal() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_SKIPPABLE_FRAME */
+      #if defined(ZSTD_ATOM_FRAME_HEADER)
+      /** ZSTD_frameHeaderSize_internal() :
+  - desc: "frame-header ends; skippable-frame begins at readSkippableFrameSize .. ZSTD_readSkippableFrame"
+    find: "size_t readSkippableFrameSize(void const* src, size_t srcSize)"
+    replace: |-
+      #else  /* exported by frame-header */
+      size_t ZSTD_frameHeaderSize_internal(const void* src, size_t srcSize, ZSTD_format_e format);
+      #endif /* ZSTD_ATOM_FRAME_HEADER */
+      #if defined(ZSTD_ATOM_SKIPPABLE_FRAME)
+      size_t readSkippableFrameSize(void const* src, size_t srcSize)
+  - desc: "skippable-frame ends; frame-size begins at ZSTD_findDecompressedSize"
+    find: "/** ZSTD_findDecompressedSize() :"
+    replace: |-
+      #else  /* exported by skippable-frame */
+      size_t readSkippableFrameSize(void const* src, size_t srcSize);
+      #endif /* ZSTD_ATOM_SKIPPABLE_FRAME */
+      #if defined(ZSTD_ATOM_FRAME_SIZE)
+      /** ZSTD_findDecompressedSize() :
+  - desc: "frame-size ends; frame-header begins at ZSTD_getDecompressedSize"
+    find: "/** ZSTD_getDecompressedSize() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_FRAME_SIZE */
+      #if defined(ZSTD_ATOM_FRAME_HEADER)
+      /** ZSTD_getDecompressedSize() :
+  - desc: "frame-header ends; decompress-bufferless begins at ZSTD_decodeFrameHeader"
+    find: "/** ZSTD_decodeFrameHeader() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_FRAME_HEADER */
+      #if defined(ZSTD_ATOM_DECOMPRESS_BUFFERLESS)
+      /** ZSTD_decodeFrameHeader() :
+  - desc: "decompress-bufferless ends; frame-size begins at ZSTD_errorFrameSizeInfo .. ZSTD_decompressionMargin"
+    find: "static ZSTD_frameSizeInfo ZSTD_errorFrameSizeInfo(size_t ret)"
+    replace: |-
+      #else  /* exported by decompress-bufferless */
+      size_t ZSTD_decodeFrameHeader(ZSTD_DCtx* dctx, const void* src, size_t headerSize);
+      #endif /* ZSTD_ATOM_DECOMPRESS_BUFFERLESS */
+      #if defined(ZSTD_ATOM_FRAME_SIZE)
+      static ZSTD_frameSizeInfo ZSTD_errorFrameSizeInfo(size_t ret)
+  - desc: "frame-size ends; decompress-block begins at ZSTD_insertBlock .. ZSTD_setRleBlock"
+    find: |-
+      /*-*************************************************************
+       *   Frame decoding
+    replace: |-
+      #else  /* exported by frame-size */
+      size_t ZSTD_findFrameCompressedSize_advanced(const void *src, size_t srcSize, ZSTD_format_e format);
+      #endif /* ZSTD_ATOM_FRAME_SIZE */
+      #if defined(ZSTD_ATOM_DECOMPRESS_BLOCK)
+      /*-*************************************************************
+       *   Frame decoding
+  - desc: "decompress-block ends; decompress-bufferless begins at ZSTD_DCtx_trace_end"
+    find: "void ZSTD_DCtx_trace_end(ZSTD_DCtx const* dctx, U64 uncompressedSize, U64 compressedSize, int streaming)"
+    replace: |-
+      #else  /* exported by decompress-block */
+      size_t ZSTD_copyRawBlock(void* dst, size_t dstCapacity, const void* src, size_t srcSize);
+      size_t ZSTD_setRleBlock(void* dst, size_t dstCapacity, BYTE b, size_t regenSize);
+      #endif /* ZSTD_ATOM_DECOMPRESS_BLOCK */
+      #if defined(ZSTD_ATOM_DECOMPRESS_BUFFERLESS)
+      void ZSTD_DCtx_trace_end(ZSTD_DCtx const* dctx, U64 uncompressedSize, U64 compressedSize, int streaming)
+  - desc: "decompress-bufferless ends; decompress-frame begins at ZSTD_decompressFrame .. ZSTD_decompress_usingDict"
+    find: "/*! ZSTD_decompressFrame() :"
+    replace: |-
+      #else  /* exported by decompress-bufferless */
+      void ZSTD_DCtx_trace_end(ZSTD_DCtx const* dctx, U64 uncompressedSize, U64 compressedSize, int streaming);
+      #endif /* ZSTD_ATOM_DECOMPRESS_BUFFERLESS */
+      #if defined(ZSTD_ATOM_DECOMPRESS_FRAME)
+      /*! ZSTD_decompressFrame() :
+  - desc: "decompress-frame ends; dctx begins at ZSTD_getDDict"
+    find: "ZSTD_DDict const* ZSTD_getDDict(ZSTD_DCtx* dctx)"
+    replace: |-
+      #endif /* ZSTD_ATOM_DECOMPRESS_FRAME */
+      #if defined(ZSTD_ATOM_DCTX)
+      ZSTD_DDict const* ZSTD_getDDict(ZSTD_DCtx* dctx)
+  - desc: "dctx ends; decompress-frame begins at ZSTD_decompressDCtx .. ZSTD_decompress"
+    find: "size_t ZSTD_decompressDCtx(ZSTD_DCtx* dctx, void* dst, size_t dstCapacity, const void* src, size_t srcSize)"
+    replace: |-
+      #else  /* exported by dctx */
+      ZSTD_DDict const* ZSTD_getDDict(ZSTD_DCtx* dctx);
+      #endif /* ZSTD_ATOM_DCTX */
+      #if defined(ZSTD_ATOM_DECOMPRESS_FRAME)
+      size_t ZSTD_decompressDCtx(ZSTD_DCtx* dctx, void* dst, size_t dstCapacity, const void* src, size_t srcSize)
+  - desc: "decompress-frame ends; decompress-bufferless begins at ZSTD_nextSrcSizeToDecompress .. ZSTD_refDictContent"
+    find: |-
+      /*-**************************************
+      *   Advanced Streaming Decompression API
+    replace: |-
+      #endif /* ZSTD_ATOM_DECOMPRESS_FRAME */
+      #if defined(ZSTD_ATOM_DECOMPRESS_BUFFERLESS)
+      /*-**************************************
+      *   Advanced Streaming Decompression API
+  - desc: "decompress-bufferless ends; ddict begins at ZSTD_loadDEntropy"
+    find: "/*! ZSTD_loadDEntropy() :"
+    replace: |-
+      #else  /* exported by decompress-bufferless */
+      size_t ZSTD_nextSrcSizeToDecompressWithInputSize(ZSTD_DCtx* dctx, size_t inputSize);
+      int ZSTD_isSkipFrame(ZSTD_DCtx* dctx);
+      #endif /* ZSTD_ATOM_DECOMPRESS_BUFFERLESS */
+      #if defined(ZSTD_ATOM_DDICT)
+      /*! ZSTD_loadDEntropy() :
+  - desc: "ddict ends; decompress-bufferless begins at ZSTD_decompress_insertDictionary .. ZSTD_decompressBegin_usingDDict"
+    find: "static size_t ZSTD_decompress_insertDictionary(ZSTD_DCtx* dctx, const void* dict, size_t dictSize)"
+    replace: |-
+      #endif /* ZSTD_ATOM_DDICT */
+      #if defined(ZSTD_ATOM_DECOMPRESS_BUFFERLESS)
+      static size_t ZSTD_decompress_insertDictionary(ZSTD_DCtx* dctx, const void* dict, size_t dictSize)
+  - desc: "decompress-bufferless ends; ddict begins at ZSTD_getDictID_fromDict"
+    find: "/*! ZSTD_getDictID_fromDict() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_DECOMPRESS_BUFFERLESS */
+      #if defined(ZSTD_ATOM_DDICT)
+      /*! ZSTD_getDictID_fromDict() :
+  - desc: "ddict ends; frame-header begins at ZSTD_getDictID_fromFrame"
+    find: "/*! ZSTD_getDictID_fromFrame() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_DDICT */
+      #if defined(ZSTD_ATOM_FRAME_HEADER)
+      /*! ZSTD_getDictID_fromFrame() :
+  - desc: "frame-header ends; decompress-frame begins at ZSTD_decompress_usingDDict"
+    find: "/*! ZSTD_decompress_usingDDict() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_FRAME_HEADER */
+      #if defined(ZSTD_ATOM_DECOMPRESS_FRAME)
+      /*! ZSTD_decompress_usingDDict() :
+  - desc: "decompress-frame ends; decompress-stream begins at ZSTD_createDStream .. ZSTD_DStreamOutSize"
+    find: "/*====================================="
+    replace: |-
+      #endif /* ZSTD_ATOM_DECOMPRESS_FRAME */
+      #if defined(ZSTD_ATOM_DECOMPRESS_STREAM)
+      /*=====================================
+  - desc: "decompress-stream ends; dctx begins at ZSTD_DCtx_loadDictionary_advanced .. ZSTD_DCtx_refPrefix"
+    find: "size_t ZSTD_DCtx_loadDictionary_advanced(ZSTD_DCtx* dctx,"
+    replace: |-
+      #endif /* ZSTD_ATOM_DECOMPRESS_STREAM */
+      #if defined(ZSTD_ATOM_DCTX)
+      size_t ZSTD_DCtx_loadDictionary_advanced(ZSTD_DCtx* dctx,
+  - desc: "dctx ends; decompress-stream begins at ZSTD_initDStream_usingDict .. ZSTD_resetDStream"
+    find: "/* ZSTD_initDStream_usingDict() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_DCTX */
+      #if defined(ZSTD_ATOM_DECOMPRESS_STREAM)
+      /* ZSTD_initDStream_usingDict() :
+  - desc: "decompress-stream ends; dctx begins at ZSTD_DCtx_refDDict .. ZSTD_DCtx_reset"
+    find: "size_t ZSTD_DCtx_refDDict(ZSTD_DCtx* dctx, const ZSTD_DDict* ddict)"
+    replace: |-
+      #endif /* ZSTD_ATOM_DECOMPRESS_STREAM */
+      #if defined(ZSTD_ATOM_DCTX)
+      size_t ZSTD_DCtx_refDDict(ZSTD_DCtx* dctx, const ZSTD_DDict* ddict)
+  - desc: "dctx ends; decompress-stream begins at ZSTD_sizeof_DStream .. ZSTD_decompressStream_simpleArgs"
+    find: "size_t ZSTD_sizeof_DStream(const ZSTD_DStream* dctx)"
+    replace: |-
+      #endif /* ZSTD_ATOM_DCTX */
+      #if defined(ZSTD_ATOM_DECOMPRESS_STREAM)
+      size_t ZSTD_sizeof_DStream(const ZSTD_DStream* dctx)
+  - desc: "decompress-stream ends"
+    find: "        return cErr;\n    }\n}\n"
+    replace: "        return cErr;\n    }\n}\n\n#endif /* ZSTD_ATOM_DECOMPRESS_STREAM */"

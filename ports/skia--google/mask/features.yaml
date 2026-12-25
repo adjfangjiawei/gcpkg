@@ -26,5 +26,14 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-malloc
+    - ports/skia--google/blur-engine
+    - ports/skia--google/clip
+    - ports/skia--google/data-stream
+    - ports/skia--google/matrix
+    - ports/skia--google/path-core
+    - ports/skia--google/point-rect
+    - ports/skia--google/raster-draw
+    - ports/skia--google/region
     runtime_dependencies: []
 features: {}

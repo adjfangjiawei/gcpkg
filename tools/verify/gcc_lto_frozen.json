@@ -1,0 +1,62 @@
+{
+ "tus": {
+  "lto": "lto/lto.cc",
+  "lto-common": "lto/lto-common.cc",
+  "lto-dump": "lto/lto-dump.cc",
+  "lto-lang": "lto/lto-lang.cc",
+  "lto-object": "lto/lto-object.cc",
+  "lto-partition": "lto/lto-partition.cc",
+  "lto-symtab": "lto/lto-symtab.cc"
+ },
+ "order": [
+  "lto",
+  "lto-common",
+  "lto-dump",
+  "lto-lang",
+  "lto-object",
+  "lto-partition",
+  "lto-symtab"
+ ],
+ "assembly": [
+  "lto",
+  "lto-common",
+  "lto-dump",
+  "lto-lang",
+  "lto-object",
+  "lto-partition",
+  "lto-symtab"
+ ],
+ "nm_edges": {
+  "lto": [
+   "lto-common",
+   "lto-lang",
+   "lto-object",
+   "lto-partition"
+  ],
+  "lto-common": [
+   "lto-lang",
+   "lto-object",
+   "lto-symtab"
+  ],
+  "lto-dump": [
+   "lto-common"
+  ],
+  "lto-lang": [
+   "lto",
+   "lto-common",
+   "lto-dump",
+   "lto-object"
+  ],
+  "lto-object": [
+   "lto-common"
+  ],
+  "lto-symtab": [
+   "lto-lang"
+  ]
+ },
+ "expected_compiled": 7,
+ "expected_guarded": 0,
+ "expected_edge_source_keys": 6,
+ "expected_directed_pairs": 14,
+ "smoke_checks": 4
+}

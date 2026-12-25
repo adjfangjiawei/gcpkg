@@ -1,8 +1,11 @@
+# Static platform compilation facts & atomic specs for ports/cli11--cliutils 2.6.2
+# ZERO static values hardcoded in Lua!
 schema: 1
 family: ports/cli11--cliutils
 version: "2.6.2"
 version_min: "2.0.0"
 version_max: "3.99.99"
+version_range: "2.0.0..3.99.99"
 license: "BSD-3-Clause"
 homepage: "https://github.com/CLIUtils/CLI11"
 
@@ -15,13 +18,246 @@ deps:
   recipe: "plugins/recipe"
   http_tar: "plugins/acquire/http-tar"
 
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  libc_by_os:
+    windows: "ucrt"
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    android: "bionic"
+    default: "glibc"
+
 headers:
-  trees:
-    - { src: "include/CLI", dst: "CLI", stub: "CLI/CLI.hpp" }
+  trees: []
+  files:
+  - { src: "include/CLI/CLI.hpp", dst: "CLI/CLI.hpp" }
+  extra_include_subdirs: ["CLI"]
   license_src: "LICENSE"
   license_dst: "share/licenses/cli11/LICENSE"
-  cmake_package: "CLI11"
-  cmake_target: "CLI11::CLI11"
-  pc_name: "CLI11"
-  pc_description: "Header-only C++ command-line parser library (CLI11)"
-  formal_stub: "/* formal CLI11 2.6.2 header */\n"
+  cmake_package: "cli11"
+  cmake_target: "cli11::cli11"
+  pc_name: "cli11::cli11"
+  pc_description: "Umbrella include CLI/CLI.hpp aggregating the full CLI11 library"
+  formal_stub: "/* formal cli11 2.6.2 header */\n"
+
+atoms:
+  headers:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/Macros.hpp", dst: "CLI/Macros.hpp" }
+      - { src: "include/CLI/Version.hpp", dst: "CLI/Version.hpp" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11Headers"
+      cmake_target: "cli11::headers"
+      pc_name: "cli11::headers"
+      pc_description: "L0 compile-time configuration macros and version constants for CLI11"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  string-tools:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/StringTools.hpp", dst: "CLI/StringTools.hpp" }
+      - { src: "include/CLI/impl/StringTools_inl.hpp", dst: "CLI/impl/StringTools_inl.hpp" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11StringTools"
+      cmake_target: "cli11::string-tools"
+      pc_name: "cli11::string-tools"
+      pc_description: "String trimming, splitting, joining, escaping and case helpers"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  error:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/Error.hpp", dst: "CLI/Error.hpp" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11Error"
+      cmake_target: "cli11::error"
+      pc_name: "cli11::error"
+      pc_description: "Exception taxonomy (Error/ConstructionError/ParseError hierarchy) with message formatting"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  split:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/Split.hpp", dst: "CLI/Split.hpp" }
+      - { src: "include/CLI/impl/Split_inl.hpp", dst: "CLI/impl/Split_inl.hpp", patch: "patches/impl_Split_inl.yaml" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11Split"
+      cmake_target: "cli11::split"
+      pc_name: "cli11::split"
+      pc_description: "Config-style name=value pair splitting into key/value halves"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  encoding:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/Encoding.hpp", dst: "CLI/Encoding.hpp" }
+      - { src: "include/CLI/impl/Encoding_inl.hpp", dst: "CLI/impl/Encoding_inl.hpp", patch: "patches/impl_Encoding_inl.yaml" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11Encoding"
+      cmake_target: "cli11::encoding"
+      pc_name: "cli11::encoding"
+      pc_description: "UTF-8/UTF-16/wide string conversion for argv and program names"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  type-tools:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/TypeTools.hpp", dst: "CLI/TypeTools.hpp" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11TypeTools"
+      cmake_target: "cli11::type-tools"
+      pc_name: "cli11::type-tools"
+      pc_description: "Lexical type conversion and container trait machinery for option values"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  validators:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/Validators.hpp", dst: "CLI/Validators.hpp" }
+      - { src: "include/CLI/impl/Validators_inl.hpp", dst: "CLI/impl/Validators_inl.hpp", patch: "patches/impl_Validators_inl.yaml" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11Validators"
+      cmake_target: "cli11::validators"
+      pc_name: "cli11::validators"
+      pc_description: "Built-in validators (range, existing path, one-of, non-negative, ...) and Validator wrapper"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  extra-validators:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/ExtraValidators.hpp", dst: "CLI/ExtraValidators.hpp" }
+      - { src: "include/CLI/impl/ExtraValidators_inl.hpp", dst: "CLI/impl/ExtraValidators_inl.hpp", patch: "patches/impl_ExtraValidators_inl.yaml" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11ExtraValidators"
+      cmake_target: "cli11::extra-validators"
+      pc_name: "cli11::extra-validators"
+      pc_description: "Extended validators (IP address, email, uuid, checked conditions, ...)"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  option:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/Option.hpp", dst: "CLI/Option.hpp" }
+      - { src: "include/CLI/impl/Option_inl.hpp", dst: "CLI/impl/Option_inl.hpp" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11Option"
+      cmake_target: "cli11::option"
+      pc_name: "cli11::option"
+      pc_description: "Option model: flags, options, multi-option semantics, parsing and value storage"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  argv:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/Argv.hpp", dst: "CLI/Argv.hpp" }
+      - { src: "include/CLI/impl/Argv_inl.hpp", dst: "CLI/impl/Argv_inl.hpp", patch: "patches/impl_Argv_inl.yaml" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11Argv"
+      cmake_target: "cli11::argv"
+      pc_name: "cli11::argv"
+      pc_description: "argv entry handling incl. Windows UTF-16 to UTF-8 conversion"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  config-base:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/ConfigFwd.hpp", dst: "CLI/ConfigFwd.hpp" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11ConfigBase"
+      cmake_target: "cli11::config-base"
+      pc_name: "cli11::config-base"
+      pc_description: "ConfigBase plug-in interface for configuration sources"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  config-file:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/Config.hpp", dst: "CLI/Config.hpp" }
+      - { src: "include/CLI/impl/Config_inl.hpp", dst: "CLI/impl/Config_inl.hpp" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11ConfigFile"
+      cmake_target: "cli11::config-file"
+      pc_name: "cli11::config-file"
+      pc_description: "INI configuration file loading and saving"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  formatter-base:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/FormatterFwd.hpp", dst: "CLI/FormatterFwd.hpp" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11FormatterBase"
+      cmake_target: "cli11::formatter-base"
+      pc_name: "cli11::formatter-base"
+      pc_description: "FormatterBase plug-in interface for help output"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  formatter:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/Formatter.hpp", dst: "CLI/Formatter.hpp" }
+      - { src: "include/CLI/impl/Formatter_inl.hpp", dst: "CLI/impl/Formatter_inl.hpp" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11Formatter"
+      cmake_target: "cli11::formatter"
+      pc_name: "cli11::formatter"
+      pc_description: "Default help formatter (usage, options, subcommand help text)"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  app:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/App.hpp", dst: "CLI/App.hpp" }
+      - { src: "include/CLI/impl/App_inl.hpp", dst: "CLI/impl/App_inl.hpp", patch: "patches/impl_App_inl.yaml" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11App"
+      cmake_target: "cli11::app"
+      pc_name: "cli11::app"
+      pc_description: "App/Option_group model, subcommands and the command-line parse pipeline"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"
+  timer:
+    headers:
+      trees: []
+      files:
+      - { src: "include/CLI/Timer.hpp", dst: "CLI/Timer.hpp" }
+      extra_include_subdirs: ["CLI"]
+      license_src: "LICENSE"
+      license_dst: "share/licenses/cli11/LICENSE"
+      cmake_package: "cli11Timer"
+      cmake_target: "cli11::timer"
+      pc_name: "cli11::timer"
+      pc_description: "Execution timer for measuring elapsed time of parsed runs"
+      formal_stub: "/* formal cli11 2.6.2 header */\n"

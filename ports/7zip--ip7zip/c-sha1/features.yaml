@@ -2,9 +2,9 @@ schema: 2
 port: ports/7zip--ip7zip/c-sha1
 version: "26.06"
 version_range: "21.00..29.99"
-license: "LGPL-2.1-or-later"
+license: "LGPL-2.1-or-later AND LicenseRef-7-Zip-Public-Domain"
 homepage: "https://github.com/ip7z/7zip"
-description: "7-Zip C SHA-1 digest and hardware-accelerated path"
+description: "SHA-1 digest"
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -16,9 +16,7 @@ modes:
       url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
       sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
       strip: 1
-      extract_paths:
-        - "*/C/Sha1.c"
-        - "*/C/Sha1Opt.c"
+      extract_paths: ["*/C/Sha1.c", "*/C/Sha1Opt.c", "*/CPP/Common/Sha1Prepare.cpp"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cc"
@@ -26,6 +24,15 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/7zip--ip7zip/config"
-      - "ports/7zip--ip7zip/c-platform"
+      - port: "ports/7zip--ip7zip/c-cpu"
+        visibility: public
     runtime_dependencies: []
-features: {}
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

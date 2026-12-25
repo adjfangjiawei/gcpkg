@@ -27,5 +27,17 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-half-float
+    - ports/skia--google/base-log
+    - ports/skia--google/base-malloc
+    - ports/skia--google/base-math
+    - ports/skia--google/checksum
+    - ports/skia--google/sksl-ir-ctor-compound
+    - ports/skia--google/sksl-ir-expr
+    - ports/skia--google/sksl-ir-swizzle-lit
+    - ports/skia--google/sksl-ir-vars
+    - ports/skia--google/sksl-lexer
+    - ports/skia--google/sksl-memory
+    - ports/skia--google/sksl-parser
     runtime_dependencies: []
 features: {}

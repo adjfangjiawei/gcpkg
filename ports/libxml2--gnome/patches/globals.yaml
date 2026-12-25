@@ -1,0 +1,116 @@
+# §7.0.4 split of globals.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "globals.c"
+rules:
+  - desc: "xmlPosixStrdup() copies on its own: the string atom builds on the allocator, not the other way round"
+    find: "    return((char*) xmlCharStrdup(cur));\n"
+    replace: "    size_t size;\n    char *ret;\n\n    if (cur == NULL) return(NULL);\n    size = strlen(cur) + 1;\n    ret = (char *) xmlMallocAtomic(size);\n    if (ret != NULL) memcpy(ret, cur, size);\n    return(ret);\n"
+  - desc: "xmlThrDefMutex: one variable for all atoms, owned by globals"
+    find: "static xmlMutex xmlThrDefMutex;\n"
+    replace: "#if defined(XML_ATOM_GLOBALS)\nXML_HIDDEN xmlMutex xmlThrDefMutex;\n#else\nXML_HIDDEN extern xmlMutex xmlThrDefMutex;\n#endif\n"
+  - desc: "export xmlPosixStrdup (allocator) to sibling atoms"
+    find: |-
+      static char *
+      xmlPosixStrdup(
+    replace: |-
+      XML_HIDDEN char *
+      xmlPosixStrdup(
+  - desc: "globals begins at ?"
+    find: |-
+      #ifdef HAVE_POSIX_THREADS
+
+      /*
+    replace: |-
+      #if defined(XML_ATOM_GLOBALS)
+      #ifdef HAVE_POSIX_THREADS
+
+      /*
+  - desc: "globals ends"
+    find: "xmlFreeGlobalState(void *state);\n"
+    replace: |-
+      xmlFreeGlobalState(void *state);
+
+      #endif /* XML_ATOM_GLOBALS */
+  - desc: "globals begins at _xmlGlobalState"
+    find: "struct _xmlGlobalState {"
+    replace: |-
+      #if defined(XML_ATOM_GLOBALS)
+      struct _xmlGlobalState {
+  - desc: "globals ends; allocator begins at xmlPosixStrdup"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tAll the user accessible global variables of the library\t\t*"
+    replace: "#endif /* XML_ATOM_GLOBALS */\n#if defined(XML_ATOM_ALLOCATOR)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tAll the user accessible global variables of the library\t\t*"
+  - desc: "allocator ends; globals begins at xmlDoValidityCheckingDefaultValueThrDef"
+    find: |-
+      /*
+       * Parser defaults
+    replace: |-
+      #else  /* exported by allocator */
+      char * xmlPosixStrdup(const char *cur);
+      #endif /* XML_ATOM_ALLOCATOR */
+      #if defined(XML_ATOM_GLOBALS)
+      /*
+       * Parser defaults
+  - desc: "globals ends"
+    find: "static xmlParserInputBufferCreateFilenameFunc"
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      static xmlParserInputBufferCreateFilenameFunc
+  - desc: "globals begins at xmlGenericErrorThrDef"
+    find: "static xmlGenericErrorFunc xmlGenericErrorThrDef = xmlGenericErrorDefaultFunc;"
+    replace: |-
+      #if defined(XML_ATOM_GLOBALS)
+      static xmlGenericErrorFunc xmlGenericErrorThrDef = xmlGenericErrorDefaultFunc;
+  - desc: "globals ends; sax2 begins at ?"
+    find: "#ifdef LIBXML_SAX1_ENABLED"
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_SAX2)
+      #ifdef LIBXML_SAX1_ENABLED
+  - desc: "sax2 ends; sax2-locator begins at xmlDefaultSAXLocator"
+    find: |-
+      /**
+       * xmlDefaultSAXLocator:
+    replace: |-
+      #endif /* XML_ATOM_SAX2 */
+      #if defined(XML_ATOM_SAX2_LOCATOR)
+      /**
+       * xmlDefaultSAXLocator:
+  - desc: "sax2-locator ends; sax2 begins at ?"
+    find: "#if defined(LIBXML_HTML_ENABLED) && defined(LIBXML_SAX1_ENABLED)"
+    replace: |-
+      #endif /* XML_ATOM_SAX2_LOCATOR */
+      #if defined(XML_ATOM_SAX2)
+      #if defined(LIBXML_HTML_ENABLED) && defined(LIBXML_SAX1_ENABLED)
+  - desc: "sax2 ends; globals begins at xmlInitGlobals .. xmlThrDefDeregisterNodeDefault"
+    find: |-
+      static void
+      xmlInitGlobalState(xmlGlobalStatePtr gs);
+    replace: |-
+      #endif /* XML_ATOM_SAX2 */
+      #if defined(XML_ATOM_GLOBALS)
+      static void
+      xmlInitGlobalState(xmlGlobalStatePtr gs);
+  - desc: "globals ends; input-buffer begins at xmlThrDefParserInputBufferCreateFilenameDefault"
+    find: |-
+      xmlParserInputBufferCreateFilenameFunc
+      xmlThrDefParserInputBufferCreateFilenameDefault(xmlParserInputBufferCreateFilenameFunc func)
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_INPUT_BUFFER)
+      xmlParserInputBufferCreateFilenameFunc
+      xmlThrDefParserInputBufferCreateFilenameDefault(xmlParserInputBufferCreateFilenameFunc func)
+  - desc: "input-buffer ends; output-buffer begins at xmlThrDefOutputBufferCreateFilenameDefault"
+    find: |-
+      xmlOutputBufferCreateFilenameFunc
+      xmlThrDefOutputBufferCreateFilenameDefault(xmlOutputBufferCreateFilenameFunc func)
+    replace: |-
+      #endif /* XML_ATOM_INPUT_BUFFER */
+      #if defined(XML_ATOM_OUTPUT_BUFFER)
+      xmlOutputBufferCreateFilenameFunc
+      xmlThrDefOutputBufferCreateFilenameDefault(xmlOutputBufferCreateFilenameFunc func)
+  - desc: "output-buffer ends"
+    find: "/** DOC_ENABLE */"
+    replace: |-
+      #endif /* XML_ATOM_OUTPUT_BUFFER */
+      /** DOC_ENABLE */

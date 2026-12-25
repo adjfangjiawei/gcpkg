@@ -1,0 +1,17 @@
+# §7.0.4 split of CPP/7zip/Archive/Tar/TarHandlerOut.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Archive/Tar/TarHandlerOut.cpp"
+rules:
+  - desc: "archive-tar begins"
+    find: "Z7_COM7F_IMF(CHandler::GetFileTimeType(UInt32 *type))"
+    replace: "#if defined(Z7_ATOM_ARCHIVE_TAR)\nZ7_COM7F_IMF(CHandler::GetFileTimeType(UInt32 *type))"
+  - desc: "archive-tar ends; archive-tar-update begins"
+    find: "void Get_AString_From_UString(const UString &s, AString &res,"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_TAR\n#if defined(Z7_ATOM_ARCHIVE_TAR_UPDATE)\nvoid Get_AString_From_UString(const UString &s, AString &res,"
+  - desc: "archive-tar-update ends; archive-tar begins"
+    find: "// sort old files with original order."
+    replace: "#endif  // Z7_ATOM_ARCHIVE_TAR_UPDATE\n#if defined(Z7_ATOM_ARCHIVE_TAR)\n// sort old files with original order."
+  - desc: "archive-tar ends; shared code"
+    find: "}}"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_TAR\n}}"

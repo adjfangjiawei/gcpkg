@@ -26,5 +26,20 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-arena-alloc
+    - ports/skia--google/base-log
+    - ports/skia--google/base-malloc
+    - ports/skia--google/base-semaphore
+    - ports/skia--google/checksum
+    - ports/skia--google/colorfilter-runtime
+    - ports/skia--google/data-stream
+    - ports/skia--google/matrix
+    - ports/skia--google/shader-base
+    - ports/skia--google/shader-runtime
+    - ports/skia--google/sksl-analysis-usage
+    - ports/skia--google/sksl-driver
+    - ports/skia--google/sksl-ir-decl
+    - ports/skia--google/sksl-rp-codegen
+    - ports/skia--google/string
     runtime_dependencies: []
 features: {}

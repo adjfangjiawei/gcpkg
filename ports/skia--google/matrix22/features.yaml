@@ -23,5 +23,6 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/matrix
     runtime_dependencies: []
 features: {}

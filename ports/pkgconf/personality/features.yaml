@@ -4,7 +4,7 @@ version: "2.3.0"
 version_range: "2.0.0..2.99.99"
 license: "ISC"
 homepage: "https://gitea.treehouse.systems/ariadne/pkgconf"
-description: "pkgconf functional atom (personality): Cross-compile target personality loader"
+description: "Cross-compilation personalities"
 abi_surface: c
 compat_ring: 0
 default_mode: source
@@ -16,16 +16,18 @@ modes:
       url: "https://distfiles.ariadne.space/pkgconf/pkgconf-2.3.0.tar.xz"
       sha256: "3a9080ac51d03615e7c1910a0a2a8df08424892b5f13b0628a204d3fcce0ea8b"
       strip: 1
-      extract_paths:
-        - "libpkgconf/personality.c"
+      extract_paths: ["libpkgconf/personality.c"]
     build_dependencies:
       - "plugins/acquire/http-tar[xz]"
       - "plugins/systems/cc[bootstrap]"
+      - "plugins/recipe[meta]"
     consume_dependencies:
       - "ports/pkgconf/config"
-      - "ports/pkgconf/bsdstubs"
-      - "ports/pkgconf/queue"
-      - "ports/pkgconf/path"
-      - "ports/pkgconf/parser"
+      - port: "ports/pkgconf/bsdstubs"
+        visibility: public
+      - port: "ports/pkgconf/parser"
+        visibility: public
+      - port: "ports/pkgconf/path"
+        visibility: public
     runtime_dependencies: []
 features: {}

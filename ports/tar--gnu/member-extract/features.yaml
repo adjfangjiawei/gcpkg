@@ -1,0 +1,123 @@
+schema: 2
+port: ports/tar--gnu/member-extract
+version: "1.35"
+version_range: "1.28..2.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/tar/"
+description: "Extract a member to the file system"
+no_example_reason: "Works on the option variables and the archive state of the program; exercised through ports/tar--gnu/cli."
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
+      sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+      strip: 1
+      extract_paths: ["*/src/extract.c"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/tar--gnu/config"
+      - port: "ports/tar--gnu/record-buffer"
+        visibility: public
+      - port: "ports/tar--gnu/settings"
+        visibility: public
+      - port: "ports/tar--gnu/volume-map"
+        visibility: public
+      - port: "ports/tar--gnu/fatal-exit"
+        visibility: public
+      - port: "ports/tar--gnu/attributes-restore"
+        visibility: public
+      - port: "ports/tar--gnu/directory-attributes"
+        visibility: public
+      - port: "ports/tar--gnu/extract-finish"
+        visibility: public
+      - port: "ports/tar--gnu/extract-recovery"
+        visibility: public
+      - port: "ports/tar--gnu/link-placeholder"
+        visibility: public
+      - port: "ports/tar--gnu/directory-purge"
+        visibility: public
+      - port: "ports/tar--gnu/current-header"
+        visibility: public
+      - port: "ports/tar--gnu/data-skip"
+        visibility: public
+      - port: "ports/tar--gnu/header-print"
+        visibility: public
+      - port: "ports/tar--gnu/member-skip"
+        visibility: public
+      - port: "ports/tar--gnu/file-backup"
+        visibility: public
+      - port: "ports/tar--gnu/file-remove"
+        visibility: public
+      - port: "ports/tar--gnu/file-stat"
+        visibility: public
+      - port: "ports/tar--gnu/full-transfer"
+        visibility: public
+      - port: "ports/tar--gnu/read-diagnostics"
+        visibility: public
+      - port: "ports/tar--gnu/working-directory"
+        visibility: public
+      - port: "ports/tar--gnu/name-prefix"
+        visibility: public
+      - port: "ports/tar--gnu/file-errors"
+        visibility: public
+      - port: "ports/tar--gnu/exit-status"
+        visibility: public
+      - port: "ports/tar--gnu/sparse-extract"
+        visibility: public
+      - port: "ports/tar--gnu/sparse-format"
+        visibility: public
+      - port: "ports/tar--gnu/command-pipe"
+        visibility: public
+      - port: "ports/tar--gnu/user-confirm"
+        visibility: public
+      - port: "ports/tar--gnu/warning-option"
+        visibility: public
+      - port: "ports/tar--gnu/gnulib-hash"
+        visibility: public
+      - port: "ports/tar--gnu/gnulib-quotearg"
+        visibility: public
+      - port: "ports/tar--gnu/gnulib-xmalloc"
+        visibility: public
+      - port: "ports/tar--gnu/gnulib-error"
+        visibility: public
+        when: { any: [{ libc: "musl" }, { os: ["macos", "freebsd"] }] }
+      - port: "ports/tar--gnu/gnulib-fstatat"
+        visibility: public
+        when: { os: ["macos", "freebsd"] }
+      - port: "ports/tar--gnu/gnulib-linkat"
+        visibility: public
+        when: { os: ["macos", "freebsd"] }
+      - port: "ports/tar--gnu/gnulib-mkfifoat"
+        visibility: public
+        when: { os: ["macos", "freebsd"] }
+      - port: "ports/tar--gnu/gnulib-mknodat"
+        visibility: public
+        when: { os: ["macos", "freebsd"] }
+      - port: "ports/tar--gnu/gnulib-openat"
+        visibility: public
+        when: { os: ["macos", "freebsd"] }
+      - port: "ports/tar--gnu/gnulib-readlinkat"
+        visibility: public
+        when: { os: ["macos", "freebsd"] }
+      - port: "ports/tar--gnu/gnulib-symlinkat"
+        visibility: public
+        when: { os: ["macos", "freebsd"] }
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

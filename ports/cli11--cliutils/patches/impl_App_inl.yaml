@@ -1,0 +1,12 @@
+schema: 1
+source_file: "include/CLI/impl/App_inl.hpp"
+rules:
+  - desc: "normalize parent-relative include App"
+    find: '#include "../App.hpp"'
+    replace: '#include <CLI/App.hpp>'
+  - desc: "normalize parent-relative include Argv"
+    find: '#include "../Argv.hpp"'
+    replace: '#include <CLI/Argv.hpp>'
+  - desc: "normalize parent-relative include Encoding"
+    find: '#include "../Encoding.hpp"'
+    replace: '#include <CLI/Encoding.hpp>'

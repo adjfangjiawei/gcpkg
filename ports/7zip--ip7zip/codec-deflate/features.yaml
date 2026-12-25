@@ -4,11 +4,11 @@ version: "26.06"
 version_range: "21.00..29.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://github.com/ip7z/7zip"
-description: "7-Zip C++ Deflate, Deflate64, and Zlib codecs"
+description: "Deflate method for the codec registry"
+no_example_reason: "Enters a class of another atom into the registry; exercised through ports/7zip--ip7zip/cli."
 abi_surface: cxx
 stdlib_support: [libstdc++, libc++, msvc-stl]
 compat_ring: 1
-allow_over_5_sources: true
 default_mode: source
 modes:
   source:
@@ -18,14 +18,7 @@ modes:
       url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
       sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
       strip: 1
-      extract_paths:
-        - "*/CPP/7zip/Compress/DeflateDecoder.cpp"
-        - "*/CPP/7zip/Compress/DeflateEncoder.cpp"
-        - "*/CPP/7zip/Compress/DeflateRegister.cpp"
-        - "*/CPP/7zip/Compress/Deflate64Register.cpp"
-        - "*/CPP/7zip/Compress/ZlibDecoder.cpp"
-        - "*/CPP/7zip/Compress/ZlibEncoder.cpp"
-        - "*/CPP/7zip/Archive/DeflateProps.cpp"
+      extract_paths: ["*/CPP/7zip/Compress/DeflateRegister.cpp"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cc"
@@ -33,9 +26,25 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/7zip--ip7zip/config"
-      - "ports/7zip--ip7zip/coder-core"
-      - "ports/7zip--ip7zip/codec-copy-filter"
-      - "ports/7zip--ip7zip/c-lz-matchfinder"
-      - "ports/7zip--ip7zip/c-filters"
+      - port: "ports/7zip--ip7zip/com-ids"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-in-buffer"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-out-buffer"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-registry"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-deflate-dec"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-deflate-enc"
+        visibility: public
     runtime_dependencies: []
-features: {}
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

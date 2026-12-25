@@ -1,0 +1,23 @@
+# §7.0.4 split of CPP/7zip/UI/Common/LoadCodecs.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/UI/Common/LoadCodecs.cpp"
+rules:
+  - desc: "ui-codecs begins"
+    find: "#ifdef Z7_EXTERNAL_CODECS\n\n#include \"../../../Windows/FileFind.h\""
+    replace: "#if defined(Z7_ATOM_UI_CODECS)\n#ifdef Z7_EXTERNAL_CODECS\n\n#include \"../../../Windows/FileFind.h\""
+  - desc: "ui-codecs ends; shared code"
+    find: "static const unsigned kNumArcsMax = 72;"
+    replace: "#endif  // Z7_ATOM_UI_CODECS\nstatic const unsigned kNumArcsMax = 72;"
+  - desc: "arc-registry begins"
+    find: "void RegisterArc(const CArcInfo *arcInfo) throw()"
+    replace: "#if defined(Z7_ATOM_ARC_REGISTRY)\nvoid RegisterArc(const CArcInfo *arcInfo) throw()"
+  - desc: "arc-registry ends; ui-codecs begins"
+    find: "/*\nstatic void SplitString(const UString &srcString, UStringVector &destStrings)"
+    replace: "#endif  // Z7_ATOM_ARC_REGISTRY\n#if defined(Z7_ATOM_UI_CODECS)\n/*\nstatic void SplitString(const UString &srcString, UStringVector &destStrings)"
+  - desc: "ui-codecs ends"
+    find: "}\n\n#endif\n"
+    replace: "}\n\n#endif\n#endif  // Z7_ATOM_UI_CODECS\n"
+  - desc: "the table of formats is filled by arc-registry and read by ui-codecs"
+    find: "static unsigned g_NumArcs = 0;\nstatic const CArcInfo *g_Arcs[kNumArcsMax];\n"
+    replace: "extern unsigned g_NumArcs;\nextern const CArcInfo *g_Arcs[kNumArcsMax];\n#if defined(Z7_ATOM_ARC_REGISTRY)\nunsigned g_NumArcs = 0;\nconst CArcInfo *g_Arcs[kNumArcsMax];\n#endif\n"

@@ -24,6 +24,5 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
-    - ports/freetype--freetype/libfreetype
     runtime_dependencies: []
 features: {}

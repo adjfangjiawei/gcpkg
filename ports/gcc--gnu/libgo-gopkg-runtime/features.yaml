@@ -1,0 +1,35 @@
+schema: 2
+port: ports/gcc--gnu/libgo-gopkg-runtime
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: libgo Go standard library package runtime (gccgo-compiled; 107 selected .go files via match.sh GOOS=linux GOARCH=amd64 + 4 generated build products (runtime_linknames.go, runtime_sysinfo.go, sigtab.go, goroot.go))"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libgo-gopkg-internal-abi"
+      - "ports/gcc--gnu/libgo-gopkg-internal-bytealg"
+      - "ports/gcc--gnu/libgo-gopkg-internal-cpu"
+      - "ports/gcc--gnu/libgo-gopkg-internal-goarch"
+      - "ports/gcc--gnu/libgo-gopkg-internal-goexperiment"
+      - "ports/gcc--gnu/libgo-gopkg-internal-goos"
+      - "ports/gcc--gnu/libgo-gopkg-runtime-internal-atomic"
+      - "ports/gcc--gnu/libgo-gopkg-runtime-internal-math"
+      - "ports/gcc--gnu/libgo-gopkg-runtime-internal-sys"
+    runtime_dependencies: []
+features: {}

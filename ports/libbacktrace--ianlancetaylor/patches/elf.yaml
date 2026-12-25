@@ -1,0 +1,1000 @@
+# §7.0.4 split of elf.c (libbacktrace 0b9b49c) by function (G1 line review).
+# Every atom compiles the same patched copy; its LBT_ELF_<CLUSTER> define selects the code it owns.
+schema: 1
+source_file: "elf.c"
+rules:
+  - desc: "guard open for first region elf-io"
+    find: |-
+      static size_t
+      xstrnlen (const char *s, size_t maxlen)
+    replace: |-
+      #if defined(LBT_ELF_ELF_IO)
+      static size_t
+      xstrnlen (const char *s, size_t maxlen)
+    min_matches: 1
+    max_matches: 1
+  - desc: "inject prototypes for cross-atom exports before elf_get_view"
+    find: |-
+      static int
+      elf_get_view (struct backtrace_state *state, int descriptor,
+      	      const unsigned char *memory, size_t memory_size, off_t offset,
+      	      uint64_t size, backtrace_error_callback error_callback,
+      	      void *data, struct elf_view *view)
+    replace: |-
+      /* gcpkg §7.0.4 split: cross-atom exports */
+      struct backtrace_state;
+      struct elf_ppc64_opd_data;
+      struct elf_syminfo_data;
+      struct elf_view;
+      int
+      elf_get_view (struct backtrace_state *state, int descriptor,
+      	      const unsigned char *memory, size_t memory_size, off_t offset,
+      	      uint64_t size, backtrace_error_callback error_callback,
+      	      void *data, struct elf_view *view);
+      void
+      elf_release_view (struct backtrace_state *state, struct elf_view *view,
+      		  backtrace_error_callback error_callback, void *data);
+      uint32_t
+      elf_crc32 (uint32_t crc, const unsigned char *buf, size_t len);
+      uint32_t
+      elf_crc32_file (struct backtrace_state *state, int descriptor,
+      		backtrace_error_callback error_callback, void *data);
+      void
+      elf_add_syminfo_data (struct backtrace_state *state,
+      		      struct elf_syminfo_data *edata);
+      int
+      elf_initialize_syminfo (struct backtrace_state *state,
+      			struct libbacktrace_base_address base_address,
+      			const unsigned char *symtab_data, size_t symtab_size,
+      			const unsigned char *strtab, size_t strtab_size,
+      			backtrace_error_callback error_callback,
+      			void *data, struct elf_syminfo_data *sdata,
+      			struct elf_ppc64_opd_data *opd);
+      int
+      elf_nodebug (struct backtrace_state *state, uintptr_t pc,
+      	     backtrace_full_callback callback,
+      	     backtrace_error_callback error_callback, void *data);
+      void
+      elf_nosyms (struct backtrace_state *state ATTRIBUTE_UNUSED,
+      	    uintptr_t addr ATTRIBUTE_UNUSED,
+      	    backtrace_syminfo_callback callback ATTRIBUTE_UNUSED,
+      	    backtrace_error_callback error_callback, void *data);
+      void
+      elf_syminfo (struct backtrace_state *state, uintptr_t addr,
+      	     backtrace_syminfo_callback callback,
+      	     backtrace_error_callback error_callback ATTRIBUTE_UNUSED,
+      	     void *data);
+      int
+      elf_open_debugfile_by_buildid (struct backtrace_state *state,
+      			       const char *buildid_data, size_t buildid_size,
+      			       backtrace_error_callback error_callback,
+      			       void *data);
+      int
+      elf_open_debugfile_by_debuglink (struct backtrace_state *state,
+      				 const char *filename,
+      				 const char *debuglink_name,
+      				 uint32_t debuglink_crc,
+      				 backtrace_error_callback error_callback,
+      				 void *data);
+      int
+      elf_fetch_bits (const unsigned char **ppin, const unsigned char *pinend,
+      		uint64_t *pval, unsigned int *pbits);
+      int
+      elf_fetch_bits_backward (const unsigned char **ppin,
+      			 const unsigned char *pinend,
+      			 uint64_t *pval, unsigned int *pbits);
+      int
+      elf_fetch_backward_init (const unsigned char **ppin,
+      			 const unsigned char *pinend,
+      			 uint64_t *pval, unsigned int *pbits);
+      void
+      elf_uncompress_failed(void);
+      int
+      elf_zlib_inflate_and_verify (const unsigned char *pin, size_t sin,
+      			     uint16_t *zdebug_table, unsigned char *pout,
+      			     size_t sout);
+      int
+      elf_zstd_decompress (const unsigned char *pin, size_t sin,
+      		     unsigned char *zdebug_table, unsigned char *pout,
+      		     size_t sout);
+      int
+      elf_uncompress_chdr (struct backtrace_state *state,
+      		     const unsigned char *compressed, size_t compressed_size,
+      		     uint16_t *zdebug_table,
+      		     backtrace_error_callback error_callback, void *data,
+      		     unsigned char **uncompressed, size_t *uncompressed_size);
+      int
+      elf_uncompress_zdebug (struct backtrace_state *state,
+      		       const unsigned char *compressed, size_t compressed_size,
+      		       uint16_t *zdebug_table,
+      		       backtrace_error_callback error_callback, void *data,
+      		       unsigned char **uncompressed, size_t *uncompressed_size);
+      int
+      elf_uncompress_lzma (struct backtrace_state *state,
+      		     const unsigned char *compressed, size_t compressed_size,
+      		     backtrace_error_callback error_callback, void *data,
+      		     unsigned char **uncompressed, size_t *uncompressed_size);
+      #if defined(LBT_ELF_ELF_IO)
+      static int
+      elf_get_view (struct backtrace_state *state, int descriptor,
+      	      const unsigned char *memory, size_t memory_size, off_t offset,
+      	      uint64_t size, backtrace_error_callback error_callback,
+      	      void *data, struct elf_view *view)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-io after xstrnlen"
+    find: |-
+            break;
+        return i;
+      }
+    replace: |-
+            break;
+        return i;
+      }
+      #endif /* LBT_ELF_ELF_IO */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-debuglink (xlstat)"
+    find: |-
+      static int
+      xlstat (const char *path ATTRIBUTE_UNUSED, struct stat *st ATTRIBUTE_UNUSED)
+    replace: |-
+      #if defined(LBT_ELF_ELF_DEBUGLINK)
+      static int
+      xlstat (const char *path ATTRIBUTE_UNUSED, struct stat *st ATTRIBUTE_UNUSED)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-debuglink after xlstat"
+    find: |-
+      xlstat (const char *path ATTRIBUTE_UNUSED, struct stat *st ATTRIBUTE_UNUSED)
+      {
+        return -1;
+      }
+    replace: |-
+      xlstat (const char *path ATTRIBUTE_UNUSED, struct stat *st ATTRIBUTE_UNUSED)
+      {
+        return -1;
+      }
+      #endif /* LBT_ELF_ELF_DEBUGLINK */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-debuglink (xreadlink)"
+    find: |-
+      static ssize_t
+      xreadlink (const char *path ATTRIBUTE_UNUSED, char *buf ATTRIBUTE_UNUSED,
+      	   size_t bufsz ATTRIBUTE_UNUSED)
+    replace: |-
+      #if defined(LBT_ELF_ELF_DEBUGLINK)
+      static ssize_t
+      xreadlink (const char *path ATTRIBUTE_UNUSED, char *buf ATTRIBUTE_UNUSED,
+      	   size_t bufsz ATTRIBUTE_UNUSED)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-debuglink after xreadlink"
+    find: |-
+      	   size_t bufsz ATTRIBUTE_UNUSED)
+      {
+        return -1;
+      }
+    replace: |-
+      	   size_t bufsz ATTRIBUTE_UNUSED)
+      {
+        return -1;
+      }
+      #endif /* LBT_ELF_ELF_DEBUGLINK */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-file (dl_iterate_phdr)"
+    find: |-
+      static int
+      dl_iterate_phdr (int (*callback) (struct dl_phdr_info *,
+      				  size_t, void *) ATTRIBUTE_UNUSED,
+      		 void *data ATTRIBUTE_UNUSED)
+    replace: |-
+      #if defined(LBT_ELF_ELF_FILE)
+      static int
+      dl_iterate_phdr (int (*callback) (struct dl_phdr_info *,
+      				  size_t, void *) ATTRIBUTE_UNUSED,
+      		 void *data ATTRIBUTE_UNUSED)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-file after dl_iterate_phdr"
+    find: |-
+      {
+        return 0;
+      }
+    replace: |-
+      {
+        return 0;
+      }
+      #endif /* LBT_ELF_ELF_FILE */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-io after elf_release_view"
+    find: |-
+        if (view->release)
+          backtrace_release_view (state, &view->view, error_callback, data);
+      }
+    replace: |-
+        if (view->release)
+          backtrace_release_view (state, &view->view, error_callback, data);
+      }
+      #endif /* LBT_ELF_ELF_IO */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-crc (elf_crc32)"
+    find: |-
+      static uint32_t
+      elf_crc32 (uint32_t crc, const unsigned char *buf, size_t len)
+    replace: |-
+      #if defined(LBT_ELF_ELF_CRC)
+      static uint32_t
+      elf_crc32 (uint32_t crc, const unsigned char *buf, size_t len)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-crc after elf_crc32_file"
+    find: |-
+        backtrace_release_view (state, &file_view, error_callback, data);
+      
+        return ret;
+      }
+    replace: |-
+        backtrace_release_view (state, &file_view, error_callback, data);
+      
+        return ret;
+      }
+      #endif /* LBT_ELF_ELF_CRC */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-syms (elf_nosyms)"
+    find: |-
+      static void
+      elf_nosyms (struct backtrace_state *state ATTRIBUTE_UNUSED,
+      	    uintptr_t addr ATTRIBUTE_UNUSED,
+      	    backtrace_syminfo_callback callback ATTRIBUTE_UNUSED,
+      	    backtrace_error_callback error_callback, void *data)
+    replace: |-
+      #if defined(LBT_ELF_ELF_SYMS)
+      static void
+      elf_nosyms (struct backtrace_state *state ATTRIBUTE_UNUSED,
+      	    uintptr_t addr ATTRIBUTE_UNUSED,
+      	    backtrace_syminfo_callback callback ATTRIBUTE_UNUSED,
+      	    backtrace_error_callback error_callback, void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-syms after elf_syminfo"
+    find: |-
+        else
+          callback (mdata, addr, sym->name, sym->address, sym->size);
+      }
+    replace: |-
+        else
+          callback (mdata, addr, sym->name, sym->address, sym->size);
+      }
+      #endif /* LBT_ELF_ELF_SYMS */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-debuglink (elf_is_symlink)"
+    find: |-
+      static int
+      elf_is_symlink (const char *filename)
+    replace: |-
+      #if defined(LBT_ELF_ELF_DEBUGLINK)
+      static int
+      elf_is_symlink (const char *filename)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-debuglink after elf_readlink"
+    find: |-
+            len *= 2;
+          }
+      }
+    replace: |-
+            len *= 2;
+          }
+      }
+      #endif /* LBT_ELF_ELF_DEBUGLINK */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-debuglink (elf_open_debugfile_by_buildid)"
+    find: |-
+      static int
+      elf_open_debugfile_by_buildid (struct backtrace_state *state,
+      			       const char *buildid_data, size_t buildid_size,
+      			       backtrace_error_callback error_callback,
+      			       void *data)
+    replace: |-
+      #if defined(LBT_ELF_ELF_DEBUGLINK)
+      static int
+      elf_open_debugfile_by_buildid (struct backtrace_state *state,
+      			       const char *buildid_data, size_t buildid_size,
+      			       backtrace_error_callback error_callback,
+      			       void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-debuglink after elf_open_debugfile_by_debuglink"
+    find: |-
+      
+        return ddescriptor;
+      }
+    replace: |-
+      
+        return ddescriptor;
+      }
+      #endif /* LBT_ELF_ELF_DEBUGLINK */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-zlib (elf_uncompress_failed)"
+    find: |-
+      static void
+      elf_uncompress_failed(void)
+    replace: |-
+      #if defined(LBT_ELF_ELF_ZLIB)
+      static void
+      elf_uncompress_failed(void)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-zlib after elf_fetch_backward_init"
+    find: |-
+          return 0;
+      
+        return 1;
+      }
+    replace: |-
+          return 0;
+      
+        return 1;
+      }
+      #endif /* LBT_ELF_ELF_ZLIB */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-zlib (elf_zlib_inflate_table)"
+    find: |-
+      static int
+      elf_zlib_inflate_table (unsigned char *codes, size_t codes_len,
+      			uint16_t *zdebug_table, uint16_t *table)
+    replace: |-
+      #if defined(LBT_ELF_ELF_ZLIB)
+      static int
+      elf_zlib_inflate_table (unsigned char *codes, size_t codes_len,
+      			uint16_t *zdebug_table, uint16_t *table)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-zlib after elf_zlib_inflate_table"
+    find: |-
+      #endif
+      
+        return 1;
+      }
+    replace: |-
+      #endif
+      
+        return 1;
+      }
+      #endif /* LBT_ELF_ELF_ZLIB */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-zlib (elf_zlib_inflate)"
+    find: |-
+      static int
+      elf_zlib_inflate (const unsigned char *pin, size_t sin, uint16_t *zdebug_table,
+      		  unsigned char *pout, size_t sout)
+    replace: |-
+      #if defined(LBT_ELF_ELF_ZLIB)
+      static int
+      elf_zlib_inflate (const unsigned char *pin, size_t sin, uint16_t *zdebug_table,
+      		  unsigned char *pout, size_t sout)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-zlib after elf_zlib_inflate_and_verify"
+    find: |-
+          return 0;
+        return 1;
+      }
+    replace: |-
+          return 0;
+        return 1;
+      }
+      #endif /* LBT_ELF_ELF_ZLIB */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-zstd (elf_zstd_build_fse)"
+    find: |-
+      static int
+      elf_zstd_build_fse (const int16_t *, int, uint16_t *, int,
+      		    struct elf_zstd_fse_entry *);
+      
+      /* Read a zstd FSE table and build the decoding table in *TABLE, updating *PPIN
+         as it reads.  ZDEBUG_TABLE is scratch space; it must be enough for 512
+         uint16_t values (1024 bytes).  MAXIDX is the maximum number of symbols
+         permitted. *TABLE_BITS is the maximum number of bits for symbols in the
+         table: the size of *TABLE is at least 1 << *TABLE_BITS.  This updates
+         *TABLE_BITS to the actual number of bits.  Returns 1 on success, 0 on
+         error.  */
+      
+      static int
+      elf_zstd_read_fse (const unsigned char **ppin, const unsigned char *pinend,
+      		   uint16_t *zdebug_table, int maxidx,
+      		   struct elf_zstd_fse_entry *table, int *table_bits)
+    replace: |-
+      #if defined(LBT_ELF_ELF_ZSTD)
+      static int
+      elf_zstd_build_fse (const int16_t *, int, uint16_t *, int,
+      		    struct elf_zstd_fse_entry *);
+      
+      /* Read a zstd FSE table and build the decoding table in *TABLE, updating *PPIN
+         as it reads.  ZDEBUG_TABLE is scratch space; it must be enough for 512
+         uint16_t values (1024 bytes).  MAXIDX is the maximum number of symbols
+         permitted. *TABLE_BITS is the maximum number of bits for symbols in the
+         table: the size of *TABLE is at least 1 << *TABLE_BITS.  This updates
+         *TABLE_BITS to the actual number of bits.  Returns 1 on success, 0 on
+         error.  */
+      
+      static int
+      elf_zstd_read_fse (const unsigned char **ppin, const unsigned char *pinend,
+      		   uint16_t *zdebug_table, int maxidx,
+      		   struct elf_zstd_fse_entry *table, int *table_bits)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-zstd after elf_zstd_read_fse"
+    find: |-
+      
+        return elf_zstd_build_fse (norm, idx, next, *table_bits, table);
+      }
+    replace: |-
+      
+        return elf_zstd_build_fse (norm, idx, next, *table_bits, table);
+      }
+      #endif /* LBT_ELF_ELF_ZSTD */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-zstd (elf_zstd_make_literal_baseline_fse)"
+    find: |-
+      static int
+      elf_zstd_make_literal_baseline_fse (
+          const struct elf_zstd_fse_entry *fse_table,
+          int table_bits,
+          struct elf_zstd_fse_baseline_entry *baseline_table)
+    replace: |-
+      #if defined(LBT_ELF_ELF_ZSTD)
+      static int
+      elf_zstd_make_literal_baseline_fse (
+          const struct elf_zstd_fse_entry *fse_table,
+          int table_bits,
+          struct elf_zstd_fse_baseline_entry *baseline_table)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-zstd after elf_zstd_make_match_baseline_fse"
+    find: |-
+      	  basebits = elf_zstd_match_length_base[idx];
+      	  pbaseline->baseline = ZSTD_DECODE_BASELINE(basebits);
+      	  pbaseline->basebits = ZSTD_DECODE_BASEBITS(basebits);
+      	}
+            pbaseline->bits = bits;
+            pbaseline->base = base;
+          }
+      
+        return 1;
+      }
+    replace: |-
+      	  basebits = elf_zstd_match_length_base[idx];
+      	  pbaseline->baseline = ZSTD_DECODE_BASELINE(basebits);
+      	  pbaseline->basebits = ZSTD_DECODE_BASEBITS(basebits);
+      	}
+            pbaseline->bits = bits;
+            pbaseline->base = base;
+          }
+      
+        return 1;
+      }
+      #endif /* LBT_ELF_ELF_ZSTD */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-zstd (print_table)"
+    find: |-
+      static void
+      print_table (const struct elf_zstd_fse_baseline_entry *table, size_t size)
+    replace: |-
+      #if defined(LBT_ELF_ELF_ZSTD)
+      static void
+      print_table (const struct elf_zstd_fse_baseline_entry *table, size_t size)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-zstd after print_table"
+    find: |-
+          }
+        printf ("};\n");
+      }
+    replace: |-
+          }
+        printf ("};\n");
+      }
+      #endif /* LBT_ELF_ELF_ZSTD */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-zstd (elf_zstd_read_huff)"
+    find: |-
+      static int
+      elf_zstd_read_huff (const unsigned char **ppin, const unsigned char *pinend,
+      		    uint16_t *zdebug_table, uint16_t *table, int *ptable_bits)
+    replace: |-
+      #if defined(LBT_ELF_ELF_ZSTD)
+      static int
+      elf_zstd_read_huff (const unsigned char **ppin, const unsigned char *pinend,
+      		    uint16_t *zdebug_table, uint16_t *table, int *ptable_bits)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-zstd after elf_zstd_read_literals"
+    find: |-
+            }
+        }
+      
+        return 1;
+      }
+    replace: |-
+            }
+        }
+      
+        return 1;
+      }
+      #endif /* LBT_ELF_ELF_ZSTD */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-zstd (elf_zstd_unpack_seq_decode)"
+    find: |-
+      static int
+      elf_zstd_unpack_seq_decode (int mode,
+      			    const unsigned char **ppin,
+      			    const unsigned char *pinend,
+      			    const struct elf_zstd_fse_baseline_entry *predef,
+      			    int predef_bits,
+      			    uint16_t *scratch,
+      			    int maxidx,
+      			    struct elf_zstd_fse_baseline_entry *table,
+      			    int table_bits,
+      			    int (*conv)(const struct elf_zstd_fse_entry *,
+      					int,
+      					struct elf_zstd_fse_baseline_entry *),
+      			    struct elf_zstd_seq_decode *decode)
+    replace: |-
+      #if defined(LBT_ELF_ELF_ZSTD)
+      static int
+      elf_zstd_unpack_seq_decode (int mode,
+      			    const unsigned char **ppin,
+      			    const unsigned char *pinend,
+      			    const struct elf_zstd_fse_baseline_entry *predef,
+      			    int predef_bits,
+      			    uint16_t *scratch,
+      			    int maxidx,
+      			    struct elf_zstd_fse_baseline_entry *table,
+      			    int table_bits,
+      			    int (*conv)(const struct elf_zstd_fse_entry *,
+      					int,
+      					struct elf_zstd_fse_baseline_entry *),
+      			    struct elf_zstd_seq_decode *decode)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-zstd after elf_zstd_decompress"
+    find: |-
+        if (sout > 0)
+          {
+            elf_uncompress_failed ();
+            return 0;
+          }
+      
+        return 1;
+      }
+    replace: |-
+        if (sout > 0)
+          {
+            elf_uncompress_failed ();
+            return 0;
+          }
+      
+        return 1;
+      }
+      #endif /* LBT_ELF_ELF_ZSTD */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-uncompress (elf_uncompress_zdebug)"
+    find: |-
+      static int
+      elf_uncompress_zdebug (struct backtrace_state *state,
+      		       const unsigned char *compressed, size_t compressed_size,
+      		       uint16_t *zdebug_table,
+      		       backtrace_error_callback error_callback, void *data,
+      		       unsigned char **uncompressed, size_t *uncompressed_size)
+    replace: |-
+      #if defined(LBT_ELF_ELF_UNCOMPRESS)
+      static int
+      elf_uncompress_zdebug (struct backtrace_state *state,
+      		       const unsigned char *compressed, size_t compressed_size,
+      		       uint16_t *zdebug_table,
+      		       backtrace_error_callback error_callback, void *data,
+      		       unsigned char **uncompressed, size_t *uncompressed_size)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-uncompress after backtrace_uncompress_zstd"
+    find: |-
+      			     zdebug_table, uncompressed, uncompressed_size);
+        backtrace_free (state, zdebug_table, ZDEBUG_TABLE_SIZE,
+      		  error_callback, data);
+        return ret;
+      }
+    replace: |-
+      			     zdebug_table, uncompressed, uncompressed_size);
+        backtrace_free (state, zdebug_table, ZDEBUG_TABLE_SIZE,
+      		  error_callback, data);
+        return ret;
+      }
+      #endif /* LBT_ELF_ELF_UNCOMPRESS */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-lzma (elf_lzma_varint)"
+    find: |-
+      static int
+      elf_lzma_varint (const unsigned char *compressed, size_t compressed_size,
+      		 size_t *poffset, uint64_t *val)
+    replace: |-
+      #if defined(LBT_ELF_ELF_LZMA)
+      static int
+      elf_lzma_varint (const unsigned char *compressed, size_t compressed_size,
+      		 size_t *poffset, uint64_t *val)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-lzma after backtrace_uncompress_lzma"
+    find: |-
+      			      error_callback, data, uncompressed,
+      			      uncompressed_size);
+      }
+    replace: |-
+      			      error_callback, data, uncompressed,
+      			      uncompressed_size);
+      }
+      #endif /* LBT_ELF_ELF_LZMA */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-file (elf_add)"
+    find: |-
+      static int
+      elf_add (struct backtrace_state *state, const char *filename, int descriptor,
+      	 const unsigned char *memory, size_t memory_size,
+      	 struct libbacktrace_base_address base_address,
+      	 struct elf_ppc64_opd_data *caller_opd,
+      	 backtrace_error_callback error_callback, void *data,
+      	 fileline *fileline_fn, int *found_sym, int *found_dwarf,
+      	 struct dwarf_data **fileline_entry, int exe, int debuginfo,
+      	 const char *with_buildid_data, uint32_t with_buildid_size)
+    replace: |-
+      #if defined(LBT_ELF_ELF_FILE)
+      static int
+      elf_add (struct backtrace_state *state, const char *filename, int descriptor,
+      	 const unsigned char *memory, size_t memory_size,
+      	 struct libbacktrace_base_address base_address,
+      	 struct elf_ppc64_opd_data *caller_opd,
+      	 backtrace_error_callback error_callback, void *data,
+      	 fileline *fileline_fn, int *found_sym, int *found_dwarf,
+      	 struct dwarf_data **fileline_entry, int exe, int debuginfo,
+      	 const char *with_buildid_data, uint32_t with_buildid_size)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-file after elf_add"
+    find: |-
+          backtrace_close (descriptor, error_callback, data);
+        return 0;
+      }
+    replace: |-
+          backtrace_close (descriptor, error_callback, data);
+        return 0;
+      }
+      #endif /* LBT_ELF_ELF_FILE */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open elf-file (phdr_callback)"
+    find: |-
+      static int
+      #ifdef __i386__
+      __attribute__ ((__force_align_arg_pointer__))
+      #endif
+      phdr_callback (struct dl_phdr_info *info, size_t size ATTRIBUTE_UNUSED,
+      	       void *pdata)
+    replace: |-
+      #if defined(LBT_ELF_ELF_FILE)
+      static int
+      #ifdef __i386__
+      __attribute__ ((__force_align_arg_pointer__))
+      #endif
+      phdr_callback (struct dl_phdr_info *info, size_t size ATTRIBUTE_UNUSED,
+      	       void *pdata)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close elf-file after backtrace_initialize"
+    find: |-
+          *fileline_fn = elf_fileline_fn;
+      
+        return 1;
+      }
+    replace: |-
+          *fileline_fn = elf_fileline_fn;
+      
+        return 1;
+      }
+      #endif /* LBT_ELF_ELF_FILE */
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_get_view (elf-io)"
+    find: |-
+      static int
+      elf_get_view (struct backtrace_state *state, int descriptor,
+      	      const unsigned char *memory, size_t memory_size, off_t offset,
+      	      uint64_t size, backtrace_error_callback error_callback,
+      	      void *data, struct elf_view *view)
+    replace: |-
+      int
+      elf_get_view (struct backtrace_state *state, int descriptor,
+      	      const unsigned char *memory, size_t memory_size, off_t offset,
+      	      uint64_t size, backtrace_error_callback error_callback,
+      	      void *data, struct elf_view *view)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_release_view (elf-io)"
+    find: |-
+      static void
+      elf_release_view (struct backtrace_state *state, struct elf_view *view,
+      		  backtrace_error_callback error_callback, void *data)
+    replace: |-
+      void
+      elf_release_view (struct backtrace_state *state, struct elf_view *view,
+      		  backtrace_error_callback error_callback, void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_crc32 (elf-crc)"
+    find: |-
+      static uint32_t
+      elf_crc32 (uint32_t crc, const unsigned char *buf, size_t len)
+    replace: |-
+      uint32_t
+      elf_crc32 (uint32_t crc, const unsigned char *buf, size_t len)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_crc32_file (elf-crc)"
+    find: |-
+      static uint32_t
+      elf_crc32_file (struct backtrace_state *state, int descriptor,
+      		backtrace_error_callback error_callback, void *data)
+    replace: |-
+      uint32_t
+      elf_crc32_file (struct backtrace_state *state, int descriptor,
+      		backtrace_error_callback error_callback, void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_add_syminfo_data (elf-syms)"
+    find: |-
+      static void
+      elf_add_syminfo_data (struct backtrace_state *state,
+      		      struct elf_syminfo_data *edata)
+    replace: |-
+      void
+      elf_add_syminfo_data (struct backtrace_state *state,
+      		      struct elf_syminfo_data *edata)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_initialize_syminfo (elf-syms)"
+    find: |-
+      static int
+      elf_initialize_syminfo (struct backtrace_state *state,
+      			struct libbacktrace_base_address base_address,
+      			const unsigned char *symtab_data, size_t symtab_size,
+      			const unsigned char *strtab, size_t strtab_size,
+      			backtrace_error_callback error_callback,
+      			void *data, struct elf_syminfo_data *sdata,
+      			struct elf_ppc64_opd_data *opd)
+    replace: |-
+      int
+      elf_initialize_syminfo (struct backtrace_state *state,
+      			struct libbacktrace_base_address base_address,
+      			const unsigned char *symtab_data, size_t symtab_size,
+      			const unsigned char *strtab, size_t strtab_size,
+      			backtrace_error_callback error_callback,
+      			void *data, struct elf_syminfo_data *sdata,
+      			struct elf_ppc64_opd_data *opd)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_nodebug (elf-syms)"
+    find: |-
+      static int
+      elf_nodebug (struct backtrace_state *state, uintptr_t pc,
+      	     backtrace_full_callback callback,
+      	     backtrace_error_callback error_callback, void *data)
+    replace: |-
+      int
+      elf_nodebug (struct backtrace_state *state, uintptr_t pc,
+      	     backtrace_full_callback callback,
+      	     backtrace_error_callback error_callback, void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_nosyms (elf-syms)"
+    find: |-
+      static void
+      elf_nosyms (struct backtrace_state *state ATTRIBUTE_UNUSED,
+      	    uintptr_t addr ATTRIBUTE_UNUSED,
+      	    backtrace_syminfo_callback callback ATTRIBUTE_UNUSED,
+      	    backtrace_error_callback error_callback, void *data)
+    replace: |-
+      void
+      elf_nosyms (struct backtrace_state *state ATTRIBUTE_UNUSED,
+      	    uintptr_t addr ATTRIBUTE_UNUSED,
+      	    backtrace_syminfo_callback callback ATTRIBUTE_UNUSED,
+      	    backtrace_error_callback error_callback, void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_syminfo (elf-syms)"
+    find: |-
+      static void
+      elf_syminfo (struct backtrace_state *state, uintptr_t addr,
+      	     backtrace_syminfo_callback callback,
+      	     backtrace_error_callback error_callback ATTRIBUTE_UNUSED,
+      	     void *data)
+    replace: |-
+      void
+      elf_syminfo (struct backtrace_state *state, uintptr_t addr,
+      	     backtrace_syminfo_callback callback,
+      	     backtrace_error_callback error_callback ATTRIBUTE_UNUSED,
+      	     void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_open_debugfile_by_buildid (elf-debuglink)"
+    find: |-
+      static int
+      elf_open_debugfile_by_buildid (struct backtrace_state *state,
+      			       const char *buildid_data, size_t buildid_size,
+      			       backtrace_error_callback error_callback,
+      			       void *data)
+    replace: |-
+      int
+      elf_open_debugfile_by_buildid (struct backtrace_state *state,
+      			       const char *buildid_data, size_t buildid_size,
+      			       backtrace_error_callback error_callback,
+      			       void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_open_debugfile_by_debuglink (elf-debuglink)"
+    find: |-
+      static int
+      elf_open_debugfile_by_debuglink (struct backtrace_state *state,
+      				 const char *filename,
+      				 const char *debuglink_name,
+      				 uint32_t debuglink_crc,
+      				 backtrace_error_callback error_callback,
+      				 void *data)
+    replace: |-
+      int
+      elf_open_debugfile_by_debuglink (struct backtrace_state *state,
+      				 const char *filename,
+      				 const char *debuglink_name,
+      				 uint32_t debuglink_crc,
+      				 backtrace_error_callback error_callback,
+      				 void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_fetch_bits (elf-zlib)"
+    find: |-
+      static int
+      elf_fetch_bits (const unsigned char **ppin, const unsigned char *pinend,
+      		uint64_t *pval, unsigned int *pbits)
+    replace: |-
+      int
+      elf_fetch_bits (const unsigned char **ppin, const unsigned char *pinend,
+      		uint64_t *pval, unsigned int *pbits)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_fetch_bits_backward (elf-zlib)"
+    find: |-
+      static int
+      elf_fetch_bits_backward (const unsigned char **ppin,
+      			 const unsigned char *pinend,
+      			 uint64_t *pval, unsigned int *pbits)
+    replace: |-
+      int
+      elf_fetch_bits_backward (const unsigned char **ppin,
+      			 const unsigned char *pinend,
+      			 uint64_t *pval, unsigned int *pbits)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_fetch_backward_init (elf-zlib)"
+    find: |-
+      static int
+      elf_fetch_backward_init (const unsigned char **ppin,
+      			 const unsigned char *pinend,
+      			 uint64_t *pval, unsigned int *pbits)
+    replace: |-
+      int
+      elf_fetch_backward_init (const unsigned char **ppin,
+      			 const unsigned char *pinend,
+      			 uint64_t *pval, unsigned int *pbits)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_uncompress_failed (elf-zlib)"
+    find: |-
+      static void
+      elf_uncompress_failed(void)
+    replace: |-
+      void
+      elf_uncompress_failed(void)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_zlib_inflate_and_verify (elf-zlib)"
+    find: |-
+      static int
+      elf_zlib_inflate_and_verify (const unsigned char *pin, size_t sin,
+      			     uint16_t *zdebug_table, unsigned char *pout,
+      			     size_t sout)
+    replace: |-
+      int
+      elf_zlib_inflate_and_verify (const unsigned char *pin, size_t sin,
+      			     uint16_t *zdebug_table, unsigned char *pout,
+      			     size_t sout)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_zstd_decompress (elf-zstd)"
+    find: |-
+      static int
+      elf_zstd_decompress (const unsigned char *pin, size_t sin,
+      		     unsigned char *zdebug_table, unsigned char *pout,
+      		     size_t sout)
+    replace: |-
+      int
+      elf_zstd_decompress (const unsigned char *pin, size_t sin,
+      		     unsigned char *zdebug_table, unsigned char *pout,
+      		     size_t sout)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_uncompress_chdr (elf-uncompress)"
+    find: |-
+      static int
+      elf_uncompress_chdr (struct backtrace_state *state,
+      		     const unsigned char *compressed, size_t compressed_size,
+      		     uint16_t *zdebug_table,
+      		     backtrace_error_callback error_callback, void *data,
+      		     unsigned char **uncompressed, size_t *uncompressed_size)
+    replace: |-
+      int
+      elf_uncompress_chdr (struct backtrace_state *state,
+      		     const unsigned char *compressed, size_t compressed_size,
+      		     uint16_t *zdebug_table,
+      		     backtrace_error_callback error_callback, void *data,
+      		     unsigned char **uncompressed, size_t *uncompressed_size)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_uncompress_zdebug (elf-uncompress)"
+    find: |-
+      static int
+      elf_uncompress_zdebug (struct backtrace_state *state,
+      		       const unsigned char *compressed, size_t compressed_size,
+      		       uint16_t *zdebug_table,
+      		       backtrace_error_callback error_callback, void *data,
+      		       unsigned char **uncompressed, size_t *uncompressed_size)
+    replace: |-
+      int
+      elf_uncompress_zdebug (struct backtrace_state *state,
+      		       const unsigned char *compressed, size_t compressed_size,
+      		       uint16_t *zdebug_table,
+      		       backtrace_error_callback error_callback, void *data,
+      		       unsigned char **uncompressed, size_t *uncompressed_size)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export elf_uncompress_lzma (elf-lzma)"
+    find: |-
+      static int
+      elf_uncompress_lzma (struct backtrace_state *state,
+      		     const unsigned char *compressed, size_t compressed_size,
+      		     backtrace_error_callback error_callback, void *data,
+      		     unsigned char **uncompressed, size_t *uncompressed_size)
+    replace: |-
+      int
+      elf_uncompress_lzma (struct backtrace_state *state,
+      		     const unsigned char *compressed, size_t compressed_size,
+      		     backtrace_error_callback error_callback, void *data,
+      		     unsigned char **uncompressed, size_t *uncompressed_size)
+    min_matches: 1
+    max_matches: 1

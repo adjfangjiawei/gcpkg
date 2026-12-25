@@ -1,0 +1,344 @@
+{
+ "tus": {
+  "custom-sarif-cfg": "gcc/custom-sarif-properties/cfg.cc",
+  "custom-sarif-digraphs": "gcc/custom-sarif-properties/digraphs.cc",
+  "custom-sarif-state-graphs": "gcc/custom-sarif-properties/state-graphs.cc",
+  "diagnostic-context-rich-location": "gcc/diagnostic-context-rich-location.cc",
+  "diagnostic-global-context": "gcc/diagnostic-global-context.cc",
+  "buffering": "gcc/diagnostics/buffering.cc",
+  "changes": "gcc/diagnostics/changes.cc",
+  "color": "gcc/diagnostics/color.cc",
+  "context": "gcc/diagnostics/context.cc",
+  "diagnostics-selftests": "gcc/diagnostics/diagnostics-selftests.cc",
+  "digraphs-to-dot-from-cfg": "gcc/diagnostics/digraphs-to-dot-from-cfg.cc",
+  "digraphs-to-dot": "gcc/diagnostics/digraphs-to-dot.cc",
+  "digraphs": "gcc/diagnostics/digraphs.cc",
+  "dumping": "gcc/diagnostics/dumping.cc",
+  "file-cache": "gcc/diagnostics/file-cache.cc",
+  "html-sink": "gcc/diagnostics/html-sink.cc",
+  "lazy-paths": "gcc/diagnostics/lazy-paths.cc",
+  "logging": "gcc/diagnostics/logging.cc",
+  "macro-unwinding": "gcc/diagnostics/macro-unwinding.cc",
+  "option-classifier": "gcc/diagnostics/option-classifier.cc",
+  "output-spec": "gcc/diagnostics/output-spec.cc",
+  "paths-output": "gcc/diagnostics/paths-output.cc",
+  "paths": "gcc/diagnostics/paths.cc",
+  "physical-location-maker": "gcc/diagnostics/physical-location-maker.cc",
+  "sarif-sink": "gcc/diagnostics/sarif-sink.cc",
+  "selftest-context": "gcc/diagnostics/selftest-context.cc",
+  "selftest-logical-locations": "gcc/diagnostics/selftest-logical-locations.cc",
+  "selftest-paths": "gcc/diagnostics/selftest-paths.cc",
+  "source-printing": "gcc/diagnostics/source-printing.cc",
+  "state-graphs-to-dot": "gcc/diagnostics/state-graphs-to-dot.cc",
+  "text-sink": "gcc/diagnostics/text-sink.cc",
+  "dumpfile": "gcc/dumpfile.cc",
+  "gcc-attribute-urlifier": "gcc/gcc-attribute-urlifier.cc",
+  "gcc-diagnostic-spec": "gcc/gcc-diagnostic-spec.cc",
+  "gcc-rich-location": "gcc/gcc-rich-location.cc",
+  "gcc-urlifier": "gcc/gcc-urlifier.cc",
+  "json-diagnostic": "gcc/json-diagnostic.cc",
+  "libgdiagnostics": "gcc/libgdiagnostics.cc",
+  "libsarifreplay": "gcc/libsarifreplay.cc",
+  "sarif-replay": "gcc/sarif-replay.cc",
+  "simple-diagnostic-path": "gcc/simple-diagnostic-path.cc",
+  "tree-diagnostic-cfg": "gcc/tree-diagnostic-cfg.cc",
+  "tree-diagnostic-client-data-hooks": "gcc/tree-diagnostic-client-data-hooks.cc",
+  "tree-diagnostic": "gcc/tree-diagnostic.cc",
+  "tree-dump": "gcc/tree-dump.cc",
+  "tree-logical-location": "gcc/tree-logical-location.cc"
+ },
+ "order": [
+  "buffering",
+  "changes",
+  "color",
+  "context",
+  "custom-sarif-cfg",
+  "custom-sarif-digraphs",
+  "custom-sarif-state-graphs",
+  "diagnostic-context-rich-location",
+  "diagnostic-global-context",
+  "diagnostics-selftests",
+  "digraphs",
+  "digraphs-to-dot",
+  "digraphs-to-dot-from-cfg",
+  "dumpfile",
+  "dumping",
+  "file-cache",
+  "gcc-attribute-urlifier",
+  "gcc-diagnostic-spec",
+  "gcc-rich-location",
+  "gcc-urlifier",
+  "html-sink",
+  "json-diagnostic",
+  "lazy-paths",
+  "libgdiagnostics",
+  "libsarifreplay",
+  "logging",
+  "macro-unwinding",
+  "option-classifier",
+  "output-spec",
+  "paths",
+  "paths-output",
+  "physical-location-maker",
+  "sarif-replay",
+  "sarif-sink",
+  "selftest-context",
+  "selftest-logical-locations",
+  "selftest-paths",
+  "simple-diagnostic-path",
+  "source-printing",
+  "state-graphs-to-dot",
+  "text-sink",
+  "tree-diagnostic",
+  "tree-diagnostic-cfg",
+  "tree-diagnostic-client-data-hooks",
+  "tree-dump",
+  "tree-logical-location"
+ ],
+ "assembly": [
+  "buffering",
+  "changes",
+  "color",
+  "context",
+  "custom-sarif-cfg",
+  "custom-sarif-digraphs",
+  "custom-sarif-state-graphs",
+  "diagnostic-context-rich-location",
+  "diagnostic-global-context",
+  "diagnostics-selftests",
+  "digraphs",
+  "digraphs-to-dot",
+  "digraphs-to-dot-from-cfg",
+  "dumpfile",
+  "dumping",
+  "file-cache",
+  "gcc-attribute-urlifier",
+  "gcc-diagnostic-spec",
+  "gcc-rich-location",
+  "gcc-urlifier",
+  "html-sink",
+  "json-diagnostic",
+  "lazy-paths",
+  "libgdiagnostics",
+  "libsarifreplay",
+  "logging",
+  "macro-unwinding",
+  "option-classifier",
+  "output-spec",
+  "paths",
+  "paths-output",
+  "physical-location-maker",
+  "sarif-replay",
+  "sarif-sink",
+  "selftest-context",
+  "selftest-logical-locations",
+  "selftest-paths",
+  "simple-diagnostic-path",
+  "source-printing",
+  "state-graphs-to-dot",
+  "text-sink",
+  "tree-diagnostic",
+  "tree-diagnostic-cfg",
+  "tree-diagnostic-client-data-hooks",
+  "tree-dump",
+  "tree-logical-location"
+ ],
+ "nm_edges": {
+  "diagnostic-context-rich-location": [
+   "context",
+   "diagnostic-global-context",
+   "lazy-paths",
+   "simple-diagnostic-path"
+  ],
+  "diagnostic-global-context": [
+   "context",
+   "logging"
+  ],
+  "buffering": [
+   "context",
+   "dumping"
+  ],
+  "changes": [
+   "color",
+   "file-cache"
+  ],
+  "context": [
+   "buffering",
+   "changes",
+   "color",
+   "diagnostic-global-context",
+   "dumping",
+   "file-cache",
+   "logging",
+   "option-classifier",
+   "sarif-sink",
+   "source-printing",
+   "text-sink"
+  ],
+  "digraphs-to-dot-from-cfg": [
+   "context",
+   "custom-sarif-cfg",
+   "digraphs",
+   "digraphs-to-dot"
+  ],
+  "digraphs-to-dot": [
+   "context",
+   "digraphs",
+   "digraphs-to-dot-from-cfg"
+  ],
+  "digraphs": [
+   "context",
+   "custom-sarif-digraphs",
+   "digraphs-to-dot",
+   "sarif-sink"
+  ],
+  "file-cache": [
+   "dumping"
+  ],
+  "html-sink": [
+   "buffering",
+   "changes",
+   "context",
+   "diagnostic-global-context",
+   "digraphs",
+   "dumping",
+   "logging",
+   "paths-output",
+   "source-printing",
+   "state-graphs-to-dot"
+  ],
+  "lazy-paths": [
+   "context"
+  ],
+  "macro-unwinding": [
+   "context",
+   "text-sink"
+  ],
+  "option-classifier": [
+   "context"
+  ],
+  "output-spec": [
+   "context",
+   "html-sink",
+   "sarif-sink"
+  ],
+  "paths-output": [
+   "color",
+   "context",
+   "diagnostic-global-context",
+   "file-cache",
+   "macro-unwinding",
+   "source-printing",
+   "text-sink"
+  ],
+  "paths": [
+   "context",
+   "diagnostic-global-context"
+  ],
+  "sarif-sink": [
+   "buffering",
+   "context",
+   "diagnostic-global-context",
+   "dumping",
+   "file-cache",
+   "logging",
+   "paths",
+   "source-printing",
+   "text-sink"
+  ],
+  "selftest-context": [
+   "context"
+  ],
+  "selftest-paths": [
+   "context"
+  ],
+  "source-printing": [
+   "color",
+   "context",
+   "file-cache"
+  ],
+  "state-graphs-to-dot": [
+   "custom-sarif-state-graphs",
+   "digraphs"
+  ],
+  "text-sink": [
+   "buffering",
+   "color",
+   "context",
+   "dumping",
+   "logging",
+   "paths-output",
+   "source-printing"
+  ],
+  "dumpfile": [
+   "diagnostic-global-context"
+  ],
+  "gcc-attribute-urlifier": [
+   "context",
+   "gcc-urlifier"
+  ],
+  "gcc-rich-location": [
+   "context",
+   "diagnostic-global-context",
+   "file-cache"
+  ],
+  "gcc-urlifier": [
+   "context",
+   "diagnostic-global-context"
+  ],
+  "json-diagnostic": [
+   "context",
+   "diagnostic-global-context",
+   "dumping",
+   "logging",
+   "physical-location-maker",
+   "text-sink"
+  ],
+  "libgdiagnostics": [
+   "changes",
+   "context",
+   "diagnostic-global-context",
+   "digraphs",
+   "dumping",
+   "file-cache",
+   "output-spec",
+   "physical-location-maker",
+   "sarif-sink",
+   "text-sink"
+  ],
+  "libsarifreplay": [
+   "context",
+   "libgdiagnostics"
+  ],
+  "sarif-replay": [
+   "libgdiagnostics",
+   "libsarifreplay"
+  ],
+  "simple-diagnostic-path": [
+   "context",
+   "paths"
+  ],
+  "tree-diagnostic-cfg": [
+   "context",
+   "custom-sarif-cfg",
+   "digraphs",
+   "dumping"
+  ],
+  "tree-diagnostic-client-data-hooks": [
+   "context",
+   "sarif-sink"
+  ],
+  "tree-diagnostic": [
+   "context",
+   "text-sink",
+   "tree-diagnostic-client-data-hooks"
+  ],
+  "tree-logical-location": [
+   "dumping"
+  ]
+ },
+ "expected_compiled": 46,
+ "expected_guarded": 0,
+ "expected_edge_pairs": 122,
+ "smoke_checks": 10
+}

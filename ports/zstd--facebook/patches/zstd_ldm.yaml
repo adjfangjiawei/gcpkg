@@ -1,0 +1,41 @@
+# §7.0.4 split of lib/compress/zstd_ldm.c (zstd 1.5.7) by function.
+# Every atom compiles the same patched copy; its ZSTD_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "lib/compress/zstd_ldm.c"
+rules:
+  - desc: "cctx-params begins at LDM_BUCKET_SIZE_LOG"
+    find: "#define LDM_BUCKET_SIZE_LOG 4"
+    replace: |-
+      #if defined(ZSTD_ATOM_CCTX_PARAMS)
+      #define LDM_BUCKET_SIZE_LOG 4
+  - desc: "cctx-params ends"
+    find: "#define LDM_HASH_RLOG 7"
+    replace: |-
+      #endif /* ZSTD_ATOM_CCTX_PARAMS */
+      #define LDM_HASH_RLOG 7
+  - desc: "compress-ldm begins at ZSTD_ldm_gear_init .. ZSTD_ldm_gear_feed"
+    find: "typedef struct {"
+    replace: |-
+      #if defined(ZSTD_ATOM_COMPRESS_LDM)
+      typedef struct {
+  - desc: "compress-ldm ends; cctx-params begins at ZSTD_ldm_adjustParameters"
+    find: "void ZSTD_ldm_adjustParameters(ldmParams_t* params,"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_LDM */
+      #if defined(ZSTD_ATOM_CCTX_PARAMS)
+      void ZSTD_ldm_adjustParameters(ldmParams_t* params,
+  - desc: "cctx-params ends; compress-estimate begins at ZSTD_ldm_getTableSize .. ZSTD_ldm_getMaxNbSeq"
+    find: "size_t ZSTD_ldm_getTableSize(ldmParams_t params)"
+    replace: |-
+      #endif /* ZSTD_ATOM_CCTX_PARAMS */
+      #if defined(ZSTD_ATOM_COMPRESS_ESTIMATE)
+      size_t ZSTD_ldm_getTableSize(ldmParams_t params)
+  - desc: "compress-estimate ends; compress-ldm begins at ZSTD_ldm_getBucket .. ZSTD_ldm_blockCompress"
+    find: "/** ZSTD_ldm_getBucket() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_ESTIMATE */
+      #if defined(ZSTD_ATOM_COMPRESS_LDM)
+      /** ZSTD_ldm_getBucket() :
+  - desc: "compress-ldm ends"
+    find: "    return blockCompressor(ms, seqStore, rep, ip, iend - ip);\n}\n"
+    replace: "    return blockCompressor(ms, seqStore, rep, ip, iend - ip);\n}\n\n#endif /* ZSTD_ATOM_COMPRESS_LDM */"

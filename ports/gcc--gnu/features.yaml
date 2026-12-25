@@ -18,12 +18,12 @@ modes:
     artifact_profile: host
     portable: false
     mutates_host: false
-    build_dependencies: ["plugins/channels/external"]
+    build_dependencies: ["plugins/channels/external", "plugins/recipe[meta]"]
     runtime_dependencies: []
     probe:
       env: ["GCC_HOME"]
       binaries: ["gcc", "g++"]
-      optional_binaries: ["ld.bfd", "ld", "ar", "ranlib", "nm", "strip", "objcopy", "objdump", "readelf"]
+      optional_binaries: ["as", "ld.bfd", "ld", "ar", "ranlib", "nm", "strip", "objcopy", "objdump", "readelf"]
       version_cmd: ["gcc", "--version"]
       version_pattern: "gcc[^%d]*(%d+%.%d+%.%d+)"
   source:
@@ -42,7 +42,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/apt", package: "g++" }
   dnf:
@@ -50,7 +50,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/dnf", package: "gcc-c++" }
   pacman:
@@ -58,7 +58,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/pacman", package: "gcc" }
   brew:
@@ -66,7 +66,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/brew", package: "gcc" }
   apk:
@@ -74,7 +74,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apk"]
+    build_dependencies: ["plugins/channels/apk", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/apk", package: "g++" }
   zypper:
@@ -82,7 +82,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/zypper"]
+    build_dependencies: ["plugins/channels/zypper", "plugins/recipe[meta]"]
     runtime_dependencies: []
     channel: { provider: "plugins/channels/zypper", package: "gcc-c++" }
   pkg:
@@ -187,3 +187,136 @@ features:
     description: "Enable character-set conversion via standalone GNU libiconv"
     consume_requires: ["ports/libiconv--gnu"]
     runtime_requires: ["ports/libiconv--gnu"]
+  go-runtime:
+    default: false
+    description: "Include the GNU Go runtime library & standard library (gccgo target support)"
+    runtime_requires:
+      - "ports/gcc--gnu/libgo"
+      - "ports/gcc--gnu/gotools"
+  d-runtime:
+    default: false
+    description: "Include the D language runtime (druntime core + Phobos standard library)"
+    runtime_requires:
+      - "ports/gcc--gnu/libdruntime"
+      - "ports/gcc--gnu/libphobos"
+  rust-runtime:
+    default: false
+    description: "Include the Rust frontend support libraries (rustc-lib, format parser, proc-macro bridge)"
+    runtime_requires:
+      - "ports/gcc--gnu/libgrust"
+      - "ports/gcc--gnu/libgrust-rustc-lib"
+      - "ports/gcc--gnu/libgrust-format-parser"
+      - "ports/gcc--gnu/libgrust-proc-macro"
+      - "ports/gcc--gnu/libgrust-proc-macro-internal"
+  cobol-runtime:
+    default: false
+    description: "Include the COBOL runtime library (libgcobol)"
+    runtime_requires:
+      - "ports/gcc--gnu/libgcobol"
+  modula2-runtime:
+    default: false
+    description: "Include the Modula-2 runtime libraries (PIM/ISO/coroutines/logging/minimal)"
+    runtime_requires:
+      - "ports/gcc--gnu/libgm2"
+      - "ports/gcc--gnu/libgm2-pim"
+      - "ports/gcc--gnu/libgm2-iso"
+      - "ports/gcc--gnu/libgm2-cor"
+      - "ports/gcc--gnu/libgm2-log"
+      - "ports/gcc--gnu/libgm2-min"
+  algol68-runtime:
+    default: false
+    description: "Include the Algol 68 runtime library (libga68)"
+    runtime_requires:
+      - "ports/gcc--gnu/libga68"
+  ada-runtime:
+    default: false
+    description: "Include the Ada runtime build glue & GNAT tools"
+    runtime_requires:
+      - "ports/gcc--gnu/libada"
+      - "ports/gcc--gnu/gnattools"
+  sanitizer-backtrace:
+    default: false
+    description: "Include the sanitizer private backtrace support library"
+    runtime_requires:
+      - "ports/gcc--gnu/libsanitizer-backtrace"
+      - "ports/gcc--gnu/libsanitizer"
+  machine-descs:
+    default: false
+    description: "Include all GCC machine-description & platform support atoms (gcc-config-*; consumed by the compiler build generators)"
+    runtime_requires:
+      - "ports/gcc--gnu/gcc-config-aarch64"
+      - "ports/gcc--gnu/gcc-config-alpha"
+      - "ports/gcc--gnu/gcc-config-arc"
+      - "ports/gcc--gnu/gcc-config-arm"
+      - "ports/gcc--gnu/gcc-config-avr"
+      - "ports/gcc--gnu/gcc-config-bfin"
+      - "ports/gcc--gnu/gcc-config-bpf"
+      - "ports/gcc--gnu/gcc-config-c6x"
+      - "ports/gcc--gnu/gcc-config-common"
+      - "ports/gcc--gnu/gcc-config-cris"
+      - "ports/gcc--gnu/gcc-config-csky"
+      - "ports/gcc--gnu/gcc-config-darwin"
+      - "ports/gcc--gnu/gcc-config-dragonfly"
+      - "ports/gcc--gnu/gcc-config-epiphany"
+      - "ports/gcc--gnu/gcc-config-fr30"
+      - "ports/gcc--gnu/gcc-config-freebsd"
+      - "ports/gcc--gnu/gcc-config-frv"
+      - "ports/gcc--gnu/gcc-config-ft32"
+      - "ports/gcc--gnu/gcc-config-fuchsia"
+      - "ports/gcc--gnu/gcc-config-gcn"
+      - "ports/gcc--gnu/gcc-config-gnu"
+      - "ports/gcc--gnu/gcc-config-h8300"
+      - "ports/gcc--gnu/gcc-config-hpux"
+      - "ports/gcc--gnu/gcc-config-i386"
+      - "ports/gcc--gnu/gcc-config-ia64"
+      - "ports/gcc--gnu/gcc-config-iq2000"
+      - "ports/gcc--gnu/gcc-config-linux"
+      - "ports/gcc--gnu/gcc-config-lm32"
+      - "ports/gcc--gnu/gcc-config-loongarch"
+      - "ports/gcc--gnu/gcc-config-lynx"
+      - "ports/gcc--gnu/gcc-config-m32c"
+      - "ports/gcc--gnu/gcc-config-m32r"
+      - "ports/gcc--gnu/gcc-config-m68k"
+      - "ports/gcc--gnu/gcc-config-mcore"
+      - "ports/gcc--gnu/gcc-config-microblaze"
+      - "ports/gcc--gnu/gcc-config-mingw"
+      - "ports/gcc--gnu/gcc-config-mips"
+      - "ports/gcc--gnu/gcc-config-mmix"
+      - "ports/gcc--gnu/gcc-config-mn10300"
+      - "ports/gcc--gnu/gcc-config-moxie"
+      - "ports/gcc--gnu/gcc-config-msp430"
+      - "ports/gcc--gnu/gcc-config-nds32"
+      - "ports/gcc--gnu/gcc-config-netbsd"
+      - "ports/gcc--gnu/gcc-config-newlib"
+      - "ports/gcc--gnu/gcc-config-nvptx"
+      - "ports/gcc--gnu/gcc-config-openbsd"
+      - "ports/gcc--gnu/gcc-config-or1k"
+      - "ports/gcc--gnu/gcc-config-pa"
+      - "ports/gcc--gnu/gcc-config-pdp11"
+      - "ports/gcc--gnu/gcc-config-pru"
+      - "ports/gcc--gnu/gcc-config-riscv"
+      - "ports/gcc--gnu/gcc-config-rl78"
+      - "ports/gcc--gnu/gcc-config-rs6000"
+      - "ports/gcc--gnu/gcc-config-rtems"
+      - "ports/gcc--gnu/gcc-config-rx"
+      - "ports/gcc--gnu/gcc-config-s390"
+      - "ports/gcc--gnu/gcc-config-sh"
+      - "ports/gcc--gnu/gcc-config-solaris"
+      - "ports/gcc--gnu/gcc-config-sparc"
+      - "ports/gcc--gnu/gcc-config-stormy16"
+      - "ports/gcc--gnu/gcc-config-v850"
+      - "ports/gcc--gnu/gcc-config-vax"
+      - "ports/gcc--gnu/gcc-config-visium"
+      - "ports/gcc--gnu/gcc-config-vms"
+      - "ports/gcc--gnu/gcc-config-vxworks"
+      - "ports/gcc--gnu/gcc-config-winnt"
+      - "ports/gcc--gnu/gcc-config-xtensa"
+  dist-support:
+    default: false
+    description: "Include distribution support atoms (fixed-include headers, texinfo docs, translations, build infrastructure, meta files)"
+    runtime_requires:
+      - "ports/gcc--gnu/gcc-ginclude"
+      - "ports/gcc--gnu/gcc-doc"
+      - "ports/gcc--gnu/gcc-po"
+      - "ports/gcc--gnu/dist-build-infra"
+      - "ports/gcc--gnu/dist-meta"

@@ -1,0 +1,20 @@
+# §7.0.4 split of CPP/7zip/UI/Common/ArchiveCommandLine.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/UI/Common/ArchiveCommandLine.cpp"
+rules:
+  - desc: "ui-command-line begins"
+    find: "#ifdef Z7_LARGE_PAGES\nextern"
+    replace: "#if defined(Z7_ATOM_UI_COMMAND_LINE)\n#ifdef Z7_LARGE_PAGES\nextern"
+  - desc: "ui-command-line ends; shared code"
+    find: "#ifndef _WIN32"
+    replace: "#endif  // Z7_ATOM_UI_COMMAND_LINE\n#ifndef _WIN32"
+  - desc: "ui-module-dir begins"
+    find: "static AString g_ModuleDirPrefix;"
+    replace: "#if defined(Z7_ATOM_UI_MODULE_DIR)\nstatic AString g_ModuleDirPrefix;"
+  - desc: "ui-module-dir ends; shared code"
+    find: "#endif // ! _WIN32"
+    replace: "#endif  // Z7_ATOM_UI_MODULE_DIR\n#endif // ! _WIN32"
+  - desc: "win-system-info defines g_LargePagesMode"
+    find: "extern\nbool g_LargePagesMode;\nbool g_LargePagesMode = false;\n"
+    replace: "extern bool g_LargePagesMode;\n"

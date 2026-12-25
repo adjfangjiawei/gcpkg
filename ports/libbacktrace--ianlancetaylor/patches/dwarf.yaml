@@ -1,0 +1,881 @@
+# §7.0.4 split of dwarf.c (libbacktrace 0b9b49c) by function (G1 line review).
+# Every atom compiles the same patched copy; its LBT_DWARF_<CLUSTER> define selects the code it owns.
+schema: 1
+source_file: "dwarf.c"
+rules:
+  - desc: "guard open for first region dwarf-buf"
+    find: |-
+      static size_t
+      xstrnlen (const char *s, size_t maxlen)
+    replace: |-
+      #if defined(LBT_DWARF_DWARF_BUF)
+      static size_t
+      xstrnlen (const char *s, size_t maxlen)
+    min_matches: 1
+    max_matches: 1
+  - desc: "inject prototypes for cross-atom exports before dwarf_buf_error"
+    find: |-
+      static void
+      dwarf_buf_error (struct dwarf_buf *buf, const char *msg, int errnum)
+    replace: |-
+      /* gcpkg §7.0.4 split: cross-atom exports */
+      struct abbrev;
+      struct abbrevs;
+      struct attr;
+      struct attr_val;
+      struct backtrace_state;
+      struct dwarf_buf;
+      struct dwarf_data;
+      struct dwarf_sections;
+      struct function;
+      struct function_addrs;
+      struct function_vector;
+      struct line;
+      struct line_header;
+      struct pcrange;
+      struct unit;
+      struct unit_addrs_vector;
+      struct unit_vector;
+      int
+      advance (struct dwarf_buf *buf, size_t count);
+      void
+      dwarf_buf_error (struct dwarf_buf *buf, const char *msg, int errnum);
+      int
+      is_highest_address (uint64_t address, int addrsize);
+      size_t
+      leb128_len (const unsigned char *p);
+      uint64_t
+      read_address (struct dwarf_buf *buf, int addrsize);
+      unsigned char
+      read_byte (struct dwarf_buf *buf);
+      uint64_t
+      read_initial_length (struct dwarf_buf *buf, int *is_dwarf64);
+      uint64_t
+      read_offset (struct dwarf_buf *buf, int is_dwarf64);
+      signed char
+      read_sbyte (struct dwarf_buf *buf);
+      int64_t
+      read_sleb128 (struct dwarf_buf *buf);
+      const char *
+      read_string (struct dwarf_buf *buf);
+      uint16_t
+      read_uint16 (struct dwarf_buf *buf);
+      uint32_t
+      read_uint24 (struct dwarf_buf *buf);
+      uint32_t
+      read_uint32 (struct dwarf_buf *buf);
+      uint64_t
+      read_uint64 (struct dwarf_buf *buf);
+      uint64_t
+      read_uleb128 (struct dwarf_buf *buf);
+      void
+      free_abbrevs (struct backtrace_state *state, struct abbrevs *abbrevs,
+      	      backtrace_error_callback error_callback, void *data);
+      int
+      read_attribute (enum dwarf_form form, uint64_t implicit_val,
+      		struct dwarf_buf *buf, int is_dwarf64, int version,
+      		int addrsize, const struct dwarf_sections *dwarf_sections,
+      		struct dwarf_data *altlink, struct attr_val *val);
+      int
+      resolve_string (const struct dwarf_sections *dwarf_sections, int is_dwarf64,
+      		int is_bigendian, uint64_t str_offsets_base,
+      		const struct attr_val *val,
+      		backtrace_error_callback error_callback, void *data,
+      		const char **string);
+      int
+      resolve_addr_index (const struct dwarf_sections *dwarf_sections,
+      		    uint64_t addr_base, int addrsize, int is_bigendian,
+      		    uint64_t addr_index,
+      		    backtrace_error_callback error_callback, void *data,
+      		    uintptr_t *address);
+      const struct abbrev *
+      lookup_abbrev (struct abbrevs *abbrevs, uint64_t code,
+      	       backtrace_error_callback error_callback, void *data);
+      int
+      read_abbrevs (struct backtrace_state *state, uint64_t abbrev_offset,
+      	      const unsigned char *dwarf_abbrev, size_t dwarf_abbrev_size,
+      	      int is_bigendian, backtrace_error_callback error_callback,
+      	      void *data, struct abbrevs *abbrevs);
+      int
+      add_unit_addr (struct backtrace_state *state, void *rdata,
+      	       uintptr_t lowpc, uintptr_t highpc,
+      	       backtrace_error_callback error_callback, void *data,
+      	       void *pvec);
+      struct unit *
+      find_unit (struct unit **pu, size_t units_count, size_t offset);
+      int
+      function_addrs_compare (const void *v1, const void *v2);
+      int
+      function_addrs_search (const void *vkey, const void *ventry);
+      int
+      resolve_unit_addrs_overlap (struct backtrace_state *state,
+      			    backtrace_error_callback error_callback,
+      			    void *data, struct unit_addrs_vector *addrs_vec);
+      int
+      unit_addrs_compare (const void *v1, const void *v2);
+      int
+      unit_addrs_search (const void *vkey, const void *ventry);
+      void
+      free_line_header (struct backtrace_state *state, struct line_header *hdr,
+      		  backtrace_error_callback error_callback, void *data);
+      int
+      line_search (const void *vkey, const void *ventry);
+      int
+      read_line_info (struct backtrace_state *state, struct dwarf_data *ddata,
+      		backtrace_error_callback error_callback, void *data,
+      		struct unit *u, struct line_header *hdr, struct line **lines,
+      		size_t *lines_count);
+      int
+      add_ranges (struct backtrace_state *state,
+      	    const struct dwarf_sections *dwarf_sections,
+      	    struct libbacktrace_base_address base_address, int is_bigendian,
+      	    struct unit *u, uintptr_t base, const struct pcrange *pcrange,
+      	    int (*add_range) (struct backtrace_state *state, void *rdata,
+      			      uintptr_t lowpc, uintptr_t highpc,
+      			      backtrace_error_callback error_callback,
+      			      void *data, void *vec),
+      	    void *rdata,
+      	    backtrace_error_callback error_callback, void *data,
+      	    void *vec);
+      int
+      build_address_map (struct backtrace_state *state,
+      		   struct libbacktrace_base_address base_address,
+      		   const struct dwarf_sections *dwarf_sections,
+      		   int is_bigendian, struct dwarf_data *altlink,
+      		   backtrace_error_callback error_callback, void *data,
+      		   struct unit_addrs_vector *addrs,
+      		   struct unit_vector *unit_vec);
+      void
+      update_pcrange (const struct attr* attr, const struct attr_val* val,
+      		struct pcrange *pcrange);
+      void
+      read_function_info (struct backtrace_state *state, struct dwarf_data *ddata,
+      		    const struct line_header *lhdr,
+      		    backtrace_error_callback error_callback, void *data,
+      		    struct unit *u, struct function_vector *fvec,
+      		    struct function_addrs **ret_addrs,
+      		    size_t *ret_addrs_count);
+      int
+      report_inlined_functions (struct backtrace_state *state, uintptr_t pc,
+      			  struct function *function,
+      			  backtrace_full_callback callback, void *data,
+      			  const char **filename, int *lineno,
+      			  unsigned int *disc,
+      			  int *decl_lineno);
+      int
+      call_callback (struct backtrace_state *state, backtrace_full_callback callback,
+      	       void *data, uintptr_t pc, const char *filename, int lineno,
+      	       const char *function, unsigned int disc, int decl_lineno);
+      #if defined(LBT_DWARF_DWARF_BUF)
+      static void
+      dwarf_buf_error (struct dwarf_buf *buf, const char *msg, int errnum)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close dwarf-buf after xstrnlen"
+    find: |-
+            break;
+        return i;
+      }
+    replace: |-
+            break;
+        return i;
+      }
+      #endif /* LBT_DWARF_DWARF_BUF */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close dwarf-buf after read_initial_length"
+    find: |-
+      
+        return len;
+      }
+    replace: |-
+      
+        return len;
+      }
+      #endif /* LBT_DWARF_DWARF_BUF */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open dwarf-lookup (call_callback)"
+    find: |-
+      static int
+      call_callback (struct backtrace_state *state, backtrace_full_callback callback,
+      	       void *data, uintptr_t pc, const char *filename, int lineno,
+      	       const char *function, unsigned int disc, int decl_lineno)
+    replace: |-
+      #if defined(LBT_DWARF_DWARF_LOOKUP)
+      static int
+      call_callback (struct backtrace_state *state, backtrace_full_callback callback,
+      	       void *data, uintptr_t pc, const char *filename, int lineno,
+      	       const char *function, unsigned int disc, int decl_lineno)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close dwarf-lookup after call_callback"
+    find: |-
+            return callback ((void *) &md, pc, filename, lineno, function);
+          }
+      }
+    replace: |-
+            return callback ((void *) &md, pc, filename, lineno, function);
+          }
+      }
+      #endif /* LBT_DWARF_DWARF_LOOKUP */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open dwarf-attr (free_abbrevs)"
+    find: |-
+      static void
+      free_abbrevs (struct backtrace_state *state, struct abbrevs *abbrevs,
+      	      backtrace_error_callback error_callback, void *data)
+    replace: |-
+      #if defined(LBT_DWARF_DWARF_ATTR)
+      static void
+      free_abbrevs (struct backtrace_state *state, struct abbrevs *abbrevs,
+      	      backtrace_error_callback error_callback, void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close dwarf-attr after resolve_addr_index"
+    find: |-
+        *address = (uintptr_t) read_address (&addr_buf, addrsize);
+        return 1;
+      }
+    replace: |-
+        *address = (uintptr_t) read_address (&addr_buf, addrsize);
+        return 1;
+      }
+      #endif /* LBT_DWARF_DWARF_ATTR */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open dwarf-index (units_search)"
+    find: |-
+      static int
+      units_search (const void *vkey, const void *ventry)
+    replace: |-
+      #if defined(LBT_DWARF_DWARF_INDEX)
+      static int
+      units_search (const void *vkey, const void *ventry)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close dwarf-index after resolve_unit_addrs_overlap"
+    find: |-
+        *addrs_vec = new_vec;
+      
+        return 1;
+      }
+    replace: |-
+        *addrs_vec = new_vec;
+      
+        return 1;
+      }
+      #endif /* LBT_DWARF_DWARF_INDEX */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open dwarf-lines (line_compare)"
+    find: |-
+      static int
+      line_compare (const void *v1, const void *v2)
+    replace: |-
+      #if defined(LBT_DWARF_DWARF_LINES)
+      static int
+      line_compare (const void *v1, const void *v2)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close dwarf-lines after line_search"
+    find: |-
+        else if (pc >= (entry + 1)->pc)
+          return 1;
+        else
+          return 0;
+      }
+    replace: |-
+        else if (pc >= (entry + 1)->pc)
+          return 1;
+        else
+          return 0;
+      }
+      #endif /* LBT_DWARF_DWARF_LINES */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open dwarf-abbrev (abbrev_compare)"
+    find: |-
+      static int
+      abbrev_compare (const void *v1, const void *v2)
+    replace: |-
+      #if defined(LBT_DWARF_DWARF_ABBREV)
+      static int
+      abbrev_compare (const void *v1, const void *v2)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close dwarf-abbrev after lookup_abbrev"
+    find: |-
+          }
+        return (const struct abbrev *) p;
+      }
+    replace: |-
+          }
+        return (const struct abbrev *) p;
+      }
+      #endif /* LBT_DWARF_DWARF_ABBREV */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open dwarf-ranges (update_pcrange)"
+    find: |-
+      static void
+      update_pcrange (const struct attr* attr, const struct attr_val* val,
+      		struct pcrange *pcrange)
+    replace: |-
+      #if defined(LBT_DWARF_DWARF_RANGES)
+      static void
+      update_pcrange (const struct attr* attr, const struct attr_val* val,
+      		struct pcrange *pcrange)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close dwarf-ranges after build_address_map"
+    find: |-
+          }
+        return 0;
+      }
+    replace: |-
+          }
+        return 0;
+      }
+      #endif /* LBT_DWARF_DWARF_RANGES */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open dwarf-lines (add_line)"
+    find: |-
+      static int
+      add_line (struct backtrace_state *state, struct dwarf_data *ddata,
+      	  uintptr_t pc, const char *filename, int lineno, int disc,
+      	  backtrace_error_callback error_callback, void *data,
+      	  struct line_vector *vec)
+    replace: |-
+      #if defined(LBT_DWARF_DWARF_LINES)
+      static int
+      add_line (struct backtrace_state *state, struct dwarf_data *ddata,
+      	  uintptr_t pc, const char *filename, int lineno, int disc,
+      	  backtrace_error_callback error_callback, void *data,
+      	  struct line_vector *vec)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close dwarf-lines after read_line_info"
+    find: |-
+        *lines_count = 0;
+        return 0;
+      }
+    replace: |-
+        *lines_count = 0;
+        return 0;
+      }
+      #endif /* LBT_DWARF_DWARF_LINES */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open dwarf-function (read_referenced_name_from_attr)"
+    find: |-
+      static const char *
+      read_referenced_name_from_attr (struct dwarf_data *ddata, struct unit *u,
+      				struct attr *attr, struct attr_val *val,
+      				backtrace_error_callback error_callback,
+      				void *data, int *decl_lineno)
+    replace: |-
+      #if defined(LBT_DWARF_DWARF_FUNCTION)
+      static const char *
+      read_referenced_name_from_attr (struct dwarf_data *ddata, struct unit *u,
+      				struct attr *attr, struct attr_val *val,
+      				backtrace_error_callback error_callback,
+      				void *data, int *decl_lineno)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close dwarf-function after report_inlined_functions"
+    find: |-
+        *decl_lineno = inlined->decl_lineno;
+      
+        return 0;
+      }
+    replace: |-
+        *decl_lineno = inlined->decl_lineno;
+      
+        return 0;
+      }
+      #endif /* LBT_DWARF_DWARF_FUNCTION */
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard open dwarf-lookup (dwarf_lookup_pc)"
+    find: |-
+      static int
+      dwarf_lookup_pc (struct backtrace_state *state, struct dwarf_data *ddata,
+      		 uintptr_t pc, backtrace_full_callback callback,
+      		 backtrace_error_callback error_callback, void *data,
+      		 int *found)
+    replace: |-
+      #if defined(LBT_DWARF_DWARF_LOOKUP)
+      static int
+      dwarf_lookup_pc (struct backtrace_state *state, struct dwarf_data *ddata,
+      		 uintptr_t pc, backtrace_full_callback callback,
+      		 backtrace_error_callback error_callback, void *data,
+      		 int *found)
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard close dwarf-lookup after backtrace_dwarf_add"
+    find: |-
+        *fileline_fn = dwarf_fileline;
+      
+        return 1;
+      }
+    replace: |-
+        *fileline_fn = dwarf_fileline;
+      
+        return 1;
+      }
+      #endif /* LBT_DWARF_DWARF_LOOKUP */
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export advance (dwarf-buf)"
+    find: |-
+      static int
+      advance (struct dwarf_buf *buf, size_t count)
+    replace: |-
+      int
+      advance (struct dwarf_buf *buf, size_t count)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export dwarf_buf_error (dwarf-buf)"
+    find: |-
+      static void
+      dwarf_buf_error (struct dwarf_buf *buf, const char *msg, int errnum)
+    replace: |-
+      void
+      dwarf_buf_error (struct dwarf_buf *buf, const char *msg, int errnum)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export is_highest_address (dwarf-buf)"
+    find: |-
+      static int
+      is_highest_address (uint64_t address, int addrsize)
+    replace: |-
+      int
+      is_highest_address (uint64_t address, int addrsize)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export leb128_len (dwarf-buf)"
+    find: |-
+      static size_t
+      leb128_len (const unsigned char *p)
+    replace: |-
+      size_t
+      leb128_len (const unsigned char *p)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_address (dwarf-buf)"
+    find: |-
+      static uint64_t
+      read_address (struct dwarf_buf *buf, int addrsize)
+    replace: |-
+      uint64_t
+      read_address (struct dwarf_buf *buf, int addrsize)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_byte (dwarf-buf)"
+    find: |-
+      static unsigned char
+      read_byte (struct dwarf_buf *buf)
+    replace: |-
+      unsigned char
+      read_byte (struct dwarf_buf *buf)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_initial_length (dwarf-buf)"
+    find: |-
+      static uint64_t
+      read_initial_length (struct dwarf_buf *buf, int *is_dwarf64)
+    replace: |-
+      uint64_t
+      read_initial_length (struct dwarf_buf *buf, int *is_dwarf64)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_offset (dwarf-buf)"
+    find: |-
+      static uint64_t
+      read_offset (struct dwarf_buf *buf, int is_dwarf64)
+    replace: |-
+      uint64_t
+      read_offset (struct dwarf_buf *buf, int is_dwarf64)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_sbyte (dwarf-buf)"
+    find: |-
+      static signed char
+      read_sbyte (struct dwarf_buf *buf)
+    replace: |-
+      signed char
+      read_sbyte (struct dwarf_buf *buf)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_sleb128 (dwarf-buf)"
+    find: |-
+      static int64_t
+      read_sleb128 (struct dwarf_buf *buf)
+    replace: |-
+      int64_t
+      read_sleb128 (struct dwarf_buf *buf)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_string (dwarf-buf)"
+    find: |-
+      static const char *
+      read_string (struct dwarf_buf *buf)
+    replace: |-
+      const char *
+      read_string (struct dwarf_buf *buf)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_uint16 (dwarf-buf)"
+    find: |-
+      static uint16_t
+      read_uint16 (struct dwarf_buf *buf)
+    replace: |-
+      uint16_t
+      read_uint16 (struct dwarf_buf *buf)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_uint24 (dwarf-buf)"
+    find: |-
+      static uint32_t
+      read_uint24 (struct dwarf_buf *buf)
+    replace: |-
+      uint32_t
+      read_uint24 (struct dwarf_buf *buf)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_uint32 (dwarf-buf)"
+    find: |-
+      static uint32_t
+      read_uint32 (struct dwarf_buf *buf)
+    replace: |-
+      uint32_t
+      read_uint32 (struct dwarf_buf *buf)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_uint64 (dwarf-buf)"
+    find: |-
+      static uint64_t
+      read_uint64 (struct dwarf_buf *buf)
+    replace: |-
+      uint64_t
+      read_uint64 (struct dwarf_buf *buf)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_uleb128 (dwarf-buf)"
+    find: |-
+      static uint64_t
+      read_uleb128 (struct dwarf_buf *buf)
+    replace: |-
+      uint64_t
+      read_uleb128 (struct dwarf_buf *buf)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export free_abbrevs (dwarf-attr)"
+    find: |-
+      static void
+      free_abbrevs (struct backtrace_state *state, struct abbrevs *abbrevs,
+      	      backtrace_error_callback error_callback, void *data)
+    replace: |-
+      void
+      free_abbrevs (struct backtrace_state *state, struct abbrevs *abbrevs,
+      	      backtrace_error_callback error_callback, void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_attribute (dwarf-attr)"
+    find: |-
+      static int
+      read_attribute (enum dwarf_form form, uint64_t implicit_val,
+      		struct dwarf_buf *buf, int is_dwarf64, int version,
+      		int addrsize, const struct dwarf_sections *dwarf_sections,
+      		struct dwarf_data *altlink, struct attr_val *val)
+    replace: |-
+      int
+      read_attribute (enum dwarf_form form, uint64_t implicit_val,
+      		struct dwarf_buf *buf, int is_dwarf64, int version,
+      		int addrsize, const struct dwarf_sections *dwarf_sections,
+      		struct dwarf_data *altlink, struct attr_val *val)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export resolve_string (dwarf-attr)"
+    find: |-
+      static int
+      resolve_string (const struct dwarf_sections *dwarf_sections, int is_dwarf64,
+      		int is_bigendian, uint64_t str_offsets_base,
+      		const struct attr_val *val,
+      		backtrace_error_callback error_callback, void *data,
+      		const char **string)
+    replace: |-
+      int
+      resolve_string (const struct dwarf_sections *dwarf_sections, int is_dwarf64,
+      		int is_bigendian, uint64_t str_offsets_base,
+      		const struct attr_val *val,
+      		backtrace_error_callback error_callback, void *data,
+      		const char **string)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export resolve_addr_index (dwarf-attr)"
+    find: |-
+      static int
+      resolve_addr_index (const struct dwarf_sections *dwarf_sections,
+      		    uint64_t addr_base, int addrsize, int is_bigendian,
+      		    uint64_t addr_index,
+      		    backtrace_error_callback error_callback, void *data,
+      		    uintptr_t *address)
+    replace: |-
+      int
+      resolve_addr_index (const struct dwarf_sections *dwarf_sections,
+      		    uint64_t addr_base, int addrsize, int is_bigendian,
+      		    uint64_t addr_index,
+      		    backtrace_error_callback error_callback, void *data,
+      		    uintptr_t *address)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export lookup_abbrev (dwarf-abbrev)"
+    find: |-
+      static const struct abbrev *
+      lookup_abbrev (struct abbrevs *abbrevs, uint64_t code,
+      	       backtrace_error_callback error_callback, void *data)
+    replace: |-
+      const struct abbrev *
+      lookup_abbrev (struct abbrevs *abbrevs, uint64_t code,
+      	       backtrace_error_callback error_callback, void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_abbrevs (dwarf-abbrev)"
+    find: |-
+      static int
+      read_abbrevs (struct backtrace_state *state, uint64_t abbrev_offset,
+      	      const unsigned char *dwarf_abbrev, size_t dwarf_abbrev_size,
+      	      int is_bigendian, backtrace_error_callback error_callback,
+      	      void *data, struct abbrevs *abbrevs)
+    replace: |-
+      int
+      read_abbrevs (struct backtrace_state *state, uint64_t abbrev_offset,
+      	      const unsigned char *dwarf_abbrev, size_t dwarf_abbrev_size,
+      	      int is_bigendian, backtrace_error_callback error_callback,
+      	      void *data, struct abbrevs *abbrevs)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export add_unit_addr (dwarf-index)"
+    find: |-
+      static int
+      add_unit_addr (struct backtrace_state *state, void *rdata,
+      	       uintptr_t lowpc, uintptr_t highpc,
+      	       backtrace_error_callback error_callback, void *data,
+      	       void *pvec)
+    replace: |-
+      int
+      add_unit_addr (struct backtrace_state *state, void *rdata,
+      	       uintptr_t lowpc, uintptr_t highpc,
+      	       backtrace_error_callback error_callback, void *data,
+      	       void *pvec)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export find_unit (dwarf-index)"
+    find: |-
+      static struct unit *
+      find_unit (struct unit **pu, size_t units_count, size_t offset)
+    replace: |-
+      struct unit *
+      find_unit (struct unit **pu, size_t units_count, size_t offset)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export function_addrs_compare (dwarf-index)"
+    find: |-
+      static int
+      function_addrs_compare (const void *v1, const void *v2)
+    replace: |-
+      int
+      function_addrs_compare (const void *v1, const void *v2)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export function_addrs_search (dwarf-index)"
+    find: |-
+      static int
+      function_addrs_search (const void *vkey, const void *ventry)
+    replace: |-
+      int
+      function_addrs_search (const void *vkey, const void *ventry)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export resolve_unit_addrs_overlap (dwarf-index)"
+    find: |-
+      static int
+      resolve_unit_addrs_overlap (struct backtrace_state *state,
+      			    backtrace_error_callback error_callback,
+      			    void *data, struct unit_addrs_vector *addrs_vec)
+    replace: |-
+      int
+      resolve_unit_addrs_overlap (struct backtrace_state *state,
+      			    backtrace_error_callback error_callback,
+      			    void *data, struct unit_addrs_vector *addrs_vec)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export unit_addrs_compare (dwarf-index)"
+    find: |-
+      static int
+      unit_addrs_compare (const void *v1, const void *v2)
+    replace: |-
+      int
+      unit_addrs_compare (const void *v1, const void *v2)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export unit_addrs_search (dwarf-index)"
+    find: |-
+      static int
+      unit_addrs_search (const void *vkey, const void *ventry)
+    replace: |-
+      int
+      unit_addrs_search (const void *vkey, const void *ventry)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export free_line_header (dwarf-lines)"
+    find: |-
+      static void
+      free_line_header (struct backtrace_state *state, struct line_header *hdr,
+      		  backtrace_error_callback error_callback, void *data)
+    replace: |-
+      void
+      free_line_header (struct backtrace_state *state, struct line_header *hdr,
+      		  backtrace_error_callback error_callback, void *data)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export line_search (dwarf-lines)"
+    find: |-
+      static int
+      line_search (const void *vkey, const void *ventry)
+    replace: |-
+      int
+      line_search (const void *vkey, const void *ventry)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_line_info (dwarf-lines)"
+    find: |-
+      static int
+      read_line_info (struct backtrace_state *state, struct dwarf_data *ddata,
+      		backtrace_error_callback error_callback, void *data,
+      		struct unit *u, struct line_header *hdr, struct line **lines,
+      		size_t *lines_count)
+    replace: |-
+      int
+      read_line_info (struct backtrace_state *state, struct dwarf_data *ddata,
+      		backtrace_error_callback error_callback, void *data,
+      		struct unit *u, struct line_header *hdr, struct line **lines,
+      		size_t *lines_count)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export add_ranges (dwarf-ranges)"
+    find: |-
+      static int
+      add_ranges (struct backtrace_state *state,
+      	    const struct dwarf_sections *dwarf_sections,
+      	    struct libbacktrace_base_address base_address, int is_bigendian,
+      	    struct unit *u, uintptr_t base, const struct pcrange *pcrange,
+      	    int (*add_range) (struct backtrace_state *state, void *rdata,
+      			      uintptr_t lowpc, uintptr_t highpc,
+      			      backtrace_error_callback error_callback,
+      			      void *data, void *vec),
+      	    void *rdata,
+      	    backtrace_error_callback error_callback, void *data,
+      	    void *vec)
+    replace: |-
+      int
+      add_ranges (struct backtrace_state *state,
+      	    const struct dwarf_sections *dwarf_sections,
+      	    struct libbacktrace_base_address base_address, int is_bigendian,
+      	    struct unit *u, uintptr_t base, const struct pcrange *pcrange,
+      	    int (*add_range) (struct backtrace_state *state, void *rdata,
+      			      uintptr_t lowpc, uintptr_t highpc,
+      			      backtrace_error_callback error_callback,
+      			      void *data, void *vec),
+      	    void *rdata,
+      	    backtrace_error_callback error_callback, void *data,
+      	    void *vec)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export build_address_map (dwarf-ranges)"
+    find: |-
+      static int
+      build_address_map (struct backtrace_state *state,
+      		   struct libbacktrace_base_address base_address,
+      		   const struct dwarf_sections *dwarf_sections,
+      		   int is_bigendian, struct dwarf_data *altlink,
+      		   backtrace_error_callback error_callback, void *data,
+      		   struct unit_addrs_vector *addrs,
+      		   struct unit_vector *unit_vec)
+    replace: |-
+      int
+      build_address_map (struct backtrace_state *state,
+      		   struct libbacktrace_base_address base_address,
+      		   const struct dwarf_sections *dwarf_sections,
+      		   int is_bigendian, struct dwarf_data *altlink,
+      		   backtrace_error_callback error_callback, void *data,
+      		   struct unit_addrs_vector *addrs,
+      		   struct unit_vector *unit_vec)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export update_pcrange (dwarf-ranges)"
+    find: |-
+      static void
+      update_pcrange (const struct attr* attr, const struct attr_val* val,
+      		struct pcrange *pcrange)
+    replace: |-
+      void
+      update_pcrange (const struct attr* attr, const struct attr_val* val,
+      		struct pcrange *pcrange)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export read_function_info (dwarf-function)"
+    find: |-
+      static void
+      read_function_info (struct backtrace_state *state, struct dwarf_data *ddata,
+      		    const struct line_header *lhdr,
+      		    backtrace_error_callback error_callback, void *data,
+      		    struct unit *u, struct function_vector *fvec,
+      		    struct function_addrs **ret_addrs,
+      		    size_t *ret_addrs_count)
+    replace: |-
+      void
+      read_function_info (struct backtrace_state *state, struct dwarf_data *ddata,
+      		    const struct line_header *lhdr,
+      		    backtrace_error_callback error_callback, void *data,
+      		    struct unit *u, struct function_vector *fvec,
+      		    struct function_addrs **ret_addrs,
+      		    size_t *ret_addrs_count)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export report_inlined_functions (dwarf-function)"
+    find: |-
+      static int
+      report_inlined_functions (struct backtrace_state *state, uintptr_t pc,
+      			  struct function *function,
+      			  backtrace_full_callback callback, void *data,
+      			  const char **filename, int *lineno,
+      			  unsigned int *disc,
+      			  int *decl_lineno)
+    replace: |-
+      int
+      report_inlined_functions (struct backtrace_state *state, uintptr_t pc,
+      			  struct function *function,
+      			  backtrace_full_callback callback, void *data,
+      			  const char **filename, int *lineno,
+      			  unsigned int *disc,
+      			  int *decl_lineno)
+    min_matches: 1
+    max_matches: 1
+  - desc: "de-static export call_callback (dwarf-lookup)"
+    find: |-
+      static int
+      call_callback (struct backtrace_state *state, backtrace_full_callback callback,
+      	       void *data, uintptr_t pc, const char *filename, int lineno,
+      	       const char *function, unsigned int disc, int decl_lineno)
+    replace: |-
+      int
+      call_callback (struct backtrace_state *state, backtrace_full_callback callback,
+      	       void *data, uintptr_t pc, const char *filename, int lineno,
+      	       const char *function, unsigned int disc, int decl_lineno)
+    min_matches: 1
+    max_matches: 1

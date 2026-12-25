@@ -1,0 +1,98 @@
+# §7.0.4 split of libattr/libattr.c (attr 2.5.2) by function.
+# Every atom compiles the same patched copy; its ATTR_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "libattr/libattr.c"
+rules:
+  - desc: "names shared with sibling atoms get the library prefix"
+    find: "#include <attr/attributes.h>\n"
+    replace: "#include <attr/attributes.h>\n\n#define api_convert attr_api_convert\n#define api_unconvert attr_api_unconvert\n"
+  - desc: "export api_convert (attr-name) to sibling atoms"
+    find: |-
+      static int
+      api_convert(
+    replace: |-
+      int
+      api_convert(
+  - desc: "export api_unconvert (attr-name) to sibling atoms"
+    find: |-
+      static int
+      api_unconvert(
+    replace: |-
+      int
+      api_unconvert(
+  - desc: "attr-name begins at api_convert .. api_unconvert"
+    find: "static const char *user_name = \"user.\";"
+    replace: |-
+      #if defined(ATTR_ATOM_NAME)
+      static const char *user_name = "user.";
+  - desc: "attr-name ends; attr-get begins at attr_get .. attr_getf"
+    find: |-
+      int
+      attr_get(const char *path, const char *attrname, char *attrvalue,
+    replace: |-
+      #else  /* exported by attr-name */
+      int api_convert(char *name, const char *irixname, int irixflags, int compat);
+      int api_unconvert(char *name, const char *linuxname, int irixflags);
+      #endif /* ATTR_ATOM_NAME */
+      #if defined(ATTR_ATOM_GET)
+      int
+      attr_get(const char *path, const char *attrname, char *attrvalue,
+  - desc: "attr-get ends; attr-set begins at attr_set .. attr_setf"
+    find: |-
+      int
+      attr_set(const char *path, const char *attrname, const char *attrvalue,
+    replace: |-
+      #endif /* ATTR_ATOM_GET */
+      #if defined(ATTR_ATOM_SET)
+      int
+      attr_set(const char *path, const char *attrname, const char *attrvalue,
+  - desc: "attr-set ends; attr-remove begins at attr_remove .. attr_removef"
+    find: |-
+      int
+      attr_remove(const char *path, const char *attrname, int flags)
+    replace: |-
+      #endif /* ATTR_ATOM_SET */
+      #if defined(ATTR_ATOM_REMOVE)
+      int
+      attr_remove(const char *path, const char *attrname, int flags)
+  - desc: "attr-remove ends; attr-list begins at attr_list_pack .. attr_listf"
+    find: |-
+      /*
+       * Helper routine for attr_list functions.
+    replace: |-
+      #endif /* ATTR_ATOM_REMOVE */
+      #if defined(ATTR_ATOM_LIST)
+      /*
+       * Helper routine for attr_list functions.
+  - desc: "attr-list ends"
+    find: |-
+      /*
+       * Helper routines for the attr_multi functions.  In IRIX, the
+    replace: |-
+      #endif /* ATTR_ATOM_LIST */
+      /*
+       * Helper routines for the attr_multi functions.  In IRIX, the
+  - desc: "attr-multi begins at attr_single .. attr_singlef"
+    find: |-
+      static int
+      attr_single(const char *path, attr_multiop_t *op, int flags)
+    replace: |-
+      #if defined(ATTR_ATOM_MULTI)
+      static int
+      attr_single(const char *path, attr_multiop_t *op, int flags)
+  - desc: "attr-multi ends"
+    find: "#pragma GCC diagnostic warning \"-Wdeprecated-declarations\""
+    replace: |-
+      #endif /* ATTR_ATOM_MULTI */
+      #pragma GCC diagnostic warning "-Wdeprecated-declarations"
+  - desc: "attr-multi begins at attr_multi .. attr_multif"
+    find: |-
+      /*
+       * Operate on multiple attributes of the same object simultaneously
+    replace: |-
+      #if defined(ATTR_ATOM_MULTI)
+      /*
+       * Operate on multiple attributes of the same object simultaneously
+  - desc: "attr-multi ends"
+    find: "\t\ttmp = attr_singlef(fd, &multiops[i], flags);\n\t\tif (tmp) r = tmp;\n\t}\n\treturn r;\n}\n"
+    replace: "\t\ttmp = attr_singlef(fd, &multiops[i], flags);\n\t\tif (tmp) r = tmp;\n\t}\n\treturn r;\n}\n\n#endif /* ATTR_ATOM_MULTI */"

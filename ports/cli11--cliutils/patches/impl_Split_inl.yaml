@@ -1,0 +1,12 @@
+schema: 1
+source_file: "include/CLI/impl/Split_inl.hpp"
+rules:
+  - desc: "normalize parent-relative include Split"
+    find: '#include "../Split.hpp"'
+    replace: '#include <CLI/Split.hpp>'
+  - desc: "normalize parent-relative include Error"
+    find: '#include "../Error.hpp"'
+    replace: '#include <CLI/Error.hpp>'
+  - desc: "normalize parent-relative include StringTools"
+    find: '#include "../StringTools.hpp"'
+    replace: '#include <CLI/StringTools.hpp>'

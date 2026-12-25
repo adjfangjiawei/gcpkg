@@ -1,0 +1,56 @@
+schema: 2
+port: ports/gcc--gnu/gcc-cp-init
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: gcc-cp C++ initialization (constructors, aggregate init, new/delete exprs)"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/gcc-cp-call"
+      - "ports/gcc--gnu/gcc-cp-class"
+      - "ports/gcc--gnu/gcc-cp-constexpr"
+      - "ports/gcc--gnu/gcc-cp-cp-gimplify"
+      - "ports/gcc--gnu/gcc-cp-cvt"
+      - "ports/gcc--gnu/gcc-cp-decl"
+      - "ports/gcc--gnu/gcc-cp-decl2"
+      - "ports/gcc--gnu/gcc-cp-error"
+      - "ports/gcc--gnu/gcc-cp-except"
+      - "ports/gcc--gnu/gcc-cp-expr"
+      - "ports/gcc--gnu/gcc-cp-lambda"
+      - "ports/gcc--gnu/gcc-cp-lex"
+      - "ports/gcc--gnu/gcc-cp-mangle"
+      - "ports/gcc--gnu/gcc-cp-method"
+      - "ports/gcc--gnu/gcc-cp-name-lookup"
+      - "ports/gcc--gnu/gcc-cp-parser"
+      - "ports/gcc--gnu/gcc-cp-pt"
+      - "ports/gcc--gnu/gcc-cp-reflect"
+      - "ports/gcc--gnu/gcc-cp-rtti"
+      - "ports/gcc--gnu/gcc-cp-search"
+      - "ports/gcc--gnu/gcc-cp-semantics"
+      - "ports/gcc--gnu/gcc-cp-tree"
+      - "ports/gcc--gnu/gcc-cp-typeck"
+      - "ports/gcc--gnu/gcc-cp-typeck2"
+      - "ports/gcc--gnu/gcc-diagnostics-diagnostic-global-context"
+      - "ports/gcc--gnu/gcc-c-family-c-semantics"
+      - "ports/gcc--gnu/gcc-c-family-c-common"
+      - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/gcc-c-family-c-ubsan"
+    runtime_dependencies: []
+features: {}

@@ -25,5 +25,8 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-tdarray
+    - ports/skia--google/canvas
+    - ports/skia--google/data-stream
     runtime_dependencies: []
 features: {}

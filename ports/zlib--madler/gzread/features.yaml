@@ -24,8 +24,10 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/zlib--madler/headers"
-      - "ports/zlib--madler/gzlib"
-      - "ports/zlib--madler/inflate"
+      - port: "ports/zlib--madler/gzlib"
+        visibility: public
+      - port: "ports/zlib--madler/inflate"
+        visibility: public
     runtime_dependencies: []
 features:
   static:

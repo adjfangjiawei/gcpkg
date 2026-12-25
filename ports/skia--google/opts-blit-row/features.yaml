@@ -27,5 +27,6 @@ modes:
     consume_dependencies:
     - ports/skia--google/config
     - ports/skia--google/cpu
+    - ports/skia--google/opts-memset
     runtime_dependencies: []
 features: {}

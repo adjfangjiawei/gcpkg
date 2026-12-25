@@ -1,0 +1,46 @@
+# §7.0.4 split of libpkgconf/cache.c (pkgconf 2.3.0) by function.
+# Every atom compiles the same patched copy; its PKGCONF_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "libpkgconf/cache.c"
+rules:
+  - desc: "cache begins at pkgconf_cache_lookup .. pkgconf_cache_add"
+    find: |-
+      /*
+       * !doc
+       *
+       * .. c:function:: pkgconf_pkg_t *pkgconf_cache_lookup(const pkgconf_client_t *client, const char *id)
+    replace: |-
+      #if defined(PKGCONF_ATOM_CACHE)
+      /*
+       * !doc
+       *
+       * .. c:function:: pkgconf_pkg_t *pkgconf_cache_lookup(const pkgconf_client_t *client, const char *id)
+  - desc: "cache ends; pkg-lifetime begins at pkgconf_cache_remove"
+    find: |-
+      /*
+       * !doc
+       *
+       * .. c:function:: void pkgconf_cache_remove(pkgconf_client_t *client, pkgconf_pkg_t *pkg)
+    replace: |-
+      #endif /* PKGCONF_ATOM_CACHE */
+      #if defined(PKGCONF_ATOM_PKG_LIFETIME)
+      /*
+       * !doc
+       *
+       * .. c:function:: void pkgconf_cache_remove(pkgconf_client_t *client, pkgconf_pkg_t *pkg)
+  - desc: "pkg-lifetime ends; cache begins at pkgconf_cache_free"
+    find: |-
+      /*
+       * !doc
+       *
+       * .. c:function:: void pkgconf_cache_free(pkgconf_client_t *client)
+    replace: |-
+      #endif /* PKGCONF_ATOM_PKG_LIFETIME */
+      #if defined(PKGCONF_ATOM_CACHE)
+      /*
+       * !doc
+       *
+       * .. c:function:: void pkgconf_cache_free(pkgconf_client_t *client)
+  - desc: "cache ends"
+    find: "\tPKGCONF_TRACE(client, \"cleared package cache\");\n}\n"
+    replace: "\tPKGCONF_TRACE(client, \"cleared package cache\");\n}\n\n#endif /* PKGCONF_ATOM_CACHE */"

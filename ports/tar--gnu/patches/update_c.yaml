@@ -1,0 +1,16 @@
+# Which atom each function of src/update.c belongs to; statics that several atoms use become external.
+schema: 1
+source_file: "src/update.c"
+rules:
+  - desc: "record-buffer begins"
+    find: "/* We've hit the end of the old stuff, and its time to start writing new\n"
+    replace: "#if defined(TAR_ATOM_RECORD_BUFFER)\n/* We've hit the end of the old stuff, and its time to start writing new\n"
+  - desc: "record-buffer ends"
+    find: "\nstatic bool acting_as_filter;\n"
+    replace: "#else\nextern bool time_to_start_writing;\nextern char *output_start;\n#endif  // TAR_ATOM_RECORD_BUFFER\n\nstatic bool acting_as_filter;\n"
+  - desc: "archive-update begins"
+    find: "static bool acting_as_filter;\n"
+    replace: "#if defined(TAR_ATOM_ARCHIVE_UPDATE)\nstatic bool acting_as_filter;\n"
+  - desc: "archive-update ends"
+    find: "  names_notfound ();\n}\n"
+    replace: "  names_notfound ();\n}\n#endif  // TAR_ATOM_ARCHIVE_UPDATE\n"

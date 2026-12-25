@@ -1,6 +1,6 @@
 # gcpkg 战略愿景、未来工作路线图与诚实任务进度（Roadmap & Future Work）
 
-> **更新日期**：2026-12-17
+> **更新日期**：2026-12-22
 > **文档定位**：本文件是 `gcpkg` 仓库内**未来工作方向、优先级排序与历史遗留项诚实进度**的单一真源，避免跨阶段丢失上下文或把精力耗费在低优先级支线上。
 > **关联规范**：微内核与架构红线见 [REQUIREMENTS_AND_PRINCIPLES.md](REQUIREMENTS_AND_PRINCIPLES.md)、[ARCHITECTURE.md](ARCHITECTURE.md)；按需原子化与示例规范见 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md)；工程审计标准见 [ENGINEERING_AUDIT_STANDARD.md](ENGINEERING_AUDIT_STANDARD.md)。
 
@@ -133,7 +133,7 @@
 | :---: | :--- | :--- | :--- |
 | **P0（最高）** | **分布式软 OS 愿景、本地渲染插件与多机无缝体验** | **探索讨论阶段（未定型）** | 第一工作优先级；先与用户把产品边界、核心场景（如手机躺床控电脑）与分层架构讨论透，再制定分阶段 MVP 路线 |
 | **P1（底座保洁 + P0 地基）** | **微内核保洁与跨机通道基础** | 微内核 100% 纯净、核心契约已实证；余少量测试白名单清理与跨机通道深化 | 轻量卫生项可随时顺手清掉；跨机运行/发现/传输协议（原 `AC-087`/`AC-068` 方向）直接并入 P0 底座推进 |
-| **P2（按需顺手做）** | **存量 `ports/` 代码行级原子化** | **仅完成了 `ports/curl` 原子化（且未补全 example）；其余全部 Port 均未完成原子化！** | **停止提前批量刷全仓 Port**；改为**按需原子化**——以后实际开发 P0 或任何业务时，每用到哪个 Port/原子，顺手按 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md) 完成其代码行级原子化 |
+| **P2（按需顺手做）** | **存量 `ports/` 代码行级原子化** | **已按需完成 `ports/curl` 与另外 18 个家族（清单见 4.2；均未补全 example）；其余 Port 待按需原子化！** | **停止提前批量刷全仓 Port**；改为**按需原子化**——以后实际开发 P0 或任何业务时，每用到哪个 Port/原子，顺手按 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md) 完成其代码行级原子化 |
 | **P3（最低 / 暂缓）** | **各原子独立软件 `examples/` 编写** | **已暂缓**；全仓仅保留 1 个已验证示例：[ports/curl/splay/examples/timescale-timer](../ports/curl/splay/examples/timescale-timer) | 明确暂缓，优先级最低；**未经明确同意严禁私自新建任何 example** |
 
 ---
@@ -147,8 +147,9 @@
 
 ### 4.2 明确延后 / 事后按需处理的事项（当前绝不投入大块时间）
 1. **其余全部 `ports/` 的代码行级原子化（未完成清单）**：
-   - **已原子化**：仅 `ports/curl`（119 个库原子 + 内聚 `cli` + `libcurl` + `config` + 伞包，真机 Clang+LLD 编译链接已验证；未补齐 `examples/`）。
-   - **尚未完成原子化（全部备注为“待按需原子化”）**：`ports/zstd--facebook`（含 `hist`/`huf-decompress`/`ddict` 拆分与剥离 `divsufsort` 至 `ports/libdivsufsort--y-256`）、`ports/zlib--madler`、`ports/bzip2--sourceware`、`ports/xxhash--cyan4973`、`ports/libb2--blake2`、`ports/pkgconf`、`ports/attr`、`ports/libxml2`、`ports/ninja`、`ports/7zip--ip7zip`、`ports/tar--gnu`、`ports/patchelf`、`ports/llvm-project`、`ports/gcc--gnu`、`ports/zig`、`ports/msvc`、`ports/winsdk` 等全仓其余所有 Port。
+   - **已原子化**：`ports/curl`（119 个库原子 + 内聚 `cli` + `libcurl` + `config` + 伞包，真机 Clang+LLD 编译链接已验证；未补齐 `examples/`）；`ports/zstd--facebook`、`ports/libdivsufsort--y-256`、`ports/zlib--madler`、`ports/bzip2--sourceware`、`ports/xxhash--cyan4973`、`ports/libb2--blake2`、`ports/libbacktrace--ianlancetaylor`（36 原子+组装库：dwarf.c/elf.c §7.0.4 函数簇拆分 8+9 原子、alloc/view/unwind/object-format 互斥变体组=禁打包合规；gcc 顶级 vendored 拷贝剔除=ATOMIC §2.1 归属裁定落地；生成器 tools/verify/gen_libbacktrace_port.py + 拆分生成器 gen_libbacktrace_split.py 复现；直证 gcc 编译+whole-archive 链接+运行冒烟 DWARF/ELF 双路解析）、`ports/pkgconf`、`ports/attr--savannah`
+   - **gate 172（ENGINEERING_AUDIT_STANDARD:172 族 `_common.lua` ~60–110 行纯行为委托）收口台账**：10 个近窗族已按泛型 `pipeline()` 模板压缩至 60–110 行并逐族 fm 结果行行为等价验证（bzip2/7zip/attr/libdivsufsort/libxml2/patchelf/tar/zstd=106、zlib=94、xxhash=106（含 external 渠道定制面）；`tools/verify/standards_audit.py` 全端口扫描=红线5 零静态/事实形态/归属/数据段全绿）。**gcc--gnu 已收口（487→51 行薄工厂）**：组件/meta 管线全量迁入 `plugins/recipe/atomic.lua`（component_inputs/build_component/formal_component/family_meta_inputs/build_family_meta/formal_family_meta，逐字搬迁零逻辑变更；红线3 补全 mode 块 `plugins/recipe[meta]` 声明）；fm --all-features 23 分支同声明基线逐位等价 + libiberty.a 533,384B 逐字节同尺寸实证。**pkgconf 已收口（547→42 行薄工厂）**：config/atom/lib/cli/meta 五管线逐字迁入 `plugins/recipe/atomic.lua` bootstrap-family 段（boot_* 15 导出）；红线3 补 `plugins/recipe[meta]` 声明（root/config 两口，plain 形会 E_DEPENDENCY_CYCLE——[meta] 形态即正解）；fm 7 口（root+config+lib+cli+bomtool+argvsplit+version）同声明基线**逐位全同**。**ninja 已收口（521→41 行薄工厂）**：headers/atom/cli/meta 四管线逐字迁入 `plugins/recipe/atomic.lua` os-variant bootstrap 段（osboot_* 12 导出，复用 boot_* 装载器；os 变体源/defines/feature 门控/stdlib ABI 面保留原形）；红线3 补 `plugins/recipe[meta]` 声明（逐块补——同文件已有 [meta] 会跳过整文件的坑已修）；fm 5 口（root+headers+cli+lexer+state）同声明基线逐位全同。**待收尾（③）**：curl 970 行、skia 714、llvm-project 645（Stage-1 引导豁免面待核）、winsdk 424、msvc 350、zig 250（发行版分区别契约）；cli11 52 行=精简薄工厂合规、`ports/libxml2--gnome`、`ports/ninja--ninja-build`、`ports/7zip--ip7zip`、`ports/patchelf--nixos`、`ports/tar--gnu`、`ports/fmt--fmtlib`、`ports/cli11--cliutils`、`ports/nlohmann-json--nlohmann`、`ports/skia--google`（264 原子；依赖双真源（`atom_deps` 全闭包含环 / `consume` 破反边 DAG）；与上游未拆分构建符号对照完全对账，`--formal-test` 9 项、`check --policy atomic` 0 错误）、`ports/zig--ziglang`（79 个发行版功能原子与官方发行树 19518 文件完美双射，逐原子 staging 并集逐字节一致，KAT 双口径实编通过，external 契约真装验证；真机 gcc/zig 在 x86_64 Linux 编译链接已验证，验收范围见 [PORTS.md](PORTS.md) §4；未补齐 `examples/`）。
+   - **尚未完成原子化（全部备注为“待按需原子化”）**：`ports/llvm-project`、`ports/gcc--gnu`（**324 组件/原子基本完成**：150 子项目+支撑原子 + 平铺根 1,047 文件拆成 **174 新原子**（gen* 逐工具 38、pass 系 25+、IR 核心、ipa 族、容器/支撑 ~50、selftest、gcc-genattr-common 等）；覆盖审计平铺根 0 未归 0 重叠；libiberty 65-TU 拆 58 功能原子（G5 捆绑 3+nm oracle 50 边+lib-assembled 薄组装，直证编译/组装/运行全绿）；libgcobol/libga68/libsanitizer-backtrace 真编；gen 真编矩阵 27/28 工具 + 16/17 KAT（genmatch=mpc.h 源死路、genrecog 段错误两处边界文档化）；fm --all-features 23/0、policy 2,368 端口 0 错误；**DoD 差距**=逐原子真机 install 实编验收未完（kind lib/tool 已接 atomic.lua 真编管线）、examples 按用户指示暂缓、libbacktrace 待迁出顶级 Port）、`ports/msvc--microsoft`、`ports/winsdk--microsoft` 等全仓其余 Port。
    - **触发条件**：仅在实际工作真正依赖到某个 Port/原子时，顺手按 [ATOMIC_GRANULARITY.md](ATOMIC_GRANULARITY.md) 规范拆解并实编验证。
 2. **所有 Port 的 `examples/` 编写**：
    - 当前仅留 `ports/curl/splay/examples/timescale-timer`（`gcpkg examples` 现已支持输出“功能 `func` / 使用场景 `scenarios` / 实现方式 `impl`”三要素）；

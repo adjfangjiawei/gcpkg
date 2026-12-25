@@ -4,7 +4,7 @@ version: "26.06"
 version_range: "21.00..29.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://github.com/ip7z/7zip"
-description: "7-Zip Microsoft Cabinet (.cab) archive handler"
+description: "Microsoft cabinets"
 abi_surface: cxx
 stdlib_support: [libstdc++, libc++, msvc-stl]
 compat_ring: 1
@@ -17,12 +17,7 @@ modes:
       url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
       sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
       strip: 1
-      extract_paths:
-        - "*/CPP/7zip/Archive/Cab/CabBlockInStream.cpp"
-        - "*/CPP/7zip/Archive/Cab/CabHandler.cpp"
-        - "*/CPP/7zip/Archive/Cab/CabHeader.cpp"
-        - "*/CPP/7zip/Archive/Cab/CabIn.cpp"
-        - "*/CPP/7zip/Archive/Cab/CabRegister.cpp"
+      extract_paths: ["*/CPP/7zip/Archive/Cab/CabHandler.cpp", "*/CPP/7zip/Archive/Cab/CabRegister.cpp"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cc"
@@ -30,8 +25,58 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/7zip--ip7zip/config"
-      - "ports/7zip--ip7zip/archive-common"
-      - "ports/7zip--ip7zip/codec-deflate"
-      - "ports/7zip--ip7zip/codec-lzx"
+      - port: "ports/7zip--ip7zip/c-alloc"
+        visibility: public
+      - port: "ports/7zip--ip7zip/com-ids"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-filetime"
+        visibility: public
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/win-time"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-propvariant"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-utf"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string-convert"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-int-to-string"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-utils"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-in-buffer"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-out-buffer"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-memory-in"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-progress"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-deflate-dec"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-lzx-dec"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-quantum-dec"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-registry"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-prop-types"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-item-name"
+        visibility: public
+      - port: "ports/7zip--ip7zip/archive-cab-in"
+        visibility: public
+      - port: "ports/7zip--ip7zip/archive-cab-blocks"
+        visibility: public
     runtime_dependencies: []
-features: {}
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

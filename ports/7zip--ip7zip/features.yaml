@@ -2,15 +2,13 @@ schema: 2
 port: ports/7zip--ip7zip
 version: "26.06"
 version_range: "21.00..29.99"
-license: "LGPL-2.1-or-later"
+license: "LGPL-2.1-or-later AND LicenseRef-unRAR-Restriction AND BSD-3-Clause AND LicenseRef-7-Zip-Public-Domain"
 homepage: "https://github.com/ip7z/7zip"
-description: "7-Zip archiver (ip7z/7zip 26.06) — Stage-0 external/OS-channel binding + source-analyzed 82-atom functional decomposition"
+description: "File archiver with a high compression ratio"
 abi_surface: tool
-stdlib_support: [libstdc++, libc++, msvc-stl]
 compat_ring: 1
 exports_link_artifacts: false
 default_mode: source
-
 modes:
   external:
     scope: system
@@ -79,41 +77,43 @@ modes:
   source:
     scope: store
     portable: true
-    build_dependencies:
-      - "plugins/recipe[meta]"
+    build_dependencies: ["plugins/recipe"]
     runtime_dependencies: []
     supports_features: "*"
-
 features:
   cli:
     default: true
-    description: "Include atomic 7zz/7z CLI executable linked from 80 functional-point atoms"
+    description: "Command-line program 7zz, also called 7z"
     runtime_requires: ["ports/7zip--ip7zip/cli"]
+  lib7z:
+    default: false
+    description: "All formats, codecs and hashes as one library with the C interface of 7z.dll"
+    consume_requires: ["ports/7zip--ip7zip/lib7z"]
   "7z":
     default: true
-    description: "Include native .7z archive format atom"
+    description: "Format atom for 7z archives"
     consume_requires: ["ports/7zip--ip7zip/archive-7z"]
   zip:
     default: true
-    description: "Include .zip archive format atom"
+    description: "Format atom for zip archives"
     consume_requires: ["ports/7zip--ip7zip/archive-zip"]
   tar:
     default: true
-    description: "Include .tar archive format atom"
+    description: "Format atom for tar archives"
     consume_requires: ["ports/7zip--ip7zip/archive-tar"]
   gz:
     default: true
-    description: "Include .gz archive format atom"
+    description: "Format atom for gzip files"
     consume_requires: ["ports/7zip--ip7zip/archive-gz"]
   bz2:
     default: true
-    description: "Include .bz2 archive format atom"
+    description: "Format atom for bzip2 files"
     consume_requires: ["ports/7zip--ip7zip/archive-bz2"]
   xz:
     default: true
-    description: "Include .xz archive format atom"
+    description: "Format atom for xz files"
     consume_requires: ["ports/7zip--ip7zip/archive-xz"]
   zstd:
     default: true
-    description: "Include .zst archive format atom"
+    description: "Format atom for Zstandard files"
     consume_requires: ["ports/7zip--ip7zip/archive-zstd"]

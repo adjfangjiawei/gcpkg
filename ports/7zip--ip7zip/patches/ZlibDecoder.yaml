@@ -1,0 +1,20 @@
+# §7.0.4 split of CPP/7zip/Compress/ZlibDecoder.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Compress/ZlibDecoder.cpp"
+rules:
+  - desc: "codec-adler32 begins"
+    find: "#define ADLER_MOD 65521"
+    replace: "#if defined(Z7_ATOM_CODEC_ADLER32)\n#define ADLER_MOD 65521"
+  - desc: "codec-adler32 ends; shared code"
+    find: "UInt32 Adler32_Update(UInt32 adler, const Byte *data, size_t size);"
+    replace: "#endif  // Z7_ATOM_CODEC_ADLER32\nUInt32 Adler32_Update(UInt32 adler, const Byte *data, size_t size);"
+  - desc: "codec-adler32 begins"
+    find: "UInt32 Adler32_Update(UInt32 adler, const Byte *data, size_t size)\n{"
+    replace: "#if defined(Z7_ATOM_CODEC_ADLER32)\nUInt32 Adler32_Update(UInt32 adler, const Byte *data, size_t size)\n{"
+  - desc: "codec-adler32 ends; codec-zlib-dec begins"
+    find: "Z7_COM7F_IMF(COutStreamWithAdler::Write(const void *data, UInt32 size, UInt32 *processedSize))"
+    replace: "#endif  // Z7_ATOM_CODEC_ADLER32\n#if defined(Z7_ATOM_CODEC_ZLIB_DEC)\nZ7_COM7F_IMF(COutStreamWithAdler::Write(const void *data, UInt32 size, UInt32 *processedSize))"
+  - desc: "codec-zlib-dec ends; shared code"
+    find: "\n}}\n"
+    replace: "\n#endif  // Z7_ATOM_CODEC_ZLIB_DEC\n}}\n"

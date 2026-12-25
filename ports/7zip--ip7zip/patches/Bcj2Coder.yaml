@@ -1,0 +1,17 @@
+# §7.0.4 split of CPP/7zip/Compress/Bcj2Coder.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Compress/Bcj2Coder.cpp"
+rules:
+  - desc: "codec-bcj2-base begins"
+    find: "CBaseCoder::CBaseCoder()"
+    replace: "#if defined(Z7_ATOM_CODEC_BCJ2_BASE)\nCBaseCoder::CBaseCoder()"
+  - desc: "codec-bcj2-base ends; codec-bcj2-enc begins"
+    find: "#ifndef Z7_EXTRACT_ONLY"
+    replace: "#endif  // Z7_ATOM_CODEC_BCJ2_BASE\n#if defined(Z7_ATOM_CODEC_BCJ2_ENC)\n#ifndef Z7_EXTRACT_ONLY"
+  - desc: "codec-bcj2-enc ends; codec-bcj2-dec begins"
+    find: "CDecoder::CDecoder():"
+    replace: "#endif  // Z7_ATOM_CODEC_BCJ2_ENC\n#if defined(Z7_ATOM_CODEC_BCJ2_DEC)\nCDecoder::CDecoder():"
+  - desc: "codec-bcj2-dec ends; shared code"
+    find: "}}"
+    replace: "#endif  // Z7_ATOM_CODEC_BCJ2_DEC\n}}"

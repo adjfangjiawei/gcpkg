@@ -3,7 +3,7 @@ port: ports/gcc--gnu/libcpp
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: GCC C/C++ preprocessor engine (libcpp)"
+description: "GNU GCC 16.2.0 functional atom: libcpp thin assembly (libcpp.a over the default-variant unit atoms)"
 abi_surface: c
 compat_ring: 0
 default_mode: source
@@ -13,12 +13,42 @@ modes:
     portable: true
     mutates_host: false
     source:
-      url: "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
-      sha256: "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
     build_dependencies:
       - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libcpp-charset"
+      - "ports/gcc--gnu/libcpp-directives"
+      - "ports/gcc--gnu/libcpp-errors"
+      - "ports/gcc--gnu/libcpp-expr"
+      - "ports/gcc--gnu/libcpp-files"
+      - "ports/gcc--gnu/libcpp-identifiers"
+      - "ports/gcc--gnu/libcpp-init"
+      - "ports/gcc--gnu/libcpp-lex"
+      - "ports/gcc--gnu/libcpp-line-map"
+      - "ports/gcc--gnu/libcpp-macro"
+      - "ports/gcc--gnu/libcpp-mkdeps"
+      - "ports/gcc--gnu/libcpp-pch"
+      - "ports/gcc--gnu/libcpp-symtab"
+      - "ports/gcc--gnu/libcpp-traditional"
+      - "ports/gcc--gnu/libiberty-filename-cmp"
+      - "ports/gcc--gnu/libiberty-fopen-unlocked"
+      - "ports/gcc--gnu/libiberty-hashtab"
+      - "ports/gcc--gnu/libiberty-hex"
+      - "ports/gcc--gnu/libiberty-lbasename"
+      - "ports/gcc--gnu/libiberty-lrealpath"
+      - "ports/gcc--gnu/libiberty-md5"
+      - "ports/gcc--gnu/libiberty-obstack"
+      - "ports/gcc--gnu/libiberty-safe-ctype"
+      - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-xmemdup"
+      - "ports/gcc--gnu/libiberty-xstrdup"
+      - "ports/gcc--gnu/libiberty-xstrerror"
+      - "ports/gcc--gnu/libiberty-xvasprintf"
     runtime_dependencies: []
 features: {}

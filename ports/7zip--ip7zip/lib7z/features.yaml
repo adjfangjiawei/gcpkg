@@ -1,0 +1,642 @@
+schema: 2
+port: ports/7zip--ip7zip/lib7z
+version: "26.06"
+version_range: "21.00..29.99"
+license: "LGPL-2.1-or-later AND LicenseRef-unRAR-Restriction AND BSD-3-Clause AND LicenseRef-7-Zip-Public-Domain"
+homepage: "https://github.com/ip7z/7zip"
+description: "7-Zip formats, codecs and hashes behind the C interface of 7z.dll"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    build_dependencies:
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+      - port: "ports/7zip--ip7zip/c-blake2sp[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-xxh64[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/com-ids[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-file-system[static]"
+        profile: target
+        when: { os: "windows" }
+      - port: "ports/7zip--ip7zip/api-formats[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/api-methods[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/api-hashers[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/api-object[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-look-stream[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-aes[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-alloc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-bcj2-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-bcj2-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-branch-arm64[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-branch-arm[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-branch-ppc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-branch-sparc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-branch-armt[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-branch-ia64[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-branch-riscv[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-bcj-x86[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-bwt-sort[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-cpu[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-delta[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-huffman-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-lzma2-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-lzma2-dec-mt[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-lzma2-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-lzma-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-lzma-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-md5[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-mt-coder[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-mt-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-ppmd7-model[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-ppmd7-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-ppmd7-dec-rar[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-ppmd7-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-ppmd8-model[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-ppmd8-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-ppmd8-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-sha3[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-heap-sort[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-swap-bytes[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-xz-check[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-xz-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-xz-dec-mt[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-xz-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-xz-index[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-zstd-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-lz-find-mt[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-threads[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-mem-blocks[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-mem-blocks-out[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/coder-progress-mt[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-binder[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-sync[static]"
+        profile: target
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/coder-thread[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-crc32[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/hash-crc32[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/common-int-to-string[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-lz-find[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/hash-md5[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/common-map[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/common-string[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/common-xml[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-sha1[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/hash-sha1[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-sha256[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/hash-sha256[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/hash-sha3[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-sha512[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/hash-sha512[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/common-string-convert[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/common-string-to-int[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/common-utf[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/common-path-compare[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/hash-xxh64[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/c-crc64[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/hash-crc64[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-set-file-time[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-file-attrib[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-delete-file[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-move-file[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-create-dir[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-current-dir[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-temp-file[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-file-find[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-file-io[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-file-name[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-full-path[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-propvariant[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-time-text[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-flag-text[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-cpu-count[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-ram-size[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-open-max[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-time[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/coder-registry[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/hasher-registry[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/coder-c-streams[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-in-buffer[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-temp-buffer[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/coder-filter[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-limited-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-cluster-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-extents-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-limited-out[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/coder-prop-values[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/coder-method-props[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-offset-out[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-out-buffer[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/coder-progress[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-prop-types[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-memory-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-memory-out[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-size-count[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-block-cache[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-utils[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-uniq-blocks[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-apfs[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-apm[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-ar[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-arj[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-base64[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-base64[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-bz2[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-compound[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-cpio[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-cramfs[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-dmg[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-apple-fs[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-elf[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-probe-ext[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-ext[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-probe-fat[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-fat[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-flv[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-gz[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-gpt[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-disk-image[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-container[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-hfs[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-decmpfs[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-ihex[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-lp[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-lzh-crc16[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-lzh[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-lzma[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-macho-cpu[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-macho[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-mbr[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-probe-partition[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-mslz[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-mub[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-ntfs[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-pe[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-pe-names[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-te[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-ppmd[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-qcow[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-rpm[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-sparse[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-split[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-squashfs[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-swf[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-swfc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-uefi[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-vdi[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-vhd[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-vhdx[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-vmdk[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-xar[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-xz[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-z[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-zstd[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-coder-graph-st[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-coder-graph[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-coder-graph-mt[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-dummy-out[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-find-signature[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-zero-tail[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-crc-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-item-name[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-crc-out[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/stream-sha1[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/arc-method-options[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-7z-encode[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-7z-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-7z-out[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-7z-update[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-7z[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-cab-blocks[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-cab-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-cab[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-chm[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-chm-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-iso-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-iso[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-nsis-decode[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-nsis-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-nsis[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-rar[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-rar5[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/hash-blake2sp[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-tar-header[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-tar-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-tar-out[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-tar-update[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-tar[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-udf[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-udf-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-wim-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-wim[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-zip-add[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-zip-in[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-zip-item[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-zip-out[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-zip-update[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/archive-zip[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-bcj2-base[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-bcj2-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-bcj2-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-bcj2[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-bcj-coder[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-bcj[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/coder-bit-reverse[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-branch-coder[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-branch-ppc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-branch-ia64[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-branch-arm[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-branch-armt[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-branch-sparc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-branch-arm64[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-branch-riscv[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-byte-swap[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-bzip2-crc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-bzip2-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-bzip2-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-bzip2[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-copy-coder[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-copy[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-deflate64[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-deflate-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-deflate-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-deflate[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-delta[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-implode-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-lzfse-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-lzh-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-lzma2-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-lzma2-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-lzma2[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-lzma-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-lzma-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-lzma[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-lzms-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/coder-lz-window[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-lzx-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-ppmd-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-ppmd-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-ppmd[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-ppmd-zip-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-ppmd-zip-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-quantum-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-shrink-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-xpress-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-xz-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-xz-enc[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-adler32[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-zlib-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-lzw-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-zstd-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-rar1-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-rar2-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-rar3-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-rar3-vm[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-rar5-dec[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-rar1[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-rar2[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-rar3[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/codec-rar5[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-7z-kdf[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-7z-aes-coder[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-7z-aes[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-hmac-sha1[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-hmac-sha256[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-aes-coder[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-aes[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-pbkdf2-sha1[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-random[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-zip-aes[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-zip[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-zip-strong[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-rar2[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-rar5[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/crypto-rar3[static]"
+        profile: target
+      - port: "ports/7zip--ip7zip/win-bstr[static]"
+        profile: target
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/win-filetime[static]"
+        profile: target
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/win-last-error[static]"
+        profile: target
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/win-tick-count[static]"
+        profile: target
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/arc-registry[static]"
+        profile: target
+    consume_dependencies:
+      - "ports/7zip--ip7zip/config"
+      - port: "ports/libb2--blake2/blake2sp"
+        visibility: public
+      - port: "ports/xxhash--cyan4973/xxh64"
+        visibility: public
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Assemble static lib7z.a from prebuilt atoms"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Assemble shared lib7z.so from prebuilt atoms"

@@ -1,0 +1,40 @@
+schema: 2
+port: ports/patchelf--nixos/soname
+version: "0.18.0"
+version_range: "0.14.0..1.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://github.com/NixOS/patchelf"
+description: "DT_SONAME of a library"
+abi_surface: cxx
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://github.com/NixOS/patchelf/releases/download/0.18.0/patchelf-0.18.0.tar.gz"
+      sha256: "64de10e4c6b8b8379db7e87f58030f336ea747c0515f381132e810dbf84a86e7"
+      strip: 1
+      extract_paths: ["src/patchelf.cc"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/patchelf--nixos/headers"
+      - port: "ports/patchelf--nixos/elf-file"
+        visibility: public
+      - port: "ports/patchelf--nixos/elf-layout"
+        visibility: public
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

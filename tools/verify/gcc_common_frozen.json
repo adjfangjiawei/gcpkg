@@ -1,0 +1,189 @@
+{
+ "tus": {
+  "targhooks": "gcc/common/common-targhooks.cc",
+  "aarch64": "gcc/common/config/aarch64/aarch64-common.cc",
+  "alpha": "gcc/common/config/alpha/alpha-common.cc",
+  "arc": "gcc/common/config/arc/arc-common.cc",
+  "arm": "gcc/common/config/arm/arm-common.cc",
+  "avr": "gcc/common/config/avr/avr-common.cc",
+  "bfin": "gcc/common/config/bfin/bfin-common.cc",
+  "bpf": "gcc/common/config/bpf/bpf-common.cc",
+  "c6x": "gcc/common/config/c6x/c6x-common.cc",
+  "cris": "gcc/common/config/cris/cris-common.cc",
+  "csky": "gcc/common/config/csky/csky-common.cc",
+  "epiphany": "gcc/common/config/epiphany/epiphany-common.cc",
+  "fr30": "gcc/common/config/fr30/fr30-common.cc",
+  "frv": "gcc/common/config/frv/frv-common.cc",
+  "gcn": "gcc/common/config/gcn/gcn-common.cc",
+  "h8300": "gcc/common/config/h8300/h8300-common.cc",
+  "i386": "gcc/common/config/i386/i386-common.cc",
+  "ia64": "gcc/common/config/ia64/ia64-common.cc",
+  "iq2000": "gcc/common/config/iq2000/iq2000-common.cc",
+  "lm32": "gcc/common/config/lm32/lm32-common.cc",
+  "loongarch": "gcc/common/config/loongarch/loongarch-common.cc",
+  "m32r": "gcc/common/config/m32r/m32r-common.cc",
+  "m68k": "gcc/common/config/m68k/m68k-common.cc",
+  "mcore": "gcc/common/config/mcore/mcore-common.cc",
+  "microblaze": "gcc/common/config/microblaze/microblaze-common.cc",
+  "mips": "gcc/common/config/mips/mips-common.cc",
+  "mmix": "gcc/common/config/mmix/mmix-common.cc",
+  "mn10300": "gcc/common/config/mn10300/mn10300-common.cc",
+  "msp430": "gcc/common/config/msp430/msp430-common.cc",
+  "nds32": "gcc/common/config/nds32/nds32-common.cc",
+  "nvptx": "gcc/common/config/nvptx/nvptx-common.cc",
+  "or1k": "gcc/common/config/or1k/or1k-common.cc",
+  "pa": "gcc/common/config/pa/pa-common.cc",
+  "pdp11": "gcc/common/config/pdp11/pdp11-common.cc",
+  "pru": "gcc/common/config/pru/pru-common.cc",
+  "riscv": "gcc/common/config/riscv/riscv-common.cc",
+  "rs6000": "gcc/common/config/rs6000/rs6000-common.cc",
+  "rx": "gcc/common/config/rx/rx-common.cc",
+  "s390": "gcc/common/config/s390/s390-common.cc",
+  "sh": "gcc/common/config/sh/sh-common.cc",
+  "sparc": "gcc/common/config/sparc/sparc-common.cc",
+  "v850": "gcc/common/config/v850/v850-common.cc",
+  "vax": "gcc/common/config/vax/vax-common.cc",
+  "visium": "gcc/common/config/visium/visium-common.cc",
+  "xstormy16": "gcc/common/config/xstormy16/xstormy16-common.cc",
+  "xtensa": "gcc/common/config/xtensa/xtensa-common.cc",
+  "default": "gcc/common/config/default-common.cc"
+ },
+ "compiled": [
+  "targhooks",
+  "bpf",
+  "c6x",
+  "csky",
+  "fr30",
+  "gcn",
+  "h8300",
+  "i386",
+  "iq2000",
+  "lm32",
+  "loongarch",
+  "microblaze",
+  "mmix",
+  "or1k",
+  "sparc",
+  "vax",
+  "visium",
+  "xstormy16",
+  "xtensa",
+  "default"
+ ],
+ "arch_guarded": [
+  "aarch64",
+  "alpha",
+  "arc",
+  "arm",
+  "avr",
+  "bfin",
+  "cris",
+  "epiphany",
+  "frv",
+  "ia64",
+  "m32r",
+  "m68k",
+  "mcore",
+  "mips",
+  "mn10300",
+  "msp430",
+  "nds32",
+  "nvptx",
+  "pa",
+  "pdp11",
+  "pru",
+  "riscv",
+  "rs6000",
+  "rx",
+  "s390",
+  "sh",
+  "v850"
+ ],
+ "assembly": [
+  "targhooks",
+  "i386"
+ ],
+ "nm_edges": {
+  "bpf_bpf-common": [
+   "common_common-targhooks"
+  ],
+  "c6x_c6x-common": [
+   "common_common-targhooks"
+  ],
+  "csky_csky-common": [
+   "common_common-targhooks"
+  ],
+  "default-common": [
+   "common_common-targhooks"
+  ],
+  "fr30_fr30-common": [
+   "common_common-targhooks"
+  ],
+  "gcn_gcn-common": [
+   "common_common-targhooks"
+  ],
+  "h8300_h8300-common": [
+   "common_common-targhooks"
+  ],
+  "i386_i386-common": [
+   "common_common-targhooks"
+  ],
+  "iq2000_iq2000-common": [
+   "common_common-targhooks"
+  ],
+  "lm32_lm32-common": [
+   "common_common-targhooks"
+  ],
+  "loongarch_loongarch-common": [
+   "common_common-targhooks"
+  ],
+  "microblaze_microblaze-common": [
+   "common_common-targhooks"
+  ],
+  "mmix_mmix-common": [
+   "common_common-targhooks"
+  ],
+  "or1k_or1k-common": [
+   "common_common-targhooks"
+  ],
+  "sparc_sparc-common": [
+   "common_common-targhooks"
+  ],
+  "vax_vax-common": [
+   "common_common-targhooks"
+  ],
+  "visium_visium-common": [
+   "common_common-targhooks"
+  ],
+  "xstormy16_xstormy16-common": [
+   "common_common-targhooks"
+  ],
+  "xtensa_xtensa-common": [
+   "common_common-targhooks"
+  ]
+ },
+ "targetm_common_defined_in": [
+  "bpf_bpf-common",
+  "c6x_c6x-common",
+  "csky_csky-common",
+  "default-common",
+  "fr30_fr30-common",
+  "gcn_gcn-common",
+  "h8300_h8300-common",
+  "i386_i386-common",
+  "iq2000_iq2000-common",
+  "lm32_lm32-common",
+  "loongarch_loongarch-common",
+  "microblaze_microblaze-common",
+  "mmix_mmix-common",
+  "or1k_or1k-common",
+  "sparc_sparc-common",
+  "vax_vax-common",
+  "visium_visium-common",
+  "xstormy16_xstormy16-common",
+  "xtensa_xtensa-common"
+ ],
+ "expected_compiled": 20,
+ "expected_guarded": 27,
+ "smoke_checks": 10
+}

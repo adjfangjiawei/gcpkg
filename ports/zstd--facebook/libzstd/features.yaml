@@ -4,7 +4,7 @@ version: "1.5.7"
 version_range: "1.5.0..2.99.99"
 license: "BSD-3-Clause OR GPL-2.0-only"
 homepage: "https://github.com/facebook/zstd"
-description: "Standard Zstandard compression library (thin-assembled, ZERO C recompilation)"
+description: "Zstandard compression library assembled from its prebuilt atoms"
 abi_surface: c
 compat_ring: 1
 default_mode: source
@@ -81,44 +81,174 @@ modes:
       - "plugins/systems/cc"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-      - port: "ports/zstd--facebook/common[static]"
+      - port: "ports/zstd--facebook/debug[static]"
         profile: target
-      - port: "ports/zstd--facebook/entropy[static]"
+      - port: "ports/zstd--facebook/error[static]"
         profile: target
-      - port: "ports/zstd--facebook/compress-core[static]"
+      - port: "ports/zstd--facebook/zstd-common[static]"
+        profile: target
+      - port: "ports/zstd--facebook/threading[static]"
+        profile: target
+      - port: "ports/zstd--facebook/pool[static]"
+        profile: target
+      - port: "ports/zstd--facebook/hist[static]"
+        profile: target
+      - port: "ports/zstd--facebook/fse-ncount[static]"
+        profile: target
+      - port: "ports/zstd--facebook/fse-decompress[static]"
+        profile: target
+      - port: "ports/zstd--facebook/fse-compress[static]"
+        profile: target
+      - port: "ports/zstd--facebook/huf-stats[static]"
+        profile: target
+      - port: "ports/zstd--facebook/huf-compress[static]"
+        profile: target
+      - port: "ports/zstd--facebook/huf-decompress[static]"
+        profile: target
+      - port: "ports/zstd--facebook/cparams[static]"
+        profile: target
+      - port: "ports/zstd--facebook/cctx-params[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-bound[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-estimate[static]"
+        profile: target
+      - port: "ports/zstd--facebook/seqstore[static]"
+        profile: target
+      - port: "ports/zstd--facebook/match-state[static]"
         profile: target
       - port: "ports/zstd--facebook/compress-fast[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-double-fast[static]"
         profile: target
       - port: "ports/zstd--facebook/compress-lazy[static]"
         profile: target
       - port: "ports/zstd--facebook/compress-opt[static]"
         profile: target
+      - port: "ports/zstd--facebook/compress-dispatch[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-ldm[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-literals[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-sequences[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-presplit[static]"
+        profile: target
+      - port: "ports/zstd--facebook/block-entropy[static]"
+        profile: target
+      - port: "ports/zstd--facebook/block-entropy-stats[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-superblock[static]"
+        profile: target
+      - port: "ports/zstd--facebook/block-splitter[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-block[static]"
+        profile: target
+      - port: "ports/zstd--facebook/skippable-frame[static]"
+        profile: target
+      - port: "ports/zstd--facebook/frame-header-write[static]"
+        profile: target
+      - port: "ports/zstd--facebook/cdict[static]"
+        profile: target
+      - port: "ports/zstd--facebook/cctx[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-bufferless[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-frame[static]"
+        profile: target
       - port: "ports/zstd--facebook/compress-mt[static]"
         profile: target
-      - port: "ports/zstd--facebook/decompress[static]"
+      - port: "ports/zstd--facebook/compress-stream[static]"
         profile: target
-    consume_dependencies: ["ports/zstd--facebook/headers", "ports/xxhash--cyan4973/xxh64"]
+      - port: "ports/zstd--facebook/generate-sequences[static]"
+        profile: target
+      - port: "ports/zstd--facebook/external-sequences[static]"
+        profile: target
+      - port: "ports/zstd--facebook/frame-header[static]"
+        profile: target
+      - port: "ports/zstd--facebook/frame-size[static]"
+        profile: target
+      - port: "ports/zstd--facebook/decompress-block[static]"
+        profile: target
+      - port: "ports/zstd--facebook/ddict[static]"
+        profile: target
+      - port: "ports/zstd--facebook/dctx[static]"
+        profile: target
+      - port: "ports/zstd--facebook/decompress-bufferless[static]"
+        profile: target
+      - port: "ports/zstd--facebook/decompress-frame[static]"
+        profile: target
+      - port: "ports/zstd--facebook/decompress-stream[static]"
+        profile: target
+    consume_dependencies:
+      - "ports/zstd--facebook/headers"
+      - port: "ports/xxhash--cyan4973/xxh64"
+        visibility: public
     runtime_dependencies: []
 features:
   static:
     default: true
     conflicts: ["shared"]
-    description: "Thin-assemble static libzstd.a from pre-built atoms"
+    description: "Assemble static libzstd.a from prebuilt atoms"
   shared:
     default: false
     conflicts: ["static"]
-    description: "Thin-assemble shared libzstd.so from pre-built atoms"
+    description: "Assemble shared libzstd.so from prebuilt atoms"
   dictbuilder:
     default: true
-    description: "Include dictbuilder atom(s) in assembled library"
+    description: "Include the dictionary trainers"
     build_dependencies:
-      - port: "ports/zstd--facebook/dictbuilder[static]"
+      - port: "ports/zstd--facebook/zdict-finalize[static]"
         profile: target
+      - port: "ports/zstd--facebook/zdict-header[static]"
+        profile: target
+      - port: "ports/zstd--facebook/dict-selection[static]"
+        profile: target
+      - port: "ports/zstd--facebook/cover[static]"
+        profile: target
+      - port: "ports/zstd--facebook/fastcover[static]"
+        profile: target
+      - port: "ports/zstd--facebook/zdict-legacy[static]"
+        profile: target
+    consume_dependencies:
+      - port: "ports/libdivsufsort--y-256/divsufsort"
+        visibility: public
   legacy:
     default: false
-    description: "Include legacy-v01-v04, legacy-v05-v07 atom(s) in assembled library"
+    description: "Decode frames of zstd v0.1 to v0.7"
     build_dependencies:
-      - port: "ports/zstd--facebook/legacy-v01-v04[static]"
+      - port: "ports/zstd--facebook/legacy-v01[static]"
         profile: target
-      - port: "ports/zstd--facebook/legacy-v05-v07[static]"
+      - port: "ports/zstd--facebook/legacy-v02[static]"
+        profile: target
+      - port: "ports/zstd--facebook/legacy-v03[static]"
+        profile: target
+      - port: "ports/zstd--facebook/legacy-v04[static]"
+        profile: target
+      - port: "ports/zstd--facebook/legacy-v05[static]"
+        profile: target
+      - port: "ports/zstd--facebook/legacy-v06[static]"
+        profile: target
+      - port: "ports/zstd--facebook/legacy-v07[static]"
+        profile: target
+      - port: "ports/zstd--facebook/frame-header[static,legacy]"
+        profile: target
+      - port: "ports/zstd--facebook/frame-size[static,legacy]"
+        profile: target
+      - port: "ports/zstd--facebook/dctx[static,legacy]"
+        profile: target
+      - port: "ports/zstd--facebook/decompress-frame[static,legacy]"
+        profile: target
+      - port: "ports/zstd--facebook/decompress-stream[static,legacy]"
+        profile: target
+  deprecated:
+    default: false
+    description: "Include the deprecated ZBUFF streaming API"
+    build_dependencies:
+      - port: "ports/zstd--facebook/zbuff-common[static]"
+        profile: target
+      - port: "ports/zstd--facebook/zbuff-compress[static]"
+        profile: target
+      - port: "ports/zstd--facebook/zbuff-decompress[static]"
         profile: target

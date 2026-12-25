@@ -25,6 +25,5 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
-    - ports/libjpeg-turbo--libjpeg-turbo/libjpeg
     runtime_dependencies: []
 features: {}

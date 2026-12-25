@@ -24,11 +24,16 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/zlib--madler/headers"
-      - "ports/zlib--madler/adler32"
-      - "ports/zlib--madler/crc32"
-      - "ports/zlib--madler/zutil"
-      - "ports/zlib--madler/inftrees"
-      - "ports/zlib--madler/inffast"
+      - port: "ports/zlib--madler/adler32"
+        visibility: public
+      - port: "ports/zlib--madler/crc32"
+        visibility: public
+      - port: "ports/zlib--madler/zutil"
+        visibility: public
+      - port: "ports/zlib--madler/inftrees"
+        visibility: public
+      - port: "ports/zlib--madler/inffast"
+        visibility: public
     runtime_dependencies: []
 features:
   static:

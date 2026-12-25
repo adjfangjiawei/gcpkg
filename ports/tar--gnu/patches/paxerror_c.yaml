@@ -1,0 +1,22 @@
+# Which atom each function of lib/paxerror.c belongs to; statics that several atoms use become external.
+schema: 1
+source_file: "lib/paxerror.c"
+rules:
+  - desc: "file-errors begins"
+    find: "void (*error_hook) (void);\n"
+    replace: "#if defined(TAR_ATOM_FILE_ERRORS)\nvoid (*error_hook) (void);\n"
+  - desc: "file-errors ends"
+    find: "\n/* Decode MODE from its binary form in a stat structure, and encode it\n"
+    replace: "#endif  // TAR_ATOM_FILE_ERRORS\n\n/* Decode MODE from its binary form in a stat structure, and encode it\n"
+  - desc: "mode-text begins"
+    find: "void\npax_decode_mode (mode_t mode, char *string)\n"
+    replace: "#if defined(TAR_ATOM_MODE_TEXT)\nvoid\npax_decode_mode (mode_t mode, char *string)\n"
+  - desc: "mode-text ends"
+    find: "\n/* Report an error associated with the system call CALL and the\n"
+    replace: "#else\nvoid pax_decode_mode (mode_t mode, char *string);\n#endif  // TAR_ATOM_MODE_TEXT\n\n/* Report an error associated with the system call CALL and the\n"
+  - desc: "file-errors begins"
+    find: "/* Report an error associated with the system call CALL and the\n"
+    replace: "#if defined(TAR_ATOM_FILE_ERRORS)\n/* Report an error associated with the system call CALL and the\n"
+  - desc: "file-errors ends"
+    find: "  call_arg_fatal (\"chdir\", name);\n}\n"
+    replace: "  call_arg_fatal (\"chdir\", name);\n}\n#endif  // TAR_ATOM_FILE_ERRORS\n"

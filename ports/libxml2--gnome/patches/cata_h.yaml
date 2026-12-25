@@ -1,0 +1,10 @@
+# Declares the table through which the parser atoms reach the catalog atom.
+schema: 1
+source_file: "include/private/cata.h"
+rules:
+  - desc: "function table for the parser"
+    find: "#endif /* LIBXML_CATALOG_ENABLED */\n"
+    replace: "/* The parser reaches the catalog through this table: catalogs are XML files, so the catalog needs the parser in turn.\n * The assembled library sets the pointer; a program that links the parser atom alone parses without catalogs. */\ntypedef struct {\n    xmlCatalogAllow (*getDefaults)(void);\n    void *(*addLocal)(void *catalogs, const xmlChar *URL);\n    void (*freeLocal)(void *catalogs);\n    xmlChar *(*localResolve)(void *catalogs, const xmlChar *pubID, const xmlChar *sysID);\n    xmlChar *(*localResolveURI)(void *catalogs, const xmlChar *URI);\n    xmlChar *(*resolve)(const xmlChar *pubID, const xmlChar *sysID);\n    xmlChar *(*resolveURI)(const xmlChar *URI);\n} xmlCatalogFuncs;\nXML_HIDDEN extern const xmlCatalogFuncs *xmlParserCatalog;\nXML_HIDDEN extern const xmlCatalogFuncs xmlCatalogParserFuncs;\n\n#endif /* LIBXML_CATALOG_ENABLED */\n"
+  - desc: "types used by the table"
+    find: "#define XML_CATA_H_PRIVATE__\n"
+    replace: "#define XML_CATA_H_PRIVATE__\n\n#include <libxml/catalog.h>\n"

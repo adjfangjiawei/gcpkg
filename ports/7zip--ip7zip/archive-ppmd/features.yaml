@@ -2,9 +2,9 @@ schema: 2
 port: ports/7zip--ip7zip/archive-ppmd
 version: "26.06"
 version_range: "21.00..29.99"
-license: "LGPL-2.1-or-later"
+license: "LicenseRef-7-Zip-Public-Domain"
 homepage: "https://github.com/ip7z/7zip"
-description: "7-Zip .ppmd archive handler"
+description: "PPMd files"
 abi_surface: cxx
 stdlib_support: [libstdc++, libc++, msvc-stl]
 compat_ring: 1
@@ -17,8 +17,7 @@ modes:
       url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
       sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
       strip: 1
-      extract_paths:
-        - "*/CPP/7zip/Archive/PpmdHandler.cpp"
+      extract_paths: ["*/CPP/7zip/Archive/PpmdHandler.cpp"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cc"
@@ -26,7 +25,43 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/7zip--ip7zip/config"
-      - "ports/7zip--ip7zip/archive-common"
-      - "ports/7zip--ip7zip/codec-ppmd"
+      - port: "ports/7zip--ip7zip/c-alloc"
+        visibility: public
+      - port: "ports/7zip--ip7zip/c-ppmd7-model"
+        visibility: public
+      - port: "ports/7zip--ip7zip/c-ppmd7-dec-rar"
+        visibility: public
+      - port: "ports/7zip--ip7zip/c-ppmd8-model"
+        visibility: public
+      - port: "ports/7zip--ip7zip/c-ppmd8-dec"
+        visibility: public
+      - port: "ports/7zip--ip7zip/com-ids"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-time"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-propvariant"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string-convert"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-utils"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-c-streams"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-progress"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-registry"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-prop-types"
+        visibility: public
     runtime_dependencies: []
-features: {}
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

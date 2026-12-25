@@ -1,0 +1,32 @@
+schema: 2
+port: ports/nlohmann-json--nlohmann/json-patch
+version: "3.12.0"
+version_range: "3.0.0..3.99.99"
+license: "MIT"
+homepage: "https://github.com/nlohmann/json"
+description: "JSON Patch（RFC 6902）原地应用 patch_inplace/patch"
+url_template: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/{version}"
+abi_surface: header
+compat_ring: 0
+exports_link_artifacts: false
+stdlib_support: [libstdc++, libc++]
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.12.0"
+      sha256: "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187"
+      strip: 1
+      extract_paths:
+        - "*/include/nlohmann/json.hpp"
+        - "*/LICENSE.MIT"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/nlohmann-json--nlohmann/basic-json"
+      - "ports/nlohmann-json--nlohmann/exceptions"
+      - "ports/nlohmann-json--nlohmann/json-pointer-core"
+      - "ports/nlohmann-json--nlohmann/string-concat"
+    runtime_dependencies: []
+features: {}

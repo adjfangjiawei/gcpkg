@@ -3,8 +3,8 @@ port: ports/gcc--gnu/libstdc++
 version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
-description: "GNU GCC 16.2.0 functional atom: GNU libstdc++ 16.2.0 thin-assembled C++ standard library"
-abi_surface: cxx
+description: "GNU GCC 16.2.0 functional atom: libstdc++ thin assembly (libstdc++.a over the default-variant unit atoms)"
+abi_surface: c
 compat_ring: 0
 default_mode: source
 modes:
@@ -13,21 +13,37 @@ modes:
     portable: true
     mutates_host: false
     source:
-      url: "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
-      sha256: "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
     build_dependencies:
       - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
     consume_dependencies:
       - "ports/gcc--gnu/config"
-      - "ports/gcc--gnu/libgcc"
+      - "ports/gcc--gnu/libstdc++-compatibility"
+      - "ports/gcc--gnu/libstdc++-compatibility-debug_list"
+      - "ports/gcc--gnu/libstdc++-compatibility-debug_list-2"
+      - "ports/gcc--gnu/libstdc++-compatibility-atomic-c++0x"
+      - "ports/gcc--gnu/libstdc++-compatibility-c++0x"
+      - "ports/gcc--gnu/libstdc++-compatibility-chrono"
+      - "ports/gcc--gnu/libstdc++-compatibility-condvar"
+      - "ports/gcc--gnu/libstdc++-compatibility-thread-c++0x"
+      - "ports/gcc--gnu/libsupc++"
       - "ports/gcc--gnu/libstdc++-cxx98"
       - "ports/gcc--gnu/libstdc++-cxx11"
       - "ports/gcc--gnu/libstdc++-cxx17"
       - "ports/gcc--gnu/libstdc++-cxx20"
       - "ports/gcc--gnu/libstdc++-cxx23"
-      - "ports/gcc--gnu/libstdc++-cxx26"
-      - "ports/gcc--gnu/libstdc++-filesystem"
-      - "ports/gcc--gnu/libstdc++-experimental"
+      - "ports/gcc--gnu/libstdc++-cxx11-hash_c++0x"
+      - "ports/gcc--gnu/libstdc++-cxx11-ios-inst"
+      - "ports/gcc--gnu/libstdc++-cxx11-istream-inst"
+      - "ports/gcc--gnu/libstdc++-cxx11-streambuf-inst"
+      - "ports/gcc--gnu/libstdc++-cxx98-hash_tr1"
+      - "ports/gcc--gnu/libsupc++-eh_catch"
+      - "ports/gcc--gnu/libsupc++-eh_exception"
+      - "ports/gcc--gnu/libsupc++-eh_personality"
+      - "ports/gcc--gnu/libsupc++-eh_throw"
     runtime_dependencies: []
 features: {}

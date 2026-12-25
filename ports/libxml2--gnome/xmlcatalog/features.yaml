@@ -1,0 +1,69 @@
+schema: 2
+port: ports/libxml2--gnome/xmlcatalog
+version: "2.14.5"
+version_range: "2.9.0..7.99.99"
+license: "MIT"
+homepage: "https://gitlab.gnome.org/GNOME/libxml2"
+description: "Editor for XML catalogs"
+abi_surface: tool
+compat_ring: 1
+exports_link_artifacts: false
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["xmlcatalog"]
+      version_cmd: ["xmlcatalog", "--version"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libxml2-utils"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "libxml2"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe[meta]"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "libxml2"
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.5.tar.xz"
+      sha256: "03d006f3537616833c16c53addcdc32a0eb20e55443cba4038307e3fa7d8d44b"
+      strip: 1
+      extract_paths: ["xmlcatalog.c", "config.h.cmake.in"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/libxml2--gnome/headers"
+      - "ports/libxml2--gnome/libxml2"
+    runtime_dependencies: []
+features: {}

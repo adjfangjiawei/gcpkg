@@ -1,0 +1,255 @@
+# §7.0.4 split of parserInternals.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "parserInternals.c"
+rules:
+  - desc: "calls into the catalog go through the table in private/cata.h"
+    find: "#include \"private/parser.h\"\n"
+    replace: "#include \"private/parser.h\"\n#include \"private/cata.h\"\n\n#define xmlCatalogGetDefaults() (xmlParserCatalog ? xmlParserCatalog->getDefaults() : XML_CATA_ALLOW_NONE)\n#define xmlCatalogAddLocal(c, url) (xmlParserCatalog ? xmlParserCatalog->addLocal(c, url) : (c))\n#define xmlCatalogFreeLocal(c) do { if (xmlParserCatalog) xmlParserCatalog->freeLocal(c); } while (0)\n#define xmlCatalogLocalResolve(c, id, url) (xmlParserCatalog ? xmlParserCatalog->localResolve(c, id, url) : NULL)\n#define xmlCatalogLocalResolveURI(c, uri) (xmlParserCatalog ? xmlParserCatalog->localResolveURI(c, uri) : NULL)\n#define xmlCatalogResolve(id, url) (xmlParserCatalog ? xmlParserCatalog->resolve(id, url) : NULL)\n#define xmlCatalogResolveURI(uri) (xmlParserCatalog ? xmlParserCatalog->resolveURI(uri) : NULL)\n\n#if defined(XML_ATOM_PARSER_CONTEXT)\nconst xmlCatalogFuncs *xmlParserCatalog = NULL;\n#endif\n"
+  - desc: "export xmlSwitchInputEncodingName (parser-context) to sibling atoms"
+    find: |-
+      static int
+      xmlSwitchInputEncodingName(
+    replace: |-
+      XML_HIDDEN int
+      xmlSwitchInputEncodingName(
+  - desc: "export xmlNewInputInternal (parser-context) to sibling atoms"
+    find: |-
+      static xmlParserInputPtr
+      xmlNewInputInternal(
+    replace: |-
+      XML_HIDDEN xmlParserInputPtr
+      xmlNewInputInternal(
+  - desc: "export xmlCheckHTTPInputInternal (parser-context) to sibling atoms"
+    find: |-
+      static xmlParserErrors
+      xmlCheckHTTPInputInternal(
+    replace: |-
+      XML_HIDDEN xmlParserErrors
+      xmlCheckHTTPInputInternal(
+  - desc: "resource-loader begins at xmlCatalogGetDefaults"
+    find: "#define xmlCatalogGetDefaults() (xmlParserCatalog ? xmlParserCatalog->getDefaults() : XML_CATA_ALLOW_NONE)"
+    replace: |-
+      #if defined(XML_ATOM_RESOURCE_LOADER)
+      #define xmlCatalogGetDefaults() (xmlParserCatalog ? xmlParserCatalog->getDefaults() : XML_CATA_ALLOW_NONE)
+  - desc: "resource-loader ends"
+    find: "#define xmlCatalogAddLocal(c, url) (xmlParserCatalog ? xmlParserCatalog->addLocal(c, url) : (c))"
+    replace: |-
+      #endif /* XML_ATOM_RESOURCE_LOADER */
+      #define xmlCatalogAddLocal(c, url) (xmlParserCatalog ? xmlParserCatalog->addLocal(c, url) : (c))
+  - desc: "parser-new begins at xmlCatalogFreeLocal"
+    find: "#define xmlCatalogFreeLocal(c) do { if (xmlParserCatalog) xmlParserCatalog->freeLocal(c); } while (0)"
+    replace: |-
+      #if defined(XML_ATOM_PARSER_NEW)
+      #define xmlCatalogFreeLocal(c) do { if (xmlParserCatalog) xmlParserCatalog->freeLocal(c); } while (0)
+  - desc: "parser-new ends; resource-loader begins at xmlCatalogLocalResolve"
+    find: "#define xmlCatalogLocalResolve(c, id, url) (xmlParserCatalog ? xmlParserCatalog->localResolve(c, id, url) : NULL)"
+    replace: |-
+      #endif /* XML_ATOM_PARSER_NEW */
+      #if defined(XML_ATOM_RESOURCE_LOADER)
+      #define xmlCatalogLocalResolve(c, id, url) (xmlParserCatalog ? xmlParserCatalog->localResolve(c, id, url) : NULL)
+  - desc: "resource-loader ends"
+    find: "#if defined(XML_ATOM_PARSER_CONTEXT)"
+    replace: |-
+      #endif /* XML_ATOM_RESOURCE_LOADER */
+      #if defined(XML_ATOM_PARSER_CONTEXT)
+  - desc: "parser-error begins at XML_MAX_ERRORS"
+    find: "#define XML_MAX_ERRORS 100"
+    replace: |-
+      #if defined(XML_ATOM_PARSER_ERROR)
+      #define XML_MAX_ERRORS 100
+  - desc: "parser-error ends; parser-new begins at XML_MAX_AMPLIFICATION_DEFAULT"
+    find: |-
+      /*
+       * XML_MAX_AMPLIFICATION_DEFAULT is the default maximum allowed amplification
+    replace: |-
+      #endif /* XML_ATOM_PARSER_ERROR */
+      #if defined(XML_ATOM_PARSER_NEW)
+      /*
+       * XML_MAX_AMPLIFICATION_DEFAULT is the default maximum allowed amplification
+  - desc: "parser-new ends; version begins at xmlCheckVersion"
+    find: |-
+      /*
+       * Various global defaults for parsing
+    replace: |-
+      #endif /* XML_ATOM_PARSER_NEW */
+      #if defined(XML_ATOM_VERSION)
+      /*
+       * Various global defaults for parsing
+  - desc: "version ends; parser-error begins at xmlCtxtSetErrorHandler .. xmlCtxtErr"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tSome factorized error routines\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_VERSION */\n#if defined(XML_ATOM_PARSER_ERROR)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tSome factorized error routines\t\t\t\t*"
+  - desc: "parser-error ends; parser-context begins at xmlCtxtGetStatus"
+    find: |-
+      /**
+       * xmlCtxtGetStatus:
+    replace: |-
+      #endif /* XML_ATOM_PARSER_ERROR */
+      #if defined(XML_ATOM_PARSER_CONTEXT)
+      /**
+       * xmlCtxtGetStatus:
+  - desc: "parser-context ends; parser-error begins at xmlFatalErr"
+    find: |-
+      /**
+       * xmlFatalErr:
+    replace: |-
+      #endif /* XML_ATOM_PARSER_CONTEXT */
+      #if defined(XML_ATOM_PARSER_ERROR)
+      /**
+       * xmlFatalErr:
+  - desc: "parser-error ends; char begins at xmlIsLetter"
+    find: |-
+      /**
+       * xmlIsLetter:
+    replace: |-
+      #endif /* XML_ATOM_PARSER_ERROR */
+      #if defined(XML_ATOM_CHAR)
+      /**
+       * xmlIsLetter:
+  - desc: "char ends; parser-context begins at LINE_LEN"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tInput handling functions for progressive parsing\t*"
+    replace: "#endif /* XML_ATOM_CHAR */\n#if defined(XML_ATOM_PARSER_CONTEXT)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tInput handling functions for progressive parsing\t*"
+  - desc: "parser-context ends; parser-error begins at xmlHaltParser"
+    find: |-
+      /**
+       * xmlHaltParser:
+    replace: |-
+      #endif /* XML_ATOM_PARSER_CONTEXT */
+      #if defined(XML_ATOM_PARSER_ERROR)
+      /**
+       * xmlHaltParser:
+  - desc: "parser-error ends; parser-context begins at xmlParserInputRead .. xmlCurrentChar"
+    find: |-
+      /**
+       * xmlParserInputRead:
+    replace: |-
+      #endif /* XML_ATOM_PARSER_ERROR */
+      #if defined(XML_ATOM_PARSER_CONTEXT)
+      /**
+       * xmlParserInputRead:
+  - desc: "parser-context ends; char begins at xmlStringCurrentChar .. xmlCopyChar"
+    find: |-
+      /**
+       * xmlStringCurrentChar:
+    replace: |-
+      #endif /* XML_ATOM_PARSER_CONTEXT */
+      #if defined(XML_ATOM_CHAR)
+      /**
+       * xmlStringCurrentChar:
+  - desc: "char ends; parser-context begins at xmlCtxtSetCharEncConvImpl .. xmlNewInputStream"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tCommodity functions to switch encodings\t\t\t*"
+    replace: "#endif /* XML_ATOM_CHAR */\n#if defined(XML_ATOM_PARSER_CONTEXT)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tCommodity functions to switch encodings\t\t\t*"
+  - desc: "parser-context ends; resource-loader begins at xmlCtxtNewInputFromUrl"
+    find: |-
+      /**
+       * xmlCtxtNewInputFromUrl:
+    replace: |-
+      #else  /* exported by parser-context */
+      int xmlSwitchInputEncodingName(xmlParserCtxtPtr ctxt, xmlParserInputPtr input, const char *encoding);
+      #endif /* XML_ATOM_PARSER_CONTEXT */
+      #if defined(XML_ATOM_RESOURCE_LOADER)
+      /**
+       * xmlCtxtNewInputFromUrl:
+  - desc: "resource-loader ends; parser-context begins at xmlNewInputInternal .. xmlNewIOInputStream"
+    find: |-
+      /**
+       * xmlNewInputInternal:
+    replace: |-
+      #endif /* XML_ATOM_RESOURCE_LOADER */
+      #if defined(XML_ATOM_PARSER_CONTEXT)
+      /**
+       * xmlNewInputInternal:
+  - desc: "parser-context ends; resource-loader begins at xmlNewEntityInputStream"
+    find: |-
+      /**
+       * xmlNewEntityInputStream:
+    replace: |-
+      #else  /* exported by parser-context */
+      xmlParserInputPtr xmlNewInputInternal(xmlParserInputBufferPtr buf, const char *filename);
+      #endif /* XML_ATOM_PARSER_CONTEXT */
+      #if defined(XML_ATOM_RESOURCE_LOADER)
+      /**
+       * xmlNewEntityInputStream:
+  - desc: "resource-loader ends; parser-context begins at xmlNewStringInputStream"
+    find: |-
+      /**
+       * xmlNewStringInputStream:
+    replace: |-
+      #endif /* XML_ATOM_RESOURCE_LOADER */
+      #if defined(XML_ATOM_PARSER_CONTEXT)
+      /**
+       * xmlNewStringInputStream:
+  - desc: "parser-context ends; resource-loader begins at xmlResolveResourceFromCatalog"
+    find: "/****************************************************************\n *\t\t\t\t\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_PARSER_CONTEXT */\n#if defined(XML_ATOM_RESOURCE_LOADER)\n/****************************************************************\n *\t\t\t\t\t\t\t\t*"
+  - desc: "resource-loader ends; parser-context begins at xmlCheckHTTPInputInternal"
+    find: |-
+      #ifdef LIBXML_HTTP_ENABLED
+      XML_HIDDEN xmlParserErrors
+    replace: |-
+      #endif /* XML_ATOM_RESOURCE_LOADER */
+      #if defined(XML_ATOM_PARSER_CONTEXT)
+      #ifdef LIBXML_HTTP_ENABLED
+      XML_HIDDEN xmlParserErrors
+  - desc: "parser-context ends; resource-loader begins at xmlCheckHTTPInput .. xmlGetExternalEntityLoader"
+    find: |-
+      /**
+       * xmlCheckHTTPInput:
+    replace: |-
+      #else  /* exported by parser-context */
+      xmlParserErrors xmlCheckHTTPInputInternal(xmlParserInputPtr input);
+      #endif /* XML_ATOM_PARSER_CONTEXT */
+      #if defined(XML_ATOM_RESOURCE_LOADER)
+      /**
+       * xmlCheckHTTPInput:
+  - desc: "resource-loader ends; parser-context begins at xmlCtxtSetResourceLoader"
+    find: |-
+      /**
+       * xmlCtxtSetResourceLoader:
+    replace: |-
+      #endif /* XML_ATOM_RESOURCE_LOADER */
+      #if defined(XML_ATOM_PARSER_CONTEXT)
+      /**
+       * xmlCtxtSetResourceLoader:
+  - desc: "parser-context ends; resource-loader begins at xmlLoadResource .. xmlLoadExternalEntity"
+    find: |-
+      /**
+       * xmlLoadResource:
+    replace: |-
+      #endif /* XML_ATOM_PARSER_CONTEXT */
+      #if defined(XML_ATOM_RESOURCE_LOADER)
+      /**
+       * xmlLoadResource:
+  - desc: "resource-loader ends; parser-new begins at xmlInitSAXParserCtxt .. xmlNewSAXParserCtxt"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tCommodity functions to handle parser contexts\t\t*"
+    replace: "#endif /* XML_ATOM_RESOURCE_LOADER */\n#if defined(XML_ATOM_PARSER_NEW)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tCommodity functions to handle parser contexts\t\t*"
+  - desc: "parser-new ends; parser-context begins at xmlCtxtGetPrivate .. xmlCtxtGetValidCtxt"
+    find: |-
+      /**
+       * xmlCtxtGetPrivate:
+    replace: |-
+      #endif /* XML_ATOM_PARSER_NEW */
+      #if defined(XML_ATOM_PARSER_CONTEXT)
+      /**
+       * xmlCtxtGetPrivate:
+  - desc: "parser-context ends; parser-new begins at xmlClearParserCtxt"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tHandling of node information\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_PARSER_CONTEXT */\n#if defined(XML_ATOM_PARSER_NEW)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tHandling of node information\t\t\t\t*"
+  - desc: "parser-new ends; parser-context begins at xmlParserFindNodeInfo .. xmlKeepBlanksDefault"
+    find: |-
+      /**
+       * xmlParserFindNodeInfo:
+    replace: |-
+      #endif /* XML_ATOM_PARSER_NEW */
+      #if defined(XML_ATOM_PARSER_CONTEXT)
+      /**
+       * xmlParserFindNodeInfo:
+  - desc: "parser-context ends"
+    find: "#endif\n    return(old);\n}\n\n"
+    replace: |-
+      #endif
+          return(old);
+      }
+
+
+      #endif /* XML_ATOM_PARSER_CONTEXT */

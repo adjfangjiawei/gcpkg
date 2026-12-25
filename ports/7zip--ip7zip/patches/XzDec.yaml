@@ -1,0 +1,23 @@
+# §7.0.4 split of C/XzDec.c (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "C/XzDec.c"
+rules:
+  - desc: "c-xz-dec begins"
+    find: "unsigned Xz_ReadVarInt(const Byte *p, size_t maxSize, UInt64 *value)"
+    replace: "#if defined(Z7_ATOM_C_XZ_DEC)\nunsigned Xz_ReadVarInt(const Byte *p, size_t maxSize, UInt64 *value)"
+  - desc: "c-xz-dec ends; c-xz-dec-mt begins"
+    find: "#ifndef Z7_ST\n#include \"MtDec.h\""
+    replace: "#endif  // Z7_ATOM_C_XZ_DEC\n#if defined(Z7_ATOM_C_XZ_DEC_MT)\n#ifndef Z7_ST\n#include \"MtDec.h\""
+  - desc: "c-xz-dec-mt ends"
+    find: "#undef PRF_STR_INT_2\n"
+    replace: "#undef PRF_STR_INT_2\n#endif  // Z7_ATOM_C_XZ_DEC_MT\n"
+  - desc: "exports XzDecMix_Init"
+    find: "static SRes XzDecMix_Init(CMixCoder *p, const CXzBlock *block, Byte *outBuf, size_t outBufSize)\n"
+    replace: "SRes XzDecMix_Init(CMixCoder *p, const CXzBlock *block, Byte *outBuf, size_t outBufSize)\n"
+  - desc: "exports XzUnpacker_UpdateIndex"
+    find: "static void XzUnpacker_UpdateIndex(CXzUnpacker *p, UInt64 packSize, UInt64 unpackSize)\n"
+    replace: "void XzUnpacker_UpdateIndex(CXzUnpacker *p, UInt64 packSize, UInt64 unpackSize)\n"
+  - desc: "names shared between the atoms of this file"
+    find: "#define CODER_BUF_SIZE ((size_t)1 << 17)\n"
+    replace: "#define CODER_BUF_SIZE ((size_t)1 << 17)\nSRes XzDecMix_Init(CMixCoder *p, const CXzBlock *block, Byte *outBuf, size_t outBufSize);\nvoid XzUnpacker_UpdateIndex(CXzUnpacker *p, UInt64 packSize, UInt64 unpackSize);\n"

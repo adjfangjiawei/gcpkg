@@ -1,0 +1,7 @@
+# Change to CPP/7zip/Archive/DllExports2.cpp (7-Zip 26.06)
+schema: 1
+source_file: "CPP/7zip/Archive/DllExports2.cpp"
+rules:
+  - desc: "com-ids defines the identifiers of the interfaces"
+    find: "#include \"../../Common/MyInitGuid.h\"\n"
+    replace: ""

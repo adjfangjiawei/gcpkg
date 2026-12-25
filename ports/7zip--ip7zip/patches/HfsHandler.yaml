@@ -1,0 +1,26 @@
+# §7.0.4 split of CPP/7zip/Archive/HfsHandler.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Archive/HfsHandler.cpp"
+rules:
+  - desc: "archive-hfs begins"
+    find: "static const char * const kResFileName = \"rsrc\"; // \"com.apple.ResourceFork\";"
+    replace: "#if defined(Z7_ATOM_ARCHIVE_HFS)\nstatic const char * const kResFileName = \"rsrc\"; // \"com.apple.ResourceFork\";"
+  - desc: "archive-hfs ends; arc-decmpfs begins"
+    find: "// static const UInt32 kMethod_1_NO_COMPRESSION = 1; // in xattr"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_HFS\n#if defined(Z7_ATOM_ARC_DECMPFS)\n// static const UInt32 kMethod_1_NO_COMPRESSION = 1; // in xattr"
+  - desc: "arc-decmpfs ends; archive-hfs begins"
+    find: "struct CItem"
+    replace: "#endif  // Z7_ATOM_ARC_DECMPFS\n#if defined(Z7_ATOM_ARCHIVE_HFS)\nstruct CItem"
+  - desc: "archive-hfs ends; shared code"
+    find: "static const UInt32 kCompressionBlockSize = 1 << 16;"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_HFS\nstatic const UInt32 kCompressionBlockSize = 1 << 16;"
+  - desc: "arc-decmpfs begins"
+    find: "CDecoder::CDecoder(bool IsAdlerOptional)"
+    replace: "#if defined(Z7_ATOM_ARC_DECMPFS)\nCDecoder::CDecoder(bool IsAdlerOptional)"
+  - desc: "arc-decmpfs ends; archive-hfs begins"
+    find: "Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,"
+    replace: "#endif  // Z7_ATOM_ARC_DECMPFS\n#if defined(Z7_ATOM_ARCHIVE_HFS)\nZ7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,"
+  - desc: "archive-hfs ends; shared code"
+    find: "}}"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_HFS\n}}"

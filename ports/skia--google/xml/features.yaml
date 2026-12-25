@@ -25,6 +25,5 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
-    - ports/expat--libexpat/libexpat
     runtime_dependencies: []
 features: {}

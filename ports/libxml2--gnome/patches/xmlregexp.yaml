@@ -1,0 +1,301 @@
+# §7.0.4 split of xmlregexp.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "xmlregexp.c"
+rules:
+  - desc: "export xmlRegexpErrMemory (automata) to sibling atoms"
+    find: |-
+      static void
+      xmlRegexpErrMemory(
+    replace: |-
+      XML_HIDDEN void
+      xmlRegexpErrMemory(
+  - desc: "export xmlRegexpErrCompile (automata) to sibling atoms"
+    find: |-
+      static void
+      xmlRegexpErrCompile(
+    replace: |-
+      XML_HIDDEN void
+      xmlRegexpErrCompile(
+  - desc: "export xmlRegEpxFromParse (automata) to sibling atoms"
+    find: |-
+      static xmlRegexpPtr
+      xmlRegEpxFromParse(
+    replace: |-
+      XML_HIDDEN xmlRegexpPtr
+      xmlRegEpxFromParse(
+  - desc: "export xmlRegNewParserCtxt (automata) to sibling atoms"
+    find: |-
+      static xmlRegParserCtxtPtr
+      xmlRegNewParserCtxt(
+    replace: |-
+      XML_HIDDEN xmlRegParserCtxtPtr
+      xmlRegNewParserCtxt(
+  - desc: "export xmlRegNewRange (automata) to sibling atoms"
+    find: |-
+      static xmlRegRangePtr
+      xmlRegNewRange(
+    replace: |-
+      XML_HIDDEN xmlRegRangePtr
+      xmlRegNewRange(
+  - desc: "export xmlRegNewAtom (automata) to sibling atoms"
+    find: |-
+      static xmlRegAtomPtr
+      xmlRegNewAtom(
+    replace: |-
+      XML_HIDDEN xmlRegAtomPtr
+      xmlRegNewAtom(
+  - desc: "export xmlRegFreeAtom (automata) to sibling atoms"
+    find: "static void xmlRegFreeAtom("
+    replace: "XML_HIDDEN void xmlRegFreeAtom("
+  - desc: "export xmlRegFreeAtom (automata) to sibling atoms"
+    find: |-
+      static void
+      xmlRegFreeAtom(
+    replace: |-
+      XML_HIDDEN void
+      xmlRegFreeAtom(
+  - desc: "export xmlRegFreeParserCtxt (automata) to sibling atoms"
+    find: |-
+      static void
+      xmlRegFreeParserCtxt(
+    replace: |-
+      XML_HIDDEN void
+      xmlRegFreeParserCtxt(
+  - desc: "export xmlRegStatePush (automata) to sibling atoms"
+    find: |-
+      static xmlRegStatePtr
+      xmlRegStatePush(
+    replace: |-
+      XML_HIDDEN xmlRegStatePtr
+      xmlRegStatePush(
+  - desc: "export xmlFAGenerateEpsilonTransition (automata) to sibling atoms"
+    find: |-
+      static int
+      xmlFAGenerateEpsilonTransition(
+    replace: |-
+      XML_HIDDEN int
+      xmlFAGenerateEpsilonTransition(
+  - desc: "export xmlFAGenerateTransitions (automata) to sibling atoms"
+    find: |-
+      static int
+      xmlFAGenerateTransitions(
+    replace: |-
+      XML_HIDDEN int
+      xmlFAGenerateTransitions(
+  - desc: "export xmlFAEliminateEpsilonTransitions (automata) to sibling atoms"
+    find: |-
+      static void
+      xmlFAEliminateEpsilonTransitions(
+    replace: |-
+      XML_HIDDEN void
+      xmlFAEliminateEpsilonTransitions(
+  - desc: "export xmlRegCheckCharacter (automata) to sibling atoms"
+    find: "static int xmlRegCheckCharacter("
+    replace: "XML_HIDDEN int xmlRegCheckCharacter("
+  - desc: "export xmlRegCheckCharacter (automata) to sibling atoms"
+    find: |-
+      static int
+      xmlRegCheckCharacter(
+    replace: |-
+      XML_HIDDEN int
+      xmlRegCheckCharacter(
+  - desc: "export xmlFARegExecSave (regexp-exec) to sibling atoms"
+    find: |-
+      static void
+      xmlFARegExecSave(
+    replace: |-
+      XML_HIDDEN void
+      xmlFARegExecSave(
+  - desc: "export xmlFARegExecRollBack (regexp-exec) to sibling atoms"
+    find: |-
+      static void
+      xmlFARegExecRollBack(
+    replace: |-
+      XML_HIDDEN void
+      xmlFARegExecRollBack(
+  - desc: "export xmlRegStrEqualWildcard (automata) to sibling atoms"
+    find: "static int xmlRegStrEqualWildcard("
+    replace: "XML_HIDDEN int xmlRegStrEqualWildcard("
+  - desc: "export xmlRegStrEqualWildcard (automata) to sibling atoms"
+    find: |-
+      static int
+      xmlRegStrEqualWildcard(
+    replace: |-
+      XML_HIDDEN int
+      xmlRegStrEqualWildcard(
+  - desc: "regexp-exec begins at MAX_PUSH"
+    find: "/* #define DEBUG_REGEXP */"
+    replace: |-
+      #if defined(XML_ATOM_REGEXP_EXEC)
+      /* #define DEBUG_REGEXP */
+  - desc: "regexp-exec ends"
+    find: "#ifdef ERROR"
+    replace: |-
+      #endif /* XML_ATOM_REGEXP_EXEC */
+      #ifdef ERROR
+  - desc: "regexp begins at NXT"
+    find: "#define NXT(index) (ctxt->cur[index])"
+    replace: |-
+      #if defined(XML_ATOM_REGEXP)
+      #define NXT(index) (ctxt->cur[index])
+  - desc: "regexp ends"
+    find: "#define XML_REG_STRING_SEPARATOR '|'"
+    replace: |-
+      #endif /* XML_ATOM_REGEXP */
+      #define XML_REG_STRING_SEPARATOR '|'
+  - desc: "regexp begins at PREV"
+    find: |-
+      /*
+       * Need PREV to check on a '-' within a Character Group. May only be used
+    replace: |-
+      #if defined(XML_ATOM_REGEXP)
+      /*
+       * Need PREV to check on a '-' within a Character Group. May only be used
+  - desc: "regexp ends"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tDatatypes and structures\t\t\t*"
+    replace: "#endif /* XML_ATOM_REGEXP */\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tDatatypes and structures\t\t\t*"
+  - desc: "automata begins at AM_AUTOMATA_RNG"
+    find: "#define AM_AUTOMATA_RNG 1"
+    replace: |-
+      #if defined(XML_ATOM_AUTOMATA)
+      #define AM_AUTOMATA_RNG 1
+  - desc: "automata ends"
+    find: "struct _xmlAutomata {"
+    replace: |-
+      #endif /* XML_ATOM_AUTOMATA */
+      struct _xmlAutomata {
+  - desc: "regexp begins at xmlFAParseRegExp"
+    find: "static void xmlFAParseRegExp(xmlRegParserCtxtPtr ctxt, int top);"
+    replace: |-
+      #if defined(XML_ATOM_REGEXP)
+      static void xmlFAParseRegExp(xmlRegParserCtxtPtr ctxt, int top);
+  - desc: "regexp ends; automata begins at xmlRegFreeState"
+    find: "static void xmlRegFreeState(xmlRegStatePtr state);"
+    replace: |-
+      #endif /* XML_ATOM_REGEXP */
+      #if defined(XML_ATOM_AUTOMATA)
+      static void xmlRegFreeState(xmlRegStatePtr state);
+  - desc: "automata ends"
+    find: "XML_HIDDEN void xmlRegFreeAtom(xmlRegAtomPtr atom);"
+    replace: |-
+      #endif /* XML_ATOM_AUTOMATA */
+      XML_HIDDEN void xmlRegFreeAtom(xmlRegAtomPtr atom);
+  - desc: "automata begins at xmlRegexpErrMemory .. xmlRegexpPrintInternal"
+    find: "static int xmlRegCheckCharacterRange(xmlRegAtomType type, int codepoint,"
+    replace: |-
+      #if defined(XML_ATOM_AUTOMATA)
+      static int xmlRegCheckCharacterRange(xmlRegAtomType type, int codepoint,
+  - desc: "automata ends; regexp begins at xmlRegAtomAddRange"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t Finite Automata structures manipulations\t\t*"
+    replace: "#else  /* exported by automata */\nvoid xmlRegexpErrMemory(xmlRegParserCtxtPtr ctxt);\nvoid xmlRegexpErrCompile(xmlRegParserCtxtPtr ctxt, const char *extra);\nxmlRegexpPtr xmlRegEpxFromParse(xmlRegParserCtxtPtr ctxt);\nxmlRegParserCtxtPtr xmlRegNewParserCtxt(const xmlChar *string);\nxmlRegRangePtr xmlRegNewRange(xmlRegParserCtxtPtr ctxt, int neg, xmlRegAtomType type, int start, int end);\nxmlRegAtomPtr xmlRegNewAtom(xmlRegParserCtxtPtr ctxt, xmlRegAtomType type);\nvoid xmlRegFreeAtom(xmlRegAtomPtr atom);\nvoid xmlRegFreeParserCtxt(xmlRegParserCtxtPtr ctxt);\n#endif /* XML_ATOM_AUTOMATA */\n#if defined(XML_ATOM_REGEXP)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t Finite Automata structures manipulations\t\t*"
+  - desc: "regexp ends; automata begins at xmlRegGetCounter .. xmlRegCheckCharacter"
+    find: |-
+      static int
+      xmlRegGetCounter(xmlRegParserCtxtPtr ctxt) {
+    replace: |-
+      #endif /* XML_ATOM_REGEXP */
+      #if defined(XML_ATOM_AUTOMATA)
+      static int
+      xmlRegGetCounter(xmlRegParserCtxtPtr ctxt) {
+  - desc: "automata ends; regexp-exec begins at xmlFARegExecSave .. xmlFARegExecRollBack"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tSaving and restoring state of an execution context\t\t*"
+    replace: "#else  /* exported by automata */\nxmlRegStatePtr xmlRegStatePush(xmlRegParserCtxtPtr ctxt);\nint xmlFAGenerateEpsilonTransition(xmlRegParserCtxtPtr ctxt, xmlRegStatePtr from, xmlRegStatePtr to);\nint xmlFAGenerateTransitions(xmlRegParserCtxtPtr ctxt, xmlRegStatePtr from, xmlRegStatePtr to, xmlRegAtomPtr atom);\nvoid xmlFAEliminateEpsilonTransitions(xmlRegParserCtxtPtr ctxt);\nint xmlRegCheckCharacter(xmlRegAtomPtr atom, int codepoint);\n#endif /* XML_ATOM_AUTOMATA */\n#if defined(XML_ATOM_REGEXP_EXEC)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tSaving and restoring state of an execution context\t\t*"
+  - desc: "regexp-exec ends; regexp begins at xmlFARegExec"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tVerifier, running an input against a compiled regexp\t\t*"
+    replace: "#else  /* exported by regexp-exec */\nvoid xmlFARegExecSave(xmlRegExecCtxtPtr exec);\nvoid xmlFARegExecRollBack(xmlRegExecCtxtPtr exec);\n#endif /* XML_ATOM_REGEXP_EXEC */\n#if defined(XML_ATOM_REGEXP)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tVerifier, running an input against a compiled regexp\t\t*"
+  - desc: "regexp ends; regexp-exec begins at xmlRegNewExecCtxt .. xmlFARegExecSaveInputString"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tProgressive interface to the verifier one atom at a time\t*"
+    replace: "#endif /* XML_ATOM_REGEXP */\n#if defined(XML_ATOM_REGEXP_EXEC)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tProgressive interface to the verifier one atom at a time\t*"
+  - desc: "regexp-exec ends; automata begins at xmlRegStrEqualWildcard"
+    find: |-
+      /**
+       * xmlRegStrEqualWildcard:
+    replace: |-
+      #endif /* XML_ATOM_REGEXP_EXEC */
+      #if defined(XML_ATOM_AUTOMATA)
+      /**
+       * xmlRegStrEqualWildcard:
+  - desc: "automata ends; regexp-exec begins at xmlRegCompactPushString .. xmlRegExecErrInfo"
+    find: |-
+      /**
+       * xmlRegCompactPushString:
+    replace: |-
+      #else  /* exported by automata */
+      XML_HIDDEN int xmlRegStrEqualWildcard(const xmlChar *expStr, const xmlChar *valStr);
+      #endif /* XML_ATOM_AUTOMATA */
+      #if defined(XML_ATOM_REGEXP_EXEC)
+      /**
+       * xmlRegCompactPushString:
+  - desc: "regexp-exec ends; regexp begins at xmlFAIsChar .. xmlFAParseRegExp"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tParser for the Schemas Datatype Regular Expressions\t\t*"
+    replace: "#endif /* XML_ATOM_REGEXP_EXEC */\n#if defined(XML_ATOM_REGEXP)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tParser for the Schemas Datatype Regular Expressions\t\t*"
+  - desc: "regexp ends; automata begins at xmlRegexpPrint"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tThe basic API\t\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_REGEXP */\n#if defined(XML_ATOM_AUTOMATA)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tThe basic API\t\t\t\t\t*"
+  - desc: "automata ends; regexp begins at xmlRegexpCompile .. xmlRegexpExec"
+    find: |-
+      /**
+       * xmlRegexpCompile:
+    replace: |-
+      #endif /* XML_ATOM_AUTOMATA */
+      #if defined(XML_ATOM_REGEXP)
+      /**
+       * xmlRegexpCompile:
+  - desc: "regexp ends; automata begins at xmlRegexpIsDeterminist .. xmlAutomataIsDeterminist"
+    find: |-
+      /**
+       * xmlRegexpIsDeterminist:
+    replace: |-
+      #endif /* XML_ATOM_REGEXP */
+      #if defined(XML_ATOM_AUTOMATA)
+      /**
+       * xmlRegexpIsDeterminist:
+  - desc: "automata ends"
+    find: "#ifdef LIBXML_EXPR_ENABLED"
+    replace: |-
+      #endif /* XML_ATOM_AUTOMATA */
+      #ifdef LIBXML_EXPR_ENABLED
+  - desc: "automata begins at xmlExpCtxt"
+    find: "/** DOC_DISABLE */"
+    replace: |-
+      #if defined(XML_ATOM_AUTOMATA)
+      /** DOC_DISABLE */
+  - desc: "automata ends"
+    find: "/* Expressions are trees but the tree is opaque */"
+    replace: |-
+      #endif /* XML_ATOM_AUTOMATA */
+      /* Expressions are trees but the tree is opaque */
+  - desc: "automata begins at xmlExpNewCtxt .. xmlExpFreeCtxt"
+    find: |-
+      typedef enum {
+          XML_EXP_EMPTY = 0,
+    replace: |-
+      #if defined(XML_ATOM_AUTOMATA)
+      typedef enum {
+          XML_EXP_EMPTY = 0,
+  - desc: "automata ends"
+    find: "struct _xmlExpNode {"
+    replace: |-
+      #endif /* XML_ATOM_AUTOMATA */
+      struct _xmlExpNode {
+  - desc: "automata begins at xmlExpHashNameComputeKey .. xmlExpSubsume"
+    find: "#define exp_min field.count.f_min"
+    replace: |-
+      #if defined(XML_ATOM_AUTOMATA)
+      #define exp_min field.count.f_min
+  - desc: "automata ends"
+    find: "#undef CUR"
+    replace: |-
+      #endif /* XML_ATOM_AUTOMATA */
+      #undef CUR
+  - desc: "automata begins at xmlExpParseNumber .. xmlExpCtxtNbCons"
+    find: "#define SKIP_BLANKS while (IS_BLANK(*ctxt->cur)) ctxt->cur++;"
+    replace: |-
+      #if defined(XML_ATOM_AUTOMATA)
+      #define SKIP_BLANKS while (IS_BLANK(*ctxt->cur)) ctxt->cur++;
+  - desc: "automata ends"
+    find: "/** DOC_ENABLE */"
+    replace: |-
+      #endif /* XML_ATOM_AUTOMATA */
+      /** DOC_ENABLE */

@@ -1,4 +1,4 @@
-# Atomic platform facts for ports/libxml2--gnome 2.14.5 (ZERO static values in Lua!)
+# Platform facts and atom specs for ports/libxml2--gnome 2.14.5 (static data lives here, not in Lua)
 schema: 1
 family: ports/libxml2--gnome
 version: "2.14.5"
@@ -18,23 +18,141 @@ deps:
   external_channel: "plugins/channels/external"
   headers: "ports/libxml2--gnome/headers"
   primary_lib: "ports/libxml2--gnome/libxml2"
-include_subdirs: [".", "include"]
+  cli_list: ["ports/libxml2--gnome/xmllint", "ports/libxml2--gnome/xmlcatalog"]
+defines:
+  base: ["HAVE_CONFIG_H=1", "_REENTRANT"]
+cflags:
+  posix_shared: ["-DXML_ATOM_SHARED"]   # see patches/libxml_h.yaml
+# config.h stays private to each build; the public xmlversion.h is rendered by the headers atom.
+config_h:
+  filename: "config.h"
+  template: "config.h.cmake.in"
+  macros:
+    HAVE_DECL_GETENTROPY: { default: 1, os: { windows: 0 } }
+    HAVE_DECL_GLOB: { default: 1, os: { windows: 0 } }
+    HAVE_DECL_MMAP: { default: 1, os: { windows: 0 } }
+    HAVE_FUNC_ATTRIBUTE_DESTRUCTOR: { default: true, os: { windows: false } }
+    HAVE_DLOPEN: { default: true, os: { windows: false } }
+    HAVE_POLL_H: { default: true, os: { windows: false } }
+    HAVE_STDINT_H: true
+    XML_SYSCONFDIR: "/share"   # default place of the XML catalog; not the host's /etc. XML_CATALOG_FILES names another one
 headers:
   files:
-    - { src: "include/libxml/parser.h", dst: "libxml/parser.h" }
-    - { src: "include/libxml/tree.h", dst: "libxml/tree.h" }
-    - { src: "include/libxml/xmlstring.h", dst: "libxml/xmlstring.h" }
-    - { src: "include/libxml/xmlerror.h", dst: "libxml/xmlerror.h" }
-    - { src: "include/libxml/xmlIO.h", dst: "libxml/xmlIO.h" }
-    - { src: "include/libxml/xpath.h", dst: "libxml/xpath.h" }
     - { src: "include/libxml/HTMLparser.h", dst: "libxml/HTMLparser.h" }
+    - { src: "include/libxml/HTMLtree.h", dst: "libxml/HTMLtree.h" }
+    - { src: "include/libxml/SAX.h", dst: "libxml/SAX.h" }
+    - { src: "include/libxml/SAX2.h", dst: "libxml/SAX2.h" }
+    - { src: "include/libxml/c14n.h", dst: "libxml/c14n.h" }
+    - { src: "include/libxml/catalog.h", dst: "libxml/catalog.h" }
+    - { src: "include/libxml/chvalid.h", dst: "libxml/chvalid.h" }
+    - { src: "include/libxml/debugXML.h", dst: "libxml/debugXML.h" }
+    - { src: "include/libxml/dict.h", dst: "libxml/dict.h" }
+    - { src: "include/libxml/encoding.h", dst: "libxml/encoding.h" }
+    - { src: "include/libxml/entities.h", dst: "libxml/entities.h" }
+    - { src: "include/libxml/globals.h", dst: "libxml/globals.h" }
+    - { src: "include/libxml/hash.h", dst: "libxml/hash.h" }
+    - { src: "include/libxml/list.h", dst: "libxml/list.h" }
+    - { src: "include/libxml/nanoftp.h", dst: "libxml/nanoftp.h" }
+    - { src: "include/libxml/nanohttp.h", dst: "libxml/nanohttp.h" }
+    - { src: "include/libxml/parser.h", dst: "libxml/parser.h" }
+    - { src: "include/libxml/parserInternals.h", dst: "libxml/parserInternals.h" }
+    - { src: "include/libxml/pattern.h", dst: "libxml/pattern.h" }
+    - { src: "include/libxml/relaxng.h", dst: "libxml/relaxng.h" }
+    - { src: "include/libxml/schemasInternals.h", dst: "libxml/schemasInternals.h" }
+    - { src: "include/libxml/schematron.h", dst: "libxml/schematron.h" }
+    - { src: "include/libxml/threads.h", dst: "libxml/threads.h" }
+    - { src: "include/libxml/tree.h", dst: "libxml/tree.h" }
+    - { src: "include/libxml/uri.h", dst: "libxml/uri.h" }
+    - { src: "include/libxml/valid.h", dst: "libxml/valid.h" }
+    - { src: "include/libxml/xinclude.h", dst: "libxml/xinclude.h" }
+    - { src: "include/libxml/xlink.h", dst: "libxml/xlink.h" }
+    - { src: "include/libxml/xmlIO.h", dst: "libxml/xmlIO.h" }
+    - { src: "include/libxml/xmlautomata.h", dst: "libxml/xmlautomata.h" }
+    - { src: "include/libxml/xmlerror.h", dst: "libxml/xmlerror.h" }
+    - { src: "include/libxml/xmlexports.h", dst: "libxml/xmlexports.h" }
+    - { src: "include/libxml/xmlmemory.h", dst: "libxml/xmlmemory.h" }
+    - { src: "include/libxml/xmlmodule.h", dst: "libxml/xmlmodule.h" }
+    - { src: "include/libxml/xmlreader.h", dst: "libxml/xmlreader.h" }
+    - { src: "include/libxml/xmlregexp.h", dst: "libxml/xmlregexp.h" }
+    - { src: "include/libxml/xmlsave.h", dst: "libxml/xmlsave.h" }
     - { src: "include/libxml/xmlschemas.h", dst: "libxml/xmlschemas.h" }
+    - { src: "include/libxml/xmlschemastypes.h", dst: "libxml/xmlschemastypes.h" }
+    - { src: "include/libxml/xmlstring.h", dst: "libxml/xmlstring.h" }
+    - { src: "include/libxml/xmlunicode.h", dst: "libxml/xmlunicode.h" }
+    - { src: "include/libxml/xmlwriter.h", dst: "libxml/xmlwriter.h" }
+    - { src: "include/libxml/xpath.h", dst: "libxml/xpath.h" }
+    - { src: "include/libxml/xpathInternals.h", dst: "libxml/xpathInternals.h" }
+    - { src: "include/libxml/xpointer.h", dst: "libxml/xpointer.h" }
+  config_headers:
+    - filename: "libxml/xmlversion.h"
+      template: "include/libxml/xmlversion.h.in"
+      macros:
+        VERSION: "2.14.5"
+        LIBXML_VERSION_NUMBER: 21405
+        LIBXML_VERSION_EXTRA: ""
+        MODULE_EXTENSION: { default: ".so", os: { macos: ".dylib", windows: ".dll" } }
+        WITH_THREADS: 1
+        WITH_OUTPUT: 1
+        WITH_PUSH: 1
+        WITH_READER: 1
+        WITH_PATTERN: 1
+        WITH_WRITER: 1
+        WITH_SAX1: 1
+        WITH_VALID: 1
+        WITH_HTML: 1
+        WITH_C14N: 1
+        WITH_CATALOG: 1
+        WITH_XPATH: 1
+        WITH_XPTR: 1
+        WITH_XINCLUDE: 1
+        WITH_ISO8859X: 1
+        WITH_DEBUG: 1
+        WITH_REGEXPS: 1
+        WITH_RELAXNG: 1
+        WITH_SCHEMAS: 1
+        WITH_SCHEMATRON: 1
+        WITH_MODULES: 1
+        WITH_ICONV: { default: 1, os: { windows: 0, macos: 0 } }   # part of the C library on Linux
+        WITH_THREAD_ALLOC: 0
+        WITH_HTTP: 0
+        WITH_ICU: 0
+        WITH_ZLIB: 0
+        WITH_LZMA: 0
+  internal:
+    root: "share/libxml2-internal"
+    files:
+      - "include/private/buf.h"
+      - { src: "include/private/cata.h", patch: "patches/cata_h.yaml" }
+      - "include/private/dict.h"
+      - "include/private/enc.h"
+      - "include/private/entities.h"
+      - "include/private/error.h"
+      - "include/private/globals.h"
+      - "include/private/html.h"
+      - "include/private/io.h"
+      - "include/private/lint.h"
+      - "include/private/memory.h"
+      - "include/private/parser.h"
+      - "include/private/regexp.h"
+      - "include/private/save.h"
+      - "include/private/string.h"
+      - "include/private/threads.h"
+      - "include/private/tree.h"
+      - "include/private/unicode.h"
+      - "include/private/xinclude.h"
+      - "include/private/xpath.h"
+      - "include/private/xzlib.h"
+      - { src: "libxml.h", patch: "patches/libxml_h.yaml" }
+      - "timsort.h"
+      - "html5ent.inc"
+      - "iso8859x.inc"
+    include_subdirs: ["include", "."]
   license_src: "Copyright"
   license_dst: "share/licenses/libxml2/Copyright"
   cmake_package: "LibXml2Headers"
   cmake_target: "LibXml2::headers"
   pc_name: "libxml2-headers"
-  pc_description: "Canonical public headers for libxml2"
+  pc_description: "Public libxml2 headers"
   formal_stub: "/* formal ports/libxml2--gnome 2.14.5 header */\n"
 abi_defaults:
   default_os: "linux"
@@ -67,105 +185,1294 @@ artifacts:
 external:
   virtual_host_bin_dir: "/__gcpkg_sim__/host/libxml2--gnome/bin"
 atoms:
-  memory-threads:
-    lib_name: "xml2_mem"
-    cmake_package: "LibXml2Mem"
-    cmake_target: "LibXml2::mem"
-    pc_name: "libxml2-mem"
-    pc_description: "Atomic libxml2 memory allocator, globals, error & threads"
-    sources: ["xmlmemory.c", "globals.c", "error.c", "threads.c", "buf.c"]
-    atom_deps: []
-  containers:
-    lib_name: "xml2_containers"
-    cmake_package: "LibXml2Containers"
-    cmake_target: "LibXml2::containers"
-    pc_name: "libxml2-containers"
-    pc_description: "Atomic libxml2 dict, hash, list & string utilities"
-    sources: ["dict.c", "hash.c", "list.c", "xmlstring.c", "chvalid.c"]
+  allocator:
+    lib_name: "xml2_allocator"
+    cmake_package: "LibXml2Allocator"
+    cmake_target: "LibXml2::allocator"
+    pc_name: "libxml2-allocator"
+    pc_description: "Memory functions the library calls"
+    sources:
+      - { src: "globals.c", patch: "patches/globals.yaml" }
+      - { src: "xmlmemory.c", patch: "patches/xmlmemory.yaml" }
+    defines: ["XML_ATOM_ALLOCATOR"]
+  string:
+    lib_name: "xml2_string"
+    cmake_package: "LibXml2String"
+    cmake_target: "LibXml2::string"
+    pc_name: "libxml2-string"
+    pc_description: "Operations on xmlChar strings"
+    sources:
+      - { src: "xmlstring.c", patch: "patches/xmlstring.yaml" }
+    defines: ["XML_ATOM_STRING"]
+    atom_deps: ["allocator"]
+  utf8:
+    lib_name: "xml2_utf8"
+    cmake_package: "LibXml2Utf8"
+    cmake_target: "LibXml2::utf8"
+    pc_name: "libxml2-utf8"
+    pc_description: "Operations on UTF-8 strings"
+    sources:
+      - { src: "xmlstring.c", patch: "patches/xmlstring.yaml" }
+    defines: ["XML_ATOM_UTF8"]
+    atom_deps: ["allocator", "string"]
+  char:
+    lib_name: "xml2_char"
+    cmake_package: "LibXml2Char"
+    cmake_target: "LibXml2::char"
+    pc_name: "libxml2-char"
+    pc_description: "Character classes of XML"
+    sources:
+      - "chvalid.c"
+      - { src: "parserInternals.c", patch: "patches/parserInternals.yaml" }
+    defines: ["XML_ATOM_CHAR"]
+    atom_deps: ["utf8"]
+  unicode:
+    lib_name: "xml2_unicode"
+    cmake_package: "LibXml2Unicode"
+    cmake_target: "LibXml2::unicode"
+    pc_name: "libxml2-unicode"
+    pc_description: "Character classes of Unicode"
+    sources: ["xmlunicode.c"]
+    atom_deps: ["char"]
+  message:
+    lib_name: "xml2_message"
+    cmake_package: "LibXml2Message"
+    cmake_target: "LibXml2::message"
+    pc_name: "libxml2-message"
+    pc_description: "Messages on stderr"
+    sources:
+      - { src: "error.c", patch: "patches/error.yaml" }
+    defines: ["XML_ATOM_MESSAGE"]
+  threads:
+    lib_name: "xml2_threads"
+    cmake_package: "LibXml2Threads"
+    cmake_target: "LibXml2::threads"
+    pc_name: "libxml2-threads"
+    pc_description: "Mutexes"
+    sources:
+      - { src: "threads.c", patch: "patches/threads.yaml" }
+    defines: ["XML_ATOM_THREADS"]
+  random:
+    lib_name: "xml2_random"
+    cmake_package: "LibXml2Random"
+    cmake_target: "LibXml2::random"
+    pc_name: "libxml2-random"
+    pc_description: "Seed for hash tables"
+    sources:
+      - { src: "dict.c", patch: "patches/dict.yaml" }
+    defines: ["XML_ATOM_RANDOM"]
+    atom_deps: ["message", "threads"]
+  linked-modules:
+    lib_name: "xml2_linked_modules"
+    cmake_package: "LibXml2LinkedModules"
+    cmake_target: "LibXml2::linked_modules"
+    pc_name: "libxml2-linked-modules"
+    pc_description: "Empty module list for programs that link single atoms"
+    sources:
+      - { src: "threads.c", patch: "patches/threads.yaml" }
+    defines: ["XML_ATOM_LINKED_MODULES"]
+  globals:
+    lib_name: "xml2_globals"
+    cmake_package: "LibXml2Globals"
+    cmake_target: "LibXml2::globals"
+    pc_name: "libxml2-globals"
+    pc_description: "Per-thread state of the library"
+    sources:
+      - { src: "catalog.c", patch: "patches/catalog.yaml" }
+      - { src: "dict.c", patch: "patches/dict.yaml" }
+      - { src: "encoding.c", patch: "patches/encoding.yaml" }
+      - { src: "error.c", patch: "patches/error.yaml" }
+      - { src: "globals.c", patch: "patches/globals.yaml" }
+      - { src: "threads.c", patch: "patches/threads.yaml" }
+      - { src: "tree.c", patch: "patches/tree.yaml" }
+      - { src: "xmlIO.c", patch: "patches/xmlIO.yaml" }
+      - { src: "xmlmemory.c", patch: "patches/xmlmemory.yaml" }
+    defines: ["XML_ATOM_GLOBALS"]
+    atom_deps: ["allocator", "message", "threads", "random", "linked-modules"]
+  debug-memory:
+    lib_name: "xml2_debug_memory"
+    cmake_package: "LibXml2DebugMemory"
+    cmake_target: "LibXml2::debug_memory"
+    pc_name: "libxml2-debug-memory"
+    pc_description: "Allocator that tracks leaks"
+    sources:
+      - { src: "xmlmemory.c", patch: "patches/xmlmemory.yaml" }
+    defines: ["XML_ATOM_DEBUG_MEMORY"]
+    atom_deps: ["message", "threads", "globals"]
+  list:
+    lib_name: "xml2_list"
+    cmake_package: "LibXml2List"
+    cmake_target: "LibXml2::list"
+    pc_name: "libxml2-list"
+    pc_description: "Sorted doubly linked list"
+    sources: ["list.c"]
+    atom_deps: ["allocator"]
+  dict:
+    lib_name: "xml2_dict"
+    cmake_package: "LibXml2Dict"
+    cmake_target: "LibXml2::dict"
+    pc_name: "libxml2-dict"
+    pc_description: "Interned strings"
+    sources:
+      - { src: "dict.c", patch: "patches/dict.yaml" }
+    defines: ["XML_ATOM_DICT"]
+    atom_deps: ["allocator", "string", "threads", "globals"]
+  hash:
+    lib_name: "xml2_hash"
+    cmake_package: "LibXml2Hash"
+    cmake_target: "LibXml2::hash"
+    pc_name: "libxml2-hash"
+    pc_description: "Hash table with string keys"
+    sources: ["hash.c"]
+    atom_deps: ["allocator", "string", "globals", "dict"]
+  escape:
+    lib_name: "xml2_escape"
+    cmake_package: "LibXml2Escape"
+    cmake_target: "LibXml2::escape"
+    pc_name: "libxml2-escape"
+    pc_description: "Escaping of text for XML"
+    sources:
+      - { src: "entities.c", patch: "patches/entities.yaml" }
+    defines: ["XML_ATOM_ESCAPE"]
+    atom_deps: ["allocator", "string", "utf8"]
+  uri:
+    lib_name: "xml2_uri"
+    cmake_package: "LibXml2Uri"
+    cmake_target: "LibXml2::uri"
+    pc_name: "libxml2-uri"
+    pc_description: "Parser for URIs"
+    sources: ["uri.c"]
+    atom_deps: ["allocator", "string"]
+  buffer:
+    lib_name: "xml2_buffer"
+    cmake_package: "LibXml2Buffer"
+    cmake_target: "LibXml2::buffer"
+    pc_name: "libxml2-buffer"
+    pc_description: "Growing byte buffer"
+    sources: ["buf.c"]
+    atom_deps: ["allocator", "string"]
+  error:
+    lib_name: "xml2_error"
+    cmake_package: "LibXml2Error"
+    cmake_target: "LibXml2::error"
+    pc_name: "libxml2-error"
+    pc_description: "Error records"
+    sources:
+      - { src: "error.c", patch: "patches/error.yaml" }
+      - { src: "tree.c", patch: "patches/tree.yaml" }
+    defines: ["XML_ATOM_ERROR"]
+    atom_deps: ["allocator", "string", "utf8", "globals"]
+  parser-error:
+    lib_name: "xml2_parser_error"
+    cmake_package: "LibXml2ParserError"
+    cmake_target: "LibXml2::parser_error"
+    pc_name: "libxml2-parser-error"
+    pc_description: "Errors of a parser context"
+    sources:
+      - { src: "parser.c", patch: "patches/parser.yaml" }
+      - { src: "parserInternals.c", patch: "patches/parserInternals.yaml" }
+    defines: ["XML_ATOM_PARSER_ERROR"]
+    atom_deps: ["globals", "error"]
+  valid-error:
+    lib_name: "xml2_valid_error"
+    cmake_package: "LibXml2ValidError"
+    cmake_target: "LibXml2::valid_error"
+    pc_name: "libxml2-valid-error"
+    pc_description: "Errors of a validity check"
+    sources:
+      - { src: "valid.c", patch: "patches/valid.yaml" }
+    defines: ["XML_ATOM_VALID_ERROR"]
+    atom_deps: ["error", "parser-error"]
+  html-entities:
+    lib_name: "xml2_html_entities"
+    cmake_package: "LibXml2HtmlEntities"
+    cmake_target: "LibXml2::html_entities"
+    pc_name: "libxml2-html-entities"
+    pc_description: "Named character references of HTML"
+    sources:
+      - { src: "HTMLparser.c", patch: "patches/HTMLparser.yaml" }
+    defines: ["XML_ATOM_HTML_ENTITIES"]
+    atom_deps: ["string"]
+  html-elements:
+    lib_name: "xml2_html_elements"
+    cmake_package: "LibXml2HtmlElements"
+    cmake_target: "LibXml2::html_elements"
+    pc_name: "libxml2-html-elements"
+    pc_description: "Element table of HTML"
+    sources:
+      - { src: "HTMLparser.c", patch: "patches/HTMLparser.yaml" }
+      - { src: "HTMLtree.c", patch: "patches/HTMLtree.yaml" }
+    defines: ["XML_ATOM_HTML_ELEMENTS"]
+    atom_deps: ["string"]
+  encoding:
+    lib_name: "xml2_encoding"
+    cmake_package: "LibXml2Encoding"
+    cmake_target: "LibXml2::encoding"
+    pc_name: "libxml2-encoding"
+    pc_description: "Character set conversion"
+    sources:
+      - { src: "encoding.c", patch: "patches/encoding.yaml" }
+    defines: ["XML_ATOM_ENCODING"]
+    atom_deps: ["allocator", "string", "utf8", "globals", "escape", "buffer", "html-entities"]
+  file-io:
+    lib_name: "xml2_file_io"
+    cmake_package: "LibXml2FileIo"
+    cmake_target: "LibXml2::file_io"
+    pc_name: "libxml2-file-io"
+    pc_description: "Files behind a path or URI"
+    sources:
+      - { src: "xmlIO.c", patch: "patches/xmlIO.yaml" }
+    defines: ["XML_ATOM_FILE_IO"]
+    atom_deps: ["allocator", "string", "uri"]
+  output-buffer:
+    lib_name: "xml2_output_buffer"
+    cmake_package: "LibXml2OutputBuffer"
+    cmake_target: "LibXml2::output_buffer"
+    pc_name: "libxml2-output-buffer"
+    pc_description: "Buffered output with an encoding"
+    sources:
+      - { src: "globals.c", patch: "patches/globals.yaml" }
+      - { src: "xmlIO.c", patch: "patches/xmlIO.yaml" }
+    defines: ["XML_ATOM_OUTPUT_BUFFER"]
+    atom_deps: ["allocator", "string", "threads", "globals", "escape", "uri", "buffer", "error", "encoding", "file-io"]
+  input-buffer:
+    lib_name: "xml2_input_buffer"
+    cmake_package: "LibXml2InputBuffer"
+    cmake_target: "LibXml2::input_buffer"
+    pc_name: "libxml2-input-buffer"
+    pc_description: "Buffered input with an encoding"
+    sources:
+      - { src: "globals.c", patch: "patches/globals.yaml" }
+      - { src: "xmlIO.c", patch: "patches/xmlIO.yaml" }
+    defines: ["XML_ATOM_INPUT_BUFFER"]
+    atom_deps: ["allocator", "threads", "globals", "buffer", "error", "encoding", "file-io"]
+  automata:
+    lib_name: "xml2_automata"
+    cmake_package: "LibXml2Automata"
+    cmake_target: "LibXml2::automata"
+    pc_name: "libxml2-automata"
+    pc_description: "Finite automata over strings"
+    sources:
+      - { src: "xmlregexp.c", patch: "patches/xmlregexp.yaml" }
+    defines: ["XML_ATOM_AUTOMATA"]
+    atom_deps: ["allocator", "string", "char", "unicode", "error"]
+  regexp-exec:
+    lib_name: "xml2_regexp_exec"
+    cmake_package: "LibXml2RegexpExec"
+    cmake_target: "LibXml2::regexp_exec"
+    pc_name: "libxml2-regexp-exec"
+    pc_description: "Step-by-step run of an automaton"
+    sources:
+      - { src: "xmlregexp.c", patch: "patches/xmlregexp.yaml" }
+    defines: ["XML_ATOM_REGEXP_EXEC"]
+    atom_deps: ["allocator", "string", "automata"]
+  regexp:
+    lib_name: "xml2_regexp"
+    cmake_package: "LibXml2Regexp"
+    cmake_target: "LibXml2::regexp"
+    pc_name: "libxml2-regexp"
+    pc_description: "XML Schema regular expressions"
+    sources:
+      - { src: "xmlregexp.c", patch: "patches/xmlregexp.yaml" }
+    defines: ["XML_ATOM_REGEXP"]
+    atom_deps: ["allocator", "string", "utf8", "automata", "regexp-exec"]
+  qname:
+    lib_name: "xml2_qname"
+    cmake_package: "LibXml2Qname"
+    cmake_target: "LibXml2::qname"
+    pc_name: "libxml2-qname"
+    pc_description: "Qualified names"
+    sources:
+      - { src: "tree.c", patch: "patches/tree.yaml" }
+    defines: ["XML_ATOM_QNAME"]
+    atom_deps: ["allocator", "string", "char"]
+  dtd-lookup:
+    lib_name: "xml2_dtd_lookup"
+    cmake_package: "LibXml2DtdLookup"
+    cmake_target: "LibXml2::dtd_lookup"
+    pc_name: "libxml2-dtd-lookup"
+    pc_description: "Lookup of declarations in a DTD"
+    sources:
+      - { src: "entities.c", patch: "patches/entities.yaml" }
+      - { src: "valid.c", patch: "patches/valid.yaml" }
+    defines: ["XML_ATOM_DTD_LOOKUP"]
+    atom_deps: ["allocator", "string", "hash", "qname"]
+  tree:
+    lib_name: "xml2_tree"
+    cmake_package: "LibXml2Tree"
+    cmake_target: "LibXml2::tree"
+    pc_name: "libxml2-tree"
+    pc_description: "Document tree"
+    sources:
+      - { src: "entities.c", patch: "patches/entities.yaml" }
+      - { src: "tree.c", patch: "patches/tree.yaml" }
+      - { src: "valid.c", patch: "patches/valid.yaml" }
+    defines: ["XML_ATOM_TREE"]
     atom_deps:
-      - { id: "ports/libxml2--gnome/memory-threads", lib: "xml2_mem", cmake_package: "LibXml2Mem", cmake_target: "LibXml2::mem", pc_name: "libxml2-mem" }
-  encoding-io:
-    lib_name: "xml2_io"
-    cmake_package: "LibXml2Io"
-    cmake_target: "LibXml2::io"
-    pc_name: "libxml2-io"
-    pc_description: "Atomic libxml2 character encoding, URI & xmlIO streams"
-    sources: ["encoding.c", "xmlIO.c", "uri.c", "catalog.c", "xzlib.c"]
+      - "allocator"
+      - "string"
+      - "char"
+      - "globals"
+      - "list"
+      - "dict"
+      - "hash"
+      - "escape"
+      - "uri"
+      - "buffer"
+      - "error"
+      - "valid-error"
+      - "automata"
+      - "qname"
+      - "dtd-lookup"
+  id:
+    lib_name: "xml2_id"
+    cmake_package: "LibXml2Id"
+    cmake_target: "LibXml2::id"
+    pc_name: "libxml2-id"
+    pc_description: "Table of ID attributes"
+    sources:
+      - { src: "valid.c", patch: "patches/valid.yaml" }
+    defines: ["XML_ATOM_ID"]
+    atom_deps: ["allocator", "string", "list", "hash", "error", "valid-error", "dtd-lookup", "tree"]
+  entities:
+    lib_name: "xml2_entities"
+    cmake_package: "LibXml2Entities"
+    cmake_target: "LibXml2::entities"
+    pc_name: "libxml2-entities"
+    pc_description: "Entity declarations"
+    sources:
+      - { src: "entities.c", patch: "patches/entities.yaml" }
+    defines: ["XML_ATOM_ENTITIES"]
+    atom_deps: ["allocator", "string", "dict", "hash", "dtd-lookup", "tree"]
+  attribute-syntax:
+    lib_name: "xml2_attribute_syntax"
+    cmake_package: "LibXml2AttributeSyntax"
+    cmake_target: "LibXml2::attribute_syntax"
+    pc_name: "libxml2-attribute-syntax"
+    pc_description: "Syntax of attribute values"
+    sources:
+      - { src: "valid.c", patch: "patches/valid.yaml" }
+    defines: ["XML_ATOM_ATTRIBUTE_SYNTAX"]
+    atom_deps: ["char"]
+  dtd:
+    lib_name: "xml2_dtd"
+    cmake_package: "LibXml2Dtd"
+    cmake_target: "LibXml2::dtd"
+    pc_name: "libxml2-dtd"
+    pc_description: "Declarations of a DTD"
+    sources:
+      - { src: "valid.c", patch: "patches/valid.yaml" }
+    defines: ["XML_ATOM_DTD"]
+    atom_deps: ["allocator", "string", "dict", "hash", "valid-error", "qname", "tree", "attribute-syntax"]
+  tree-copy:
+    lib_name: "xml2_tree_copy"
+    cmake_package: "LibXml2TreeCopy"
+    cmake_target: "LibXml2::tree_copy"
+    pc_name: "libxml2-tree-copy"
+    pc_description: "Copies of tree nodes"
+    sources:
+      - { src: "tree.c", patch: "patches/tree.yaml" }
+    defines: ["XML_ATOM_TREE_COPY"]
+    atom_deps: ["allocator", "string", "globals", "dict", "dtd-lookup", "tree", "entities", "dtd"]
+  dom-wrap:
+    lib_name: "xml2_dom_wrap"
+    cmake_package: "LibXml2DomWrap"
+    cmake_target: "LibXml2::dom_wrap"
+    pc_name: "libxml2-dom-wrap"
+    pc_description: "Namespace repair for DOM operations"
+    sources:
+      - { src: "tree.c", patch: "patches/tree.yaml" }
+    defines: ["XML_ATOM_DOM_WRAP"]
+    atom_deps: ["allocator", "string", "dict", "dtd-lookup", "tree"]
+  node-path:
+    lib_name: "xml2_node_path"
+    cmake_package: "LibXml2NodePath"
+    cmake_target: "LibXml2::node_path"
+    pc_name: "libxml2-node-path"
+    pc_description: "XPath of a node"
+    sources:
+      - { src: "tree.c", patch: "patches/tree.yaml" }
+    defines: ["XML_ATOM_NODE_PATH"]
+    atom_deps: ["allocator", "string"]
+  pattern:
+    lib_name: "xml2_pattern"
+    cmake_package: "LibXml2Pattern"
+    cmake_target: "LibXml2::pattern"
+    pc_name: "libxml2-pattern"
+    pc_description: "Streaming match of simple XPath patterns"
+    sources: ["pattern.c"]
+    atom_deps: ["allocator", "string", "char", "dict"]
+  markup-output:
+    lib_name: "xml2_markup_output"
+    cmake_package: "LibXml2MarkupOutput"
+    cmake_target: "LibXml2::markup_output"
+    pc_name: "libxml2-markup-output"
+    pc_description: "Markup pieces shared by the serializers"
+    sources:
+      - { src: "xmlsave.c", patch: "patches/xmlsave.yaml" }
+    defines: ["XML_ATOM_MARKUP_OUTPUT"]
+    atom_deps: ["string", "utf8", "escape", "output-buffer"]
+  html-doc:
+    lib_name: "xml2_html_doc"
+    cmake_package: "LibXml2HtmlDoc"
+    cmake_target: "LibXml2::html_doc"
+    pc_name: "libxml2-html-doc"
+    pc_description: "Empty HTML document"
+    sources:
+      - { src: "HTMLparser.c", patch: "patches/HTMLparser.yaml" }
+    defines: ["XML_ATOM_HTML_DOC"]
+    atom_deps: ["allocator", "globals", "tree"]
+  html-save:
+    lib_name: "xml2_html_save"
+    cmake_package: "LibXml2HtmlSave"
+    cmake_target: "LibXml2::html_save"
+    pc_name: "libxml2-html-save"
+    pc_description: "HTML serializer"
+    sources:
+      - { src: "HTMLtree.c", patch: "patches/HTMLtree.yaml" }
+    defines: ["XML_ATOM_HTML_SAVE"]
     atom_deps:
-      - { id: "ports/libxml2--gnome/containers", lib: "xml2_containers", cmake_package: "LibXml2Containers", cmake_target: "LibXml2::containers", pc_name: "libxml2-containers" }
+      - "allocator"
+      - "string"
+      - "globals"
+      - "escape"
+      - "uri"
+      - "buffer"
+      - "html-elements"
+      - "encoding"
+      - "output-buffer"
+      - "tree"
+      - "markup-output"
+  save:
+    lib_name: "xml2_save"
+    cmake_package: "LibXml2Save"
+    cmake_target: "LibXml2::save"
+    pc_name: "libxml2-save"
+    pc_description: "XML serializer"
+    sources:
+      - { src: "xmlsave.c", patch: "patches/xmlsave.yaml" }
+    defines: ["XML_ATOM_SAVE"]
+    atom_deps:
+      - "allocator"
+      - "string"
+      - "globals"
+      - "hash"
+      - "buffer"
+      - "error"
+      - "html-elements"
+      - "encoding"
+      - "output-buffer"
+      - "tree"
+      - "markup-output"
+      - "html-save"
+  dump-dtd:
+    lib_name: "xml2_dump_dtd"
+    cmake_package: "LibXml2DumpDtd"
+    cmake_target: "LibXml2::dump_dtd"
+    pc_name: "libxml2-dump-dtd"
+    pc_description: "DTD declarations as text"
+    sources:
+      - { src: "entities.c", patch: "patches/entities.yaml" }
+      - { src: "valid.c", patch: "patches/valid.yaml" }
+    defines: ["XML_ATOM_DUMP_DTD"]
+    atom_deps: ["allocator", "string", "hash", "buffer", "save"]
+  debug-dump:
+    lib_name: "xml2_debug_dump"
+    cmake_package: "LibXml2DebugDump"
+    cmake_target: "LibXml2::debug_dump"
+    pc_name: "libxml2-debug-dump"
+    pc_description: "Readable dump of a tree"
+    sources: ["debugXML.c"]
+    atom_deps: ["string", "utf8", "dict", "hash", "qname", "dtd-lookup", "tree", "dump-dtd"]
+  version:
+    lib_name: "xml2_version"
+    cmake_package: "LibXml2Version"
+    cmake_target: "LibXml2::version"
+    pc_name: "libxml2-version"
+    pc_description: "Version check"
+    sources:
+      - { src: "parserInternals.c", patch: "patches/parserInternals.yaml" }
+    defines: ["XML_ATOM_VERSION"]
+    atom_deps: ["message", "globals"]
+  parser-context:
+    lib_name: "xml2_parser_context"
+    cmake_package: "LibXml2ParserContext"
+    cmake_target: "LibXml2::parser_context"
+    pc_name: "libxml2-parser-context"
+    pc_description: "Stacks of a running parser"
+    sources:
+      - { src: "parser.c", patch: "patches/parser.yaml" }
+      - { src: "parserInternals.c", patch: "patches/parserInternals.yaml" }
+    defines: ["XML_ATOM_PARSER_CONTEXT"]
+    atom_deps:
+      - "allocator"
+      - "string"
+      - "globals"
+      - "dict"
+      - "hash"
+      - "buffer"
+      - "parser-error"
+      - "encoding"
+      - "input-buffer"
+      - "tree"
+  resource-loader:
+    lib_name: "xml2_resource_loader"
+    cmake_package: "LibXml2ResourceLoader"
+    cmake_target: "LibXml2::resource_loader"
+    pc_name: "libxml2-resource-loader"
+    pc_description: "Loader for external entities"
+    sources:
+      - { src: "parserInternals.c", patch: "patches/parserInternals.yaml" }
+    defines: ["XML_ATOM_RESOURCE_LOADER"]
+    atom_deps: ["allocator", "string", "globals", "uri", "parser-error", "input-buffer", "parser-context"]
+  valid:
+    lib_name: "xml2_valid"
+    cmake_package: "LibXml2Valid"
+    cmake_target: "LibXml2::valid"
+    pc_name: "libxml2-valid"
+    pc_description: "Validity check of a single element"
+    sources:
+      - { src: "valid.c", patch: "patches/valid.yaml" }
+    defines: ["XML_ATOM_VALID"]
+    atom_deps:
+      - "allocator"
+      - "string"
+      - "list"
+      - "hash"
+      - "valid-error"
+      - "automata"
+      - "regexp-exec"
+      - "qname"
+      - "dtd-lookup"
+      - "tree"
+      - "id"
+      - "attribute-syntax"
+      - "dtd"
+      - "dump-dtd"
+  sax2-locator:
+    lib_name: "xml2_sax2_locator"
+    cmake_package: "LibXml2Sax2Locator"
+    cmake_target: "LibXml2::sax2_locator"
+    pc_name: "libxml2-sax2-locator"
+    pc_description: "Position reported to SAX handlers"
+    sources:
+      - { src: "SAX2.c", patch: "patches/SAX2.yaml" }
+      - { src: "globals.c", patch: "patches/globals.yaml" }
+    defines: ["XML_ATOM_SAX2_LOCATOR"]
+  sax2-entity:
+    lib_name: "xml2_sax2_entity"
+    cmake_package: "LibXml2Sax2Entity"
+    cmake_target: "LibXml2::sax2_entity"
+    pc_name: "libxml2-sax2-entity"
+    pc_description: "SAX2 callbacks for entities"
+    sources:
+      - { src: "SAX2.c", patch: "patches/SAX2.yaml" }
+    defines: ["XML_ATOM_SAX2_ENTITY"]
+    atom_deps: ["allocator", "string", "uri", "parser-error", "dtd-lookup", "entities"]
   parser:
     lib_name: "xml2_parser"
     cmake_package: "LibXml2Parser"
     cmake_target: "LibXml2::parser"
     pc_name: "libxml2-parser"
-    pc_description: "Atomic libxml2 XML & SAX2 parser engine"
-    sources: ["parser.c", "parserInternals.c", "SAX2.c", "entities.c", "valid.c"]
+    pc_description: "XML grammar"
+    sources:
+      - { src: "parser.c", patch: "patches/parser.yaml" }
+    defines: ["XML_ATOM_PARSER"]
     atom_deps:
-      - { id: "ports/libxml2--gnome/encoding-io", lib: "xml2_io", cmake_package: "LibXml2Io", cmake_target: "LibXml2::io", pc_name: "libxml2-io" }
-  tree-save:
-    lib_name: "xml2_tree"
-    cmake_package: "LibXml2Tree"
-    cmake_target: "LibXml2::tree"
-    pc_name: "libxml2-tree"
-    pc_description: "Atomic libxml2 DOM tree, serializer, reader & writer"
-    sources: ["tree.c", "xmlsave.c", "xmlreader.c", "xmlwriter.c", "c14n.c"]
+      - "allocator"
+      - "string"
+      - "utf8"
+      - "char"
+      - "dict"
+      - "hash"
+      - "uri"
+      - "buffer"
+      - "parser-error"
+      - "input-buffer"
+      - "qname"
+      - "dtd-lookup"
+      - "tree"
+      - "dtd"
+      - "tree-copy"
+      - "parser-context"
+      - "resource-loader"
+      - "valid"
+      - "sax2-locator"
+      - "sax2-entity"
+  sax2:
+    lib_name: "xml2_sax2"
+    cmake_package: "LibXml2Sax2"
+    cmake_target: "LibXml2::sax2"
+    pc_name: "libxml2-sax2"
+    pc_description: "Tree builder behind the SAX2 interface"
+    sources:
+      - { src: "SAX2.c", patch: "patches/SAX2.yaml" }
+      - { src: "globals.c", patch: "patches/globals.yaml" }
+    defines: ["XML_ATOM_SAX2"]
     atom_deps:
-      - { id: "ports/libxml2--gnome/parser", lib: "xml2_parser", cmake_package: "LibXml2Parser", cmake_target: "LibXml2::parser", pc_name: "libxml2-parser" }
-  html:
-    lib_name: "xml2_html"
-    cmake_package: "LibXml2Html"
-    cmake_target: "LibXml2::html"
-    pc_name: "libxml2-html"
-    pc_description: "Atomic libxml2 HTML parser & tree serializer"
-    sources: ["HTMLparser.c", "HTMLtree.c"]
+      - "allocator"
+      - "string"
+      - "globals"
+      - "dict"
+      - "uri"
+      - "error"
+      - "parser-error"
+      - "html-elements"
+      - "qname"
+      - "dtd-lookup"
+      - "tree"
+      - "id"
+      - "dtd"
+      - "html-doc"
+      - "parser-context"
+      - "resource-loader"
+      - "valid"
+      - "sax2-locator"
+      - "sax2-entity"
+      - "parser"
+  parser-new:
+    lib_name: "xml2_parser_new"
+    cmake_package: "LibXml2ParserNew"
+    cmake_target: "LibXml2::parser_new"
+    pc_name: "libxml2-parser-new"
+    pc_description: "Parser contexts"
+    sources:
+      - { src: "parserInternals.c", patch: "patches/parserInternals.yaml" }
+    defines: ["XML_ATOM_PARSER_NEW"]
+    atom_deps: ["allocator", "globals", "dict", "hash", "error", "parser-context", "sax2"]
+  html-parser:
+    lib_name: "xml2_html_parser"
+    cmake_package: "LibXml2HtmlParser"
+    cmake_target: "LibXml2::html_parser"
+    pc_name: "libxml2-html-parser"
+    pc_description: "HTML parser"
+    sources:
+      - { src: "HTMLparser.c", patch: "patches/HTMLparser.yaml" }
+    defines: ["XML_ATOM_HTML_PARSER"]
     atom_deps:
-      - { id: "ports/libxml2--gnome/tree-save", lib: "xml2_tree", cmake_package: "LibXml2Tree", cmake_target: "LibXml2::tree", pc_name: "libxml2-tree" }
+      - "allocator"
+      - "string"
+      - "globals"
+      - "dict"
+      - "hash"
+      - "buffer"
+      - "error"
+      - "parser-error"
+      - "html-elements"
+      - "encoding"
+      - "input-buffer"
+      - "tree"
+      - "parser-context"
+      - "resource-loader"
+      - "sax2-locator"
+      - "sax2"
+      - "parser-new"
+  parser-options:
+    lib_name: "xml2_parser_options"
+    cmake_package: "LibXml2ParserOptions"
+    cmake_target: "LibXml2::parser_options"
+    pc_name: "libxml2-parser-options"
+    pc_description: "Options of a parser context"
+    sources:
+      - { src: "parser.c", patch: "patches/parser.yaml" }
+    defines: ["XML_ATOM_PARSER_OPTIONS"]
+    atom_deps: ["dict", "html-parser"]
+  parse-document:
+    lib_name: "xml2_parse_document"
+    cmake_package: "LibXml2ParseDocument"
+    cmake_target: "LibXml2::parse_document"
+    pc_name: "libxml2-parse-document"
+    pc_description: "Parsing of a whole document"
+    sources:
+      - { src: "parser.c", patch: "patches/parser.yaml" }
+    defines: ["XML_ATOM_PARSE_DOCUMENT"]
+    atom_deps:
+      - "allocator"
+      - "uri"
+      - "parser-error"
+      - "encoding"
+      - "tree"
+      - "parser-context"
+      - "resource-loader"
+      - "parser"
+      - "parser-new"
+      - "parser-options"
+  push-parser:
+    lib_name: "xml2_push_parser"
+    cmake_package: "LibXml2PushParser"
+    cmake_target: "LibXml2::push_parser"
+    pc_name: "libxml2-push-parser"
+    pc_description: "Parsing of input that arrives in chunks"
+    sources:
+      - { src: "parser.c", patch: "patches/parser.yaml" }
+    defines: ["XML_ATOM_PUSH_PARSER"]
+    atom_deps:
+      - "string"
+      - "buffer"
+      - "parser-error"
+      - "input-buffer"
+      - "parser-context"
+      - "valid"
+      - "sax2-locator"
+      - "parser"
+      - "parser-new"
+  parse-fragment:
+    lib_name: "xml2_parse_fragment"
+    cmake_package: "LibXml2ParseFragment"
+    cmake_target: "LibXml2::parse_fragment"
+    pc_name: "libxml2-parse-fragment"
+    pc_description: "Parsing of a document fragment"
+    sources:
+      - { src: "parser.c", patch: "patches/parser.yaml" }
+    defines: ["XML_ATOM_PARSE_FRAGMENT"]
+    atom_deps:
+      - "dict"
+      - "parser-error"
+      - "tree"
+      - "parser-context"
+      - "resource-loader"
+      - "parser"
+      - "parser-new"
+      - "html-parser"
+      - "parser-options"
+      - "parse-document"
+  parse-dtd:
+    lib_name: "xml2_parse_dtd"
+    cmake_package: "LibXml2ParseDtd"
+    cmake_target: "LibXml2::parse_dtd"
+    pc_name: "libxml2-parse-dtd"
+    pc_description: "Parsing of a standalone DTD"
+    sources:
+      - { src: "parser.c", patch: "patches/parser.yaml" }
+    defines: ["XML_ATOM_PARSE_DTD"]
+    atom_deps:
+      - "allocator"
+      - "uri"
+      - "parser-error"
+      - "input-buffer"
+      - "tree"
+      - "parser-context"
+      - "parser"
+      - "parser-new"
+      - "parser-options"
+  validate-document:
+    lib_name: "xml2_validate_document"
+    cmake_package: "LibXml2ValidateDocument"
+    cmake_target: "LibXml2::validate_document"
+    pc_name: "libxml2-validate-document"
+    pc_description: "Validation of a document against its DTD"
+    sources:
+      - { src: "valid.c", patch: "patches/valid.yaml" }
+    defines: ["XML_ATOM_VALIDATE_DOCUMENT"]
+    atom_deps: ["allocator", "uri", "valid-error", "tree", "parser-context", "resource-loader", "valid", "parse-dtd"]
+  catalog:
+    lib_name: "xml2_catalog"
+    cmake_package: "LibXml2Catalog"
+    cmake_target: "LibXml2::catalog"
+    pc_name: "libxml2-catalog"
+    pc_description: "XML catalogs"
+    sources:
+      - { src: "catalog.c", patch: "patches/catalog.yaml" }
+    defines: ["XML_ATOM_CATALOG"]
+    atom_deps:
+      - "allocator"
+      - "string"
+      - "char"
+      - "message"
+      - "threads"
+      - "globals"
+      - "hash"
+      - "uri"
+      - "buffer"
+      - "error"
+      - "output-buffer"
+      - "input-buffer"
+      - "tree"
+      - "save"
+      - "parser-context"
+      - "parser"
+      - "parser-new"
+  features:
+    lib_name: "xml2_features"
+    cmake_package: "LibXml2Features"
+    cmake_target: "LibXml2::features"
+    pc_name: "libxml2-features"
+    pc_description: "Query for compiled-in features"
+    sources:
+      - { src: "parser.c", patch: "patches/parser.yaml" }
+    defines: ["XML_ATOM_FEATURES"]
   xpath:
     lib_name: "xml2_xpath"
     cmake_package: "LibXml2Xpath"
     cmake_target: "LibXml2::xpath"
     pc_name: "libxml2-xpath"
-    pc_description: "Atomic libxml2 XPath, XPointer, XInclude & XLink"
-    sources: ["xpath.c", "xpointer.c", "xinclude.c", "xlink.c", "pattern.c"]
+    pc_description: "XPath"
+    sources:
+      - { src: "xpath.c", patch: "patches/xpath.yaml" }
     atom_deps:
-      - { id: "ports/libxml2--gnome/tree-save", lib: "xml2_tree", cmake_package: "LibXml2Tree", cmake_target: "LibXml2::tree", pc_name: "libxml2-tree" }
-  schemas:
-    lib_name: "xml2_schemas"
-    cmake_package: "LibXml2Schemas"
-    cmake_target: "LibXml2::schemas"
-    pc_name: "libxml2-schemas"
-    pc_description: "Atomic libxml2 XML Schema, RelaxNG, Schematron & Regexp"
-    sources: ["xmlschemas.c", "xmlschemastypes.c", "relaxng.c", "schematron.c", "xmlregexp.c"]
+      - "allocator"
+      - "string"
+      - "utf8"
+      - "char"
+      - "globals"
+      - "dict"
+      - "hash"
+      - "buffer"
+      - "error"
+      - "qname"
+      - "tree"
+      - "id"
+      - "debug-dump"
+    sys_libs: { default: ["m"], windows: [] }
+  xpointer:
+    lib_name: "xml2_xpointer"
+    cmake_package: "LibXml2Xpointer"
+    cmake_target: "LibXml2::xpointer"
+    pc_name: "libxml2-xpointer"
+    pc_description: "XPointer"
+    sources: ["xpointer.c"]
+    atom_deps: ["allocator", "string", "globals", "error", "xpath"]
+  xinclude:
+    lib_name: "xml2_xinclude"
+    cmake_package: "LibXml2Xinclude"
+    cmake_target: "LibXml2::xinclude"
+    pc_name: "libxml2-xinclude"
+    pc_description: "XInclude"
+    sources: ["xinclude.c"]
     atom_deps:
-      - { id: "ports/libxml2--gnome/xpath", lib: "xml2_xpath", cmake_package: "LibXml2Xpath", cmake_target: "LibXml2::xpath", pc_name: "libxml2-xpath" }
+      - "allocator"
+      - "string"
+      - "utf8"
+      - "globals"
+      - "dict"
+      - "hash"
+      - "uri"
+      - "buffer"
+      - "error"
+      - "parser-error"
+      - "encoding"
+      - "input-buffer"
+      - "dtd-lookup"
+      - "tree"
+      - "entities"
+      - "tree-copy"
+      - "parser-context"
+      - "resource-loader"
+      - "parser"
+      - "parser-new"
+      - "parser-options"
+      - "xpath"
+      - "xpointer"
+  xlink:
+    lib_name: "xml2_xlink"
+    cmake_package: "LibXml2Xlink"
+    cmake_target: "LibXml2::xlink"
+    pc_name: "libxml2-xlink"
+    pc_description: "XLink detection"
+    sources: ["xlink.c"]
+    atom_deps: ["allocator", "string", "tree"]
+  c14n:
+    lib_name: "xml2_c14n"
+    cmake_package: "LibXml2C14n"
+    cmake_target: "LibXml2::c14n"
+    pc_name: "libxml2-c14n"
+    pc_description: "Canonical XML"
+    sources: ["c14n.c"]
+    atom_deps: ["allocator", "string", "list", "uri", "buffer", "error", "output-buffer", "tree", "xpath"]
+  module:
+    lib_name: "xml2_module"
+    cmake_package: "LibXml2Module"
+    cmake_target: "LibXml2::module"
+    pc_name: "libxml2-module"
+    pc_description: "Dynamic modules"
+    sources: ["xmlmodule.c"]
+    atom_deps: ["allocator", "string"]
+  schema-item:
+    lib_name: "xml2_schema_item"
+    cmake_package: "LibXml2SchemaItem"
+    cmake_target: "LibXml2::schema_item"
+    pc_name: "libxml2-schema-item"
+    pc_description: "Components of an XML Schema"
+    sources:
+      - { src: "xmlschemas.c", patch: "patches/xmlschemas.yaml" }
+      - { src: "xmlschemastypes.c", patch: "patches/xmlschemastypes.yaml" }
+    defines: ["XML_ATOM_SCHEMA_ITEM"]
+    atom_deps: ["allocator", "error", "automata", "pattern"]
+  schema-types:
+    lib_name: "xml2_schema_types"
+    cmake_package: "LibXml2SchemaTypes"
+    cmake_target: "LibXml2::schema_types"
+    pc_name: "libxml2-schema-types"
+    pc_description: "Built-in types of XML Schema"
+    sources:
+      - { src: "xmlschemastypes.c", patch: "patches/xmlschemastypes.yaml" }
+    defines: ["XML_ATOM_SCHEMA_TYPES"]
+    atom_deps:
+      - "allocator"
+      - "string"
+      - "utf8"
+      - "hash"
+      - "uri"
+      - "error"
+      - "regexp"
+      - "qname"
+      - "dtd-lookup"
+      - "tree"
+      - "id"
+      - "schema-item"
+    sys_libs: { default: ["m"], windows: [] }
+  reader-namespace:
+    lib_name: "xml2_reader_namespace"
+    cmake_package: "LibXml2ReaderNamespace"
+    cmake_target: "LibXml2::reader_namespace"
+    pc_name: "libxml2-reader-namespace"
+    pc_description: "Namespace lookup at the reader's position"
+    sources:
+      - { src: "xmlreader.c", patch: "patches/xmlreader.yaml" }
+    defines: ["XML_ATOM_READER_NAMESPACE"]
+    atom_deps: ["string", "error", "parser-error", "tree"]
+  schema-context:
+    lib_name: "xml2_schema_context"
+    cmake_package: "LibXml2SchemaContext"
+    cmake_target: "LibXml2::schema_context"
+    pc_name: "libxml2-schema-context"
+    pc_description: "Contexts of XML Schema"
+    sources:
+      - { src: "xmlschemas.c", patch: "patches/xmlschemas.yaml" }
+    defines: ["XML_ATOM_SCHEMA_CONTEXT"]
+    atom_deps: ["allocator", "dict", "hash", "error", "regexp-exec", "tree", "pattern", "schema-item"]
+  schema-value:
+    lib_name: "xml2_schema_value"
+    cmake_package: "LibXml2SchemaValue"
+    cmake_target: "LibXml2::schema_value"
+    pc_name: "libxml2-schema-value"
+    pc_description: "Check of a value against a simple type"
+    sources:
+      - { src: "xmlschemas.c", patch: "patches/xmlschemas.yaml" }
+    defines: ["XML_ATOM_SCHEMA_VALUE"]
+    atom_deps:
+      - "allocator"
+      - "string"
+      - "globals"
+      - "dict"
+      - "hash"
+      - "error"
+      - "regexp"
+      - "qname"
+      - "tree"
+      - "schema-item"
+      - "schema-types"
+      - "reader-namespace"
+      - "schema-context"
+  schema-parser:
+    lib_name: "xml2_schema_parser"
+    cmake_package: "LibXml2SchemaParser"
+    cmake_target: "LibXml2::schema_parser"
+    pc_name: "libxml2-schema-parser"
+    pc_description: "Parser for XML Schema"
+    sources:
+      - { src: "xmlschemas.c", patch: "patches/xmlschemas.yaml" }
+    defines: ["XML_ATOM_SCHEMA_PARSER"]
+    atom_deps:
+      - "allocator"
+      - "string"
+      - "dict"
+      - "hash"
+      - "uri"
+      - "error"
+      - "parser-error"
+      - "automata"
+      - "regexp"
+      - "qname"
+      - "tree"
+      - "pattern"
+      - "parser-context"
+      - "parser-new"
+      - "parse-document"
+      - "schema-item"
+      - "schema-types"
+      - "schema-context"
+      - "schema-value"
+  schema-validator:
+    lib_name: "xml2_schema_validator"
+    cmake_package: "LibXml2SchemaValidator"
+    cmake_target: "LibXml2::schema_validator"
+    pc_name: "libxml2-schema-validator"
+    pc_description: "Validation against an XML Schema"
+    sources:
+      - { src: "xmlschemas.c", patch: "patches/xmlschemas.yaml" }
+    defines: ["XML_ATOM_SCHEMA_VALIDATOR"]
+    atom_deps:
+      - "allocator"
+      - "string"
+      - "dict"
+      - "hash"
+      - "regexp-exec"
+      - "qname"
+      - "tree"
+      - "pattern"
+      - "parser-context"
+      - "sax2-locator"
+      - "parser"
+      - "parser-new"
+      - "parse-document"
+      - "schema-item"
+      - "schema-types"
+      - "schema-context"
+      - "schema-value"
+      - "schema-parser"
+  relaxng-parser:
+    lib_name: "xml2_relaxng_parser"
+    cmake_package: "LibXml2RelaxngParser"
+    cmake_target: "LibXml2::relaxng_parser"
+    pc_name: "libxml2-relaxng-parser"
+    pc_description: "Parser for RELAX NG"
+    sources:
+      - { src: "relaxng.c", patch: "patches/relaxng.yaml" }
+    defines: ["XML_ATOM_RELAXNG_PARSER"]
+    atom_deps:
+      - "allocator"
+      - "string"
+      - "globals"
+      - "hash"
+      - "uri"
+      - "error"
+      - "parser-error"
+      - "automata"
+      - "qname"
+      - "tree"
+      - "tree-copy"
+      - "save"
+      - "parser-context"
+      - "parser-new"
+      - "parse-document"
+      - "schema-item"
+      - "schema-types"
+      - "schema-parser"
+  relaxng-validator:
+    lib_name: "xml2_relaxng_validator"
+    cmake_package: "LibXml2RelaxngValidator"
+    cmake_target: "LibXml2::relaxng_validator"
+    pc_name: "libxml2-relaxng-validator"
+    pc_description: "Validation against RELAX NG"
+    sources:
+      - { src: "relaxng.c", patch: "patches/relaxng.yaml" }
+    defines: ["XML_ATOM_RELAXNG_VALIDATOR"]
+    atom_deps: ["allocator", "string", "globals", "hash", "regexp-exec", "tree", "valid", "relaxng-parser"]
+  reader:
+    lib_name: "xml2_reader"
+    cmake_package: "LibXml2Reader"
+    cmake_target: "LibXml2::reader"
+    pc_name: "libxml2-reader"
+    pc_description: "Pull parser"
+    sources:
+      - { src: "xmlreader.c", patch: "patches/xmlreader.yaml" }
+    defines: ["XML_ATOM_READER"]
+    atom_deps:
+      - "allocator"
+      - "string"
+      - "globals"
+      - "dict"
+      - "uri"
+      - "buffer"
+      - "error"
+      - "parser-error"
+      - "output-buffer"
+      - "input-buffer"
+      - "qname"
+      - "tree"
+      - "tree-copy"
+      - "pattern"
+      - "save"
+      - "parser-context"
+      - "valid"
+      - "parser"
+      - "sax2"
+      - "parser-new"
+      - "parser-options"
+      - "push-parser"
+      - "xinclude"
+      - "schema-context"
+      - "schema-parser"
+      - "schema-validator"
+      - "relaxng-parser"
+      - "relaxng-validator"
+  schematron:
+    lib_name: "xml2_schematron"
+    cmake_package: "LibXml2Schematron"
+    cmake_target: "LibXml2::schematron"
+    pc_name: "libxml2-schematron"
+    pc_description: "Validation against Schematron"
+    sources: ["schematron.c"]
+    atom_deps:
+      - "allocator"
+      - "string"
+      - "message"
+      - "globals"
+      - "dict"
+      - "error"
+      - "tree"
+      - "node-path"
+      - "pattern"
+      - "parse-document"
+      - "xpath"
+  writer:
+    lib_name: "xml2_writer"
+    cmake_package: "LibXml2Writer"
+    cmake_target: "LibXml2::writer"
+    pc_name: "libxml2-writer"
+    pc_description: "Streaming XML writer"
+    sources: ["xmlwriter.c"]
+    atom_deps:
+      - "allocator"
+      - "string"
+      - "list"
+      - "escape"
+      - "uri"
+      - "buffer"
+      - "error"
+      - "parser-error"
+      - "encoding"
+      - "output-buffer"
+      - "tree"
+      - "html-doc"
+      - "save"
+      - "sax2"
+      - "parser-new"
+      - "push-parser"
+  cleanup:
+    lib_name: "xml2_cleanup"
+    cmake_package: "LibXml2Cleanup"
+    cmake_target: "LibXml2::cleanup"
+    pc_name: "libxml2-cleanup"
+    pc_description: "Release of all global memory"
+    sources:
+      - { src: "threads.c", patch: "patches/threads.yaml" }
+    defines: ["XML_ATOM_CLEANUP"]
+    atom_deps: ["allocator", "random", "globals", "encoding", "catalog", "schema-types", "relaxng-parser"]
 libxml2:
   lib_name: "xml2"
   cmake_package: "LibXml2"
   cmake_target: "LibXml2::LibXml2"
   pc_name: "libxml-2.0"
-  pc_description: "GNOME XML C library"
+  pc_description: "libXML library version2"
+  sys_libs: { default: ["m"], windows: [] }
   base_atoms:
-    - { id: "ports/libxml2--gnome/memory-threads", lib: "xml2_mem" }
-    - { id: "ports/libxml2--gnome/containers", lib: "xml2_containers" }
-    - { id: "ports/libxml2--gnome/encoding-io", lib: "xml2_io" }
-    - { id: "ports/libxml2--gnome/parser", lib: "xml2_parser" }
-    - { id: "ports/libxml2--gnome/tree-save", lib: "xml2_tree" }
-  feature_atoms:
-    - { feature: "html", id: "ports/libxml2--gnome/html", lib: "xml2_html" }
-    - { feature: "xpath", id: "ports/libxml2--gnome/xpath", lib: "xml2_xpath" }
-    - { feature: "schemas", id: "ports/libxml2--gnome/schemas", lib: "xml2_schemas" }
+    - "allocator"
+    - "string"
+    - "utf8"
+    - "char"
+    - "unicode"
+    - "message"
+    - "threads"
+    - "random"
+    - "globals"
+    - "debug-memory"
+    - "list"
+    - "dict"
+    - "hash"
+    - "escape"
+    - "uri"
+    - "buffer"
+    - "error"
+    - "parser-error"
+    - "valid-error"
+    - "html-entities"
+    - "html-elements"
+    - "encoding"
+    - "file-io"
+    - "output-buffer"
+    - "input-buffer"
+    - "automata"
+    - "regexp-exec"
+    - "regexp"
+    - "qname"
+    - "dtd-lookup"
+    - "tree"
+    - "id"
+    - "entities"
+    - "attribute-syntax"
+    - "dtd"
+    - "tree-copy"
+    - "dom-wrap"
+    - "node-path"
+    - "pattern"
+    - "markup-output"
+    - "html-doc"
+    - "html-save"
+    - "save"
+    - "dump-dtd"
+    - "debug-dump"
+    - "version"
+    - "parser-context"
+    - "resource-loader"
+    - "valid"
+    - "sax2-locator"
+    - "sax2-entity"
+    - "parser"
+    - "sax2"
+    - "parser-new"
+    - "html-parser"
+    - "parser-options"
+    - "parse-document"
+    - "push-parser"
+    - "parse-fragment"
+    - "parse-dtd"
+    - "validate-document"
+    - "catalog"
+    - "features"
+    - "xpath"
+    - "xpointer"
+    - "xinclude"
+    - "xlink"
+    - "c14n"
+    - "module"
+    - "schema-item"
+    - "schema-types"
+    - "reader-namespace"
+    - "schema-context"
+    - "schema-value"
+    - "schema-parser"
+    - "schema-validator"
+    - "relaxng-parser"
+    - "relaxng-validator"
+    - "reader"
+    - "schematron"
+    - "writer"
+    - "cleanup"
+  # what the initialisation of the library sets up beyond the atoms it is built from
+  glue:
+    - name: "linked_modules.c"
+      content: |
+        #include <libxml/catalog.h>
+        #ifdef _WIN32
+          #define XML_HIDDEN
+        #else
+          #define XML_HIDDEN __attribute__((visibility("hidden")))
+        #endif
+        #include "private/cata.h"
+        #include "private/xpath.h"
+
+        XML_HIDDEN void xmlLinkedModules(void);
+
+        void xmlLinkedModules(void) {
+            xmlInitXPathInternal();
+            xmlParserCatalog = &xmlCatalogParserFuncs;
+        }
+xmllint:
+  exe_name: "xmllint"
+  sources: ["xmllint.c", "shell.c", "lintmain.c"]
+  link_deps: [{ id: "ports/libxml2--gnome/libxml2", lib: "xml2" }]
+  sys_libs: { default: ["m"], windows: [] }
+xmlcatalog:
+  exe_name: "xmlcatalog"
+  sources: ["xmlcatalog.c"]
+  link_deps: [{ id: "ports/libxml2--gnome/libxml2", lib: "xml2" }]
+  sys_libs: { default: ["m"], windows: [] }
 umbrella:
   cmake_package: "LibXml2"
   cmake_config_file: "LibXml2Config.cmake"
   guard_prop: "_GCPKG_LIBXML2__GNOME_META_KEY"
   members:
     - { id: "ports/libxml2--gnome/headers", pkg: "LibXml2Headers" }
-    - { id: "ports/libxml2--gnome/memory-threads", pkg: "LibXml2Mem" }
-    - { id: "ports/libxml2--gnome/containers", pkg: "LibXml2Containers" }
-    - { id: "ports/libxml2--gnome/encoding-io", pkg: "LibXml2Io" }
-    - { id: "ports/libxml2--gnome/parser", pkg: "LibXml2Parser" }
-    - { id: "ports/libxml2--gnome/tree-save", pkg: "LibXml2Tree" }
-    - { id: "ports/libxml2--gnome/html", pkg: "LibXml2Html" }
-    - { id: "ports/libxml2--gnome/xpath", pkg: "LibXml2Xpath" }
-    - { id: "ports/libxml2--gnome/schemas", pkg: "LibXml2Schemas" }
     - { id: "ports/libxml2--gnome/libxml2", pkg: "LibXml2" }

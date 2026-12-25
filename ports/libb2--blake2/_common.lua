@@ -30,29 +30,6 @@ local function resolve_atom_spec(ctx)
     return macros, leaf, spec
 end
 
-local function dispatch_channel_build(ctx)
-    if ctx.mode_def and type(ctx.mode_def.channel) == "table" and ctx.mode_def.channel.provider then
-        local ch = ctx.use(ctx.mode_def.channel.provider)
-        local installFn = ch.install or ch.install_pkg
-        return installFn(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
-    end
-    error("E_CHANNEL_UNCONFIGURED: mode '" .. tostring(ctx.mode) .. "' has no declared channel.provider")
-end
-
-local function dispatch_channel_formal(ctx, macros, libName)
-    local mode = ctx.mode or "source"
-    local chProv = ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider
-    if chProv then ctx.use(chProv) end
-    if ctx.faults and ctx.faults.host_pkg_drifted then
-        error("E_SYSTEM_PACKAGE_DRIFT: virtual host " .. tostring(macros.family) .. " drifted/missing")
-    end
-    if ctx.mode_def and ctx.mode_def.mutates_host and ctx.target_facts and ctx.target_facts.allow_host_install == false then
-        error("E_HOST_MUTATION_FORBIDDEN: installing " .. tostring(macros.family) .. " via " .. mode .. " requires --allow-host-install")
-    end
-    ctx.intent.record("channel.install", mode .. ":" .. tostring(libName), { mode = mode }, "ok")
-    return { scope = "system", portable = false, actual_version = ctx.version or macros.version, libs = { libName } }
-end
-
 function M.headers()
     return {
         resolve_inputs = function(ctx)
@@ -99,13 +76,13 @@ function M.libb2()
         end,
         build = function(ctx)
             local macros = load_macros(ctx)
-            if ctx.mode and ctx.mode ~= "source" then return dispatch_channel_build(ctx) end
+            if ctx.mode and ctx.mode ~= "source" then return atomic_of(ctx, macros).dispatch_channel_build(ctx, macros) end
             return atomic_of(ctx, macros).build_assembled_lib(ctx, macros, "libb2")
         end,
         formal_install = function(ctx)
             local macros = load_macros(ctx)
             if ctx.mode and ctx.mode ~= "source" then
-                return dispatch_channel_formal(ctx, macros, (macros.libb2 or {}).lib_name)
+                return atomic_of(ctx, macros).dispatch_channel_formal(ctx, macros, (macros.libb2 or {}).lib_name)
             end
             return atomic_of(ctx, macros).formal_assembled_lib(ctx, macros, "libb2")
         end,

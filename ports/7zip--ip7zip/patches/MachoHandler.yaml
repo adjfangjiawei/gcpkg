@@ -1,0 +1,23 @@
+# §7.0.4 split of CPP/7zip/Archive/MachoHandler.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Archive/MachoHandler.cpp"
+rules:
+  - desc: "arc-macho-cpu begins"
+    find: "struct CCpuRecord"
+    replace: "#if defined(Z7_ATOM_ARC_MACHO_CPU)\nstruct CCpuRecord"
+  - desc: "arc-macho-cpu ends; archive-macho begins"
+    find: "// LC_* constants"
+    replace: "#endif  // Z7_ATOM_ARC_MACHO_CPU\n#if defined(Z7_ATOM_ARCHIVE_MACHO)\n// LC_* constants"
+  - desc: "archive-macho ends; shared code"
+    find: "void GetCpuName(AString &s, const UInt32 cpuType, const UInt32 subType);"
+    replace: "#endif  // Z7_ATOM_ARCHIVE_MACHO\nvoid GetCpuName(AString &s, const UInt32 cpuType, const UInt32 subType);"
+  - desc: "arc-macho-cpu begins"
+    find: "void GetCpuName(AString &s, const UInt32 cpuType, const UInt32 subType)\n{"
+    replace: "#if defined(Z7_ATOM_ARC_MACHO_CPU)\nvoid GetCpuName(AString &s, const UInt32 cpuType, const UInt32 subType)\n{"
+  - desc: "arc-macho-cpu ends; archive-macho begins"
+    find: "static char *RawBeGuidToString(const Byte *g, char *s Z7_lifetimebound) throw()"
+    replace: "#endif  // Z7_ATOM_ARC_MACHO_CPU\n#if defined(Z7_ATOM_ARCHIVE_MACHO)\nstatic char *RawBeGuidToString(const Byte *g, char *s Z7_lifetimebound) throw()"
+  - desc: "archive-macho ends; shared code"
+    find: "\n}}\n"
+    replace: "\n#endif  // Z7_ATOM_ARCHIVE_MACHO\n}}\n"

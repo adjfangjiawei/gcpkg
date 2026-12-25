@@ -1,137 +1,5333 @@
-# L0 pure platform compilation facts & static configuration for ip7z/7zip 26.06
-# Derived directly from CPP/7zip/7zip_gcc.mak, CPP/7zip/Bundles/Alone2/makefile.gcc,
-# and CPP/7zip/Bundles/Format7zF/Arc_gcc.mak.
+# ip7z/7zip 26.06: platform facts and atoms. Compiler settings as in CPP/7zip/7zip_gcc.mak and
+# CPP/7zip/Bundles/Alone2/makefile.gcc. The build logic is in plugins/recipe/atomic.lua.
 schema: 1
 family: ports/7zip--ip7zip
 version: "26.06"
 version_min: "21.00"
 version_max: "29.99"
 version_range: "21.00..29.99"
-license: "LGPL-2.1-or-later"
-homepage: "https://github.com/ip7z/7zip"
-
+languages: "CXX"
 source:
   url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
   sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
   strip: 1
-  config_extract_paths:
-    - "*/C/*.h"
-    - "*/CPP/**/*.h"
-    - "*/CPP/**/*.hpp"
-
 deps:
   recipe: "plugins/recipe"
   c_toolchain: "plugins/toolchain/c-toolchain"
   cc: "plugins/systems/cc"
   http_tar: "plugins/acquire/http-tar"
   external_channel: "plugins/channels/external"
-  config: "ports/7zip--ip7zip/config"
+  headers: "ports/7zip--ip7zip/config"
+  primary_lib: "ports/7zip--ip7zip/lib7z"
   cli: "ports/7zip--ip7zip/cli"
-
-files:
-  atoms: "atoms.yaml"
-  header_patches: "patches/header_patches.yaml"
-
-artifacts:
-  include_subdir: "7zip"
-  header_subdirs: ["C", "CPP"]
-  lib_prefix: "7z_"
-  cmake_config_pkg: "7zip_config"
-  cmake_config_target: "SevenZip::config"
-  pc_config_name: "7zip_config"
-  config_description: "ip7z/7zip 26.06 L0 pure-platform headers and ABI-patched hash headers"
-  exe_name: "7zz"
-  exe_aliases: ["7z"]
-  exe_ext_by_os:
-    windows: ".exe"
-    default: ""
-  static_lib_ext_by_os:
-    windows: ".lib"
-    default: ".a"
-  static_lib_prefix_by_os:
-    windows: ""
-    default: "lib"
-  formal_header_stubs:
-    - path: "C/7zVersion.h"
-      content: "#define MY_VER_MAJOR 26\n#define MY_VER_MINOR 6\n"
-    - path: "C/Blake2.h"
-      content: "/* formal patched 26.06 Blake2.h with gcpkg_b2_ctx */\n"
-    - path: "C/Xxh64.h"
-      content: "/* formal patched 26.06 Xxh64.h with gcpkg_xxh_state */\n"
-  formal_archive_header: "!<arch>\n"
-  formal_exe_marker: "FORMAL_7ZZ_26_06"
-  meta_marker_rel: "share/gcpkg/meta.marker"
-
 abi_defaults:
   default_os: "linux"
   default_arch: "x86_64"
-  libc_by_os:
-    windows: "ucrt"
-    macos: "darwin-libsystem"
-    freebsd: "freebsd-libc"
-    android: "bionic"
-    default: "glibc"
-  stdlib_by_os:
-    windows: "msvc-stl"
-    macos: "libc++"
-    freebsd: "libc++"
-    android: "libc++"
-    default: "libstdc++"
+  libc_by_os: { windows: "ucrt", macos: "darwin-libsystem", freebsd: "freebsd-libc", android: "bionic", default: "glibc" }
+  stdlib_by_os: { windows: "msvc-stl", macos: "libc++", freebsd: "libc++", android: "libc++", default: "libstdc++" }
   min_glibc: "2.35"
   min_glibcxx: "3.4.30"
   cxx11_abi: 1
-
-defines:
-  base:
-    - "NDEBUG"
-    - "_REENTRANT"
-    - "_FILE_OFFSET_BITS=64"
-    - "_LARGEFILE_SOURCE"
-    - "Z7_PROG_VARIANT_Z"
-  posix: []
-  linux:
-    - "_GNU_SOURCE"
-  windows:
-    - "UNICODE"
-    - "_UNICODE"
-    - "Z7_DEVICE_FILE"
-
-cflags:
-  posix: ["-fno-strict-aliasing", "-Wno-unused-parameter", "-Wno-sign-compare"]
-  windows: []
-
-system_libs:
-  linux: ["pthread", "dl"]
-  macos: ["pthread"]
-  freebsd: ["pthread"]
-  android: ["dl"]
-  windows: ["oleaut32", "uuid", "advapi32", "user32", "ole32", "shell32"]
-
+  soversion: "26"
+artifacts:
+  binaries: ["7zz", "7z"]
+  exe_ext_by_os: { windows: ".exe", default: "" }
+  static_lib_ext_by_os: { windows: ".lib", default: ".a" }
+  static_lib_prefix_by_os: { windows: "", default: "lib" }
+  shared_lib_ext_by_os: { windows: ".dll", macos: ".dylib", default: ".so" }
+  formal_archive_header: "!<arch>\n"
+  formal_shared_marker: "FORMAL_SHARED_7Z_26_06"
+  formal_exe_marker: "FORMAL_7ZZ_26_06"
 external:
   virtual_host_bin_dir: "/__gcpkg_sim__/bin"
-  wrapper_bin: "7zz"
-  any_of_binaries: ["7zz", "7z", "7za"]
-  version_cmd: ["@first", "-h"]
-  version_pattern: "7%-Zip[^%d]*(%d+%.%d+)"
-
-channels:
-  apt:
-    plugin: "plugins/channels/apt"
-    package: "7zip"
-    virtual_host_bin: "/__gcpkg_sim__/bin/7zz"
-    binaries: ["7zz", "7z"]
-  dnf:
-    plugin: "plugins/channels/dnf"
-    package: "7zip"
-    virtual_host_bin: "/__gcpkg_sim__/bin/7zz"
-    binaries: ["7zz", "7z"]
-  pacman:
-    plugin: "plugins/channels/pacman"
-    package: "7zip"
-    virtual_host_bin: "/__gcpkg_sim__/bin/7zz"
-    binaries: ["7zz", "7z"]
-  brew:
-    plugin: "plugins/channels/brew"
-    package: "sevenzip"
-    virtual_host_bin: "/__gcpkg_sim__/bin/7zz"
-    binaries: ["7zz"]
+defines:
+  base: ["NDEBUG", "_REENTRANT", "_FILE_OFFSET_BITS=64", "_LARGEFILE_SOURCE", "Z7_PROG_VARIANT_Z"]
+  linux: ["_GNU_SOURCE"]
+  windows: ["UNICODE", "_UNICODE", "Z7_DEVICE_FILE"]
+cflags:
+  # gcc -O2 guesses the class behind a virtual call and then refers to classes that the code never names, so that the
+  # atoms an atom needs would depend on the compiler
+  posix: ["-fno-strict-aliasing", "-fno-devirtualize-speculatively", "-Wno-unused-parameter", "-Wno-sign-compare"]
+  windows: []
+headers:
+  trees:
+    - { src: "C", dst: "7zip/C" }
+    - { src: "CPP", dst: "7zip/CPP" }
+  # room for the state of libb2 and xxHash, which take the place of C/Blake2s.c and C/Xxh64.c
+  files:
+    - { src: "C/Blake2.h", dst: "7zip/C/Blake2.h", patch: "patches/Blake2_h.yaml" }
+    - { src: "C/Xxh64.h", dst: "7zip/C/Xxh64.h", patch: "patches/Xxh64_h.yaml" }
+  # upstream's sources include headers by relative path, so the tree below this directory mirrors the source tree
+  internal: { root: "include/7zip" }
+  extra_include_subdirs: ["7zip", "7zip/C", "7zip/CPP"]
+  license_src: "DOC/License.txt"
+  license_dst: "share/licenses/7zip/License.txt"
+  cmake_package: "7zip_config"
+  cmake_target: "SevenZip::config"
+  pc_name: "7zip_config"
+  pc_description: "Headers of the 7-Zip sources"
+  formal_stub: "/* formal ports/7zip--ip7zip 26.06 header */\n"
+external_deps:
+  # on file systems that ignore case, libb2's <blake2.h> is also 7-Zip's C/Blake2.h
+  blake2sp: { id: "ports/libb2--blake2/blake2sp", lib: "blake2sp", cmake_package: "blake2sp", cmake_target: "libb2::blake2sp", pc_name: "libblake2sp", include_first: true }
+  xxh64: { id: "ports/xxhash--cyan4973/xxh64", lib: "xxh64", cmake_package: "xxh64", cmake_target: "xxHash::xxh64", pc_name: "libxxh64" }
+# whole_archive: the atom enters itself into a registry from a static constructor, so that no symbol refers to it. The
+# codecs a format asks the registry for are listed among its atom_deps. archive-7z reads any method; besides its own
+# defaults it knows those whose codec atoms are linked too.
+# Z7_ATOM_<NAME> selects the code of an atom in the sources that several atoms share (patches/*.yaml).
+atoms:
+  c-alloc:
+    lib_name: "7z_c_alloc"
+    cmake_package: "7zip_c_alloc"
+    cmake_target: "SevenZip::c_alloc"
+    pc_name: "7zip_c_alloc"
+    pc_description: "Memory allocator for the C coders"
+    languages: "C"
+    sources: ["C/Alloc.c"]
+  c-cpu:
+    lib_name: "7z_c_cpu"
+    cmake_package: "7zip_c_cpu"
+    cmake_target: "SevenZip::c_cpu"
+    pc_name: "7zip_c_cpu"
+    pc_description: "Detection of CPU instruction sets"
+    languages: "C"
+    sources: ["C/CpuArch.c"]
+  c-dyn-buf:
+    lib_name: "7z_c_dyn_buf"
+    cmake_package: "7zip_c_dyn_buf"
+    cmake_target: "SevenZip::c_dyn_buf"
+    pc_name: "7zip_c_dyn_buf"
+    pc_description: "Growing memory buffer"
+    languages: "C"
+    sources: ["C/7zBuf2.c"]
+  c-look-stream:
+    lib_name: "7z_c_look_stream"
+    cmake_package: "7zip_c_look_stream"
+    cmake_target: "SevenZip::c_look_stream"
+    pc_name: "7zip_c_look_stream"
+    pc_description: "Read-ahead buffer over an input stream"
+    languages: "C"
+    sources: ["C/7zStream.c"]
+  c-threads:
+    lib_name: "7z_c_threads"
+    cmake_package: "7zip_c_threads"
+    cmake_target: "SevenZip::c_threads"
+    pc_name: "7zip_c_threads"
+    pc_description: "Threads and their synchronization objects"
+    languages: "C"
+    sources: ["C/Threads.c"]
+    sys_libs: { linux: ["pthread"], freebsd: ["pthread"] }
+  c-mt-coder:
+    lib_name: "7z_c_mt_coder"
+    cmake_package: "7zip_c_mt_coder"
+    cmake_target: "SevenZip::c_mt_coder"
+    pc_name: "7zip_c_mt_coder"
+    pc_description: "Multithreaded encoding of independent blocks"
+    languages: "C"
+    sources: ["C/MtCoder.c"]
+    atom_deps: ["c-look-stream", "c-threads", "c-mt-dec"]
+  c-mt-dec:
+    lib_name: "7z_c_mt_dec"
+    cmake_package: "7zip_c_mt_dec"
+    cmake_target: "SevenZip::c_mt_dec"
+    pc_name: "7zip_c_mt_dec"
+    pc_description: "Multithreaded decoding of independent blocks"
+    languages: "C"
+    sources: ["C/MtDec.c"]
+    atom_deps: ["c-look-stream", "c-threads"]
+  c-aes:
+    lib_name: "7z_c_aes"
+    cmake_package: "7zip_c_aes"
+    cmake_target: "SevenZip::c_aes"
+    pc_name: "7zip_c_aes"
+    pc_description: "AES block cipher"
+    languages: "C"
+    sources: ["C/Aes.c", "C/AesOpt.c"]
+    atom_deps: ["c-cpu"]
+  c-crc32:
+    lib_name: "7z_c_crc32"
+    cmake_package: "7zip_c_crc32"
+    cmake_target: "SevenZip::c_crc32"
+    pc_name: "7zip_c_crc32"
+    pc_description: "CRC-32 checksum"
+    sources: ["C/7zCrc.c", "C/7zCrcOpt.c", "CPP/Common/CRC.cpp"]
+    whole_archive: true
+  c-crc64:
+    lib_name: "7z_c_crc64"
+    cmake_package: "7zip_c_crc64"
+    cmake_target: "SevenZip::c_crc64"
+    pc_name: "7zip_c_crc64"
+    pc_description: "CRC-64 checksum of the xz format"
+    sources: ["C/XzCrc64.c", "C/XzCrc64Opt.c", "CPP/Common/XzCrc64Init.cpp"]
+    whole_archive: true
+  c-md5:
+    lib_name: "7z_c_md5"
+    cmake_package: "7zip_c_md5"
+    cmake_target: "SevenZip::c_md5"
+    pc_name: "7zip_c_md5"
+    pc_description: "MD5 digest"
+    languages: "C"
+    sources: ["C/Md5.c"]
+  c-sha1:
+    lib_name: "7z_c_sha1"
+    cmake_package: "7zip_c_sha1"
+    cmake_target: "SevenZip::c_sha1"
+    pc_name: "7zip_c_sha1"
+    pc_description: "SHA-1 digest"
+    sources: ["C/Sha1.c", "C/Sha1Opt.c", "CPP/Common/Sha1Prepare.cpp"]
+    whole_archive: true
+    atom_deps: ["c-cpu"]
+  c-sha256:
+    lib_name: "7z_c_sha256"
+    cmake_package: "7zip_c_sha256"
+    cmake_target: "SevenZip::c_sha256"
+    pc_name: "7zip_c_sha256"
+    pc_description: "SHA-256 digest"
+    sources: ["C/Sha256.c", "C/Sha256Opt.c", "CPP/Common/Sha256Prepare.cpp"]
+    whole_archive: true
+    atom_deps: ["c-cpu"]
+  c-sha512:
+    lib_name: "7z_c_sha512"
+    cmake_package: "7zip_c_sha512"
+    cmake_target: "SevenZip::c_sha512"
+    pc_name: "7zip_c_sha512"
+    pc_description: "SHA-512 digest"
+    sources: ["C/Sha512.c", "C/Sha512Opt.c", "CPP/Common/Sha512Prepare.cpp"]
+    whole_archive: true
+    atom_deps: ["c-cpu"]
+  c-sha3:
+    lib_name: "7z_c_sha3"
+    cmake_package: "7zip_c_sha3"
+    cmake_target: "SevenZip::c_sha3"
+    pc_name: "7zip_c_sha3"
+    pc_description: "SHA-3 digest"
+    languages: "C"
+    sources: ["C/Sha3.c"]
+  c-blake2sp:
+    lib_name: "7z_c_blake2sp"
+    cmake_package: "7zip_c_blake2sp"
+    cmake_target: "SevenZip::c_blake2sp"
+    pc_name: "7zip_c_blake2sp"
+    pc_description: "BLAKE2sp digest through libb2"
+    languages: "C"
+    sources: [{ file: "patches/blake2sp_libb2.c" }]
+    atom_deps: [{ ext: "blake2sp" }]
+  c-xxh64:
+    lib_name: "7z_c_xxh64"
+    cmake_package: "7zip_c_xxh64"
+    cmake_target: "SevenZip::c_xxh64"
+    pc_name: "7zip_c_xxh64"
+    pc_description: "XXH64 checksum through xxHash"
+    languages: "C"
+    sources: [{ file: "patches/xxh64_xxhash.c" }]
+    atom_deps: [{ ext: "xxh64" }]
+  c-swap-bytes:
+    lib_name: "7z_c_swap_bytes"
+    cmake_package: "7zip_c_swap_bytes"
+    cmake_target: "SevenZip::c_swap_bytes"
+    pc_name: "7zip_c_swap_bytes"
+    pc_description: "Byte swapping of 16-bit and 32-bit words"
+    languages: "C"
+    sources: ["C/SwapBytes.c"]
+    atom_deps: ["c-cpu"]
+  c-delta:
+    lib_name: "7z_c_delta"
+    cmake_package: "7zip_c_delta"
+    cmake_target: "SevenZip::c_delta"
+    pc_name: "7zip_c_delta"
+    pc_description: "Delta filter"
+    languages: "C"
+    sources: ["C/Delta.c"]
+  c-bcj-x86:
+    lib_name: "7z_c_bcj_x86"
+    cmake_package: "7zip_c_bcj_x86"
+    cmake_target: "SevenZip::c_bcj_x86"
+    pc_name: "7zip_c_bcj_x86"
+    pc_description: "Branch filter for x86 code"
+    languages: "C"
+    sources: ["C/Bra86.c"]
+  c-branch-arm64:
+    lib_name: "7z_c_branch_arm64"
+    cmake_package: "7zip_c_branch_arm64"
+    cmake_target: "SevenZip::c_branch_arm64"
+    pc_name: "7zip_c_branch_arm64"
+    pc_description: "Branch filter for ARM64 code"
+    languages: "C"
+    sources: [{ src: "C/Bra.c", patch: "patches/Bra.yaml" }]
+    defines: ["Z7_ATOM_C_BRANCH_ARM64"]
+  c-branch-arm:
+    lib_name: "7z_c_branch_arm"
+    cmake_package: "7zip_c_branch_arm"
+    cmake_target: "SevenZip::c_branch_arm"
+    pc_name: "7zip_c_branch_arm"
+    pc_description: "Branch filter for ARM code"
+    languages: "C"
+    sources: [{ src: "C/Bra.c", patch: "patches/Bra.yaml" }]
+    defines: ["Z7_ATOM_C_BRANCH_ARM"]
+  c-branch-armt:
+    lib_name: "7z_c_branch_armt"
+    cmake_package: "7zip_c_branch_armt"
+    cmake_target: "SevenZip::c_branch_armt"
+    pc_name: "7zip_c_branch_armt"
+    pc_description: "Branch filter for ARM Thumb code"
+    languages: "C"
+    sources: [{ src: "C/Bra.c", patch: "patches/Bra.yaml" }]
+    defines: ["Z7_ATOM_C_BRANCH_ARMT"]
+  c-branch-ppc:
+    lib_name: "7z_c_branch_ppc"
+    cmake_package: "7zip_c_branch_ppc"
+    cmake_target: "SevenZip::c_branch_ppc"
+    pc_name: "7zip_c_branch_ppc"
+    pc_description: "Branch filter for PowerPC code"
+    languages: "C"
+    sources: [{ src: "C/Bra.c", patch: "patches/Bra.yaml" }]
+    defines: ["Z7_ATOM_C_BRANCH_PPC"]
+  c-branch-sparc:
+    lib_name: "7z_c_branch_sparc"
+    cmake_package: "7zip_c_branch_sparc"
+    cmake_target: "SevenZip::c_branch_sparc"
+    pc_name: "7zip_c_branch_sparc"
+    pc_description: "Branch filter for SPARC code"
+    languages: "C"
+    sources: [{ src: "C/Bra.c", patch: "patches/Bra.yaml" }]
+    defines: ["Z7_ATOM_C_BRANCH_SPARC"]
+  c-branch-ia64:
+    lib_name: "7z_c_branch_ia64"
+    cmake_package: "7zip_c_branch_ia64"
+    cmake_target: "SevenZip::c_branch_ia64"
+    pc_name: "7zip_c_branch_ia64"
+    pc_description: "Branch filter for IA-64 code"
+    languages: "C"
+    sources: [{ src: "C/Bra.c", patch: "patches/Bra.yaml" }]
+    defines: ["Z7_ATOM_C_BRANCH_IA64"]
+  c-branch-riscv:
+    lib_name: "7z_c_branch_riscv"
+    cmake_package: "7zip_c_branch_riscv"
+    cmake_target: "SevenZip::c_branch_riscv"
+    pc_name: "7zip_c_branch_riscv"
+    pc_description: "Branch filter for RISC-V code"
+    languages: "C"
+    sources: [{ src: "C/Bra.c", patch: "patches/Bra.yaml" }]
+    defines: ["Z7_ATOM_C_BRANCH_RISCV"]
+  c-bcj2-dec:
+    lib_name: "7z_c_bcj2_dec"
+    cmake_package: "7zip_c_bcj2_dec"
+    cmake_target: "SevenZip::c_bcj2_dec"
+    pc_name: "7zip_c_bcj2_dec"
+    pc_description: "Decoder of the BCJ2 x86 filter"
+    languages: "C"
+    sources: ["C/Bcj2.c"]
+  c-bcj2-enc:
+    lib_name: "7z_c_bcj2_enc"
+    cmake_package: "7zip_c_bcj2_enc"
+    cmake_target: "SevenZip::c_bcj2_enc"
+    pc_name: "7zip_c_bcj2_enc"
+    pc_description: "Encoder of the BCJ2 x86 filter"
+    languages: "C"
+    sources: ["C/Bcj2Enc.c"]
+  c-heap-sort:
+    lib_name: "7z_c_heap_sort"
+    cmake_package: "7zip_c_heap_sort"
+    cmake_target: "SevenZip::c_heap_sort"
+    pc_name: "7zip_c_heap_sort"
+    pc_description: "In-place heap sort of 32-bit values"
+    languages: "C"
+    sources: ["C/Sort.c"]
+  c-bwt-sort:
+    lib_name: "7z_c_bwt_sort"
+    cmake_package: "7zip_c_bwt_sort"
+    cmake_target: "SevenZip::c_bwt_sort"
+    pc_name: "7zip_c_bwt_sort"
+    pc_description: "Block sorting for the Burrows-Wheeler transform"
+    languages: "C"
+    sources: ["C/BwtSort.c"]
+    atom_deps: ["c-heap-sort"]
+  c-huffman-enc:
+    lib_name: "7z_c_huffman_enc"
+    cmake_package: "7zip_c_huffman_enc"
+    cmake_target: "SevenZip::c_huffman_enc"
+    pc_name: "7zip_c_huffman_enc"
+    pc_description: "Construction of Huffman codes"
+    languages: "C"
+    sources: ["C/HuffEnc.c"]
+    atom_deps: ["c-heap-sort"]
+  c-lz-find:
+    lib_name: "7z_c_lz_find"
+    cmake_package: "7zip_c_lz_find"
+    cmake_target: "SevenZip::c_lz_find"
+    pc_name: "7zip_c_lz_find"
+    pc_description: "Match finder for LZ encoders"
+    sources: ["C/LzFind.c", "CPP/Common/LzFindPrepare.cpp"]
+    whole_archive: true
+    atom_deps: ["c-cpu"]
+  c-lz-find-mt:
+    lib_name: "7z_c_lz_find_mt"
+    cmake_package: "7zip_c_lz_find_mt"
+    cmake_target: "SevenZip::c_lz_find_mt"
+    pc_name: "7zip_c_lz_find_mt"
+    pc_description: "Match finder that runs in threads of its own"
+    languages: "C"
+    sources: ["C/LzFindMt.c", "C/LzFindOpt.c"]
+    atom_deps: ["c-threads", "c-lz-find"]
+  c-lzma-dec:
+    lib_name: "7z_c_lzma_dec"
+    cmake_package: "7zip_c_lzma_dec"
+    cmake_target: "SevenZip::c_lzma_dec"
+    pc_name: "7zip_c_lzma_dec"
+    pc_description: "LZMA decoder"
+    languages: "C"
+    sources: ["C/LzmaDec.c"]
+  c-lzma-enc:
+    lib_name: "7z_c_lzma_enc"
+    cmake_package: "7zip_c_lzma_enc"
+    cmake_target: "SevenZip::c_lzma_enc"
+    pc_name: "7zip_c_lzma_enc"
+    pc_description: "LZMA encoder"
+    languages: "C"
+    sources: ["C/LzmaEnc.c"]
+    atom_deps: ["c-lz-find", "c-lz-find-mt"]
+  c-lzma2-dec:
+    lib_name: "7z_c_lzma2_dec"
+    cmake_package: "7zip_c_lzma2_dec"
+    cmake_target: "SevenZip::c_lzma2_dec"
+    pc_name: "7zip_c_lzma2_dec"
+    pc_description: "LZMA2 decoder"
+    languages: "C"
+    sources: ["C/Lzma2Dec.c"]
+    atom_deps: ["c-lzma-dec"]
+  c-lzma2-dec-mt:
+    lib_name: "7z_c_lzma2_dec_mt"
+    cmake_package: "7zip_c_lzma2_dec_mt"
+    cmake_target: "SevenZip::c_lzma2_dec_mt"
+    pc_name: "7zip_c_lzma2_dec_mt"
+    pc_description: "Multithreaded LZMA2 decoder"
+    languages: "C"
+    sources: ["C/Lzma2DecMt.c"]
+    atom_deps: ["c-alloc", "c-mt-dec", "c-lzma-dec", "c-lzma2-dec"]
+  c-lzma2-enc:
+    lib_name: "7z_c_lzma2_enc"
+    cmake_package: "7zip_c_lzma2_enc"
+    cmake_target: "SevenZip::c_lzma2_enc"
+    pc_name: "7zip_c_lzma2_enc"
+    pc_description: "LZMA2 encoder"
+    languages: "C"
+    sources: ["C/Lzma2Enc.c"]
+    atom_deps: ["c-mt-coder", "c-lzma-enc"]
+  c-ppmd7-model:
+    lib_name: "7z_c_ppmd7_model"
+    cmake_package: "7zip_c_ppmd7_model"
+    cmake_target: "SevenZip::c_ppmd7_model"
+    pc_name: "7zip_c_ppmd7_model"
+    pc_description: "Context model of PPMd variant H"
+    languages: "C"
+    sources: ["C/Ppmd7.c"]
+  c-ppmd7-dec:
+    lib_name: "7z_c_ppmd7_dec"
+    cmake_package: "7zip_c_ppmd7_dec"
+    cmake_target: "SevenZip::c_ppmd7_dec"
+    pc_name: "7zip_c_ppmd7_dec"
+    pc_description: "PPMd variant H decoder for the 7z range coder"
+    languages: "C"
+    sources: ["C/Ppmd7Dec.c"]
+    atom_deps: ["c-ppmd7-model"]
+  c-ppmd7-dec-rar:
+    lib_name: "7z_c_ppmd7_dec_rar"
+    cmake_package: "7zip_c_ppmd7_dec_rar"
+    cmake_target: "SevenZip::c_ppmd7_dec_rar"
+    pc_name: "7zip_c_ppmd7_dec_rar"
+    pc_description: "PPMd variant H decoder for the RAR range coder"
+    languages: "C"
+    sources: ["C/Ppmd7aDec.c"]
+    atom_deps: ["c-ppmd7-model"]
+  c-ppmd7-enc:
+    lib_name: "7z_c_ppmd7_enc"
+    cmake_package: "7zip_c_ppmd7_enc"
+    cmake_target: "SevenZip::c_ppmd7_enc"
+    pc_name: "7zip_c_ppmd7_enc"
+    pc_description: "PPMd variant H encoder"
+    languages: "C"
+    sources: ["C/Ppmd7Enc.c"]
+    atom_deps: ["c-ppmd7-model"]
+  c-ppmd8-model:
+    lib_name: "7z_c_ppmd8_model"
+    cmake_package: "7zip_c_ppmd8_model"
+    cmake_target: "SevenZip::c_ppmd8_model"
+    pc_name: "7zip_c_ppmd8_model"
+    pc_description: "Context model of PPMd variant I"
+    languages: "C"
+    sources: ["C/Ppmd8.c"]
+  c-ppmd8-dec:
+    lib_name: "7z_c_ppmd8_dec"
+    cmake_package: "7zip_c_ppmd8_dec"
+    cmake_target: "SevenZip::c_ppmd8_dec"
+    pc_name: "7zip_c_ppmd8_dec"
+    pc_description: "PPMd variant I decoder"
+    languages: "C"
+    sources: ["C/Ppmd8Dec.c"]
+    atom_deps: ["c-ppmd8-model"]
+  c-ppmd8-enc:
+    lib_name: "7z_c_ppmd8_enc"
+    cmake_package: "7zip_c_ppmd8_enc"
+    cmake_target: "SevenZip::c_ppmd8_enc"
+    pc_name: "7zip_c_ppmd8_enc"
+    pc_description: "PPMd variant I encoder"
+    languages: "C"
+    sources: ["C/Ppmd8Enc.c"]
+    atom_deps: ["c-ppmd8-model"]
+  c-xz-check:
+    lib_name: "7z_c_xz_check"
+    cmake_package: "7zip_c_xz_check"
+    cmake_target: "SevenZip::c_xz_check"
+    pc_name: "7zip_c_xz_check"
+    pc_description: "Integrity checks of the xz format"
+    languages: "C"
+    sources: ["C/Xz.c"]
+    atom_deps: ["c-crc32", "c-crc64", "c-sha256"]
+  c-xz-dec:
+    lib_name: "7z_c_xz_dec"
+    cmake_package: "7zip_c_xz_dec"
+    cmake_target: "SevenZip::c_xz_dec"
+    pc_name: "7zip_c_xz_dec"
+    pc_description: "xz decoder"
+    languages: "C"
+    sources: [{ src: "C/XzDec.c", patch: "patches/XzDec.yaml" }]
+    defines: ["Z7_ATOM_C_XZ_DEC"]
+    atom_deps:
+      - "c-crc32"
+      - "c-sha256"
+      - "c-delta"
+      - "c-bcj-x86"
+      - "c-branch-arm64"
+      - "c-branch-arm"
+      - "c-branch-armt"
+      - "c-branch-ppc"
+      - "c-branch-sparc"
+      - "c-branch-ia64"
+      - "c-branch-riscv"
+      - "c-lzma-dec"
+      - "c-lzma2-dec"
+      - "c-xz-check"
+  c-xz-dec-mt:
+    lib_name: "7z_c_xz_dec_mt"
+    cmake_package: "7zip_c_xz_dec_mt"
+    cmake_target: "SevenZip::c_xz_dec_mt"
+    pc_name: "7zip_c_xz_dec_mt"
+    pc_description: "Multithreaded xz decoder"
+    languages: "C"
+    sources: [{ src: "C/XzDec.c", patch: "patches/XzDec.yaml" }]
+    defines: ["Z7_ATOM_C_XZ_DEC_MT"]
+    atom_deps: ["c-alloc", "c-mt-dec", "c-xz-check", "c-xz-dec"]
+  c-xz-enc:
+    lib_name: "7z_c_xz_enc"
+    cmake_package: "7zip_c_xz_enc"
+    cmake_target: "SevenZip::c_xz_enc"
+    pc_name: "7zip_c_xz_enc"
+    pc_description: "xz encoder"
+    languages: "C"
+    sources: ["C/XzEnc.c"]
+    atom_deps:
+      - "c-alloc"
+      - "c-mt-coder"
+      - "c-crc32"
+      - "c-delta"
+      - "c-bcj-x86"
+      - "c-branch-arm64"
+      - "c-branch-arm"
+      - "c-branch-armt"
+      - "c-branch-ppc"
+      - "c-branch-sparc"
+      - "c-branch-ia64"
+      - "c-branch-riscv"
+      - "c-lzma2-enc"
+      - "c-xz-check"
+      - "c-xz-dec"
+  c-xz-index:
+    lib_name: "7z_c_xz_index"
+    cmake_package: "7zip_c_xz_index"
+    cmake_target: "SevenZip::c_xz_index"
+    pc_name: "7zip_c_xz_index"
+    pc_description: "Reader for the block index of xz files"
+    languages: "C"
+    sources: ["C/XzIn.c"]
+    atom_deps: ["c-look-stream", "c-crc32", "c-xz-check", "c-xz-dec"]
+  c-zstd-dec:
+    lib_name: "7z_c_zstd_dec"
+    cmake_package: "7zip_c_zstd_dec"
+    cmake_target: "SevenZip::c_zstd_dec"
+    pc_name: "7zip_c_zstd_dec"
+    pc_description: "Zstandard decoder"
+    languages: "C"
+    sources: ["C/ZstdDec.c"]
+    atom_deps: ["c-xxh64"]
+  com-ids:
+    lib_name: "7z_com_ids"
+    cmake_package: "7zip_com_ids"
+    cmake_target: "SevenZip::com_ids"
+    pc_name: "7zip_com_ids"
+    pc_description: "Identifiers of the 7-Zip COM interfaces"
+    sources: [{ file: "patches/interface_ids.cpp" }]
+    sys_libs: { windows: ["uuid"] }
+  win-bstr:
+    lib_name: "7z_win_bstr"
+    cmake_package: "7zip_win_bstr"
+    cmake_target: "SevenZip::win_bstr"
+    pc_name: "7zip_win_bstr"
+    pc_description: "BSTR and VARIANT functions for POSIX systems"
+    sources: [{ src: "CPP/Common/MyWindows.cpp", patch: "patches/MyWindows.yaml" }]
+    defines: ["Z7_ATOM_WIN_BSTR"]
+  win-last-error:
+    lib_name: "7z_win_last_error"
+    cmake_package: "7zip_win_last_error"
+    cmake_target: "SevenZip::win_last_error"
+    pc_name: "7zip_win_last_error"
+    pc_description: "Win32 last-error code for POSIX systems"
+    sources: [{ src: "CPP/Common/MyWindows.cpp", patch: "patches/MyWindows.yaml" }]
+    defines: ["Z7_ATOM_WIN_LAST_ERROR"]
+  win-filetime:
+    lib_name: "7z_win_filetime"
+    cmake_package: "7zip_win_filetime"
+    cmake_target: "SevenZip::win_filetime"
+    pc_name: "7zip_win_filetime"
+    pc_description: "FILETIME functions of Win32 for POSIX systems"
+    sources: [{ src: "CPP/Common/MyWindows.cpp", patch: "patches/MyWindows.yaml" }]
+    defines: ["Z7_ATOM_WIN_FILETIME"]
+  win-tick-count:
+    lib_name: "7z_win_tick_count"
+    cmake_package: "7zip_win_tick_count"
+    cmake_target: "SevenZip::win_tick_count"
+    pc_name: "7zip_win_tick_count"
+    pc_description: "Millisecond clock for POSIX systems"
+    sources: [{ src: "CPP/Common/MyWindows.cpp", patch: "patches/MyWindows.yaml" }]
+    defines: ["Z7_ATOM_WIN_TICK_COUNT"]
+  win-time:
+    lib_name: "7z_win_time"
+    cmake_package: "7zip_win_time"
+    cmake_target: "SevenZip::win_time"
+    pc_name: "7zip_win_time"
+    pc_description: "Conversion between FILETIME, DOS and Unix time"
+    sources: ["CPP/Windows/TimeUtils.cpp"]
+    atom_deps: [{ atom: "win-filetime", when: { os: { not: "windows" } } }]
+  win-time-text:
+    lib_name: "7z_win_time_text"
+    cmake_package: "7zip_win_time_text"
+    cmake_target: "SevenZip::win_time_text"
+    pc_name: "7zip_win_time_text"
+    pc_description: "Text form of file times"
+    sources: [{ src: "CPP/Windows/PropVariantConv.cpp", patch: "patches/PropVariantConv.yaml" }]
+    defines: ["Z7_ATOM_WIN_TIME_TEXT"]
+    atom_deps: [{ atom: "win-filetime", when: { os: { not: "windows" } } }]
+  win-propvariant:
+    lib_name: "7z_win_propvariant"
+    cmake_package: "7zip_win_propvariant"
+    cmake_target: "SevenZip::win_propvariant"
+    pc_name: "7zip_win_propvariant"
+    pc_description: "PROPVARIANT value class"
+    sources: ["CPP/Windows/PropVariant.cpp"]
+    atom_deps:
+      - { atom: "win-bstr", when: { os: { not: "windows" } } }
+      - { atom: "win-filetime", when: { os: { not: "windows" } } }
+    sys_libs: { windows: ["oleaut32"] }
+  win-propvariant-text:
+    lib_name: "7z_win_propvariant_text"
+    cmake_package: "7zip_win_propvariant_text"
+    cmake_target: "SevenZip::win_propvariant_text"
+    pc_name: "7zip_win_propvariant_text"
+    pc_description: "Text form of PROPVARIANT values"
+    sources: [{ src: "CPP/Windows/PropVariantConv.cpp", patch: "patches/PropVariantConv.yaml" }]
+    defines: ["Z7_ATOM_WIN_PROPVARIANT_TEXT"]
+    atom_deps: ["win-time-text", "common-int-to-string"]
+  win-flag-text:
+    lib_name: "7z_win_flag_text"
+    cmake_package: "7zip_win_flag_text"
+    cmake_target: "SevenZip::win_flag_text"
+    pc_name: "7zip_win_flag_text"
+    pc_description: "Text form of enumerations and flag sets"
+    sources: ["CPP/Windows/PropVariantUtils.cpp"]
+    atom_deps: ["win-propvariant", "common-string", "common-int-to-string"]
+  win-error-text:
+    lib_name: "7z_win_error_text"
+    cmake_package: "7zip_win_error_text"
+    cmake_target: "SevenZip::win_error_text"
+    pc_name: "7zip_win_error_text"
+    pc_description: "Messages for system error codes"
+    sources: ["CPP/Windows/ErrorMsg.cpp"]
+    atom_deps: ["common-string", "common-string-convert"]
+  win-sync:
+    lib_name: "7z_win_sync"
+    cmake_package: "7zip_win_sync"
+    cmake_target: "SevenZip::win_sync"
+    pc_name: "7zip_win_sync"
+    pc_description: "Waiting for one of several synchronization objects"
+    sources: ["CPP/Windows/Synchronization.cpp"]
+    atom_deps: ["win-last-error"]
+    sys_libs: { linux: ["pthread"], freebsd: ["pthread"] }
+  win-cpu-count:
+    lib_name: "7z_win_cpu_count"
+    cmake_package: "7zip_win_cpu_count"
+    cmake_target: "SevenZip::win_cpu_count"
+    pc_name: "7zip_win_cpu_count"
+    pc_description: "Number of processors the process may use"
+    sources: [{ src: "CPP/Windows/System.cpp", patch: "patches/System.yaml" }]
+    defines: ["Z7_ATOM_WIN_CPU_COUNT"]
+  win-ram-size:
+    lib_name: "7z_win_ram_size"
+    cmake_package: "7zip_win_ram_size"
+    cmake_target: "SevenZip::win_ram_size"
+    pc_name: "7zip_win_ram_size"
+    pc_description: "Size of the physical memory"
+    sources: [{ src: "CPP/Windows/System.cpp", patch: "patches/System.yaml" }]
+    defines: ["Z7_ATOM_WIN_RAM_SIZE"]
+  win-open-max:
+    lib_name: "7z_win_open_max"
+    cmake_package: "7zip_win_open_max"
+    cmake_target: "SevenZip::win_open_max"
+    pc_name: "7zip_win_open_max"
+    pc_description: "Limit on the number of open files"
+    sources: [{ src: "CPP/Windows/System.cpp", patch: "patches/System.yaml" }]
+    defines: ["Z7_ATOM_WIN_OPEN_MAX"]
+  win-system-info:
+    lib_name: "7z_win_system_info"
+    cmake_package: "7zip_win_system_info"
+    cmake_target: "SevenZip::win_system_info"
+    pc_name: "7zip_win_system_info"
+    pc_description: "Description of the system and its processor"
+    sources: ["CPP/Windows/SystemInfo.cpp", { src: "CPP/7zip/UI/Common/Bench.cpp", patch: "patches/Bench.yaml" }]
+    defines: ["Z7_ATOM_WIN_SYSTEM_INFO"]
+    atom_deps:
+      - "c-alloc"
+      - "c-cpu"
+      - "win-file-io"
+      - { atom: "win-registry", when: { os: "windows" } }
+      - "common-string"
+      - { atom: "common-string-convert", when: { os: "windows" } }
+      - "common-int-to-string"
+      - "common-string-to-int"
+  win-file-name:
+    lib_name: "7z_win_file_name"
+    cmake_package: "7zip_win_file_name"
+    cmake_target: "SevenZip::win_file_name"
+    pc_name: "7zip_win_file_name"
+    pc_description: "Classification of path prefixes"
+    sources: [{ src: "CPP/Windows/FileName.cpp", patch: "patches/FileName.yaml" }]
+    defines: ["Z7_ATOM_WIN_FILE_NAME"]
+    atom_deps: ["common-string"]
+  win-full-path:
+    lib_name: "7z_win_full_path"
+    cmake_package: "7zip_win_full_path"
+    cmake_target: "SevenZip::win_full_path"
+    pc_name: "7zip_win_full_path"
+    pc_description: "Resolution of relative paths"
+    sources:
+      - { src: "CPP/Windows/FileName.cpp", patch: "patches/FileName.yaml" }
+      - { src: "CPP/Windows/FileDir.cpp", patch: "patches/FileDir.yaml" }
+    defines: ["Z7_ATOM_WIN_FULL_PATH"]
+    atom_deps: ["win-file-name", "win-current-dir", "common-string", "common-string-convert"]
+  win-file-io:
+    lib_name: "7z_win_file_io"
+    cmake_package: "7zip_win_file_io"
+    cmake_target: "SevenZip::win_file_io"
+    pc_name: "7zip_win_file_io"
+    pc_description: "Reading and writing files"
+    sources: ["CPP/Windows/FileIO.cpp"]
+    atom_deps:
+      - { atom: "c-alloc", when: { os: "windows" } }
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - { atom: "win-file-name", when: { os: "windows" } }
+      - { atom: "win-full-path", when: { os: "windows" } }
+      - "win-set-file-time"
+      - "win-file-attrib"
+      - { atom: "win-file-system", when: { os: "windows" } }
+      - "common-string"
+  win-file-find:
+    lib_name: "7z_win_file_find"
+    cmake_package: "7zip_win_file_find"
+    cmake_target: "SevenZip::win_file_find"
+    pc_name: "7zip_win_file_find"
+    pc_description: "File information and directory enumeration"
+    sources: ["CPP/Windows/FileFind.cpp"]
+    atom_deps:
+      - "win-time"
+      - { atom: "win-file-name", when: { os: "windows" } }
+      - { atom: "win-full-path", when: { os: "windows" } }
+      - { atom: "win-file-io", when: { os: "windows" } }
+      - { atom: "win-file-system", when: { os: "windows" } }
+      - "common-string"
+  win-file-link:
+    lib_name: "7z_win_file_link"
+    cmake_package: "7zip_win_file_link"
+    cmake_target: "SevenZip::win_file_link"
+    pc_name: "7zip_win_file_link"
+    pc_description: "Symbolic links and reparse points"
+    sources: ["CPP/Windows/FileLink.cpp"]
+    atom_deps:
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - "win-file-name"
+      - { atom: "win-file-io", when: { os: "windows" } }
+      - { atom: "win-file-find", when: { os: "windows" } }
+      - { atom: "win-create-dir", when: { os: "windows" } }
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+  win-set-file-time:
+    lib_name: "7z_win_set_file_time"
+    cmake_package: "7zip_win_set_file_time"
+    cmake_target: "SevenZip::win_set_file_time"
+    pc_name: "7zip_win_set_file_time"
+    pc_description: "Setting the times of files"
+    sources: [{ src: "CPP/Windows/FileDir.cpp", patch: "patches/FileDir.yaml" }]
+    defines: ["Z7_ATOM_WIN_SET_FILE_TIME"]
+    atom_deps: [{ atom: "win-full-path", when: { os: "windows" } }, { atom: "common-string", when: { os: "windows" } }]
+  win-file-attrib:
+    lib_name: "7z_win_file_attrib"
+    cmake_package: "7zip_win_file_attrib"
+    cmake_target: "SevenZip::win_file_attrib"
+    pc_name: "7zip_win_file_attrib"
+    pc_description: "Setting attributes and owners of files"
+    sources: [{ src: "CPP/Windows/FileDir.cpp", patch: "patches/FileDir.yaml" }]
+    defines: ["Z7_ATOM_WIN_FILE_ATTRIB"]
+    atom_deps: [{ atom: "win-full-path", when: { os: "windows" } }, { atom: "common-string", when: { os: "windows" } }]
+  win-current-dir:
+    lib_name: "7z_win_current_dir"
+    cmake_package: "7zip_win_current_dir"
+    cmake_target: "SevenZip::win_current_dir"
+    pc_name: "7zip_win_current_dir"
+    pc_description: "Current directory of the process"
+    sources: [{ src: "CPP/Windows/FileDir.cpp", patch: "patches/FileDir.yaml" }]
+    defines: ["Z7_ATOM_WIN_CURRENT_DIR"]
+    atom_deps: ["common-string"]
+  win-create-dir:
+    lib_name: "7z_win_create_dir"
+    cmake_package: "7zip_win_create_dir"
+    cmake_target: "SevenZip::win_create_dir"
+    pc_name: "7zip_win_create_dir"
+    pc_description: "Creation of directories"
+    sources: [{ src: "CPP/Windows/FileDir.cpp", patch: "patches/FileDir.yaml" }]
+    defines: ["Z7_ATOM_WIN_CREATE_DIR"]
+    atom_deps:
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - "win-file-name"
+      - { atom: "win-full-path", when: { os: "windows" } }
+      - "win-file-find"
+      - "common-string"
+  win-delete-file:
+    lib_name: "7z_win_delete_file"
+    cmake_package: "7zip_win_delete_file"
+    cmake_target: "SevenZip::win_delete_file"
+    pc_name: "7zip_win_delete_file"
+    pc_description: "Deletion of files and directories"
+    sources: [{ src: "CPP/Windows/FileDir.cpp", patch: "patches/FileDir.yaml" }]
+    defines: ["Z7_ATOM_WIN_DELETE_FILE"]
+    atom_deps:
+      - { atom: "win-full-path", when: { os: "windows" } }
+      - { atom: "win-file-find", when: { os: "windows" } }
+      - { atom: "win-file-attrib", when: { os: "windows" } }
+      - { atom: "common-string", when: { os: "windows" } }
+  win-move-file:
+    lib_name: "7z_win_move_file"
+    cmake_package: "7zip_win_move_file"
+    cmake_target: "SevenZip::win_move_file"
+    pc_name: "7zip_win_move_file"
+    pc_description: "Moving of files"
+    sources: [{ src: "CPP/Windows/FileDir.cpp", patch: "patches/FileDir.yaml" }]
+    defines: ["Z7_ATOM_WIN_MOVE_FILE"]
+    atom_deps:
+      - "c-alloc"
+      - { atom: "win-full-path", when: { os: "windows" } }
+      - "win-file-io"
+      - "win-delete-file"
+      - "common-string"
+  win-hard-link:
+    lib_name: "7z_win_hard_link"
+    cmake_package: "7zip_win_hard_link"
+    cmake_target: "SevenZip::win_hard_link"
+    pc_name: "7zip_win_hard_link"
+    pc_description: "Creation of hard links"
+    sources: [{ src: "CPP/Windows/FileDir.cpp", patch: "patches/FileDir.yaml" }]
+    defines: ["Z7_ATOM_WIN_HARD_LINK"]
+    atom_deps: [{ atom: "win-full-path", when: { os: "windows" } }, { atom: "common-string", when: { os: "windows" } }]
+  win-system-dir:
+    lib_name: "7z_win_system_dir"
+    cmake_package: "7zip_win_system_dir"
+    cmake_target: "SevenZip::win_system_dir"
+    pc_name: "7zip_win_system_dir"
+    pc_description: "Location of the Windows directories"
+    sources: [{ src: "CPP/Windows/FileDir.cpp", patch: "patches/FileDir.yaml" }]
+    defines: ["Z7_ATOM_WIN_SYSTEM_DIR"]
+    atom_deps: ["common-string"]
+  win-temp-file:
+    lib_name: "7z_win_temp_file"
+    cmake_package: "7zip_win_temp_file"
+    cmake_target: "SevenZip::win_temp_file"
+    pc_name: "7zip_win_temp_file"
+    pc_description: "Temporary files"
+    sources: [{ src: "CPP/Windows/FileDir.cpp", patch: "patches/FileDir.yaml" }]
+    defines: ["Z7_ATOM_WIN_TEMP_FILE"]
+    atom_deps:
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - { atom: "win-tick-count", when: { os: { not: "windows" } } }
+      - { atom: "win-file-name", when: { os: "windows" } }
+      - "win-file-io"
+      - "win-file-find"
+      - "win-create-dir"
+      - "win-delete-file"
+      - "win-move-file"
+      - "common-string"
+  win-dll:
+    lib_name: "7z_win_dll"
+    cmake_package: "7zip_win_dll"
+    cmake_target: "SevenZip::win_dll"
+    pc_name: "7zip_win_dll"
+    pc_description: "Loading of dynamic libraries"
+    sources: [{ src: "CPP/Windows/DLL.cpp", patch: "patches/DLL.yaml" }]
+    atom_deps: ["common-string"]
+  win-dll-search:
+    lib_name: "7z_win_dll_search"
+    cmake_package: "7zip_win_dll_search"
+    cmake_target: "SevenZip::win_dll_search"
+    pc_name: "7zip_win_dll_search"
+    pc_description: "Hardened search path for system libraries"
+    languages: "C"
+    sources: ["C/DllSecur.c"]
+  win-file-system:
+    lib_name: "7z_win_file_system"
+    cmake_package: "7zip_win_file_system"
+    cmake_target: "SevenZip::win_file_system"
+    pc_name: "7zip_win_file_system"
+    pc_description: "Information on volumes"
+    sources: ["CPP/Windows/FileSystem.cpp"]
+    atom_deps: ["common-string"]
+  win-memory-lock:
+    lib_name: "7z_win_memory_lock"
+    cmake_package: "7zip_win_memory_lock"
+    cmake_target: "SevenZip::win_memory_lock"
+    pc_name: "7zip_win_memory_lock"
+    pc_description: "Privilege for large memory pages"
+    sources: ["CPP/Windows/MemoryLock.cpp"]
+    atom_deps: ["c-cpu"]
+    sys_libs: { windows: ["advapi32"] }
+  win-registry:
+    lib_name: "7z_win_registry"
+    cmake_package: "7zip_win_registry"
+    cmake_target: "SevenZip::win_registry"
+    pc_name: "7zip_win_registry"
+    pc_description: "Access to the Windows registry"
+    sources: ["CPP/Windows/Registry.cpp"]
+    atom_deps: ["common-string"]
+    sys_libs: { windows: ["advapi32"] }
+  common-string:
+    lib_name: "7z_common_string"
+    cmake_package: "7zip_common_string"
+    cmake_target: "SevenZip::common_string"
+    pc_name: "7zip_common_string"
+    pc_description: "String classes for char and wchar_t"
+    sources: [{ src: "CPP/Common/MyString.cpp", patch: "patches/MyString.yaml" }]
+    defines: ["Z7_ATOM_COMMON_STRING"]
+    atom_deps: [{ atom: "win-bstr", when: { os: { not: "windows" } } }, "common-int-to-string"]
+    sys_libs: { windows: ["oleaut32", "user32"] }
+  common-utf:
+    lib_name: "7z_common_utf"
+    cmake_package: "7zip_common_utf"
+    cmake_target: "SevenZip::common_utf"
+    pc_name: "7zip_common_utf"
+    pc_description: "Conversion between UTF-8 and wide strings"
+    sources: ["CPP/Common/UTFConvert.cpp"]
+    atom_deps: ["common-string"]
+  common-string-convert:
+    lib_name: "7z_common_string_convert"
+    cmake_package: "7zip_common_string_convert"
+    cmake_target: "SevenZip::common_string_convert"
+    pc_name: "7zip_common_string_convert"
+    pc_description: "Conversion between multibyte and wide strings"
+    sources: ["CPP/Common/StringConvert.cpp", { src: "CPP/Common/MyString.cpp", patch: "patches/MyString.yaml" }]
+    defines: ["Z7_ATOM_COMMON_STRING_CONVERT"]
+    atom_deps: ["common-string", "common-utf"]
+  common-int-to-string:
+    lib_name: "7z_common_int_to_string"
+    cmake_package: "7zip_common_int_to_string"
+    cmake_target: "SevenZip::common_int_to_string"
+    pc_name: "7zip_common_int_to_string"
+    pc_description: "Formatting of integers"
+    sources: ["CPP/Common/IntToString.cpp"]
+  common-string-to-int:
+    lib_name: "7z_common_string_to_int"
+    cmake_package: "7zip_common_string_to_int"
+    cmake_target: "SevenZip::common_string_to_int"
+    pc_name: "7zip_common_string_to_int"
+    pc_description: "Parsing of integers"
+    sources: ["CPP/Common/StringToInt.cpp"]
+  common-path-compare:
+    lib_name: "7z_common_path_compare"
+    cmake_package: "7zip_common_path_compare"
+    cmake_target: "SevenZip::common_path_compare"
+    pc_name: "7zip_common_path_compare"
+    pc_description: "Comparison of paths"
+    sources: [{ src: "CPP/Common/Wildcard.cpp", patch: "patches/Wildcard.yaml" }]
+    defines: ["Z7_ATOM_COMMON_PATH_COMPARE"]
+    atom_deps: ["common-string", "common-string-convert"]
+    sys_libs: { windows: ["user32"] }
+  common-path-split:
+    lib_name: "7z_common_path_split"
+    cmake_package: "7zip_common_path_split"
+    cmake_target: "SevenZip::common_path_split"
+    pc_name: "7zip_common_path_split"
+    pc_description: "Splitting of paths into parts"
+    sources: [{ src: "CPP/Common/Wildcard.cpp", patch: "patches/Wildcard.yaml" }]
+    defines: ["Z7_ATOM_COMMON_PATH_SPLIT"]
+    atom_deps: ["common-string"]
+  common-wildcard:
+    lib_name: "7z_common_wildcard"
+    cmake_package: "7zip_common_wildcard"
+    cmake_target: "SevenZip::common_wildcard"
+    pc_name: "7zip_common_wildcard"
+    pc_description: "Matching of names against wildcard masks"
+    sources: [{ src: "CPP/Common/Wildcard.cpp", patch: "patches/Wildcard.yaml" }]
+    defines: ["Z7_ATOM_COMMON_WILDCARD"]
+    atom_deps: ["common-path-compare"]
+    sys_libs: { windows: ["user32"] }
+  common-censor:
+    lib_name: "7z_common_censor"
+    cmake_package: "7zip_common_censor"
+    cmake_target: "SevenZip::common_censor"
+    pc_name: "7zip_common_censor"
+    pc_description: "Selection of paths by include and exclude rules"
+    sources: [{ src: "CPP/Common/Wildcard.cpp", patch: "patches/Wildcard.yaml" }]
+    defines: ["Z7_ATOM_COMMON_CENSOR"]
+    atom_deps: ["common-string", "common-path-compare", "common-path-split", "common-wildcard"]
+  common-map:
+    lib_name: "7z_common_map"
+    cmake_package: "7zip_common_map"
+    cmake_target: "SevenZip::common_map"
+    pc_name: "7zip_common_map"
+    pc_description: "Map with 32-bit keys"
+    sources: ["CPP/Common/MyMap.cpp"]
+  common-lim-buf:
+    lib_name: "7z_common_lim_buf"
+    cmake_package: "7zip_common_lim_buf"
+    cmake_target: "SevenZip::common_lim_buf"
+    pc_name: "7zip_common_lim_buf"
+    pc_description: "Text buffer with an upper size limit"
+    sources: ["CPP/Common/DynLimBuf.cpp"]
+    atom_deps: ["c-alloc"]
+  common-xml:
+    lib_name: "7z_common_xml"
+    cmake_package: "7zip_common_xml"
+    cmake_target: "SevenZip::common_xml"
+    pc_name: "7zip_common_xml"
+    pc_description: "Reader for XML text"
+    sources: ["CPP/Common/MyXml.cpp"]
+    atom_deps: ["common-string", "common-string-to-int"]
+  common-switches:
+    lib_name: "7z_common_switches"
+    cmake_package: "7zip_common_switches"
+    cmake_target: "SevenZip::common_switches"
+    pc_name: "7zip_common_switches"
+    pc_description: "Parser for command-line switches"
+    sources: ["CPP/Common/CommandLineParser.cpp"]
+    atom_deps: ["common-string"]
+  common-list-file:
+    lib_name: "7z_common_list_file"
+    cmake_package: "7zip_common_list_file"
+    cmake_target: "SevenZip::common_list_file"
+    pc_name: "7zip_common_list_file"
+    pc_description: "Reader for lists of file names"
+    sources: ["CPP/Common/ListFileUtils.cpp"]
+    atom_deps:
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - "win-file-io"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+  common-stdin:
+    lib_name: "7z_common_stdin"
+    cmake_package: "7zip_common_stdin"
+    cmake_target: "SevenZip::common_stdin"
+    pc_name: "7zip_common_stdin"
+    pc_description: "Standard input as text"
+    sources: ["CPP/Common/StdInStream.cpp"]
+    atom_deps: ["common-string", "common-utf", "common-string-convert"]
+  common-stdout:
+    lib_name: "7z_common_stdout"
+    cmake_package: "7zip_common_stdout"
+    cmake_target: "SevenZip::common_stdout"
+    pc_name: "7zip_common_stdout"
+    pc_description: "Standard output as text"
+    sources: ["CPP/Common/StdOutStream.cpp"]
+    atom_deps: ["common-string", "common-utf", "common-string-convert", "common-int-to-string"]
+  stream-utils:
+    lib_name: "7z_stream_utils"
+    cmake_package: "7zip_stream_utils"
+    cmake_target: "SevenZip::stream_utils"
+    pc_name: "7zip_stream_utils"
+    pc_description: "Complete reads and writes on streams"
+    sources: ["CPP/7zip/Common/StreamUtils.cpp"]
+    atom_deps: [{ atom: "com-ids", when: { os: "windows" } }]
+  stream-in-buffer:
+    lib_name: "7z_stream_in_buffer"
+    cmake_package: "7zip_stream_in_buffer"
+    cmake_target: "SevenZip::stream_in_buffer"
+    pc_name: "7zip_stream_in_buffer"
+    pc_description: "Buffered byte input"
+    sources: ["CPP/7zip/Common/InBuffer.cpp"]
+    atom_deps: ["c-alloc"]
+  stream-out-buffer:
+    lib_name: "7z_stream_out_buffer"
+    cmake_package: "7zip_stream_out_buffer"
+    cmake_target: "SevenZip::stream_out_buffer"
+    pc_name: "7zip_stream_out_buffer"
+    pc_description: "Buffered byte output"
+    sources: ["CPP/7zip/Common/OutBuffer.cpp"]
+    atom_deps: ["c-alloc"]
+  stream-memory-in:
+    lib_name: "7z_stream_memory_in"
+    cmake_package: "7zip_stream_memory_in"
+    cmake_target: "SevenZip::stream_memory_in"
+    pc_name: "7zip_stream_memory_in"
+    pc_description: "Memory block as an input stream"
+    sources: [{ src: "CPP/7zip/Common/StreamObjects.cpp", patch: "patches/StreamObjects.yaml" }]
+    defines: ["Z7_ATOM_STREAM_MEMORY_IN"]
+    atom_deps: ["com-ids"]
+  stream-memory-out:
+    lib_name: "7z_stream_memory_out"
+    cmake_package: "7zip_stream_memory_out"
+    cmake_target: "SevenZip::stream_memory_out"
+    pc_name: "7zip_stream_memory_out"
+    pc_description: "Memory block as an output stream"
+    sources: [{ src: "CPP/7zip/Common/StreamObjects.cpp", patch: "patches/StreamObjects.yaml" }]
+    defines: ["Z7_ATOM_STREAM_MEMORY_OUT"]
+    atom_deps: ["c-alloc", "com-ids"]
+  stream-size-count:
+    lib_name: "7z_stream_size_count"
+    cmake_package: "7zip_stream_size_count"
+    cmake_target: "SevenZip::stream_size_count"
+    pc_name: "7zip_stream_size_count"
+    pc_description: "Output stream that counts bytes"
+    sources: [{ src: "CPP/7zip/Common/StreamObjects.cpp", patch: "patches/StreamObjects.yaml" }]
+    defines: ["Z7_ATOM_STREAM_SIZE_COUNT"]
+    atom_deps: ["com-ids"]
+  stream-block-cache:
+    lib_name: "7z_stream_block_cache"
+    cmake_package: "7zip_stream_block_cache"
+    cmake_target: "SevenZip::stream_block_cache"
+    pc_name: "7zip_stream_block_cache"
+    pc_description: "Block cache for random access streams"
+    sources: [{ src: "CPP/7zip/Common/StreamObjects.cpp", patch: "patches/StreamObjects.yaml" }]
+    defines: ["Z7_ATOM_STREAM_BLOCK_CACHE"]
+    atom_deps: ["c-alloc", "com-ids"]
+  stream-limited-in:
+    lib_name: "7z_stream_limited_in"
+    cmake_package: "7zip_stream_limited_in"
+    cmake_target: "SevenZip::stream_limited_in"
+    pc_name: "7zip_stream_limited_in"
+    pc_description: "Range of an input stream"
+    sources: [{ src: "CPP/7zip/Common/LimitedStreams.cpp", patch: "patches/LimitedStreams.yaml" }]
+    defines: ["Z7_ATOM_STREAM_LIMITED_IN"]
+    atom_deps: ["com-ids"]
+  stream-limited-cached-in:
+    lib_name: "7z_stream_limited_cached_in"
+    cmake_package: "7zip_stream_limited_cached_in"
+    cmake_target: "SevenZip::stream_limited_cached_in"
+    pc_name: "7zip_stream_limited_cached_in"
+    pc_description: "Range of an input stream with a cached part"
+    sources: [{ src: "CPP/7zip/Common/LimitedStreams.cpp", patch: "patches/LimitedStreams.yaml" }]
+    defines: ["Z7_ATOM_STREAM_LIMITED_CACHED_IN"]
+    atom_deps: ["com-ids"]
+  stream-cluster-in:
+    lib_name: "7z_stream_cluster_in"
+    cmake_package: "7zip_stream_cluster_in"
+    cmake_target: "SevenZip::stream_cluster_in"
+    pc_name: "7zip_stream_cluster_in"
+    pc_description: "Input stream over a chain of clusters"
+    sources: [{ src: "CPP/7zip/Common/LimitedStreams.cpp", patch: "patches/LimitedStreams.yaml" }]
+    defines: ["Z7_ATOM_STREAM_CLUSTER_IN"]
+    atom_deps: ["com-ids"]
+  stream-extents-in:
+    lib_name: "7z_stream_extents_in"
+    cmake_package: "7zip_stream_extents_in"
+    cmake_target: "SevenZip::stream_extents_in"
+    pc_name: "7zip_stream_extents_in"
+    pc_description: "Input stream over a list of extents"
+    sources: [{ src: "CPP/7zip/Common/LimitedStreams.cpp", patch: "patches/LimitedStreams.yaml" }]
+    defines: ["Z7_ATOM_STREAM_EXTENTS_IN"]
+    atom_deps: ["com-ids"]
+  stream-tail-in:
+    lib_name: "7z_stream_tail_in"
+    cmake_package: "7zip_stream_tail_in"
+    cmake_target: "SevenZip::stream_tail_in"
+    pc_name: "7zip_stream_tail_in"
+    pc_description: "Input stream that starts at an offset"
+    sources: [{ src: "CPP/7zip/Common/LimitedStreams.cpp", patch: "patches/LimitedStreams.yaml" }]
+    defines: ["Z7_ATOM_STREAM_TAIL_IN"]
+    atom_deps: ["com-ids"]
+  stream-tail-out:
+    lib_name: "7z_stream_tail_out"
+    cmake_package: "7zip_stream_tail_out"
+    cmake_target: "SevenZip::stream_tail_out"
+    pc_name: "7zip_stream_tail_out"
+    pc_description: "Output stream that starts at an offset"
+    sources: [{ src: "CPP/7zip/Common/LimitedStreams.cpp", patch: "patches/LimitedStreams.yaml" }]
+    defines: ["Z7_ATOM_STREAM_TAIL_OUT"]
+    atom_deps: ["com-ids"]
+  stream-limited-out:
+    lib_name: "7z_stream_limited_out"
+    cmake_package: "7zip_stream_limited_out"
+    cmake_target: "SevenZip::stream_limited_out"
+    pc_name: "7zip_stream_limited_out"
+    pc_description: "Output stream with a size limit"
+    sources: [{ src: "CPP/7zip/Common/LimitedStreams.cpp", patch: "patches/LimitedStreams.yaml" }]
+    defines: ["Z7_ATOM_STREAM_LIMITED_OUT"]
+    atom_deps: ["com-ids"]
+  stream-offset-out:
+    lib_name: "7z_stream_offset_out"
+    cmake_package: "7zip_stream_offset_out"
+    cmake_target: "SevenZip::stream_offset_out"
+    pc_name: "7zip_stream_offset_out"
+    pc_description: "Output stream that adds an offset to seeks"
+    sources: ["CPP/7zip/Common/OffsetStream.cpp"]
+    atom_deps: ["com-ids"]
+  stream-file-in:
+    lib_name: "7z_stream_file_in"
+    cmake_package: "7zip_stream_file_in"
+    cmake_target: "SevenZip::stream_file_in"
+    pc_name: "7zip_stream_file_in"
+    pc_description: "File as an input stream"
+    sources: [{ src: "CPP/7zip/Common/FileStreams.cpp", patch: "patches/FileStreams.yaml" }]
+    defines: ["Z7_ATOM_STREAM_FILE_IN"]
+    atom_deps:
+      - { atom: "c-alloc", when: { os: "windows" } }
+      - "com-ids"
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "win-propvariant"
+      - "win-file-io"
+      - "win-file-find"
+      - "common-string"
+  stream-file-out:
+    lib_name: "7z_stream_file_out"
+    cmake_package: "7zip_stream_file_out"
+    cmake_target: "SevenZip::stream_file_out"
+    pc_name: "7zip_stream_file_out"
+    pc_description: "File as an output stream"
+    sources: [{ src: "CPP/7zip/Common/FileStreams.cpp", patch: "patches/FileStreams.yaml" }]
+    defines: ["Z7_ATOM_STREAM_FILE_OUT"]
+    atom_deps: ["com-ids", { atom: "win-last-error", when: { os: { not: "windows" } } }, "win-file-io"]
+  stream-stdin:
+    lib_name: "7z_stream_stdin"
+    cmake_package: "7zip_stream_stdin"
+    cmake_target: "SevenZip::stream_stdin"
+    pc_name: "7zip_stream_stdin"
+    pc_description: "Standard input as an input stream"
+    sources: [{ src: "CPP/7zip/Common/FileStreams.cpp", patch: "patches/FileStreams.yaml" }]
+    defines: ["Z7_ATOM_STREAM_STDIN"]
+    atom_deps: ["com-ids", { atom: "win-last-error", when: { os: { not: "windows" } } }]
+  stream-stdout:
+    lib_name: "7z_stream_stdout"
+    cmake_package: "7zip_stream_stdout"
+    cmake_target: "SevenZip::stream_stdout"
+    pc_name: "7zip_stream_stdout"
+    pc_description: "Standard output as an output stream"
+    sources: [{ src: "CPP/7zip/Common/FileStreams.cpp", patch: "patches/FileStreams.yaml" }]
+    defines: ["Z7_ATOM_STREAM_STDOUT"]
+    atom_deps: ["com-ids", { atom: "win-last-error", when: { os: { not: "windows" } } }]
+  stream-volumes-out:
+    lib_name: "7z_stream_volumes_out"
+    cmake_package: "7zip_stream_volumes_out"
+    cmake_target: "SevenZip::stream_volumes_out"
+    pc_name: "7zip_stream_volumes_out"
+    pc_description: "Output stream over several volumes"
+    sources: ["CPP/7zip/Common/MultiOutStream.cpp"]
+    atom_deps:
+      - "com-ids"
+      - "win-time"
+      - "win-open-max"
+      - "win-file-io"
+      - "win-file-find"
+      - "win-set-file-time"
+      - "win-delete-file"
+      - "win-move-file"
+      - "win-temp-file"
+      - "common-string"
+      - "stream-file-out"
+  stream-temp-buffer:
+    lib_name: "7z_stream_temp_buffer"
+    cmake_package: "7zip_stream_temp_buffer"
+    cmake_target: "SevenZip::stream_temp_buffer"
+    pc_name: "7zip_stream_temp_buffer"
+    pc_description: "Buffer that spills into a temporary file"
+    sources: ["CPP/7zip/Common/InOutTempBuffer.cpp"]
+    atom_deps: ["c-alloc", "c-crc32", "win-file-io", "win-temp-file", "common-string", "stream-utils"]
+  stream-mem-blocks:
+    lib_name: "7z_stream_mem_blocks"
+    cmake_package: "7zip_stream_mem_blocks"
+    cmake_target: "SevenZip::stream_mem_blocks"
+    pc_name: "7zip_stream_mem_blocks"
+    pc_description: "Shared pool of memory blocks"
+    sources: ["CPP/7zip/Common/MemBlocks.cpp"]
+    atom_deps: ["c-alloc", "c-threads", "stream-utils"]
+    sys_libs: { linux: ["pthread"], freebsd: ["pthread"] }
+  stream-mem-blocks-out:
+    lib_name: "7z_stream_mem_blocks_out"
+    cmake_package: "7zip_stream_mem_blocks_out"
+    cmake_target: "SevenZip::stream_mem_blocks_out"
+    pc_name: "7zip_stream_mem_blocks_out"
+    pc_description: "Output stream over pooled memory blocks"
+    sources: ["CPP/7zip/Common/OutMemStream.cpp"]
+    atom_deps:
+      - { atom: "c-threads", when: { os: "windows" } }
+      - "com-ids"
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - { atom: "win-sync", when: { os: { not: "windows" } } }
+      - "stream-mem-blocks"
+    sys_libs: { linux: ["pthread"], freebsd: ["pthread"] }
+  stream-binder:
+    lib_name: "7z_stream_binder"
+    cmake_package: "7zip_stream_binder"
+    cmake_target: "SevenZip::stream_binder"
+    pc_name: "7zip_stream_binder"
+    pc_description: "Pipe between two threads"
+    sources: ["CPP/7zip/Common/StreamBinder.cpp"]
+    atom_deps: ["c-threads", "com-ids"]
+  stream-dummy-out:
+    lib_name: "7z_stream_dummy_out"
+    cmake_package: "7zip_stream_dummy_out"
+    cmake_target: "SevenZip::stream_dummy_out"
+    pc_name: "7zip_stream_dummy_out"
+    pc_description: "Output stream that can discard data"
+    sources: ["CPP/7zip/Archive/Common/DummyOutStream.cpp"]
+    atom_deps: ["com-ids"]
+  stream-crc-in:
+    lib_name: "7z_stream_crc_in"
+    cmake_package: "7zip_stream_crc_in"
+    cmake_target: "SevenZip::stream_crc_in"
+    pc_name: "7zip_stream_crc_in"
+    pc_description: "Input stream that computes a CRC-32"
+    sources: ["CPP/7zip/Archive/Common/InStreamWithCRC.cpp"]
+    atom_deps: ["c-crc32", "com-ids"]
+  stream-crc-out:
+    lib_name: "7z_stream_crc_out"
+    cmake_package: "7zip_stream_crc_out"
+    cmake_target: "SevenZip::stream_crc_out"
+    pc_name: "7zip_stream_crc_out"
+    pc_description: "Output stream that computes a CRC-32"
+    sources: ["CPP/7zip/Archive/Common/OutStreamWithCRC.cpp"]
+    atom_deps: ["c-crc32", "com-ids"]
+  stream-sha1:
+    lib_name: "7z_stream_sha1"
+    cmake_package: "7zip_stream_sha1"
+    cmake_target: "SevenZip::stream_sha1"
+    pc_name: "7zip_stream_sha1"
+    pc_description: "Streams that compute a SHA-1"
+    sources: ["CPP/7zip/Archive/Common/OutStreamWithSha1.cpp"]
+    atom_deps: ["c-alloc", "c-sha1", "com-ids"]
+  file-auto-rename:
+    lib_name: "7z_file_auto_rename"
+    cmake_package: "7zip_file_auto_rename"
+    cmake_target: "SevenZip::file_auto_rename"
+    pc_name: "7zip_file_auto_rename"
+    pc_description: "Unused names for existing files"
+    sources: ["CPP/7zip/Common/FilePathAutoRename.cpp"]
+    atom_deps: ["win-file-find", "common-string"]
+  coder-thread:
+    lib_name: "7z_coder_thread"
+    cmake_package: "7zip_coder_thread"
+    cmake_target: "SevenZip::coder_thread"
+    pc_name: "7zip_coder_thread"
+    pc_description: "Worker thread for a coder"
+    sources: ["CPP/7zip/Common/VirtThread.cpp"]
+    atom_deps: ["c-threads"]
+  coder-registry:
+    lib_name: "7z_coder_registry"
+    cmake_package: "7zip_coder_registry"
+    cmake_target: "SevenZip::coder_registry"
+    pc_name: "7zip_coder_registry"
+    pc_description: "Registry of compression methods"
+    sources: [{ src: "CPP/7zip/Common/CreateCoder.cpp", patch: "patches/CreateCoder.yaml" }]
+    defines: ["Z7_ATOM_CODER_REGISTRY"]
+    atom_deps: ["common-string", "coder-filter"]
+  hasher-registry:
+    lib_name: "7z_hasher_registry"
+    cmake_package: "7zip_hasher_registry"
+    cmake_target: "SevenZip::hasher_registry"
+    pc_name: "7zip_hasher_registry"
+    pc_description: "Registry of hash functions"
+    sources: [{ src: "CPP/7zip/Common/CreateCoder.cpp", patch: "patches/CreateCoder.yaml" }]
+    defines: ["Z7_ATOM_HASHER_REGISTRY"]
+    atom_deps: ["common-string"]
+  coder-c-streams:
+    lib_name: "7z_coder_c_streams"
+    cmake_package: "7zip_coder_c_streams"
+    cmake_target: "SevenZip::coder_c_streams"
+    pc_name: "7zip_coder_c_streams"
+    pc_description: "Adapters between COM streams and C coders"
+    sources: ["CPP/7zip/Common/CWrappers.cpp"]
+    atom_deps: ["c-alloc", "stream-utils"]
+  coder-filter:
+    lib_name: "7z_coder_filter"
+    cmake_package: "7zip_coder_filter"
+    cmake_target: "SevenZip::coder_filter"
+    pc_name: "7zip_coder_filter"
+    pc_description: "Coder that applies a filter to a stream"
+    sources: ["CPP/7zip/Common/FilterCoder.cpp"]
+    atom_deps: ["c-alloc", "com-ids", "stream-utils"]
+  coder-prop-values:
+    lib_name: "7z_coder_prop_values"
+    cmake_package: "7zip_coder_prop_values"
+    cmake_target: "SevenZip::coder_prop_values"
+    pc_name: "7zip_coder_prop_values"
+    pc_description: "Parsing of option values"
+    sources: [{ src: "CPP/7zip/Common/MethodProps.cpp", patch: "patches/MethodProps.yaml" }]
+    defines: ["Z7_ATOM_CODER_PROP_VALUES"]
+    atom_deps: ["common-string", "common-string-to-int"]
+  coder-method-props:
+    lib_name: "7z_coder_method_props"
+    cmake_package: "7zip_coder_method_props"
+    cmake_target: "SevenZip::coder_method_props"
+    pc_name: "7zip_coder_method_props"
+    pc_description: "Options of a compression method"
+    sources: [{ src: "CPP/7zip/Common/MethodProps.cpp", patch: "patches/MethodProps.yaml" }]
+    defines: ["Z7_ATOM_CODER_METHOD_PROPS"]
+    atom_deps: ["win-propvariant", "common-string", "common-string-to-int", "coder-prop-values"]
+  coder-progress:
+    lib_name: "7z_coder_progress"
+    cmake_package: "7zip_coder_progress"
+    cmake_target: "SevenZip::coder_progress"
+    pc_name: "7zip_coder_progress"
+    pc_description: "Progress of one coder"
+    sources: ["CPP/7zip/Common/ProgressUtils.cpp"]
+    atom_deps: ["com-ids"]
+  coder-progress-mt:
+    lib_name: "7z_coder_progress_mt"
+    cmake_package: "7zip_coder_progress_mt"
+    cmake_target: "SevenZip::coder_progress_mt"
+    pc_name: "7zip_coder_progress_mt"
+    pc_description: "Progress of parallel coders"
+    sources: ["CPP/7zip/Common/ProgressMt.cpp"]
+    atom_deps: ["c-threads", "com-ids"]
+  coder-lz-window:
+    lib_name: "7z_coder_lz_window"
+    cmake_package: "7zip_coder_lz_window"
+    cmake_target: "SevenZip::coder_lz_window"
+    pc_name: "7zip_coder_lz_window"
+    pc_description: "Output window of LZ decoders"
+    sources: ["CPP/7zip/Compress/LzOutWindow.cpp"]
+    atom_deps: ["stream-out-buffer"]
+  coder-bit-reverse:
+    lib_name: "7z_coder_bit_reverse"
+    cmake_package: "7zip_coder_bit_reverse"
+    cmake_target: "SevenZip::coder_bit_reverse"
+    pc_name: "7zip_coder_bit_reverse"
+    pc_description: "Bit reversal table for LSB-first streams"
+    sources: ["CPP/7zip/Compress/BitlDecoder.cpp"]
+  hash-crc32:
+    lib_name: "7z_hash_crc32"
+    cmake_package: "7zip_hash_crc32"
+    cmake_target: "SevenZip::hash_crc32"
+    pc_name: "7zip_hash_crc32"
+    pc_description: "CRC32 for the hash registry"
+    sources: ["CPP/Common/CrcReg.cpp"]
+    whole_archive: true
+    atom_deps: ["c-crc32", "com-ids", "hasher-registry"]
+  hash-crc64:
+    lib_name: "7z_hash_crc64"
+    cmake_package: "7zip_hash_crc64"
+    cmake_target: "SevenZip::hash_crc64"
+    pc_name: "7zip_hash_crc64"
+    pc_description: "CRC64 for the hash registry"
+    sources: ["CPP/Common/XzCrc64Reg.cpp"]
+    whole_archive: true
+    atom_deps: ["c-crc64", "com-ids", "hasher-registry"]
+  hash-md5:
+    lib_name: "7z_hash_md5"
+    cmake_package: "7zip_hash_md5"
+    cmake_target: "SevenZip::hash_md5"
+    pc_name: "7zip_hash_md5"
+    pc_description: "MD5 for the hash registry"
+    sources: ["CPP/Common/Md5Reg.cpp"]
+    whole_archive: true
+    atom_deps: ["c-alloc", "c-md5", "com-ids", "hasher-registry"]
+  hash-sha1:
+    lib_name: "7z_hash_sha1"
+    cmake_package: "7zip_hash_sha1"
+    cmake_target: "SevenZip::hash_sha1"
+    pc_name: "7zip_hash_sha1"
+    pc_description: "SHA1 for the hash registry"
+    sources: ["CPP/Common/Sha1Reg.cpp"]
+    whole_archive: true
+    atom_deps: ["c-alloc", "c-sha1", "com-ids", "hasher-registry"]
+  hash-sha256:
+    lib_name: "7z_hash_sha256"
+    cmake_package: "7zip_hash_sha256"
+    cmake_target: "SevenZip::hash_sha256"
+    pc_name: "7zip_hash_sha256"
+    pc_description: "SHA256 for the hash registry"
+    sources: ["CPP/Common/Sha256Reg.cpp"]
+    whole_archive: true
+    atom_deps: ["c-alloc", "c-sha256", "com-ids", "hasher-registry"]
+  hash-sha512:
+    lib_name: "7z_hash_sha512"
+    cmake_package: "7zip_hash_sha512"
+    cmake_target: "SevenZip::hash_sha512"
+    pc_name: "7zip_hash_sha512"
+    pc_description: "SHA512 for the hash registry"
+    sources: ["CPP/Common/Sha512Reg.cpp"]
+    whole_archive: true
+    atom_deps: ["c-alloc", "c-sha512", "com-ids", "hasher-registry"]
+  hash-sha3:
+    lib_name: "7z_hash_sha3"
+    cmake_package: "7zip_hash_sha3"
+    cmake_target: "SevenZip::hash_sha3"
+    pc_name: "7zip_hash_sha3"
+    pc_description: "SHA3 for the hash registry"
+    sources: ["CPP/Common/Sha3Reg.cpp"]
+    whole_archive: true
+    atom_deps: ["c-alloc", "c-sha3", "com-ids", "hasher-registry"]
+  hash-xxh64:
+    lib_name: "7z_hash_xxh64"
+    cmake_package: "7zip_hash_xxh64"
+    cmake_target: "SevenZip::hash_xxh64"
+    pc_name: "7zip_hash_xxh64"
+    pc_description: "XXH64 for the hash registry"
+    sources: ["CPP/Common/Xxh64Reg.cpp"]
+    whole_archive: true
+    atom_deps: ["c-xxh64", "com-ids", "hasher-registry"]
+  hash-blake2sp:
+    lib_name: "7z_hash_blake2sp"
+    cmake_package: "7zip_hash_blake2sp"
+    cmake_target: "SevenZip::hash_blake2sp"
+    pc_name: "7zip_hash_blake2sp"
+    pc_description: "BLAKE2sp for the hash registry"
+    sources: [{ src: "CPP/7zip/Archive/Rar/Rar5Handler.cpp", patch: "patches/Rar5Handler.yaml" }]
+    defines: ["Z7_ATOM_HASH_BLAKE2SP"]
+    whole_archive: true
+    atom_deps: ["c-alloc", "c-blake2sp", "com-ids", "hasher-registry"]
+  codec-copy-coder:
+    lib_name: "7z_codec_copy_coder"
+    cmake_package: "7zip_codec_copy_coder"
+    cmake_target: "SevenZip::codec_copy_coder"
+    pc_name: "7zip_codec_copy_coder"
+    pc_description: "Coder that copies its input"
+    sources: ["CPP/7zip/Compress/CopyCoder.cpp"]
+    atom_deps: ["c-alloc", "com-ids"]
+  codec-copy:
+    lib_name: "7z_codec_copy"
+    cmake_package: "7zip_codec_copy"
+    cmake_target: "SevenZip::codec_copy"
+    pc_name: "7zip_codec_copy"
+    pc_description: "Copy method for the codec registry"
+    sources: ["CPP/7zip/Compress/CopyRegister.cpp"]
+    whole_archive: true
+    atom_deps: ["coder-registry", "codec-copy-coder"]
+  codec-byte-swap:
+    lib_name: "7z_codec_byte_swap"
+    cmake_package: "7zip_codec_byte_swap"
+    cmake_target: "SevenZip::codec_byte_swap"
+    pc_name: "7zip_codec_byte_swap"
+    pc_description: "Byte swap filters for the codec registry"
+    sources: ["CPP/7zip/Compress/ByteSwap.cpp"]
+    whole_archive: true
+    atom_deps: ["c-swap-bytes", "com-ids", "coder-registry"]
+  codec-delta:
+    lib_name: "7z_codec_delta"
+    cmake_package: "7zip_codec_delta"
+    cmake_target: "SevenZip::codec_delta"
+    pc_name: "7zip_codec_delta"
+    pc_description: "Delta filter for the codec registry"
+    sources: ["CPP/7zip/Compress/DeltaFilter.cpp"]
+    whole_archive: true
+    atom_deps: ["c-delta", "com-ids", "coder-registry"]
+  codec-bcj-coder:
+    lib_name: "7z_codec_bcj_coder"
+    cmake_package: "7zip_codec_bcj_coder"
+    cmake_target: "SevenZip::codec_bcj_coder"
+    pc_name: "7zip_codec_bcj_coder"
+    pc_description: "Filter class for x86 branches"
+    sources: ["CPP/7zip/Compress/BcjCoder.cpp"]
+    atom_deps: ["com-ids"]
+  codec-bcj:
+    lib_name: "7z_codec_bcj"
+    cmake_package: "7zip_codec_bcj"
+    cmake_target: "SevenZip::codec_bcj"
+    pc_name: "7zip_codec_bcj"
+    pc_description: "BCJ filter for the codec registry"
+    sources: ["CPP/7zip/Compress/BcjRegister.cpp"]
+    whole_archive: true
+    atom_deps: ["c-bcj-x86", "coder-registry", "codec-bcj-coder"]
+  codec-bcj2-base:
+    lib_name: "7z_codec_bcj2_base"
+    cmake_package: "7zip_codec_bcj2_base"
+    cmake_target: "SevenZip::codec_bcj2_base"
+    pc_name: "7zip_codec_bcj2_base"
+    pc_description: "Buffers shared by the BCJ2 coder classes"
+    sources: [{ src: "CPP/7zip/Compress/Bcj2Coder.cpp", patch: "patches/Bcj2Coder.yaml" }]
+    defines: ["Z7_ATOM_CODEC_BCJ2_BASE"]
+    atom_deps: ["c-alloc"]
+  codec-bcj2-enc:
+    lib_name: "7z_codec_bcj2_enc"
+    cmake_package: "7zip_codec_bcj2_enc"
+    cmake_target: "SevenZip::codec_bcj2_enc"
+    pc_name: "7zip_codec_bcj2_enc"
+    pc_description: "BCJ2 encoder class"
+    sources: [{ src: "CPP/7zip/Compress/Bcj2Coder.cpp", patch: "patches/Bcj2Coder.yaml" }]
+    defines: ["Z7_ATOM_CODEC_BCJ2_ENC"]
+    atom_deps: ["c-bcj2-enc", "com-ids", "stream-utils", "codec-bcj2-base"]
+  codec-bcj2-dec:
+    lib_name: "7z_codec_bcj2_dec"
+    cmake_package: "7zip_codec_bcj2_dec"
+    cmake_target: "SevenZip::codec_bcj2_dec"
+    pc_name: "7zip_codec_bcj2_dec"
+    pc_description: "BCJ2 decoder class"
+    sources: [{ src: "CPP/7zip/Compress/Bcj2Coder.cpp", patch: "patches/Bcj2Coder.yaml" }]
+    defines: ["Z7_ATOM_CODEC_BCJ2_DEC"]
+    atom_deps: ["c-bcj2-dec", "com-ids", "stream-utils", "codec-bcj2-base"]
+  codec-bcj2:
+    lib_name: "7z_codec_bcj2"
+    cmake_package: "7zip_codec_bcj2"
+    cmake_target: "SevenZip::codec_bcj2"
+    pc_name: "7zip_codec_bcj2"
+    pc_description: "BCJ2 filter for the codec registry"
+    sources: ["CPP/7zip/Compress/Bcj2Register.cpp"]
+    whole_archive: true
+    atom_deps: ["coder-registry", "codec-bcj2-enc", "codec-bcj2-dec"]
+  codec-branch-coder:
+    lib_name: "7z_codec_branch_coder"
+    cmake_package: "7zip_codec_branch_coder"
+    cmake_target: "SevenZip::codec_branch_coder"
+    pc_name: "7zip_codec_branch_coder"
+    pc_description: "Filter class for RISC branches"
+    sources: ["CPP/7zip/Compress/BranchMisc.cpp"]
+    atom_deps: ["com-ids", "stream-utils"]
+  codec-branch-ppc:
+    lib_name: "7z_codec_branch_ppc"
+    cmake_package: "7zip_codec_branch_ppc"
+    cmake_target: "SevenZip::codec_branch_ppc"
+    pc_name: "7zip_codec_branch_ppc"
+    pc_description: "PowerPC branch filter for the codec registry"
+    sources: [{ src: "CPP/7zip/Compress/BranchRegister.cpp", patch: "patches/BranchRegister.yaml" }]
+    defines: ["Z7_ATOM_CODEC_BRANCH_PPC"]
+    whole_archive: true
+    atom_deps: ["c-branch-ppc", "coder-registry", "codec-branch-coder"]
+  codec-branch-ia64:
+    lib_name: "7z_codec_branch_ia64"
+    cmake_package: "7zip_codec_branch_ia64"
+    cmake_target: "SevenZip::codec_branch_ia64"
+    pc_name: "7zip_codec_branch_ia64"
+    pc_description: "IA-64 branch filter for the codec registry"
+    sources: [{ src: "CPP/7zip/Compress/BranchRegister.cpp", patch: "patches/BranchRegister.yaml" }]
+    defines: ["Z7_ATOM_CODEC_BRANCH_IA64"]
+    whole_archive: true
+    atom_deps: ["c-branch-ia64", "coder-registry", "codec-branch-coder"]
+  codec-branch-arm:
+    lib_name: "7z_codec_branch_arm"
+    cmake_package: "7zip_codec_branch_arm"
+    cmake_target: "SevenZip::codec_branch_arm"
+    pc_name: "7zip_codec_branch_arm"
+    pc_description: "ARM branch filter for the codec registry"
+    sources: [{ src: "CPP/7zip/Compress/BranchRegister.cpp", patch: "patches/BranchRegister.yaml" }]
+    defines: ["Z7_ATOM_CODEC_BRANCH_ARM"]
+    whole_archive: true
+    atom_deps: ["c-branch-arm", "coder-registry", "codec-branch-coder"]
+  codec-branch-armt:
+    lib_name: "7z_codec_branch_armt"
+    cmake_package: "7zip_codec_branch_armt"
+    cmake_target: "SevenZip::codec_branch_armt"
+    pc_name: "7zip_codec_branch_armt"
+    pc_description: "ARM Thumb branch filter for the codec registry"
+    sources: [{ src: "CPP/7zip/Compress/BranchRegister.cpp", patch: "patches/BranchRegister.yaml" }]
+    defines: ["Z7_ATOM_CODEC_BRANCH_ARMT"]
+    whole_archive: true
+    atom_deps: ["c-branch-armt", "coder-registry", "codec-branch-coder"]
+  codec-branch-sparc:
+    lib_name: "7z_codec_branch_sparc"
+    cmake_package: "7zip_codec_branch_sparc"
+    cmake_target: "SevenZip::codec_branch_sparc"
+    pc_name: "7zip_codec_branch_sparc"
+    pc_description: "SPARC branch filter for the codec registry"
+    sources: [{ src: "CPP/7zip/Compress/BranchRegister.cpp", patch: "patches/BranchRegister.yaml" }]
+    defines: ["Z7_ATOM_CODEC_BRANCH_SPARC"]
+    whole_archive: true
+    atom_deps: ["c-branch-sparc", "coder-registry", "codec-branch-coder"]
+  codec-branch-arm64:
+    lib_name: "7z_codec_branch_arm64"
+    cmake_package: "7zip_codec_branch_arm64"
+    cmake_target: "SevenZip::codec_branch_arm64"
+    pc_name: "7zip_codec_branch_arm64"
+    pc_description: "ARM64 branch filter for the codec registry"
+    sources: [{ src: "CPP/7zip/Compress/BranchRegister.cpp", patch: "patches/BranchRegister.yaml" }]
+    defines: ["Z7_ATOM_CODEC_BRANCH_ARM64"]
+    whole_archive: true
+    atom_deps: ["c-branch-arm64", "coder-registry", "codec-branch-coder"]
+  codec-branch-riscv:
+    lib_name: "7z_codec_branch_riscv"
+    cmake_package: "7zip_codec_branch_riscv"
+    cmake_target: "SevenZip::codec_branch_riscv"
+    pc_name: "7zip_codec_branch_riscv"
+    pc_description: "RISC-V branch filter for the codec registry"
+    sources: [{ src: "CPP/7zip/Compress/BranchRegister.cpp", patch: "patches/BranchRegister.yaml" }]
+    defines: ["Z7_ATOM_CODEC_BRANCH_RISCV"]
+    whole_archive: true
+    atom_deps: ["c-branch-riscv", "coder-registry", "codec-branch-coder"]
+  codec-bzip2-crc:
+    lib_name: "7z_codec_bzip2_crc"
+    cmake_package: "7zip_codec_bzip2_crc"
+    cmake_target: "SevenZip::codec_bzip2_crc"
+    pc_name: "7zip_codec_bzip2_crc"
+    pc_description: "Checksum of the bzip2 format"
+    sources: ["CPP/7zip/Compress/BZip2Crc.cpp"]
+    whole_archive: true
+  codec-bzip2-dec:
+    lib_name: "7z_codec_bzip2_dec"
+    cmake_package: "7zip_codec_bzip2_dec"
+    cmake_target: "SevenZip::codec_bzip2_dec"
+    pc_name: "7zip_codec_bzip2_dec"
+    pc_description: "bzip2 decoder class"
+    sources: ["CPP/7zip/Compress/BZip2Decoder.cpp"]
+    atom_deps: ["c-alloc", "c-threads", "com-ids", "stream-utils", "codec-bzip2-crc"]
+  codec-bzip2-enc:
+    lib_name: "7z_codec_bzip2_enc"
+    cmake_package: "7zip_codec_bzip2_enc"
+    cmake_target: "SevenZip::codec_bzip2_enc"
+    pc_name: "7zip_codec_bzip2_enc"
+    pc_description: "bzip2 encoder class"
+    sources: ["CPP/7zip/Compress/BZip2Encoder.cpp"]
+    atom_deps:
+      - "c-alloc"
+      - "c-threads"
+      - "c-bwt-sort"
+      - "c-huffman-enc"
+      - "com-ids"
+      - "stream-in-buffer"
+      - "stream-out-buffer"
+      - "codec-bzip2-crc"
+  codec-bzip2:
+    lib_name: "7z_codec_bzip2"
+    cmake_package: "7zip_codec_bzip2"
+    cmake_target: "SevenZip::codec_bzip2"
+    pc_name: "7zip_codec_bzip2"
+    pc_description: "BZip2 method for the codec registry"
+    sources: ["CPP/7zip/Compress/BZip2Register.cpp"]
+    whole_archive: true
+    atom_deps: ["coder-registry", "codec-bzip2-dec", "codec-bzip2-enc"]
+  codec-deflate-dec:
+    lib_name: "7z_codec_deflate_dec"
+    cmake_package: "7zip_codec_deflate_dec"
+    cmake_target: "SevenZip::codec_deflate_dec"
+    pc_name: "7zip_codec_deflate_dec"
+    pc_description: "Deflate decoder class"
+    sources: ["CPP/7zip/Compress/DeflateDecoder.cpp"]
+    atom_deps: ["com-ids", "stream-in-buffer", "stream-out-buffer", "coder-lz-window", "coder-bit-reverse"]
+  codec-deflate-enc:
+    lib_name: "7z_codec_deflate_enc"
+    cmake_package: "7zip_codec_deflate_enc"
+    cmake_target: "SevenZip::codec_deflate_enc"
+    pc_name: "7zip_codec_deflate_enc"
+    pc_description: "Deflate encoder class"
+    sources: ["CPP/7zip/Compress/DeflateEncoder.cpp"]
+    atom_deps: ["c-alloc", "c-huffman-enc", "c-lz-find", "com-ids", "stream-out-buffer", "coder-c-streams"]
+  codec-deflate:
+    lib_name: "7z_codec_deflate"
+    cmake_package: "7zip_codec_deflate"
+    cmake_target: "SevenZip::codec_deflate"
+    pc_name: "7zip_codec_deflate"
+    pc_description: "Deflate method for the codec registry"
+    sources: ["CPP/7zip/Compress/DeflateRegister.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "stream-in-buffer"
+      - "stream-out-buffer"
+      - "coder-registry"
+      - "codec-deflate-dec"
+      - "codec-deflate-enc"
+  codec-deflate64:
+    lib_name: "7z_codec_deflate64"
+    cmake_package: "7zip_codec_deflate64"
+    cmake_target: "SevenZip::codec_deflate64"
+    pc_name: "7zip_codec_deflate64"
+    pc_description: "Deflate64 method for the codec registry"
+    sources: ["CPP/7zip/Compress/Deflate64Register.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "stream-in-buffer"
+      - "stream-out-buffer"
+      - "coder-registry"
+      - "codec-deflate-dec"
+      - "codec-deflate-enc"
+  codec-adler32:
+    lib_name: "7z_codec_adler32"
+    cmake_package: "7zip_codec_adler32"
+    cmake_target: "SevenZip::codec_adler32"
+    pc_name: "7zip_codec_adler32"
+    pc_description: "Adler-32 checksum"
+    sources: [{ src: "CPP/7zip/Compress/ZlibDecoder.cpp", patch: "patches/ZlibDecoder.yaml" }]
+    defines: ["Z7_ATOM_CODEC_ADLER32"]
+  codec-zlib-dec:
+    lib_name: "7z_codec_zlib_dec"
+    cmake_package: "7zip_codec_zlib_dec"
+    cmake_target: "SevenZip::codec_zlib_dec"
+    pc_name: "7zip_codec_zlib_dec"
+    pc_description: "zlib decoder class"
+    sources: [{ src: "CPP/7zip/Compress/ZlibDecoder.cpp", patch: "patches/ZlibDecoder.yaml" }]
+    defines: ["Z7_ATOM_CODEC_ZLIB_DEC"]
+    atom_deps:
+      - "com-ids"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-out-buffer"
+      - "codec-deflate-dec"
+      - "codec-adler32"
+  codec-zlib-enc:
+    lib_name: "7z_codec_zlib_enc"
+    cmake_package: "7zip_codec_zlib_enc"
+    cmake_target: "SevenZip::codec_zlib_enc"
+    pc_name: "7zip_codec_zlib_enc"
+    pc_description: "zlib encoder class"
+    sources: ["CPP/7zip/Compress/ZlibEncoder.cpp"]
+    atom_deps: ["com-ids", "stream-utils", "codec-deflate-enc", "codec-adler32"]
+  codec-implode-dec:
+    lib_name: "7z_codec_implode_dec"
+    cmake_package: "7zip_codec_implode_dec"
+    cmake_target: "SevenZip::codec_implode_dec"
+    pc_name: "7zip_codec_implode_dec"
+    pc_description: "PKZIP Implode decoder class"
+    sources: ["CPP/7zip/Compress/ImplodeDecoder.cpp"]
+    atom_deps: ["com-ids", "stream-in-buffer", "stream-out-buffer", "coder-lz-window", "coder-bit-reverse"]
+  codec-shrink-dec:
+    lib_name: "7z_codec_shrink_dec"
+    cmake_package: "7zip_codec_shrink_dec"
+    cmake_target: "SevenZip::codec_shrink_dec"
+    pc_name: "7zip_codec_shrink_dec"
+    pc_description: "PKZIP Shrink decoder class"
+    sources: ["CPP/7zip/Compress/ShrinkDecoder.cpp"]
+    atom_deps: ["c-alloc", "com-ids", "stream-utils"]
+  codec-lzh-dec:
+    lib_name: "7z_codec_lzh_dec"
+    cmake_package: "7zip_codec_lzh_dec"
+    cmake_target: "SevenZip::codec_lzh_dec"
+    pc_name: "7zip_codec_lzh_dec"
+    pc_description: "LZH decoder class"
+    sources: ["CPP/7zip/Compress/LzhDecoder.cpp"]
+    atom_deps: ["stream-in-buffer", "stream-out-buffer", "coder-lz-window"]
+  codec-lzfse-dec:
+    lib_name: "7z_codec_lzfse_dec"
+    cmake_package: "7zip_codec_lzfse_dec"
+    cmake_target: "SevenZip::codec_lzfse_dec"
+    pc_name: "7zip_codec_lzfse_dec"
+    pc_description: "LZFSE decoder class"
+    sources: ["CPP/7zip/Compress/LzfseDecoder.cpp"]
+    atom_deps: ["com-ids", "stream-in-buffer", "stream-out-buffer", "coder-lz-window"]
+  codec-lzw-dec:
+    lib_name: "7z_codec_lzw_dec"
+    cmake_package: "7zip_codec_lzw_dec"
+    cmake_target: "SevenZip::codec_lzw_dec"
+    pc_name: "7zip_codec_lzw_dec"
+    pc_description: "Decoder class for the compress program's LZW"
+    sources: ["CPP/7zip/Compress/ZDecoder.cpp"]
+    atom_deps: ["c-alloc", "stream-utils"]
+  codec-lzma-dec:
+    lib_name: "7z_codec_lzma_dec"
+    cmake_package: "7zip_codec_lzma_dec"
+    cmake_target: "SevenZip::codec_lzma_dec"
+    pc_name: "7zip_codec_lzma_dec"
+    pc_description: "LZMA decoder class"
+    sources: ["CPP/7zip/Compress/LzmaDecoder.cpp"]
+    atom_deps: ["c-alloc", "c-lzma-dec", "com-ids", "stream-utils"]
+  codec-lzma-enc:
+    lib_name: "7z_codec_lzma_enc"
+    cmake_package: "7zip_codec_lzma_enc"
+    cmake_target: "SevenZip::codec_lzma_enc"
+    pc_name: "7zip_codec_lzma_enc"
+    pc_description: "LZMA encoder class"
+    sources: ["CPP/7zip/Compress/LzmaEncoder.cpp"]
+    atom_deps: ["c-alloc", "c-lzma-enc", "com-ids", "stream-utils", "coder-c-streams"]
+  codec-lzma:
+    lib_name: "7z_codec_lzma"
+    cmake_package: "7zip_codec_lzma"
+    cmake_target: "SevenZip::codec_lzma"
+    pc_name: "7zip_codec_lzma"
+    pc_description: "LZMA method for the codec registry"
+    sources: ["CPP/7zip/Compress/LzmaRegister.cpp"]
+    whole_archive: true
+    atom_deps: ["coder-registry", "codec-lzma-dec", "codec-lzma-enc"]
+  codec-lzma2-dec:
+    lib_name: "7z_codec_lzma2_dec"
+    cmake_package: "7zip_codec_lzma2_dec"
+    cmake_target: "SevenZip::codec_lzma2_dec"
+    pc_name: "7zip_codec_lzma2_dec"
+    pc_description: "LZMA2 decoder class"
+    sources: ["CPP/7zip/Compress/Lzma2Decoder.cpp"]
+    atom_deps: ["c-alloc", "c-lzma2-dec-mt", "com-ids", "coder-c-streams"]
+  codec-lzma2-enc:
+    lib_name: "7z_codec_lzma2_enc"
+    cmake_package: "7zip_codec_lzma2_enc"
+    cmake_target: "SevenZip::codec_lzma2_enc"
+    pc_name: "7zip_codec_lzma2_enc"
+    pc_description: "LZMA2 encoder class"
+    sources: ["CPP/7zip/Compress/Lzma2Encoder.cpp"]
+    atom_deps: ["c-alloc", "c-lzma2-enc", "com-ids", "stream-utils", "coder-c-streams", "codec-lzma-enc"]
+  codec-lzma2:
+    lib_name: "7z_codec_lzma2"
+    cmake_package: "7zip_codec_lzma2"
+    cmake_target: "SevenZip::codec_lzma2"
+    pc_name: "7zip_codec_lzma2"
+    pc_description: "LZMA2 method for the codec registry"
+    sources: ["CPP/7zip/Compress/Lzma2Register.cpp"]
+    whole_archive: true
+    atom_deps: ["coder-registry", "codec-lzma2-dec", "codec-lzma2-enc"]
+  codec-lzx-dec:
+    lib_name: "7z_codec_lzx_dec"
+    cmake_package: "7zip_codec_lzx_dec"
+    cmake_target: "SevenZip::codec_lzx_dec"
+    pc_name: "7zip_codec_lzx_dec"
+    pc_description: "LZX decoder class"
+    sources: ["CPP/7zip/Compress/LzxDecoder.cpp"]
+    atom_deps: ["c-alloc"]
+  codec-lzms-dec:
+    lib_name: "7z_codec_lzms_dec"
+    cmake_package: "7zip_codec_lzms_dec"
+    cmake_target: "SevenZip::codec_lzms_dec"
+    pc_name: "7zip_codec_lzms_dec"
+    pc_description: "LZMS decoder class"
+    sources: ["CPP/7zip/Compress/LzmsDecoder.cpp"]
+    atom_deps: ["c-alloc", "c-huffman-enc"]
+  codec-quantum-dec:
+    lib_name: "7z_codec_quantum_dec"
+    cmake_package: "7zip_codec_quantum_dec"
+    cmake_target: "SevenZip::codec_quantum_dec"
+    pc_name: "7zip_codec_quantum_dec"
+    pc_description: "Quantum decoder class"
+    sources: ["CPP/7zip/Compress/QuantumDecoder.cpp"]
+    atom_deps: ["c-alloc"]
+  codec-xpress-dec:
+    lib_name: "7z_codec_xpress_dec"
+    cmake_package: "7zip_codec_xpress_dec"
+    cmake_target: "SevenZip::codec_xpress_dec"
+    pc_name: "7zip_codec_xpress_dec"
+    pc_description: "XPRESS Huffman decoder"
+    sources: ["CPP/7zip/Compress/XpressDecoder.cpp"]
+  codec-ppmd-dec:
+    lib_name: "7z_codec_ppmd_dec"
+    cmake_package: "7zip_codec_ppmd_dec"
+    cmake_target: "SevenZip::codec_ppmd_dec"
+    pc_name: "7zip_codec_ppmd_dec"
+    pc_description: "PPMd decoder class"
+    sources: ["CPP/7zip/Compress/PpmdDecoder.cpp"]
+    atom_deps: ["c-alloc", "c-ppmd7-model", "c-ppmd7-dec", "com-ids", "stream-utils", "coder-c-streams"]
+  codec-ppmd-enc:
+    lib_name: "7z_codec_ppmd_enc"
+    cmake_package: "7zip_codec_ppmd_enc"
+    cmake_target: "SevenZip::codec_ppmd_enc"
+    pc_name: "7zip_codec_ppmd_enc"
+    pc_description: "PPMd encoder class"
+    sources: ["CPP/7zip/Compress/PpmdEncoder.cpp"]
+    atom_deps: ["c-alloc", "c-ppmd7-model", "c-ppmd7-enc", "com-ids", "stream-utils", "coder-c-streams"]
+  codec-ppmd:
+    lib_name: "7z_codec_ppmd"
+    cmake_package: "7zip_codec_ppmd"
+    cmake_target: "SevenZip::codec_ppmd"
+    pc_name: "7zip_codec_ppmd"
+    pc_description: "PPMD method for the codec registry"
+    sources: ["CPP/7zip/Compress/PpmdRegister.cpp"]
+    whole_archive: true
+    atom_deps: ["c-ppmd7-model", "coder-registry", "coder-c-streams", "codec-ppmd-dec", "codec-ppmd-enc"]
+  codec-ppmd-zip-dec:
+    lib_name: "7z_codec_ppmd_zip_dec"
+    cmake_package: "7zip_codec_ppmd_zip_dec"
+    cmake_target: "SevenZip::codec_ppmd_zip_dec"
+    pc_name: "7zip_codec_ppmd_zip_dec"
+    pc_description: "PPMd decoder class for ZIP"
+    sources: [{ src: "CPP/7zip/Compress/PpmdZip.cpp", patch: "patches/PpmdZip.yaml" }]
+    defines: ["Z7_ATOM_CODEC_PPMD_ZIP_DEC"]
+    atom_deps: ["c-alloc", "c-ppmd8-model", "c-ppmd8-dec", "com-ids", "stream-utils", "coder-c-streams"]
+  codec-ppmd-zip-enc:
+    lib_name: "7z_codec_ppmd_zip_enc"
+    cmake_package: "7zip_codec_ppmd_zip_enc"
+    cmake_target: "SevenZip::codec_ppmd_zip_enc"
+    pc_name: "7zip_codec_ppmd_zip_enc"
+    pc_description: "PPMd encoder class for ZIP"
+    sources: [{ src: "CPP/7zip/Compress/PpmdZip.cpp", patch: "patches/PpmdZip.yaml" }]
+    defines: ["Z7_ATOM_CODEC_PPMD_ZIP_ENC"]
+    atom_deps: ["c-alloc", "c-ppmd8-model", "c-ppmd8-enc", "com-ids", "coder-c-streams"]
+  codec-rar1-dec:
+    lib_name: "7z_codec_rar1_dec"
+    cmake_package: "7zip_codec_rar1_dec"
+    cmake_target: "SevenZip::codec_rar1_dec"
+    pc_name: "7zip_codec_rar1_dec"
+    pc_description: "RAR 1.5 decoder class"
+    sources: ["CPP/7zip/Compress/Rar1Decoder.cpp"]
+    atom_deps: ["com-ids", "stream-in-buffer", "stream-out-buffer", "coder-lz-window"]
+  codec-rar2-dec:
+    lib_name: "7z_codec_rar2_dec"
+    cmake_package: "7zip_codec_rar2_dec"
+    cmake_target: "SevenZip::codec_rar2_dec"
+    pc_name: "7zip_codec_rar2_dec"
+    pc_description: "RAR 2.0 decoder class"
+    sources: ["CPP/7zip/Compress/Rar2Decoder.cpp"]
+    atom_deps: ["com-ids", "stream-in-buffer", "stream-out-buffer", "coder-lz-window"]
+  codec-rar3-vm:
+    lib_name: "7z_codec_rar3_vm"
+    cmake_package: "7zip_codec_rar3_vm"
+    cmake_target: "SevenZip::codec_rar3_vm"
+    pc_name: "7zip_codec_rar3_vm"
+    pc_description: "Filters of the RAR 3 virtual machine"
+    sources: ["CPP/7zip/Compress/Rar3Vm.cpp"]
+    atom_deps: ["c-alloc", "c-crc32"]
+  codec-rar3-dec:
+    lib_name: "7z_codec_rar3_dec"
+    cmake_package: "7zip_codec_rar3_dec"
+    cmake_target: "SevenZip::codec_rar3_dec"
+    pc_name: "7zip_codec_rar3_dec"
+    pc_description: "RAR 3 decoder class"
+    sources: ["CPP/7zip/Compress/Rar3Decoder.cpp"]
+    atom_deps:
+      - "c-alloc"
+      - "c-ppmd7-model"
+      - "c-ppmd7-dec-rar"
+      - "com-ids"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "codec-rar3-vm"
+  codec-rar5-dec:
+    lib_name: "7z_codec_rar5_dec"
+    cmake_package: "7zip_codec_rar5_dec"
+    cmake_target: "SevenZip::codec_rar5_dec"
+    pc_name: "7zip_codec_rar5_dec"
+    pc_description: "RAR 5 decoder class"
+    sources: ["CPP/7zip/Compress/Rar5Decoder.cpp"]
+    atom_deps: ["c-alloc", "com-ids", "stream-utils"]
+  codec-rar1:
+    lib_name: "7z_codec_rar1"
+    cmake_package: "7zip_codec_rar1"
+    cmake_target: "SevenZip::codec_rar1"
+    pc_name: "7zip_codec_rar1"
+    pc_description: "RAR 1.5 method for the codec registry"
+    sources: [{ src: "CPP/7zip/Compress/RarCodecsRegister.cpp", patch: "patches/RarCodecsRegister.yaml" }]
+    defines: ["Z7_ATOM_CODEC_RAR1"]
+    whole_archive: true
+    atom_deps: ["coder-registry", "codec-rar1-dec"]
+  codec-rar2:
+    lib_name: "7z_codec_rar2"
+    cmake_package: "7zip_codec_rar2"
+    cmake_target: "SevenZip::codec_rar2"
+    pc_name: "7zip_codec_rar2"
+    pc_description: "RAR 2.0 method for the codec registry"
+    sources: [{ src: "CPP/7zip/Compress/RarCodecsRegister.cpp", patch: "patches/RarCodecsRegister.yaml" }]
+    defines: ["Z7_ATOM_CODEC_RAR2"]
+    whole_archive: true
+    atom_deps: ["coder-registry", "codec-rar2-dec"]
+  codec-rar3:
+    lib_name: "7z_codec_rar3"
+    cmake_package: "7zip_codec_rar3"
+    cmake_target: "SevenZip::codec_rar3"
+    pc_name: "7zip_codec_rar3"
+    pc_description: "RAR 3 method for the codec registry"
+    sources: [{ src: "CPP/7zip/Compress/RarCodecsRegister.cpp", patch: "patches/RarCodecsRegister.yaml" }]
+    defines: ["Z7_ATOM_CODEC_RAR3"]
+    whole_archive: true
+    atom_deps: ["coder-registry", "codec-rar3-dec"]
+  codec-rar5:
+    lib_name: "7z_codec_rar5"
+    cmake_package: "7zip_codec_rar5"
+    cmake_target: "SevenZip::codec_rar5"
+    pc_name: "7zip_codec_rar5"
+    pc_description: "RAR 5 method for the codec registry"
+    sources: [{ src: "CPP/7zip/Compress/RarCodecsRegister.cpp", patch: "patches/RarCodecsRegister.yaml" }]
+    defines: ["Z7_ATOM_CODEC_RAR5"]
+    whole_archive: true
+    atom_deps: ["coder-registry", "codec-rar5-dec"]
+  codec-xz-dec:
+    lib_name: "7z_codec_xz_dec"
+    cmake_package: "7zip_codec_xz_dec"
+    cmake_target: "SevenZip::codec_xz_dec"
+    pc_name: "7zip_codec_xz_dec"
+    pc_description: "xz decoder class"
+    sources: ["CPP/7zip/Compress/XzDecoder.cpp"]
+    atom_deps: ["c-alloc", "c-xz-dec-mt", "com-ids", "coder-c-streams"]
+  codec-xz-enc:
+    lib_name: "7z_codec_xz_enc"
+    cmake_package: "7zip_codec_xz_enc"
+    cmake_target: "SevenZip::codec_xz_enc"
+    pc_name: "7zip_codec_xz_enc"
+    pc_description: "xz encoder class"
+    sources: ["CPP/7zip/Compress/XzEncoder.cpp"]
+    atom_deps:
+      - "c-alloc"
+      - "c-xz-enc"
+      - "com-ids"
+      - "common-string"
+      - "common-string-to-int"
+      - "coder-c-streams"
+      - "codec-lzma2-enc"
+  codec-zstd-dec:
+    lib_name: "7z_codec_zstd_dec"
+    cmake_package: "7zip_codec_zstd_dec"
+    cmake_target: "SevenZip::codec_zstd_dec"
+    pc_name: "7zip_codec_zstd_dec"
+    pc_description: "Zstandard decoder class"
+    sources: ["CPP/7zip/Compress/ZstdDecoder.cpp"]
+    atom_deps: ["c-alloc", "c-zstd-dec", "com-ids", "stream-utils", "coder-c-streams"]
+  crypto-aes-coder:
+    lib_name: "7z_crypto_aes_coder"
+    cmake_package: "7zip_crypto_aes_coder"
+    cmake_target: "SevenZip::crypto_aes_coder"
+    pc_name: "7zip_crypto_aes_coder"
+    pc_description: "AES filter class"
+    sources: ["CPP/7zip/Crypto/MyAes.cpp"]
+    whole_archive: true
+    atom_deps: ["c-alloc", "c-aes", "com-ids"]
+  crypto-aes:
+    lib_name: "7z_crypto_aes"
+    cmake_package: "7zip_crypto_aes"
+    cmake_target: "SevenZip::crypto_aes"
+    pc_name: "7zip_crypto_aes"
+    pc_description: "AES-256 in CBC mode for the codec registry"
+    sources: ["CPP/7zip/Crypto/MyAesReg.cpp"]
+    whole_archive: true
+    atom_deps: ["c-aes", "coder-registry", "crypto-aes-coder"]
+  crypto-7z-kdf:
+    lib_name: "7z_crypto_7z_kdf"
+    cmake_package: "7zip_crypto_7z_kdf"
+    cmake_target: "SevenZip::crypto_7z_kdf"
+    pc_name: "7zip_crypto_7z_kdf"
+    pc_description: "Key derivation of the 7z format"
+    sources: [{ src: "CPP/7zip/Crypto/7zAes.cpp", patch: "patches/7zAes.yaml" }]
+    defines: ["Z7_ATOM_CRYPTO_7Z_KDF"]
+    atom_deps: ["c-alloc", "c-sha256"]
+  crypto-7z-aes-coder:
+    lib_name: "7z_crypto_7z_aes_coder"
+    cmake_package: "7zip_crypto_7z_aes_coder"
+    cmake_target: "SevenZip::crypto_7z_aes_coder"
+    pc_name: "7zip_crypto_7z_aes_coder"
+    pc_description: "Encryption filter class of the 7z format"
+    sources: [{ src: "CPP/7zip/Crypto/7zAes.cpp", patch: "patches/7zAes.yaml" }]
+    defines: ["Z7_ATOM_CRYPTO_7Z_AES_CODER"]
+    atom_deps: ["c-threads", "c-aes", "com-ids", "stream-utils", "crypto-aes-coder", "crypto-7z-kdf", "crypto-random"]
+  crypto-7z-aes:
+    lib_name: "7z_crypto_7z_aes"
+    cmake_package: "7zip_crypto_7z_aes"
+    cmake_target: "SevenZip::crypto_7z_aes"
+    pc_name: "7zip_crypto_7z_aes"
+    pc_description: "7z encryption for the codec registry"
+    sources: ["CPP/7zip/Crypto/7zAesRegister.cpp"]
+    whole_archive: true
+    atom_deps: ["coder-registry", "crypto-7z-aes-coder"]
+  crypto-random:
+    lib_name: "7z_crypto_random"
+    cmake_package: "7zip_crypto_random"
+    cmake_target: "SevenZip::crypto_random"
+    pc_name: "7zip_crypto_random"
+    pc_description: "Random number generator"
+    sources: ["CPP/7zip/Crypto/RandGen.cpp"]
+    atom_deps: ["c-threads", "c-sha256"]
+    sys_libs: { windows: ["advapi32"] }
+  crypto-hmac-sha1:
+    lib_name: "7z_crypto_hmac_sha1"
+    cmake_package: "7zip_crypto_hmac_sha1"
+    cmake_target: "SevenZip::crypto_hmac_sha1"
+    pc_name: "7zip_crypto_hmac_sha1"
+    pc_description: "HMAC with SHA-1"
+    sources: ["CPP/7zip/Crypto/HmacSha1.cpp"]
+    atom_deps: ["c-sha1"]
+  crypto-hmac-sha256:
+    lib_name: "7z_crypto_hmac_sha256"
+    cmake_package: "7zip_crypto_hmac_sha256"
+    cmake_target: "SevenZip::crypto_hmac_sha256"
+    pc_name: "7zip_crypto_hmac_sha256"
+    pc_description: "HMAC with SHA-256"
+    sources: ["CPP/7zip/Crypto/HmacSha256.cpp"]
+    atom_deps: ["c-sha256"]
+  crypto-pbkdf2-sha1:
+    lib_name: "7z_crypto_pbkdf2_sha1"
+    cmake_package: "7zip_crypto_pbkdf2_sha1"
+    cmake_target: "SevenZip::crypto_pbkdf2_sha1"
+    pc_name: "7zip_crypto_pbkdf2_sha1"
+    pc_description: "PBKDF2 key derivation with HMAC-SHA-1"
+    sources: ["CPP/7zip/Crypto/Pbkdf2HmacSha1.cpp"]
+    atom_deps: ["c-sha1", "crypto-hmac-sha1"]
+  crypto-rar2:
+    lib_name: "7z_crypto_rar2"
+    cmake_package: "7zip_crypto_rar2"
+    cmake_target: "SevenZip::crypto_rar2"
+    pc_name: "7zip_crypto_rar2"
+    pc_description: "Cipher of RAR 2.0 archives"
+    sources: ["CPP/7zip/Crypto/Rar20Crypto.cpp"]
+    atom_deps: ["c-crc32", "com-ids"]
+  crypto-rar3:
+    lib_name: "7z_crypto_rar3"
+    cmake_package: "7zip_crypto_rar3"
+    cmake_target: "SevenZip::crypto_rar3"
+    pc_name: "7zip_crypto_rar3"
+    pc_description: "Cipher of RAR 3 archives"
+    sources: ["CPP/7zip/Crypto/RarAes.cpp"]
+    atom_deps: ["c-alloc", "c-aes", "c-sha1", "com-ids", "crypto-aes-coder"]
+  crypto-rar5:
+    lib_name: "7z_crypto_rar5"
+    cmake_package: "7zip_crypto_rar5"
+    cmake_target: "SevenZip::crypto_rar5"
+    pc_name: "7zip_crypto_rar5"
+    pc_description: "Cipher of RAR 5 archives"
+    sources: ["CPP/7zip/Crypto/Rar5Aes.cpp"]
+    atom_deps: ["c-alloc", "c-threads", "c-aes", "c-sha256", "com-ids", "crypto-aes-coder", "crypto-hmac-sha256"]
+  crypto-zip:
+    lib_name: "7z_crypto_zip"
+    cmake_package: "7zip_crypto_zip"
+    cmake_target: "SevenZip::crypto_zip"
+    pc_name: "7zip_crypto_zip"
+    pc_description: "Traditional PKWARE cipher"
+    sources: ["CPP/7zip/Crypto/ZipCrypto.cpp"]
+    atom_deps: ["c-crc32", "com-ids", "stream-utils", "crypto-random"]
+  crypto-zip-strong:
+    lib_name: "7z_crypto_zip_strong"
+    cmake_package: "7zip_crypto_zip_strong"
+    cmake_target: "SevenZip::crypto_zip_strong"
+    pc_name: "7zip_crypto_zip_strong"
+    pc_description: "PKWARE strong encryption"
+    sources: ["CPP/7zip/Crypto/ZipStrong.cpp"]
+    atom_deps: ["c-alloc", "c-aes", "c-crc32", "c-sha1", "com-ids", "stream-utils", "crypto-aes-coder"]
+  crypto-zip-aes:
+    lib_name: "7z_crypto_zip_aes"
+    cmake_package: "7zip_crypto_zip_aes"
+    cmake_target: "SevenZip::crypto_zip_aes"
+    pc_name: "7zip_crypto_zip_aes"
+    pc_description: "WinZip AES encryption"
+    sources: ["CPP/7zip/Crypto/WzAes.cpp"]
+    atom_deps:
+      - "c-alloc"
+      - "c-sha1"
+      - "com-ids"
+      - "stream-utils"
+      - "crypto-aes-coder"
+      - "crypto-random"
+      - "crypto-hmac-sha1"
+      - "crypto-pbkdf2-sha1"
+  arc-registry:
+    lib_name: "7z_arc_registry"
+    cmake_package: "7zip_arc_registry"
+    cmake_target: "SevenZip::arc_registry"
+    pc_name: "7zip_arc_registry"
+    pc_description: "Registry of archive formats"
+    sources: [{ src: "CPP/7zip/UI/Common/LoadCodecs.cpp", patch: "patches/LoadCodecs.yaml" }]
+    defines: ["Z7_ATOM_ARC_REGISTRY"]
+  arc-prop-types:
+    lib_name: "7z_arc_prop_types"
+    cmake_package: "7zip_arc_prop_types"
+    cmake_target: "SevenZip::arc_prop_types"
+    pc_name: "7zip_arc_prop_types"
+    pc_description: "Value types of archive properties"
+    sources: ["CPP/7zip/Common/PropId.cpp"]
+  arc-item-name:
+    lib_name: "7z_arc_item_name"
+    cmake_package: "7zip_arc_item_name"
+    cmake_target: "SevenZip::arc_item_name"
+    pc_name: "7zip_arc_item_name"
+    pc_description: "Conversion of item names to system paths"
+    sources: ["CPP/7zip/Archive/Common/ItemNameUtils.cpp"]
+    atom_deps: ["common-string"]
+    sys_libs: { windows: ["user32"] }
+  arc-method-options:
+    lib_name: "7z_arc_method_options"
+    cmake_package: "7zip_arc_method_options"
+    cmake_target: "SevenZip::arc_method_options"
+    pc_name: "7zip_arc_method_options"
+    pc_description: "Options of archive writers"
+    sources: ["CPP/7zip/Archive/Common/HandlerOut.cpp"]
+    atom_deps:
+      - "win-propvariant"
+      - "win-cpu-count"
+      - "win-ram-size"
+      - "common-string"
+      - "common-string-to-int"
+      - "coder-prop-values"
+      - "coder-method-props"
+  arc-find-signature:
+    lib_name: "7z_arc_find_signature"
+    cmake_package: "7zip_arc_find_signature"
+    cmake_target: "SevenZip::arc_find_signature"
+    pc_name: "7zip_arc_find_signature"
+    pc_description: "Search for a signature in a stream"
+    sources: [{ src: "CPP/7zip/Archive/Common/FindSignature.cpp", patch: "patches/FindSignature.yaml" }]
+    defines: ["Z7_ATOM_ARC_FIND_SIGNATURE"]
+    atom_deps: ["stream-utils"]
+  arc-zero-tail:
+    lib_name: "7z_arc_zero_tail"
+    cmake_package: "7zip_arc_zero_tail"
+    cmake_target: "SevenZip::arc_zero_tail"
+    pc_name: "7zip_arc_zero_tail"
+    pc_description: "Check for zero padding at the end of a stream"
+    sources: [{ src: "CPP/7zip/Archive/Common/FindSignature.cpp", patch: "patches/FindSignature.yaml" }]
+    defines: ["Z7_ATOM_ARC_ZERO_TAIL"]
+  arc-uniq-blocks:
+    lib_name: "7z_arc_uniq_blocks"
+    cmake_package: "7zip_arc_uniq_blocks"
+    cmake_target: "SevenZip::arc_uniq_blocks"
+    pc_name: "7zip_arc_uniq_blocks"
+    pc_description: "Set of distinct data blocks"
+    sources: ["CPP/7zip/Common/UniqBlocks.cpp"]
+  arc-coder-graph:
+    lib_name: "7z_arc_coder_graph"
+    cmake_package: "7zip_arc_coder_graph"
+    cmake_target: "SevenZip::arc_coder_graph"
+    pc_name: "7zip_arc_coder_graph"
+    pc_description: "Description of connected coders"
+    sources: [{ src: "CPP/7zip/Archive/Common/CoderMixer2.cpp", patch: "patches/CoderMixer2.yaml" }]
+    defines: ["Z7_ATOM_ARC_CODER_GRAPH"]
+    atom_deps: ["com-ids"]
+  arc-coder-graph-st:
+    lib_name: "7z_arc_coder_graph_st"
+    cmake_package: "7zip_arc_coder_graph_st"
+    cmake_target: "SevenZip::arc_coder_graph_st"
+    pc_name: "7zip_arc_coder_graph_st"
+    pc_description: "Connected coders run in one thread"
+    sources: [{ src: "CPP/7zip/Archive/Common/CoderMixer2.cpp", patch: "patches/CoderMixer2.yaml" }]
+    defines: ["Z7_ATOM_ARC_CODER_GRAPH_ST"]
+    atom_deps: ["com-ids", "arc-coder-graph"]
+  arc-coder-graph-mt:
+    lib_name: "7z_arc_coder_graph_mt"
+    cmake_package: "7zip_arc_coder_graph_mt"
+    cmake_target: "SevenZip::arc_coder_graph_mt"
+    pc_name: "7zip_arc_coder_graph_mt"
+    pc_description: "Connected coders run in threads"
+    sources: [{ src: "CPP/7zip/Archive/Common/CoderMixer2.cpp", patch: "patches/CoderMixer2.yaml" }]
+    defines: ["Z7_ATOM_ARC_CODER_GRAPH_MT"]
+    atom_deps: ["c-threads", "com-ids", "stream-binder", "coder-thread", "arc-coder-graph"]
+  arc-container:
+    lib_name: "7z_arc_container"
+    cmake_package: "7zip_arc_container"
+    cmake_target: "SevenZip::arc_container"
+    pc_name: "7zip_arc_container"
+    pc_description: "Base class for archives of stored items"
+    sources: [{ src: "CPP/7zip/Archive/HandlerCont.cpp", patch: "patches/HandlerCont.yaml" }]
+    defines: ["Z7_ATOM_ARC_CONTAINER"]
+    atom_deps: ["com-ids", "stream-limited-in", "coder-progress", "codec-copy-coder"]
+  arc-disk-image:
+    lib_name: "7z_arc_disk_image"
+    cmake_package: "7zip_arc_disk_image"
+    cmake_target: "SevenZip::arc_disk_image"
+    pc_name: "7zip_arc_disk_image"
+    pc_description: "Base class for disk images"
+    sources: [{ src: "CPP/7zip/Archive/HandlerCont.cpp", patch: "patches/HandlerCont.yaml" }]
+    defines: ["Z7_ATOM_ARC_DISK_IMAGE"]
+    atom_deps: ["com-ids", "stream-utils", "coder-progress", "codec-copy-coder", "arc-probe-ext"]
+  arc-lzh-crc16:
+    lib_name: "7z_arc_lzh_crc16"
+    cmake_package: "7zip_arc_lzh_crc16"
+    cmake_target: "SevenZip::arc_lzh_crc16"
+    pc_name: "7zip_arc_lzh_crc16"
+    pc_description: "CRC-16 of the LZH format"
+    sources: [{ src: "CPP/7zip/Archive/LzhHandler.cpp", patch: "patches/LzhHandler.yaml" }]
+    defines: ["Z7_ATOM_ARC_LZH_CRC16"]
+  arc-base64:
+    lib_name: "7z_arc_base64"
+    cmake_package: "7zip_arc_base64"
+    cmake_target: "SevenZip::arc_base64"
+    pc_name: "7zip_arc_base64"
+    pc_description: "Base64 decoder"
+    sources: [{ src: "CPP/7zip/Archive/Base64Handler.cpp", patch: "patches/Base64Handler.yaml" }]
+    defines: ["Z7_ATOM_ARC_BASE64"]
+  arc-macho-cpu:
+    lib_name: "7z_arc_macho_cpu"
+    cmake_package: "7zip_arc_macho_cpu"
+    cmake_target: "SevenZip::arc_macho_cpu"
+    pc_name: "7zip_arc_macho_cpu"
+    pc_description: "Names of Mach-O processor types"
+    sources: [{ src: "CPP/7zip/Archive/MachoHandler.cpp", patch: "patches/MachoHandler.yaml" }]
+    defines: ["Z7_ATOM_ARC_MACHO_CPU"]
+    atom_deps: ["common-string", "common-int-to-string"]
+  arc-apple-fs:
+    lib_name: "7z_arc_apple_fs"
+    cmake_package: "7zip_arc_apple_fs"
+    cmake_target: "SevenZip::arc_apple_fs"
+    pc_name: "7zip_arc_apple_fs"
+    pc_description: "Names of Apple partition types"
+    sources: [{ src: "CPP/7zip/Archive/DmgHandler.cpp", patch: "patches/DmgHandler.yaml" }]
+    defines: ["Z7_ATOM_ARC_APPLE_FS"]
+  arc-decmpfs:
+    lib_name: "7z_arc_decmpfs"
+    cmake_package: "7zip_arc_decmpfs"
+    cmake_target: "SevenZip::arc_decmpfs"
+    pc_name: "7zip_arc_decmpfs"
+    pc_description: "Decoder for compressed files of Apple file systems"
+    sources: [{ src: "CPP/7zip/Archive/HfsHandler.cpp", patch: "patches/HfsHandler.yaml" }]
+    defines: ["Z7_ATOM_ARC_DECMPFS"]
+    atom_deps:
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-memory-in"
+      - "codec-zlib-dec"
+      - "codec-lzfse-dec"
+  arc-probe-ext:
+    lib_name: "7z_arc_probe_ext"
+    cmake_package: "7zip_arc_probe_ext"
+    cmake_target: "SevenZip::arc_probe_ext"
+    pc_name: "7zip_arc_probe_ext"
+    pc_description: "Detection of ext file systems"
+    sources: [{ src: "CPP/7zip/Archive/ExtHandler.cpp", patch: "patches/ExtHandler.yaml" }]
+    defines: ["Z7_ATOM_ARC_PROBE_EXT"]
+    atom_deps: ["arc-lzh-crc16"]
+  arc-pe-names:
+    lib_name: "7z_arc_pe_names"
+    cmake_package: "7zip_arc_pe_names"
+    cmake_target: "SevenZip::arc_pe_names"
+    pc_name: "7zip_arc_pe_names"
+    pc_description: "Names of the constants in PE headers"
+    sources: [{ src: "CPP/7zip/Archive/PeHandler.cpp", patch: "patches/PeHandler.yaml" }]
+    defines: ["Z7_ATOM_ARC_PE_NAMES"]
+  arc-probe-fat:
+    lib_name: "7z_arc_probe_fat"
+    cmake_package: "7zip_arc_probe_fat"
+    cmake_target: "SevenZip::arc_probe_fat"
+    pc_name: "7zip_arc_probe_fat"
+    pc_description: "Detection of FAT file systems"
+    sources: [{ src: "CPP/7zip/Archive/FatHandler.cpp", patch: "patches/FatHandler.yaml" }]
+    defines: ["Z7_ATOM_ARC_PROBE_FAT"]
+  arc-probe-partition:
+    lib_name: "7z_arc_probe_partition"
+    cmake_package: "7zip_arc_probe_partition"
+    cmake_target: "SevenZip::arc_probe_partition"
+    pc_name: "7zip_arc_probe_partition"
+    pc_description: "Detection of the file system in a partition"
+    sources: [{ src: "CPP/7zip/Archive/MbrHandler.cpp", patch: "patches/MbrHandler.yaml" }]
+    defines: ["Z7_ATOM_ARC_PROBE_PARTITION"]
+    atom_deps: ["stream-utils", "arc-probe-fat"]
+  archive-7z-in:
+    lib_name: "7z_archive_7z_in"
+    cmake_package: "7zip_archive_7z_in"
+    cmake_target: "SevenZip::archive_7z_in"
+    pc_name: "7zip_archive_7z_in"
+    pc_description: "Reader for 7z headers"
+    sources: ["CPP/7zip/Archive/7z/7zIn.cpp", "CPP/7zip/Archive/7z/7zDecode.cpp", "CPP/7zip/Archive/7z/7zHeader.cpp"]
+    atom_deps:
+      - "c-alloc"
+      - "c-threads"
+      - "c-crc32"
+      - "com-ids"
+      - { atom: "win-bstr", when: { os: { not: "windows" } } }
+      - "win-propvariant"
+      - "common-string"
+      - "stream-utils"
+      - "stream-memory-out"
+      - "stream-limited-in"
+      - "coder-registry"
+      - "arc-coder-graph"
+      - "arc-coder-graph-st"
+      - "arc-coder-graph-mt"
+    sys_libs: { windows: ["oleaut32"] }
+  archive-7z-out:
+    lib_name: "7z_archive_7z_out"
+    cmake_package: "7zip_archive_7z_out"
+    cmake_target: "SevenZip::archive_7z_out"
+    pc_name: "7zip_archive_7z_out"
+    pc_description: "Writer for 7z headers"
+    sources: ["CPP/7zip/Archive/7z/7zOut.cpp"]
+    atom_deps:
+      - "c-crc32"
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "stream-utils"
+      - "stream-out-buffer"
+      - "stream-memory-in"
+      - "stream-crc-out"
+      - "archive-7z-in"
+      - "archive-7z-encode"
+  archive-7z-encode:
+    lib_name: "7z_archive_7z_encode"
+    cmake_package: "7zip_archive_7z_encode"
+    cmake_target: "SevenZip::archive_7z_encode"
+    pc_name: "7zip_archive_7z_encode"
+    pc_description: "Encoder for 7z folders"
+    sources: ["CPP/7zip/Archive/7z/7zEncode.cpp"]
+    atom_deps:
+      - "c-threads"
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "stream-memory-out"
+      - "stream-size-count"
+      - "stream-temp-buffer"
+      - "coder-registry"
+      - "coder-method-props"
+      - "arc-coder-graph"
+      - "arc-coder-graph-st"
+      - "arc-coder-graph-mt"
+  archive-7z-update:
+    lib_name: "7z_archive_7z_update"
+    cmake_package: "7zip_archive_7z_update"
+    cmake_target: "SevenZip::archive_7z_update"
+    pc_name: "7zip_archive_7z_update"
+    pc_description: "Update of 7z archives"
+    sources: ["CPP/7zip/Archive/7z/7zUpdate.cpp", "CPP/7zip/Archive/7z/7zFolderInStream.cpp"]
+    atom_deps:
+      - "c-threads"
+      - "c-crc32"
+      - "com-ids"
+      - { atom: "win-bstr", when: { os: { not: "windows" } } }
+      - "win-propvariant"
+      - "common-string"
+      - "common-string-to-int"
+      - "common-path-compare"
+      - "stream-utils"
+      - "stream-out-buffer"
+      - "stream-binder"
+      - "coder-thread"
+      - "coder-method-props"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-delta"
+      - "codec-bcj"
+      - "codec-bcj2"
+      - "codec-branch-ppc"
+      - "codec-branch-ia64"
+      - "codec-branch-arm"
+      - "codec-branch-armt"
+      - "codec-branch-sparc"
+      - "codec-branch-arm64"
+      - "codec-branch-riscv"
+      - "archive-7z-in"
+      - "archive-7z-out"
+      - "archive-7z-encode"
+    sys_libs: { windows: ["oleaut32"] }
+  archive-7z:
+    lib_name: "7z_archive_7z"
+    cmake_package: "7zip_archive_7z"
+    cmake_target: "SevenZip::archive_7z"
+    pc_name: "7zip_archive_7z"
+    pc_description: "7z archives"
+    sources:
+      - "CPP/7zip/Archive/7z/7zExtract.cpp"
+      - "CPP/7zip/Archive/7z/7zHandler.cpp"
+      - "CPP/7zip/Archive/7z/7zHandlerOut.cpp"
+      - "CPP/7zip/Archive/7z/7zProperties.cpp"
+      - "CPP/7zip/Archive/7z/7zRegister.cpp"
+    whole_archive: true
+    atom_deps:
+      - "c-crc32"
+      - "com-ids"
+      - { atom: "win-bstr", when: { os: { not: "windows" } } }
+      - "win-propvariant"
+      - "win-cpu-count"
+      - "win-ram-size"
+      - "common-string"
+      - "common-int-to-string"
+      - "common-string-to-int"
+      - "coder-registry"
+      - "coder-prop-values"
+      - "coder-method-props"
+      - "coder-progress"
+      - "codec-copy"
+      - "codec-lzma"
+      - "codec-lzma2"
+      - "crypto-7z-aes"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "arc-method-options"
+      - "archive-7z-in"
+      - "archive-7z-update"
+    sys_libs: { windows: ["oleaut32"] }
+  archive-apfs:
+    lib_name: "7z_archive_apfs"
+    cmake_package: "7zip_archive_apfs"
+    cmake_target: "SevenZip::archive_apfs"
+    pc_name: "7zip_archive_apfs"
+    pc_description: "APFS images"
+    sources: ["CPP/7zip/Archive/ApfsHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-sha256"
+      - "com-ids"
+      - "win-time"
+      - "win-time-text"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-utf"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-memory-in"
+      - "stream-extents-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "arc-decmpfs"
+  archive-apm:
+    lib_name: "7z_archive_apm"
+    cmake_package: "7zip_archive_apm"
+    cmake_target: "SevenZip::archive_apm"
+    pc_name: "7zip_archive_apm"
+    pc_description: "Apple Partition Map"
+    sources: ["CPP/7zip/Archive/ApmHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "stream-utils"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-container"
+      - "arc-apple-fs"
+  archive-ar:
+    lib_name: "7z_archive_ar"
+    cmake_package: "7zip_archive_ar"
+    cmake_target: "SevenZip::archive_ar"
+    pc_name: "7zip_archive_ar"
+    pc_description: "Unix ar archives"
+    sources: ["CPP/7zip/Archive/ArHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "common-string"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "common-string-to-int"
+      - "stream-utils"
+      - "stream-memory-in"
+      - "stream-limited-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+  archive-arj:
+    lib_name: "7z_archive_arj"
+    cmake_package: "7zip_archive_arj"
+    cmake_target: "SevenZip::archive_arj"
+    pc_name: "7zip_archive_arj"
+    pc_description: "ARJ archives"
+    sources: ["CPP/7zip/Archive/ArjHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-crc32"
+      - "com-ids"
+      - { atom: "win-filetime", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-string-convert"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-out-buffer"
+      - "stream-limited-in"
+      - "stream-crc-out"
+      - "coder-progress"
+      - "coder-lz-window"
+      - "codec-copy-coder"
+      - "codec-lzh-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+  archive-base64:
+    lib_name: "7z_archive_base64"
+    cmake_package: "7zip_archive_base64"
+    cmake_target: "SevenZip::archive_base64"
+    pc_name: "7zip_archive_base64"
+    pc_description: "Base64 files"
+    sources: [{ src: "CPP/7zip/Archive/Base64Handler.cpp", patch: "patches/Base64Handler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_BASE64"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "stream-utils"
+      - "coder-progress"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-base64"
+  archive-bz2:
+    lib_name: "7z_archive_bz2"
+    cmake_package: "7zip_archive_bz2"
+    cmake_target: "SevenZip::archive_bz2"
+    pc_name: "7zip_archive_bz2"
+    pc_description: "bzip2 files"
+    sources: ["CPP/7zip/Archive/Bz2Handler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "win-cpu-count"
+      - "win-ram-size"
+      - "common-string"
+      - "stream-utils"
+      - "stream-dummy-out"
+      - "coder-method-props"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-bzip2-dec"
+      - "codec-bzip2-enc"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-method-options"
+  archive-cab-in:
+    lib_name: "7z_archive_cab_in"
+    cmake_package: "7zip_archive_cab_in"
+    cmake_target: "SevenZip::archive_cab_in"
+    pc_name: "7zip_archive_cab_in"
+    pc_description: "Reader for cabinet headers"
+    sources: ["CPP/7zip/Archive/Cab/CabIn.cpp", "CPP/7zip/Archive/Cab/CabHeader.cpp"]
+    atom_deps: ["common-string", "stream-utils", "stream-in-buffer", "stream-limited-in"]
+  archive-cab-blocks:
+    lib_name: "7z_archive_cab_blocks"
+    cmake_package: "7zip_archive_cab_blocks"
+    cmake_target: "SevenZip::archive_cab_blocks"
+    pc_name: "7zip_archive_cab_blocks"
+    pc_description: "Data blocks of cabinets as a stream"
+    sources: ["CPP/7zip/Archive/Cab/CabBlockInStream.cpp"]
+    atom_deps: ["c-alloc", "stream-utils"]
+  archive-cab:
+    lib_name: "7z_archive_cab"
+    cmake_package: "7zip_archive_cab"
+    cmake_target: "SevenZip::archive_cab"
+    pc_name: "7zip_archive_cab"
+    pc_description: "Microsoft cabinets"
+    sources: ["CPP/7zip/Archive/Cab/CabHandler.cpp", "CPP/7zip/Archive/Cab/CabRegister.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "com-ids"
+      - { atom: "win-filetime", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "win-propvariant"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-out-buffer"
+      - "stream-memory-in"
+      - "coder-progress"
+      - "codec-deflate-dec"
+      - "codec-lzx-dec"
+      - "codec-quantum-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "archive-cab-in"
+      - "archive-cab-blocks"
+  archive-chm-in:
+    lib_name: "7z_archive_chm_in"
+    cmake_package: "7zip_archive_chm_in"
+    cmake_target: "SevenZip::archive_chm_in"
+    pc_name: "7zip_archive_chm_in"
+    pc_description: "Reader for the directory of CHM files"
+    sources: ["CPP/7zip/Archive/Chm/ChmIn.cpp"]
+    atom_deps: ["common-string", "common-utf", "common-int-to-string", "stream-in-buffer", "stream-limited-in"]
+  archive-chm:
+    lib_name: "7z_archive_chm"
+    cmake_package: "7zip_archive_chm"
+    cmake_target: "SevenZip::archive_chm"
+    pc_name: "7zip_archive_chm"
+    pc_description: "Compiled HTML help files"
+    sources: ["CPP/7zip/Archive/Chm/ChmHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "common-utf"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-limited-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-lzx-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "archive-chm-in"
+  archive-compound:
+    lib_name: "7z_archive_compound"
+    cmake_package: "7zip_archive_compound"
+    cmake_target: "SevenZip::archive_compound"
+    pc_name: "7zip_archive_compound"
+    pc_description: "OLE compound files"
+    sources: ["CPP/7zip/Archive/ComHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "stream-utils"
+      - "stream-memory-in"
+      - "stream-cluster-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+  archive-cpio:
+    lib_name: "7z_archive_cpio"
+    cmake_package: "7zip_archive_cpio"
+    cmake_target: "SevenZip::archive_cpio"
+    pc_name: "7zip_archive_cpio"
+    pc_description: "cpio archives"
+    sources: ["CPP/7zip/Archive/CpioHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "common-string"
+      - { atom: "common-utf", when: { os: "windows" } }
+      - "common-string-convert"
+      - "common-string-to-int"
+      - "stream-utils"
+      - "stream-limited-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+  archive-cramfs:
+    lib_name: "7z_archive_cramfs"
+    cmake_package: "7zip_archive_cramfs"
+    cmake_target: "SevenZip::archive_cramfs"
+    pc_name: "7zip_archive_cramfs"
+    pc_description: "cramfs images"
+    sources: ["CPP/7zip/Archive/CramfsHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-crc32"
+      - "c-lzma-dec"
+      - "com-ids"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-string-convert"
+      - "stream-utils"
+      - "stream-memory-in"
+      - "stream-memory-out"
+      - "stream-block-cache"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-zlib-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-dmg:
+    lib_name: "7z_archive_dmg"
+    cmake_package: "7zip_archive_dmg"
+    cmake_target: "SevenZip::archive_dmg"
+    pc_name: "7zip_archive_dmg"
+    pc_description: "Apple disk images"
+    sources: [{ src: "CPP/7zip/Archive/DmgHandler.cpp", patch: "patches/DmgHandler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_DMG"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-crc32"
+      - "c-xz-dec-mt"
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "common-utf"
+      - "common-int-to-string"
+      - "common-xml"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-out-buffer"
+      - "stream-memory-out"
+      - "stream-limited-in"
+      - "stream-limited-out"
+      - "stream-crc-out"
+      - "coder-progress"
+      - "coder-lz-window"
+      - "codec-copy-coder"
+      - "codec-bzip2-dec"
+      - "codec-zlib-dec"
+      - "codec-lzfse-dec"
+      - "codec-xz-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-base64"
+      - "arc-apple-fs"
+  archive-elf:
+    lib_name: "7z_archive_elf"
+    cmake_package: "7zip_archive_elf"
+    cmake_target: "SevenZip::archive_elf"
+    pc_name: "7zip_archive_elf"
+    pc_description: "ELF files"
+    sources: ["CPP/7zip/Archive/ElfHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-ext:
+    lib_name: "7z_archive_ext"
+    cmake_package: "7zip_archive_ext"
+    cmake_target: "SevenZip::archive_ext"
+    pc_name: "7zip_archive_ext"
+    pc_description: "ext file system images"
+    sources: [{ src: "CPP/7zip/Archive/ExtHandler.cpp", patch: "patches/ExtHandler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_EXT"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-memory-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-lzh-crc16"
+      - "arc-probe-ext"
+  archive-fat:
+    lib_name: "7z_archive_fat"
+    cmake_package: "7zip_archive_fat"
+    cmake_target: "SevenZip::archive_fat"
+    pc_name: "7zip_archive_fat"
+    pc_description: "FAT file system images"
+    sources: [{ src: "CPP/7zip/Archive/FatHandler.cpp", patch: "patches/FatHandler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_FAT"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "com-ids"
+      - { atom: "win-filetime", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "win-propvariant"
+      - "common-string"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-cluster-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "arc-probe-fat"
+  archive-flv:
+    lib_name: "7z_archive_flv"
+    cmake_package: "7zip_archive_flv"
+    cmake_target: "SevenZip::archive_flv"
+    pc_name: "7zip_archive_flv"
+    pc_description: "Flash video files"
+    sources: ["CPP/7zip/Archive/FlvHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-memory-in"
+      - "coder-progress"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-gpt:
+    lib_name: "7z_archive_gpt"
+    cmake_package: "7zip_archive_gpt"
+    cmake_target: "SevenZip::archive_gpt"
+    pc_name: "7zip_archive_gpt"
+    pc_description: "GUID partition tables"
+    sources: ["CPP/7zip/Archive/GptHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-crc32"
+      - "com-ids"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-zero-tail"
+      - "arc-container"
+      - "arc-probe-partition"
+  archive-gz:
+    lib_name: "7z_archive_gz"
+    cmake_package: "7zip_archive_gz"
+    cmake_target: "SevenZip::archive_gz"
+    pc_name: "7zip_archive_gz"
+    pc_description: "gzip files"
+    sources: ["CPP/7zip/Archive/GzHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "win-cpu-count"
+      - "win-ram-size"
+      - "common-string"
+      - "common-string-convert"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-out-buffer"
+      - "stream-crc-in"
+      - "stream-crc-out"
+      - "coder-method-props"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-deflate-dec"
+      - "codec-deflate-enc"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-method-options"
+  archive-hfs:
+    lib_name: "7z_archive_hfs"
+    cmake_package: "7zip_archive_hfs"
+    cmake_target: "SevenZip::archive_hfs"
+    pc_name: "7zip_archive_hfs"
+    pc_description: "HFS file system images"
+    sources: [{ src: "CPP/7zip/Archive/HfsHandler.cpp", patch: "patches/HfsHandler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_HFS"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - { atom: "win-filetime", when: { os: { not: "windows" } } }
+      - "win-propvariant"
+      - "common-string"
+      - "stream-utils"
+      - "stream-extents-in"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-decmpfs"
+  archive-ihex:
+    lib_name: "7z_archive_ihex"
+    cmake_package: "7zip_archive_ihex"
+    cmake_target: "SevenZip::archive_ihex"
+    pc_name: "7zip_archive_ihex"
+    pc_description: "Intel HEX files"
+    sources: ["CPP/7zip/Archive/IhexHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "coder-progress"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-iso-in:
+    lib_name: "7z_archive_iso_in"
+    cmake_package: "7zip_archive_iso_in"
+    cmake_target: "SevenZip::archive_iso_in"
+    pc_name: "7zip_archive_iso_in"
+    pc_description: "Reader for ISO 9660 directories"
+    sources: ["CPP/7zip/Archive/Iso/IsoIn.cpp", "CPP/7zip/Archive/Iso/IsoHeader.cpp"]
+    atom_deps: ["common-string", "stream-utils", "arc-zero-tail"]
+  archive-iso:
+    lib_name: "7z_archive_iso"
+    cmake_package: "7zip_archive_iso"
+    cmake_target: "SevenZip::archive_iso"
+    pc_name: "7zip_archive_iso"
+    pc_description: "ISO 9660 images"
+    sources: ["CPP/7zip/Archive/Iso/IsoHandler.cpp", "CPP/7zip/Archive/Iso/IsoRegister.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "common-string"
+      - "common-string-convert"
+      - "stream-limited-in"
+      - "stream-extents-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "archive-iso-in"
+  archive-lp:
+    lib_name: "7z_archive_lp"
+    cmake_package: "7zip_archive_lp"
+    cmake_target: "SevenZip::archive_lp"
+    pc_name: "7zip_archive_lp"
+    pc_description: "Android logical partitions"
+    sources: ["CPP/7zip/Archive/LpHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-sha256"
+      - "com-ids"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "stream-utils"
+      - "stream-limited-in"
+      - "stream-extents-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-probe-ext"
+  archive-lzh:
+    lib_name: "7z_archive_lzh"
+    cmake_package: "7zip_archive_lzh"
+    cmake_target: "SevenZip::archive_lzh"
+    pc_name: "7zip_archive_lzh"
+    pc_description: "LZH archives"
+    sources: [{ src: "CPP/7zip/Archive/LzhHandler.cpp", patch: "patches/LzhHandler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_LZH"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - { atom: "win-filetime", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-string-convert"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-out-buffer"
+      - "stream-limited-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-lzh-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "arc-lzh-crc16"
+  archive-lzma:
+    lib_name: "7z_archive_lzma"
+    cmake_package: "7zip_archive_lzma"
+    cmake_target: "SevenZip::archive_lzma"
+    pc_name: "7zip_archive_lzma"
+    pc_description: "LZMA files"
+    sources: ["CPP/7zip/Archive/LzmaHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-bcj-x86"
+      - "c-lzma-dec"
+      - "com-ids"
+      - "win-propvariant"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-dummy-out"
+      - "coder-filter"
+      - "coder-progress"
+      - "codec-bcj-coder"
+      - "codec-lzma-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-macho:
+    lib_name: "7z_archive_macho"
+    cmake_package: "7zip_archive_macho"
+    cmake_target: "SevenZip::archive_macho"
+    pc_name: "7zip_archive_macho"
+    pc_description: "Mach-O files"
+    sources: [{ src: "CPP/7zip/Archive/MachoHandler.cpp", patch: "patches/MachoHandler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_MACHO"]
+    whole_archive: true
+    atom_deps:
+      - "c-swap-bytes"
+      - "com-ids"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-macho-cpu"
+  archive-mbr:
+    lib_name: "7z_archive_mbr"
+    cmake_package: "7zip_archive_mbr"
+    cmake_target: "SevenZip::archive_mbr"
+    pc_name: "7zip_archive_mbr"
+    pc_description: "Master boot records"
+    sources: [{ src: "CPP/7zip/Archive/MbrHandler.cpp", patch: "patches/MbrHandler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_MBR"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-container"
+      - "arc-probe-partition"
+  archive-mslz:
+    lib_name: "7z_archive_mslz"
+    cmake_package: "7zip_archive_mslz"
+    cmake_target: "SevenZip::archive_mslz"
+    pc_name: "7zip_archive_mslz"
+    pc_description: "Files of the MS-DOS compress program"
+    sources: ["CPP/7zip/Archive/MslzHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "stream-utils"
+      - "coder-progress"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-mub:
+    lib_name: "7z_archive_mub"
+    cmake_package: "7zip_archive_mub"
+    cmake_target: "SevenZip::archive_mub"
+    pc_name: "7zip_archive_mub"
+    pc_description: "Mach-O universal binaries"
+    sources: ["CPP/7zip/Archive/MubHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-swap-bytes"
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "stream-utils"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-container"
+      - "arc-macho-cpu"
+  archive-nsis-decode:
+    lib_name: "7z_archive_nsis_decode"
+    cmake_package: "7zip_archive_nsis_decode"
+    cmake_target: "SevenZip::archive_nsis_decode"
+    pc_name: "7zip_archive_nsis_decode"
+    pc_description: "Decoder for the data of NSIS installers"
+    sources: ["CPP/7zip/Archive/Nsis/NsisDecode.cpp"]
+    atom_deps:
+      - "c-bcj-x86"
+      - "com-ids"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-out-buffer"
+      - "stream-limited-in"
+      - "coder-filter"
+      - "codec-bcj-coder"
+      - "codec-bzip2-dec"
+      - "codec-deflate-dec"
+      - "codec-lzma-dec"
+  archive-nsis-in:
+    lib_name: "7z_archive_nsis_in"
+    cmake_package: "7zip_archive_nsis_in"
+    cmake_target: "SevenZip::archive_nsis_in"
+    pc_name: "7zip_archive_nsis_in"
+    pc_description: "Reader for the script of NSIS installers"
+    sources: ["CPP/7zip/Archive/Nsis/NsisIn.cpp"]
+    atom_deps:
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "stream-utils"
+      - "stream-limited-in"
+      - "archive-nsis-decode"
+  archive-nsis:
+    lib_name: "7z_archive_nsis"
+    cmake_package: "7zip_archive_nsis"
+    cmake_target: "SevenZip::archive_nsis"
+    pc_name: "7zip_archive_nsis"
+    pc_description: "NSIS installers"
+    sources: ["CPP/7zip/Archive/Nsis/NsisHandler.cpp", "CPP/7zip/Archive/Nsis/NsisRegister.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "common-string-convert"
+      - "stream-utils"
+      - "coder-progress"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "archive-nsis-decode"
+      - "archive-nsis-in"
+  archive-ntfs:
+    lib_name: "7z_archive_ntfs"
+    cmake_package: "7zip_archive_ntfs"
+    cmake_target: "SevenZip::archive_ntfs"
+    pc_name: "7zip_archive_ntfs"
+    pc_description: "NTFS file system images"
+    sources: ["CPP/7zip/Archive/NtfsHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-memory-in"
+      - "coder-prop-values"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-pe:
+    lib_name: "7z_archive_pe"
+    cmake_package: "7zip_archive_pe"
+    cmake_target: "SevenZip::archive_pe"
+    pc_name: "7zip_archive_pe"
+    pc_description: "Portable Executable files"
+    sources: [{ src: "CPP/7zip/Archive/PeHandler.cpp", patch: "patches/PeHandler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_PE"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-memory-in"
+      - "stream-limited-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-pe-names"
+  archive-ppmd:
+    lib_name: "7z_archive_ppmd"
+    cmake_package: "7zip_archive_ppmd"
+    cmake_target: "SevenZip::archive_ppmd"
+    pc_name: "7zip_archive_ppmd"
+    pc_description: "PPMd files"
+    sources: ["CPP/7zip/Archive/PpmdHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-ppmd7-model"
+      - "c-ppmd7-dec-rar"
+      - "c-ppmd8-model"
+      - "c-ppmd8-dec"
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "common-string"
+      - "common-string-convert"
+      - "stream-utils"
+      - "coder-c-streams"
+      - "coder-progress"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-qcow:
+    lib_name: "7z_archive_qcow"
+    cmake_package: "7zip_archive_qcow"
+    cmake_target: "SevenZip::archive_qcow"
+    pc_name: "7zip_archive_qcow"
+    pc_description: "QEMU copy-on-write images"
+    sources: ["CPP/7zip/Archive/QcowHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "com-ids"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-out-buffer"
+      - "stream-memory-in"
+      - "stream-memory-out"
+      - "codec-deflate-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-disk-image"
+  archive-rar:
+    lib_name: "7z_archive_rar"
+    cmake_package: "7zip_archive_rar"
+    cmake_target: "SevenZip::archive_rar"
+    pc_name: "7zip_archive_rar"
+    pc_description: "RAR archives up to version 4"
+    sources: ["CPP/7zip/Archive/Rar/RarHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-crc32"
+      - "com-ids"
+      - { atom: "win-bstr", when: { os: { not: "windows" } } }
+      - { atom: "win-filetime", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-crc-out"
+      - "coder-registry"
+      - "coder-filter"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-rar1"
+      - "codec-rar2"
+      - "codec-rar3"
+      - "crypto-aes-coder"
+      - "crypto-rar2"
+      - "crypto-rar3"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "arc-find-signature"
+      - "arc-zero-tail"
+    sys_libs: { windows: ["oleaut32"] }
+  archive-rar5:
+    lib_name: "7z_archive_rar5"
+    cmake_package: "7zip_archive_rar5"
+    cmake_target: "SevenZip::archive_rar5"
+    pc_name: "7zip_archive_rar5"
+    pc_description: "RAR archives of version 5"
+    sources: [{ src: "CPP/7zip/Archive/Rar/Rar5Handler.cpp", patch: "patches/Rar5Handler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_RAR5"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-crc32"
+      - "c-blake2sp"
+      - "com-ids"
+      - { atom: "win-bstr", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "win-ram-size"
+      - "common-string"
+      - "common-utf"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-memory-in"
+      - "stream-memory-out"
+      - "stream-limited-in"
+      - "coder-registry"
+      - "coder-filter"
+      - "coder-prop-values"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-rar5"
+      - "crypto-aes-coder"
+      - "crypto-rar5"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "arc-method-options"
+      - "arc-find-signature"
+      - "arc-zero-tail"
+    sys_libs: { windows: ["oleaut32"] }
+  archive-rpm:
+    lib_name: "7z_archive_rpm"
+    cmake_package: "7zip_archive_rpm"
+    cmake_target: "SevenZip::archive_rpm"
+    pc_name: "7zip_archive_rpm"
+    pc_description: "RPM packages"
+    sources: ["CPP/7zip/Archive/RpmHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "stream-utils"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-container"
+  archive-sparse:
+    lib_name: "7z_archive_sparse"
+    cmake_package: "7zip_archive_sparse"
+    cmake_target: "SevenZip::archive_sparse"
+    pc_name: "7zip_archive_sparse"
+    pc_description: "Android sparse images"
+    sources: ["CPP/7zip/Archive/SparseHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "stream-utils"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-disk-image"
+  archive-split:
+    lib_name: "7z_archive_split"
+    cmake_package: "7zip_archive_split"
+    cmake_target: "SevenZip::archive_split"
+    pc_name: "7zip_archive_split"
+    pc_description: "Files split into volumes"
+    sources: ["CPP/7zip/Archive/SplitHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "stream-utils"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-squashfs:
+    lib_name: "7z_archive_squashfs"
+    cmake_package: "7zip_archive_squashfs"
+    cmake_target: "SevenZip::archive_squashfs"
+    pc_name: "7zip_archive_squashfs"
+    pc_description: "SquashFS images"
+    sources: ["CPP/7zip/Archive/SquashfsHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-lzma-dec"
+      - "c-xz-dec"
+      - "c-zstd-dec"
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-memory-in"
+      - "stream-memory-out"
+      - "stream-block-cache"
+      - "stream-limited-in"
+      - "coder-c-streams"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-zlib-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-swf:
+    lib_name: "7z_archive_swf"
+    cmake_package: "7zip_archive_swf"
+    cmake_target: "SevenZip::archive_swf"
+    pc_name: "7zip_archive_swf"
+    pc_description: "Flash files"
+    sources: [{ src: "CPP/7zip/Archive/SwfHandler.cpp", patch: "patches/SwfHandler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_SWF"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "coder-progress"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-swfc:
+    lib_name: "7z_archive_swfc"
+    cmake_package: "7zip_archive_swfc"
+    cmake_target: "SevenZip::archive_swfc"
+    pc_name: "7zip_archive_swfc"
+    pc_description: "Compressed Flash files"
+    sources: [{ src: "CPP/7zip/Archive/SwfHandler.cpp", patch: "patches/SwfHandler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_SWFC"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-limited-in"
+      - "stream-dummy-out"
+      - "coder-progress"
+      - "codec-zlib-dec"
+      - "codec-lzma-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-tar-header:
+    lib_name: "7z_archive_tar_header"
+    cmake_package: "7zip_archive_tar_header"
+    cmake_target: "SevenZip::archive_tar_header"
+    pc_name: "7zip_archive_tar_header"
+    pc_description: "Constants of tar headers"
+    sources: ["CPP/7zip/Archive/Tar/TarHeader.cpp"]
+  archive-tar-in:
+    lib_name: "7z_archive_tar_in"
+    cmake_package: "7zip_archive_tar_in"
+    cmake_target: "SevenZip::archive_tar_in"
+    pc_name: "7zip_archive_tar_in"
+    pc_description: "Reader for tar headers"
+    sources: ["CPP/7zip/Archive/Tar/TarIn.cpp"]
+    atom_deps: ["common-string", "common-string-to-int", "stream-utils", "archive-tar-header"]
+  archive-tar-out:
+    lib_name: "7z_archive_tar_out"
+    cmake_package: "7zip_archive_tar_out"
+    cmake_target: "SevenZip::archive_tar_out"
+    pc_name: "7zip_archive_tar_out"
+    pc_description: "Writer for tar headers"
+    sources: ["CPP/7zip/Archive/Tar/TarOut.cpp"]
+    atom_deps: ["c-crc32", "common-string", "common-int-to-string", "stream-utils", "archive-tar-header"]
+  archive-tar-update:
+    lib_name: "7z_archive_tar_update"
+    cmake_package: "7zip_archive_tar_update"
+    cmake_target: "SevenZip::archive_tar_update"
+    pc_name: "7zip_archive_tar_update"
+    pc_description: "Update of tar archives"
+    sources:
+      - "CPP/7zip/Archive/Tar/TarUpdate.cpp"
+      - { src: "CPP/7zip/Archive/Tar/TarHandlerOut.cpp", patch: "patches/TarHandlerOut.yaml" }
+    defines: ["Z7_ATOM_ARCHIVE_TAR_UPDATE"]
+    atom_deps:
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "stream-utils"
+      - "stream-limited-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-item-name"
+      - "archive-tar-header"
+      - "archive-tar-out"
+  archive-tar:
+    lib_name: "7z_archive_tar"
+    cmake_package: "7zip_archive_tar"
+    cmake_target: "SevenZip::archive_tar"
+    pc_name: "7zip_archive_tar"
+    pc_description: "tar archives"
+    sources:
+      - "CPP/7zip/Archive/Tar/TarHandler.cpp"
+      - { src: "CPP/7zip/Archive/Tar/TarHandlerOut.cpp", patch: "patches/TarHandlerOut.yaml" }
+      - "CPP/7zip/Archive/Tar/TarRegister.cpp"
+    defines: ["Z7_ATOM_ARCHIVE_TAR"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-memory-in"
+      - "stream-limited-in"
+      - "stream-limited-out"
+      - "coder-prop-values"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "arc-method-options"
+      - "archive-tar-header"
+      - "archive-tar-in"
+      - "archive-tar-update"
+  archive-te:
+    lib_name: "7z_archive_te"
+    cmake_package: "7zip_archive_te"
+    cmake_target: "SevenZip::archive_te"
+    pc_name: "7zip_archive_te"
+    pc_description: "Terse Executable files"
+    sources: [{ src: "CPP/7zip/Archive/PeHandler.cpp", patch: "patches/PeHandler.yaml" }]
+    defines: ["Z7_ATOM_ARCHIVE_TE"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-string-convert"
+      - "stream-utils"
+      - "stream-limited-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-pe-names"
+  archive-udf-in:
+    lib_name: "7z_archive_udf_in"
+    cmake_package: "7zip_archive_udf_in"
+    cmake_target: "SevenZip::archive_udf_in"
+    pc_name: "7zip_archive_udf_in"
+    pc_description: "Reader for UDF directories"
+    sources: ["CPP/7zip/Archive/Udf/UdfIn.cpp"]
+    atom_deps: ["win-flag-text", "common-string", "common-int-to-string", "common-map", "stream-utils"]
+  archive-udf:
+    lib_name: "7z_archive_udf"
+    cmake_package: "7zip_archive_udf"
+    cmake_target: "SevenZip::archive_udf"
+    pc_name: "7zip_archive_udf"
+    pc_description: "UDF images"
+    sources: ["CPP/7zip/Archive/Udf/UdfHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "common-string"
+      - "stream-memory-in"
+      - "stream-extents-in"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "archive-udf-in"
+  archive-uefi:
+    lib_name: "7z_archive_uefi"
+    cmake_package: "7zip_archive_uefi"
+    cmake_target: "SevenZip::archive_uefi"
+    pc_name: "7zip_archive_uefi"
+    pc_description: "UEFI firmware images"
+    sources: ["CPP/7zip/Archive/UefiHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-crc32"
+      - "c-lzma-dec"
+      - "com-ids"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-out-buffer"
+      - "stream-memory-in"
+      - "stream-memory-out"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-lzh-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-vdi:
+    lib_name: "7z_archive_vdi"
+    cmake_package: "7zip_archive_vdi"
+    cmake_target: "SevenZip::archive_vdi"
+    pc_name: "7zip_archive_vdi"
+    pc_description: "VirtualBox disk images"
+    sources: ["CPP/7zip/Archive/VdiHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "common-string"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-disk-image"
+  archive-vhd:
+    lib_name: "7z_archive_vhd"
+    cmake_package: "7zip_archive_vhd"
+    cmake_target: "SevenZip::archive_vhd"
+    pc_name: "7zip_archive_vhd"
+    pc_description: "VHD disk images"
+    sources: ["CPP/7zip/Archive/VhdHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "com-ids"
+      - { atom: "win-filetime", when: { os: { not: "windows" } } }
+      - "win-propvariant"
+      - "common-string"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "stream-limited-in"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-disk-image"
+  archive-vhdx:
+    lib_name: "7z_archive_vhdx"
+    cmake_package: "7zip_archive_vhdx"
+    cmake_target: "SevenZip::archive_vhdx"
+    pc_name: "7zip_archive_vhdx"
+    pc_description: "VHDX disk images"
+    sources: ["CPP/7zip/Archive/VhdxHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-disk-image"
+  archive-vmdk:
+    lib_name: "7z_archive_vmdk"
+    cmake_package: "7zip_archive_vmdk"
+    cmake_target: "SevenZip::archive_vmdk"
+    pc_name: "7zip_archive_vmdk"
+    pc_description: "VMware disk images"
+    sources: ["CPP/7zip/Archive/VmdkHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "common-string-to-int"
+      - "stream-utils"
+      - "stream-memory-in"
+      - "stream-memory-out"
+      - "codec-zlib-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-disk-image"
+  archive-wim-in:
+    lib_name: "7z_archive_wim_in"
+    cmake_package: "7zip_archive_wim_in"
+    cmake_target: "SevenZip::archive_wim_in"
+    pc_name: "7zip_archive_wim_in"
+    pc_description: "Reader for WIM metadata"
+    sources: ["CPP/7zip/Archive/Wim/WimIn.cpp"]
+    atom_deps:
+      - "c-alloc"
+      - "c-sha1"
+      - "win-propvariant"
+      - "common-string"
+      - "common-utf"
+      - "common-int-to-string"
+      - "common-string-to-int"
+      - "common-xml"
+      - "stream-utils"
+      - "stream-memory-out"
+      - "stream-sha1"
+      - "codec-copy-coder"
+      - "codec-lzx-dec"
+      - "codec-lzms-dec"
+      - "codec-xpress-dec"
+  archive-wim:
+    lib_name: "7z_archive_wim"
+    cmake_package: "7zip_archive_wim"
+    cmake_target: "SevenZip::archive_wim"
+    pc_name: "7zip_archive_wim"
+    pc_description: "Windows imaging files"
+    sources:
+      - "CPP/7zip/Archive/Wim/WimHandler.cpp"
+      - "CPP/7zip/Archive/Wim/WimHandlerOut.cpp"
+      - "CPP/7zip/Archive/Wim/WimRegister.cpp"
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-sha1"
+      - "com-ids"
+      - { atom: "win-filetime", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "win-propvariant"
+      - "win-ram-size"
+      - "common-string"
+      - "common-utf"
+      - "common-int-to-string"
+      - "common-string-to-int"
+      - "common-path-compare"
+      - "common-xml"
+      - "stream-utils"
+      - "stream-limited-in"
+      - "stream-sha1"
+      - "coder-prop-values"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-lzx-dec"
+      - "codec-lzms-dec"
+      - "crypto-random"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-method-options"
+      - "arc-uniq-blocks"
+      - "archive-wim-in"
+  archive-xar:
+    lib_name: "7z_archive_xar"
+    cmake_package: "7zip_archive_xar"
+    cmake_target: "SevenZip::archive_xar"
+    pc_name: "7zip_archive_xar"
+    pc_description: "xar archives"
+    sources: ["CPP/7zip/Archive/XarHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-sha1"
+      - "c-sha256"
+      - "c-sha512"
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "common-string"
+      - "common-utf"
+      - "common-string-to-int"
+      - "common-xml"
+      - "stream-utils"
+      - "stream-memory-in"
+      - "stream-memory-out"
+      - "stream-limited-in"
+      - "stream-limited-out"
+      - "stream-sha1"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-bzip2-dec"
+      - "codec-zlib-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-xz:
+    lib_name: "7z_archive_xz"
+    cmake_package: "7zip_archive_xz"
+    cmake_target: "SevenZip::archive_xz"
+    pc_name: "7zip_archive_xz"
+    pc_description: "xz files"
+    sources: ["CPP/7zip/Archive/XzHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-look-stream"
+      - "c-xz-check"
+      - "c-xz-dec"
+      - "c-xz-dec-mt"
+      - "c-xz-enc"
+      - "c-xz-index"
+      - "com-ids"
+      - "win-propvariant"
+      - "win-cpu-count"
+      - "win-ram-size"
+      - "common-string"
+      - "common-int-to-string"
+      - "stream-utils"
+      - "coder-c-streams"
+      - "coder-prop-values"
+      - "coder-method-props"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-xz-dec"
+      - "codec-xz-enc"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-method-options"
+  archive-z:
+    lib_name: "7z_archive_z"
+    cmake_package: "7zip_archive_z"
+    cmake_target: "SevenZip::archive_z"
+    pc_name: "7zip_archive_z"
+    pc_description: "Files of the Unix compress program"
+    sources: ["CPP/7zip/Archive/ZHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "stream-utils"
+      - "coder-progress"
+      - "codec-lzw-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+  archive-zip-item:
+    lib_name: "7z_archive_zip_item"
+    cmake_package: "7zip_archive_zip_item"
+    cmake_target: "SevenZip::archive_zip_item"
+    pc_name: "7zip_archive_zip_item"
+    pc_description: "Attributes of zip entries"
+    sources: ["CPP/7zip/Archive/Zip/ZipItem.cpp"]
+    atom_deps:
+      - "c-crc32"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "arc-item-name"
+  archive-zip-in:
+    lib_name: "7z_archive_zip_in"
+    cmake_package: "7zip_archive_zip_in"
+    cmake_target: "SevenZip::archive_zip_in"
+    pc_name: "7zip_archive_zip_in"
+    pc_description: "Reader for zip headers"
+    sources: ["CPP/7zip/Archive/Zip/ZipIn.cpp"]
+    atom_deps:
+      - "c-alloc"
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "common-string-to-int"
+      - "stream-utils"
+      - "archive-zip-item"
+  archive-zip-out:
+    lib_name: "7z_archive_zip_out"
+    cmake_package: "7zip_archive_zip_out"
+    cmake_target: "SevenZip::archive_zip_out"
+    pc_name: "7zip_archive_zip_out"
+    pc_description: "Writer for zip headers"
+    sources: ["CPP/7zip/Archive/Zip/ZipOut.cpp"]
+    atom_deps: ["c-crc32", "win-time", "stream-out-buffer", "stream-offset-out"]
+  archive-zip-add:
+    lib_name: "7z_archive_zip_add"
+    cmake_package: "7zip_archive_zip_add"
+    cmake_target: "SevenZip::archive_zip_add"
+    pc_name: "7zip_archive_zip_add"
+    pc_description: "Compression of one zip entry"
+    sources: ["CPP/7zip/Archive/Zip/ZipAddCommon.cpp"]
+    atom_deps:
+      - "c-alloc"
+      - "c-aes"
+      - "c-crc32"
+      - "c-lzma-enc"
+      - "com-ids"
+      - "win-propvariant"
+      - "win-cpu-count"
+      - "win-ram-size"
+      - "common-string"
+      - "stream-utils"
+      - "stream-memory-out"
+      - "stream-crc-in"
+      - "coder-registry"
+      - "coder-filter"
+      - "coder-method-props"
+      - "codec-copy-coder"
+      - "codec-bzip2"
+      - "codec-deflate"
+      - "codec-deflate64"
+      - "codec-lzma-enc"
+      - "codec-ppmd-zip-enc"
+      - "codec-xz-enc"
+      - "crypto-aes-coder"
+      - "crypto-zip"
+      - "crypto-zip-aes"
+      - "arc-method-options"
+  archive-zip-update:
+    lib_name: "7z_archive_zip_update"
+    cmake_package: "7zip_archive_zip_update"
+    cmake_target: "SevenZip::archive_zip_update"
+    pc_name: "7zip_archive_zip_update"
+    pc_description: "Update of zip archives"
+    sources: ["CPP/7zip/Archive/Zip/ZipUpdate.cpp"]
+    atom_deps:
+      - "c-alloc"
+      - "c-threads"
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - { atom: "win-sync", when: { os: { not: "windows" } } }
+      - "win-open-max"
+      - "common-string"
+      - "stream-utils"
+      - "stream-out-buffer"
+      - "stream-mem-blocks"
+      - "stream-mem-blocks-out"
+      - "coder-method-props"
+      - "coder-progress"
+      - "coder-progress-mt"
+      - "codec-copy-coder"
+      - "arc-method-options"
+      - "archive-zip-item"
+      - "archive-zip-in"
+      - "archive-zip-out"
+      - "archive-zip-add"
+    sys_libs: { linux: ["pthread"], freebsd: ["pthread"] }
+  archive-zip:
+    lib_name: "7z_archive_zip"
+    cmake_package: "7zip_archive_zip"
+    cmake_target: "SevenZip::archive_zip"
+    pc_name: "7zip_archive_zip"
+    pc_description: "zip archives"
+    sources:
+      - "CPP/7zip/Archive/Zip/ZipHandler.cpp"
+      - "CPP/7zip/Archive/Zip/ZipHandlerOut.cpp"
+      - "CPP/7zip/Archive/Zip/ZipRegister.cpp"
+    whole_archive: true
+    atom_deps:
+      - "c-alloc"
+      - "c-aes"
+      - "com-ids"
+      - { atom: "win-bstr", when: { os: { not: "windows" } } }
+      - { atom: "win-filetime", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "win-propvariant"
+      - "win-flag-text"
+      - "win-cpu-count"
+      - "win-ram-size"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "common-string-to-int"
+      - "stream-utils"
+      - "stream-in-buffer"
+      - "stream-limited-in"
+      - "stream-crc-out"
+      - "coder-registry"
+      - "coder-filter"
+      - "coder-prop-values"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "codec-bzip2"
+      - "codec-deflate"
+      - "codec-deflate64"
+      - "codec-implode-dec"
+      - "codec-shrink-dec"
+      - "codec-lzfse-dec"
+      - "codec-lzma-dec"
+      - "codec-ppmd-zip-dec"
+      - "codec-xz-dec"
+      - "codec-zstd-dec"
+      - "crypto-aes-coder"
+      - "crypto-zip"
+      - "crypto-zip-strong"
+      - "crypto-zip-aes"
+      - "arc-registry"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "arc-method-options"
+      - "archive-zip-item"
+      - "archive-zip-in"
+      - "archive-zip-update"
+    sys_libs: { windows: ["oleaut32"] }
+  archive-zstd:
+    lib_name: "7z_archive_zstd"
+    cmake_package: "7zip_archive_zstd"
+    cmake_target: "SevenZip::archive_zstd"
+    pc_name: "7zip_archive_zstd"
+    pc_description: "Zstandard files"
+    sources: ["CPP/7zip/Archive/ZstdHandler.cpp"]
+    whole_archive: true
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "stream-utils"
+      - "stream-dummy-out"
+      - "coder-prop-values"
+      - "coder-progress"
+      - "codec-zstd-dec"
+      - "arc-registry"
+      - "arc-prop-types"
+  api-formats:
+    lib_name: "7z_api_formats"
+    cmake_package: "7zip_api_formats"
+    cmake_target: "SevenZip::api_formats"
+    pc_name: "7zip_api_formats"
+    pc_description: "C interface to the archive formats"
+    sources: [{ src: "CPP/7zip/Archive/ArchiveExports.cpp", patch: "patches/ArchiveExports.yaml" }]
+    atom_deps: ["com-ids", { atom: "win-bstr", when: { os: { not: "windows" } } }, "win-propvariant", "arc-registry"]
+    sys_libs: { windows: ["oleaut32"] }
+  api-methods:
+    lib_name: "7z_api_methods"
+    cmake_package: "7zip_api_methods"
+    cmake_target: "SevenZip::api_methods"
+    pc_name: "7zip_api_methods"
+    pc_description: "C interface to the compression methods"
+    sources: [{ src: "CPP/7zip/Compress/CodecExports.cpp", patch: "patches/CodecExports.yaml" }]
+    defines: ["Z7_ATOM_API_METHODS"]
+    atom_deps: ["com-ids", { atom: "win-bstr", when: { os: { not: "windows" } } }, "coder-registry"]
+    sys_libs: { windows: ["oleaut32"] }
+  api-hashers:
+    lib_name: "7z_api_hashers"
+    cmake_package: "7zip_api_hashers"
+    cmake_target: "SevenZip::api_hashers"
+    pc_name: "7zip_api_hashers"
+    pc_description: "C interface to the hash functions"
+    sources: [{ src: "CPP/7zip/Compress/CodecExports.cpp", patch: "patches/CodecExports.yaml" }]
+    defines: ["Z7_ATOM_API_HASHERS"]
+    atom_deps: ["com-ids", { atom: "win-bstr", when: { os: { not: "windows" } } }, "hasher-registry"]
+    sys_libs: { windows: ["oleaut32"] }
+  api-object:
+    lib_name: "7z_api_object"
+    cmake_package: "7zip_api_object"
+    cmake_target: "SevenZip::api_object"
+    pc_name: "7zip_api_object"
+    pc_description: "Object factory and settings of 7z.so"
+    sources:
+      - { src: "CPP/7zip/Archive/DllExports2.cpp", patch: "patches/DllExports2.yaml" }
+      - { src: "CPP/7zip/Compress/CodecExports.cpp", patch: "patches/CodecExports.yaml" }
+    defines: ["Z7_ATOM_API_OBJECT"]
+    atom_deps:
+      - "c-alloc"
+      - "com-ids"
+      - { atom: "win-bstr", when: { os: { not: "windows" } } }
+      - "common-string-convert"
+      - "common-path-compare"
+      - "api-formats"
+      - "api-methods"
+      - "api-hashers"
+    sys_libs: { windows: ["oleaut32"] }
+  ui-codecs:
+    lib_name: "7z_ui_codecs"
+    cmake_package: "7zip_ui_codecs"
+    cmake_target: "SevenZip::ui_codecs"
+    pc_name: "7zip_ui_codecs"
+    pc_description: "List of the linked archive formats"
+    sources: [{ src: "CPP/7zip/UI/Common/LoadCodecs.cpp", patch: "patches/LoadCodecs.yaml" }]
+    defines: ["Z7_ATOM_UI_CODECS"]
+    atom_deps: ["common-string", "coder-registry", "arc-registry"]
+  ui-command-line:
+    lib_name: "7z_ui_command_line"
+    cmake_package: "7zip_ui_command_line"
+    cmake_target: "SevenZip::ui_command_line"
+    pc_name: "7zip_ui_command_line"
+    pc_description: "Command line of 7-Zip"
+    sources: [{ src: "CPP/7zip/UI/Common/ArchiveCommandLine.cpp", patch: "patches/ArchiveCommandLine.yaml" }]
+    defines: ["Z7_ATOM_UI_COMMAND_LINE"]
+    atom_deps:
+      - "c-alloc"
+      - { atom: "c-threads", when: { os: "windows" } }
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - "win-time-text"
+      - "win-error-text"
+      - "win-system-info"
+      - "win-file-name"
+      - { atom: "win-file-io", when: { os: "windows" } }
+      - "win-temp-file"
+      - { atom: "win-memory-lock", when: { os: "windows" } }
+      - "common-string"
+      - "common-string-convert"
+      - { atom: "common-int-to-string", when: { os: "windows" } }
+      - "common-string-to-int"
+      - "common-path-compare"
+      - "common-wildcard"
+      - "common-censor"
+      - "common-switches"
+      - "common-list-file"
+      - "ui-size-text"
+      - "ui-extract-path"
+      - "ui-dir-items"
+      - "ui-update-action"
+      - "ui-rename-pair"
+  ui-module-dir:
+    lib_name: "7z_ui_module_dir"
+    cmake_package: "7zip_ui_module_dir"
+    cmake_target: "SevenZip::ui_module_dir"
+    pc_name: "7zip_ui_module_dir"
+    pc_description: "Directory of the running program"
+    sources: [{ src: "CPP/7zip/UI/Common/ArchiveCommandLine.cpp", patch: "patches/ArchiveCommandLine.yaml" }]
+    defines: ["Z7_ATOM_UI_MODULE_DIR"]
+    atom_deps: ["common-string"]
+  ui-size-text:
+    lib_name: "7z_ui_size_text"
+    cmake_package: "7zip_ui_size_text"
+    cmake_target: "SevenZip::ui_size_text"
+    pc_name: "7zip_ui_size_text"
+    pc_description: "Parsing of sizes with a unit"
+    sources: [{ src: "CPP/7zip/UI/Common/OpenArchive.cpp", patch: "patches/OpenArchive.yaml" }]
+    defines: ["Z7_ATOM_UI_SIZE_TEXT"]
+    atom_deps: ["common-string-to-int"]
+  ui-item-props:
+    lib_name: "7z_ui_item_props"
+    cmake_package: "7zip_ui_item_props"
+    cmake_target: "SevenZip::ui_item_props"
+    pc_name: "7zip_ui_item_props"
+    pc_description: "Properties of archive items"
+    sources: [{ src: "CPP/7zip/UI/Common/OpenArchive.cpp", patch: "patches/OpenArchive.yaml" }]
+    defines: ["Z7_ATOM_UI_ITEM_PROPS"]
+    atom_deps: ["win-propvariant"]
+  ui-open-archive:
+    lib_name: "7z_ui_open_archive"
+    cmake_package: "7zip_ui_open_archive"
+    cmake_target: "SevenZip::ui_open_archive"
+    pc_name: "7zip_ui_open_archive"
+    pc_description: "Detection of the archive format"
+    sources: [{ src: "CPP/7zip/UI/Common/OpenArchive.cpp", patch: "patches/OpenArchive.yaml" }]
+    defines: ["Z7_ATOM_UI_OPEN_ARCHIVE"]
+    atom_deps:
+      - "com-ids"
+      - "win-propvariant"
+      - "win-full-path"
+      - "win-file-io"
+      - "win-file-find"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "common-path-split"
+      - "stream-utils"
+      - "stream-limited-in"
+      - "stream-limited-cached-in"
+      - "stream-tail-in"
+      - "stream-file-in"
+      - "stream-stdin"
+      - "coder-progress"
+      - "codec-copy-coder"
+      - "arc-prop-types"
+      - "ui-codecs"
+      - "ui-size-text"
+      - "ui-item-props"
+      - "ui-open-callback"
+      - "ui-default-name"
+      - "ui-set-props"
+  ui-open-callback:
+    lib_name: "7z_ui_open_callback"
+    cmake_package: "7zip_ui_open_callback"
+    cmake_target: "SevenZip::ui_open_callback"
+    pc_name: "7zip_ui_open_callback"
+    pc_description: "Volumes and passwords for opening archives"
+    sources: ["CPP/7zip/UI/Common/ArchiveOpenCallback.cpp"]
+    atom_deps:
+      - "com-ids"
+      - "win-time"
+      - "win-propvariant"
+      - "win-open-max"
+      - "win-full-path"
+      - "win-file-io"
+      - "win-file-find"
+      - "common-string"
+      - "common-string-convert"
+      - "stream-file-in"
+      - "ui-safe-path"
+  ui-extract:
+    lib_name: "7z_ui_extract"
+    cmake_package: "7zip_ui_extract"
+    cmake_target: "SevenZip::ui_extract"
+    pc_name: "7zip_ui_extract"
+    pc_description: "Extraction of archives"
+    sources: ["CPP/7zip/UI/Common/Extract.cpp"]
+    atom_deps:
+      - "win-time"
+      - "win-propvariant"
+      - "win-error-text"
+      - "win-file-name"
+      - "win-full-path"
+      - "win-file-io"
+      - "win-file-find"
+      - "win-create-dir"
+      - "common-string"
+      - "common-string-convert"
+      - "common-path-compare"
+      - "common-path-split"
+      - "common-censor"
+      - "ui-item-props"
+      - "ui-open-archive"
+      - "ui-extract-callback"
+      - "ui-extract-path"
+      - "ui-censor-item"
+      - { atom: "ui-zone-id", when: { os: "windows" } }
+  ui-extract-callback:
+    lib_name: "7z_ui_extract_callback"
+    cmake_package: "7zip_ui_extract_callback"
+    cmake_target: "SevenZip::ui_extract_callback"
+    pc_name: "7zip_ui_extract_callback"
+    pc_description: "Writing of extracted files"
+    sources: [{ src: "CPP/7zip/UI/Common/ArchiveExtractCallback.cpp", patch: "patches/ArchiveExtractCallback.yaml" }]
+    defines: ["Z7_ATOM_UI_EXTRACT_CALLBACK"]
+    atom_deps:
+      - "com-ids"
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "win-propvariant"
+      - "win-error-text"
+      - "win-file-name"
+      - "win-full-path"
+      - "win-file-io"
+      - "win-file-find"
+      - "win-file-link"
+      - "win-set-file-time"
+      - "win-file-attrib"
+      - { atom: "win-create-dir", when: { os: "windows" } }
+      - "win-delete-file"
+      - "win-move-file"
+      - "win-hard-link"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "common-path-compare"
+      - "common-path-split"
+      - { atom: "common-censor", when: { os: "windows" } }
+      - "stream-utils"
+      - "stream-memory-out"
+      - "stream-file-in"
+      - "stream-file-out"
+      - "stream-stdout"
+      - "file-auto-rename"
+      - "coder-progress"
+      - { atom: "arc-item-name", when: { os: "windows" } }
+      - "ui-item-props"
+      - "ui-open-archive"
+      - "ui-extract-path"
+      - "ui-safe-path"
+      - "ui-censor-item"
+      - { atom: "ui-privileges", when: { os: "windows" } }
+      - { atom: "ui-zone-id", when: { os: "windows" } }
+      - { atom: "ui-prop-text", when: { os: "windows" } }
+    sys_libs: { windows: ["advapi32"] }
+  ui-extract-path:
+    lib_name: "7z_ui_extract_path"
+    cmake_package: "7zip_ui_extract_path"
+    cmake_target: "SevenZip::ui_extract_path"
+    pc_name: "7zip_ui_extract_path"
+    pc_description: "Valid file names for extracted items"
+    sources: ["CPP/7zip/UI/Common/ExtractingFilePath.cpp"]
+    atom_deps: [{ atom: "win-file-name", when: { os: "windows" } }, "common-string"]
+  ui-safe-path:
+    lib_name: "7z_ui_safe_path"
+    cmake_package: "7zip_ui_safe_path"
+    cmake_target: "SevenZip::ui_safe_path"
+    pc_name: "7zip_ui_safe_path"
+    pc_description: "Check for paths that leave the output directory"
+    sources: [{ src: "CPP/7zip/UI/Common/ArchiveExtractCallback.cpp", patch: "patches/ArchiveExtractCallback.yaml" }]
+    defines: ["Z7_ATOM_UI_SAFE_PATH"]
+    atom_deps: ["win-file-name", "common-string", "common-path-split"]
+  ui-censor-item:
+    lib_name: "7z_ui_censor_item"
+    cmake_package: "7zip_ui_censor_item"
+    cmake_target: "SevenZip::ui_censor_item"
+    pc_name: "7zip_ui_censor_item"
+    pc_description: "Selection of archive items by path rules"
+    sources: [{ src: "CPP/7zip/UI/Common/ArchiveExtractCallback.cpp", patch: "patches/ArchiveExtractCallback.yaml" }]
+    defines: ["Z7_ATOM_UI_CENSOR_ITEM"]
+    atom_deps: ["common-string", "common-censor"]
+  ui-privileges:
+    lib_name: "7z_ui_privileges"
+    cmake_package: "7zip_ui_privileges"
+    cmake_target: "SevenZip::ui_privileges"
+    pc_name: "7zip_ui_privileges"
+    pc_description: "Privilege to read security descriptors"
+    sources: [{ src: "CPP/7zip/UI/Common/ArchiveExtractCallback.cpp", patch: "patches/ArchiveExtractCallback.yaml" }]
+    defines: ["Z7_ATOM_UI_PRIVILEGES"]
+    sys_libs: { windows: ["advapi32"] }
+  ui-zone-id:
+    lib_name: "7z_ui_zone_id"
+    cmake_package: "7zip_ui_zone_id"
+    cmake_target: "SevenZip::ui_zone_id"
+    pc_name: "7zip_ui_zone_id"
+    pc_description: "Zone identifiers of downloaded files"
+    sources: [{ src: "CPP/7zip/UI/Common/ArchiveExtractCallback.cpp", patch: "patches/ArchiveExtractCallback.yaml" }]
+    defines: ["Z7_ATOM_UI_ZONE_ID"]
+    atom_deps: ["win-file-io", "common-string", "ui-extract-path"]
+  ui-default-name:
+    lib_name: "7z_ui_default_name"
+    cmake_package: "7zip_ui_default_name"
+    cmake_target: "SevenZip::ui_default_name"
+    pc_name: "7zip_ui_default_name"
+    pc_description: "Default names of extracted files"
+    sources: ["CPP/7zip/UI/Common/DefaultName.cpp"]
+    atom_deps: ["common-string"]
+  ui-prop-text:
+    lib_name: "7z_ui_prop_text"
+    cmake_package: "7zip_ui_prop_text"
+    cmake_target: "SevenZip::ui_prop_text"
+    pc_name: "7zip_ui_prop_text"
+    pc_description: "Text form of archive properties"
+    sources: ["CPP/7zip/UI/Common/PropIDUtils.cpp"]
+    atom_deps: ["win-time-text", "win-propvariant-text", "win-file-link", "common-string", "common-int-to-string"]
+  ui-set-props:
+    lib_name: "7z_ui_set_props"
+    cmake_package: "7zip_ui_set_props"
+    cmake_target: "SevenZip::ui_set_props"
+    pc_name: "7zip_ui_set_props"
+    pc_description: "Passing of options to an archive handler"
+    sources: ["CPP/7zip/UI/Common/SetProperties.cpp"]
+    atom_deps: ["com-ids", "win-propvariant", "common-string", "common-string-to-int"]
+  ui-sort-names:
+    lib_name: "7z_ui_sort_names"
+    cmake_package: "7zip_ui_sort_names"
+    cmake_target: "SevenZip::ui_sort_names"
+    pc_name: "7zip_ui_sort_names"
+    pc_description: "Sorting of file names"
+    sources: ["CPP/7zip/UI/Common/SortUtils.cpp"]
+    atom_deps: ["common-path-compare"]
+  ui-temp-files:
+    lib_name: "7z_ui_temp_files"
+    cmake_package: "7zip_ui_temp_files"
+    cmake_target: "SevenZip::ui_temp_files"
+    pc_name: "7zip_ui_temp_files"
+    pc_description: "List of temporary files"
+    sources: ["CPP/7zip/UI/Common/TempFiles.cpp"]
+    atom_deps: ["win-delete-file"]
+  ui-dir-items:
+    lib_name: "7z_ui_dir_items"
+    cmake_package: "7zip_ui_dir_items"
+    cmake_target: "SevenZip::ui_dir_items"
+    pc_name: "7zip_ui_dir_items"
+    pc_description: "Collection of the files to add"
+    sources: ["CPP/7zip/UI/Common/EnumDirItems.cpp"]
+    atom_deps:
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - { atom: "win-file-name", when: { os: "windows" } }
+      - "win-full-path"
+      - "win-file-io"
+      - "win-file-find"
+      - "win-file-link"
+      - "common-string"
+      - "common-utf"
+      - "common-string-convert"
+      - "common-path-compare"
+      - "common-wildcard"
+      - "common-censor"
+      - { atom: "arc-uniq-blocks", when: { os: "windows" } }
+      - { atom: "ui-privileges", when: { os: "windows" } }
+      - "ui-sort-names"
+    sys_libs: { windows: ["advapi32"] }
+  ui-update:
+    lib_name: "7z_ui_update"
+    cmake_package: "7zip_ui_update"
+    cmake_target: "SevenZip::ui_update"
+    pc_name: "7zip_ui_update"
+    pc_description: "Creation and update of archives"
+    sources: [{ src: "CPP/7zip/UI/Common/Update.cpp", patch: "patches/Update.yaml" }]
+    defines: ["Z7_ATOM_UI_UPDATE"]
+    atom_deps:
+      - "com-ids"
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "win-file-name"
+      - "win-full-path"
+      - "win-file-io"
+      - "win-file-find"
+      - { atom: "win-current-dir", when: { os: "windows" } }
+      - "win-create-dir"
+      - "win-delete-file"
+      - "win-move-file"
+      - { atom: "win-temp-file", when: { os: "windows" } }
+      - { atom: "win-dll", when: { os: "windows" } }
+      - "common-string"
+      - "common-string-convert"
+      - "common-path-split"
+      - "common-censor"
+      - "stream-utils"
+      - "stream-tail-out"
+      - "stream-file-in"
+      - "stream-file-out"
+      - "stream-stdout"
+      - "stream-volumes-out"
+      - "codec-copy-coder"
+      - "ui-codecs"
+      - { atom: "ui-module-dir", when: { os: { not: "windows" } } }
+      - "ui-item-props"
+      - "ui-open-archive"
+      - "ui-extract-callback"
+      - "ui-censor-item"
+      - "ui-set-props"
+      - "ui-temp-files"
+      - "ui-dir-items"
+      - "ui-update-callback"
+      - "ui-update-pair"
+      - "ui-update-produce"
+      - "ui-rename-pair"
+  ui-update-action:
+    lib_name: "7z_ui_update_action"
+    cmake_package: "7zip_ui_update_action"
+    cmake_target: "SevenZip::ui_update_action"
+    pc_name: "7zip_ui_update_action"
+    pc_description: "Predefined update modes"
+    sources: ["CPP/7zip/UI/Common/UpdateAction.cpp"]
+  ui-update-callback:
+    lib_name: "7z_ui_update_callback"
+    cmake_package: "7zip_ui_update_callback"
+    cmake_target: "SevenZip::ui_update_callback"
+    pc_name: "7zip_ui_update_callback"
+    pc_description: "Source files for archive updates"
+    sources: ["CPP/7zip/UI/Common/UpdateCallback.cpp"]
+    atom_deps:
+      - "c-threads"
+      - "com-ids"
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "win-propvariant"
+      - { atom: "win-file-name", when: { os: "windows" } }
+      - { atom: "win-full-path", when: { os: "windows" } }
+      - "win-file-io"
+      - "win-file-find"
+      - { atom: "win-file-link", when: { os: "windows" } }
+      - "common-string"
+      - "common-utf"
+      - "common-int-to-string"
+      - { atom: "common-path-compare", when: { os: "windows" } }
+      - { atom: "common-path-split", when: { os: "windows" } }
+      - "stream-memory-in"
+      - "stream-file-in"
+      - "stream-file-out"
+      - "stream-stdin"
+      - { atom: "arc-item-name", when: { os: "windows" } }
+      - "ui-item-props"
+      - "ui-open-archive"
+      - { atom: "ui-privileges", when: { os: "windows" } }
+      - "ui-dir-items"
+  ui-update-pair:
+    lib_name: "7z_ui_update_pair"
+    cmake_package: "7zip_ui_update_pair"
+    cmake_target: "SevenZip::ui_update_pair"
+    pc_name: "7zip_ui_update_pair"
+    pc_description: "Matching of archive items with files"
+    sources: ["CPP/7zip/UI/Common/UpdatePair.cpp"]
+    atom_deps:
+      - { atom: "win-filetime", when: { os: { not: "windows" } } }
+      - "win-time"
+      - "common-string"
+      - "common-path-compare"
+      - "ui-sort-names"
+      - "ui-dir-items"
+  ui-update-produce:
+    lib_name: "7z_ui_update_produce"
+    cmake_package: "7zip_ui_update_produce"
+    cmake_target: "SevenZip::ui_update_produce"
+    pc_name: "7zip_ui_update_produce"
+    pc_description: "Choice of the update operation for each file"
+    sources: ["CPP/7zip/UI/Common/UpdateProduce.cpp"]
+  ui-rename-pair:
+    lib_name: "7z_ui_rename_pair"
+    cmake_package: "7zip_ui_rename_pair"
+    cmake_target: "SevenZip::ui_rename_pair"
+    pc_name: "7zip_ui_rename_pair"
+    pc_description: "Rules for renaming archive items"
+    sources: [{ src: "CPP/7zip/UI/Common/Update.cpp", patch: "patches/Update.yaml" }]
+    defines: ["Z7_ATOM_UI_RENAME_PAIR"]
+    atom_deps: ["common-string", "common-path-compare", "common-wildcard"]
+    sys_libs: { windows: ["user32"] }
+  ui-hash-bundle:
+    lib_name: "7z_ui_hash_bundle"
+    cmake_package: "7zip_ui_hash_bundle"
+    cmake_target: "SevenZip::ui_hash_bundle"
+    pc_name: "7zip_ui_hash_bundle"
+    pc_description: "Computation of several hashes at once"
+    sources: [{ src: "CPP/7zip/UI/Common/HashCalc.cpp", patch: "patches/HashCalc.yaml" }]
+    defines: ["Z7_ATOM_UI_HASH_BUNDLE"]
+    atom_deps: ["com-ids", "win-propvariant", "common-string", "hasher-registry", "coder-method-props", "hash-crc32"]
+  ui-hash-text:
+    lib_name: "7z_ui_hash_text"
+    cmake_package: "7zip_ui_hash_text"
+    cmake_target: "SevenZip::ui_hash_text"
+    pc_name: "7zip_ui_hash_text"
+    pc_description: "Text form of digests"
+    sources: [{ src: "CPP/7zip/UI/Common/HashCalc.cpp", patch: "patches/HashCalc.yaml" }]
+    defines: ["Z7_ATOM_UI_HASH_TEXT"]
+    atom_deps: ["common-int-to-string"]
+  ui-hash-calc:
+    lib_name: "7z_ui_hash_calc"
+    cmake_package: "7zip_ui_hash_calc"
+    cmake_target: "SevenZip::ui_hash_calc"
+    pc_name: "7zip_ui_hash_calc"
+    pc_description: "Hashes of files"
+    sources: [{ src: "CPP/7zip/UI/Common/HashCalc.cpp", patch: "patches/HashCalc.yaml" }]
+    defines: ["Z7_ATOM_UI_HASH_CALC"]
+    atom_deps:
+      - "c-alloc"
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - "win-file-io"
+      - "win-file-find"
+      - "common-string"
+      - "stream-memory-in"
+      - "stream-file-in"
+      - "stream-stdin"
+      - "ui-dir-items"
+      - "ui-hash-bundle"
+  ui-hash-handler:
+    lib_name: "7z_ui_hash_handler"
+    cmake_package: "7zip_ui_hash_handler"
+    cmake_target: "SevenZip::ui_hash_handler"
+    pc_name: "7zip_ui_hash_handler"
+    pc_description: "Checksum files as archives"
+    sources: [{ src: "CPP/7zip/UI/Common/HashCalc.cpp", patch: "patches/HashCalc.yaml" }]
+    defines: ["Z7_ATOM_UI_HASH_HANDLER"]
+    atom_deps:
+      - "c-alloc"
+      - "com-ids"
+      - "win-propvariant"
+      - "common-string"
+      - "common-utf"
+      - "common-string-to-int"
+      - "common-lim-buf"
+      - "stream-utils"
+      - "hasher-registry"
+      - "coder-prop-values"
+      - "coder-progress"
+      - "arc-prop-types"
+      - "arc-item-name"
+      - "ui-codecs"
+      - "ui-hash-bundle"
+      - "ui-hash-text"
+  ui-bench:
+    lib_name: "7z_ui_bench"
+    cmake_package: "7zip_ui_bench"
+    cmake_target: "SevenZip::ui_bench"
+    pc_name: "7zip_ui_bench"
+    pc_description: "Benchmark of the codecs"
+    sources: [{ src: "CPP/7zip/UI/Common/Bench.cpp", patch: "patches/Bench.yaml" }]
+    defines: ["Z7_ATOM_UI_BENCH"]
+    atom_deps:
+      - "c-alloc"
+      - "c-threads"
+      - "c-crc32"
+      - "com-ids"
+      - "win-propvariant"
+      - "win-cpu-count"
+      - "win-ram-size"
+      - "win-system-info"
+      - "win-file-io"
+      - "common-string"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "common-string-to-int"
+      - "common-wildcard"
+      - "stream-memory-out"
+      - "coder-registry"
+      - "hasher-registry"
+      - "coder-prop-values"
+      - "coder-method-props"
+      - "codec-lzma"
+  con-break:
+    lib_name: "7z_con_break"
+    cmake_package: "7zip_con_break"
+    cmake_target: "SevenZip::con_break"
+    pc_name: "7zip_con_break"
+    pc_description: "Handling of Ctrl+C"
+    sources: ["CPP/7zip/UI/Console/ConsoleClose.cpp"]
+  con-percent:
+    lib_name: "7z_con_percent"
+    cmake_package: "7zip_con_percent"
+    cmake_target: "SevenZip::con_percent"
+    pc_name: "7zip_con_percent"
+    pc_description: "Progress line on a terminal"
+    sources: ["CPP/7zip/UI/Console/PercentPrinter.cpp"]
+    atom_deps:
+      - { atom: "win-tick-count", when: { os: { not: "windows" } } }
+      - "common-string"
+      - "common-int-to-string"
+      - "common-stdout"
+  con-user-input:
+    lib_name: "7z_con_user_input"
+    cmake_package: "7zip_con_user_input"
+    cmake_target: "SevenZip::con_user_input"
+    pc_name: "7zip_con_user_input"
+    pc_description: "Questions to the user on a terminal"
+    sources: ["CPP/7zip/UI/Console/UserInputUtils.cpp"]
+    atom_deps: ["common-string", "common-stdin", "common-stdout"]
+  con-stat-text:
+    lib_name: "7z_con_stat_text"
+    cmake_package: "7zip_con_stat_text"
+    cmake_target: "SevenZip::con_stat_text"
+    pc_name: "7zip_con_stat_text"
+    pc_description: "Text form of file statistics"
+    sources: [{ src: "CPP/7zip/UI/Console/ExtractCallbackConsole.cpp", patch: "patches/ExtractCallbackConsole.yaml" }]
+    defines: ["Z7_ATOM_CON_STAT_TEXT"]
+    atom_deps: ["common-string", "common-int-to-string"]
+  con-error-text:
+    lib_name: "7z_con_error_text"
+    cmake_package: "7zip_con_error_text"
+    cmake_target: "SevenZip::con_error_text"
+    pc_name: "7zip_con_error_text"
+    pc_description: "Text form of archive errors"
+    sources: [{ src: "CPP/7zip/UI/Console/ExtractCallbackConsole.cpp", patch: "patches/ExtractCallbackConsole.yaml" }]
+    defines: ["Z7_ATOM_CON_ERROR_TEXT"]
+    atom_deps: ["common-string", "common-int-to-string", "common-stdout"]
+  con-archive-props:
+    lib_name: "7z_con_archive_props"
+    cmake_package: "7zip_con_archive_props"
+    cmake_target: "SevenZip::con_archive_props"
+    pc_name: "7zip_con_archive_props"
+    pc_description: "Printing of archive properties"
+    sources: [{ src: "CPP/7zip/UI/Console/List.cpp", patch: "patches/List.yaml" }]
+    defines: ["Z7_ATOM_CON_ARCHIVE_PROPS"]
+    atom_deps:
+      - { atom: "win-bstr", when: { os: { not: "windows" } } }
+      - "win-propvariant"
+      - "common-string"
+      - "common-int-to-string"
+      - "common-stdout"
+      - "ui-prop-text"
+      - "con-error-text"
+    sys_libs: { windows: ["oleaut32"] }
+  con-list:
+    lib_name: "7z_con_list"
+    cmake_package: "7zip_con_list"
+    cmake_target: "SevenZip::con_list"
+    pc_name: "7zip_con_list"
+    pc_description: "Listing of archives on a terminal"
+    sources:
+      - { src: "CPP/7zip/UI/Console/List.cpp", patch: "patches/List.yaml" }
+      - { src: "CPP/7zip/UI/Console/MainAr.cpp", patch: "patches/MainAr.yaml" }
+    defines: ["Z7_ATOM_CON_LIST"]
+    atom_deps:
+      - { atom: "win-bstr", when: { os: { not: "windows" } } }
+      - { atom: "win-last-error", when: { os: { not: "windows" } } }
+      - { atom: "win-filetime", when: { os: { not: "windows" } } }
+      - "win-time-text"
+      - "win-propvariant"
+      - "win-error-text"
+      - "win-file-find"
+      - "common-string"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "common-path-split"
+      - "common-censor"
+      - "common-stdout"
+      - "ui-item-props"
+      - "ui-open-archive"
+      - "ui-extract"
+      - "ui-censor-item"
+      - "ui-prop-text"
+      - "con-break"
+      - "con-percent"
+      - "con-stat-text"
+      - "con-archive-props"
+      - "con-open-callback"
+    sys_libs: { windows: ["oleaut32"] }
+  con-open-callback:
+    lib_name: "7z_con_open_callback"
+    cmake_package: "7zip_con_open_callback"
+    cmake_target: "SevenZip::con_open_callback"
+    pc_name: "7zip_con_open_callback"
+    pc_description: "Progress of opening on a terminal"
+    sources: ["CPP/7zip/UI/Console/OpenCallbackConsole.cpp"]
+    atom_deps: [{ atom: "win-bstr", when: { os: { not: "windows" } } }, "con-break", "con-percent", "con-user-input"]
+    sys_libs: { windows: ["oleaut32"] }
+  con-extract-callback:
+    lib_name: "7z_con_extract_callback"
+    cmake_package: "7zip_con_extract_callback"
+    cmake_target: "SevenZip::con_extract_callback"
+    pc_name: "7zip_con_extract_callback"
+    pc_description: "Progress of extraction on a terminal"
+    sources: [{ src: "CPP/7zip/UI/Console/ExtractCallbackConsole.cpp", patch: "patches/ExtractCallbackConsole.yaml" }]
+    defines: ["Z7_ATOM_CON_EXTRACT_CALLBACK"]
+    atom_deps:
+      - "c-threads"
+      - "com-ids"
+      - "win-time-text"
+      - "win-error-text"
+      - "common-string"
+      - "common-string-convert"
+      - "common-stdout"
+      - "con-break"
+      - "con-percent"
+      - "con-user-input"
+      - "con-stat-text"
+      - "con-error-text"
+      - "con-archive-props"
+      - "con-open-callback"
+  con-callback-base:
+    lib_name: "7z_con_callback_base"
+    cmake_package: "7zip_con_callback_base"
+    cmake_target: "SevenZip::con_callback_base"
+    pc_name: "7zip_con_callback_base"
+    pc_description: "Messages shared by the update and hash commands"
+    sources: [{ src: "CPP/7zip/UI/Console/UpdateCallbackConsole.cpp", patch: "patches/UpdateCallbackConsole.yaml" }]
+    defines: ["Z7_ATOM_CON_CALLBACK_BASE"]
+    atom_deps:
+      - "c-threads"
+      - "win-error-text"
+      - "win-file-name"
+      - "common-string"
+      - "common-string-convert"
+      - "common-stdout"
+      - "con-break"
+      - "con-percent"
+  con-update-callback:
+    lib_name: "7z_con_update_callback"
+    cmake_package: "7zip_con_update_callback"
+    cmake_target: "SevenZip::con_update_callback"
+    pc_name: "7zip_con_update_callback"
+    pc_description: "Progress of updates on a terminal"
+    sources: [{ src: "CPP/7zip/UI/Console/UpdateCallbackConsole.cpp", patch: "patches/UpdateCallbackConsole.yaml" }]
+    defines: ["Z7_ATOM_CON_UPDATE_CALLBACK"]
+    atom_deps:
+      - "c-threads"
+      - { atom: "win-bstr", when: { os: { not: "windows" } } }
+      - "common-string"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "common-stdout"
+      - "con-break"
+      - "con-percent"
+      - "con-user-input"
+      - "con-stat-text"
+      - "con-error-text"
+      - "con-archive-props"
+      - "con-callback-base"
+    sys_libs: { windows: ["oleaut32"] }
+  con-hash:
+    lib_name: "7z_con_hash"
+    cmake_package: "7zip_con_hash"
+    cmake_target: "SevenZip::con_hash"
+    pc_name: "7zip_con_hash"
+    pc_description: "Hash results on a terminal"
+    sources: ["CPP/7zip/UI/Console/HashCon.cpp"]
+    atom_deps:
+      - "win-file-name"
+      - "common-string"
+      - "common-string-convert"
+      - "common-int-to-string"
+      - "common-stdout"
+      - "ui-hash-text"
+      - "con-break"
+      - "con-percent"
+      - "con-stat-text"
+      - "con-callback-base"
+  con-bench:
+    lib_name: "7z_con_bench"
+    cmake_package: "7zip_con_bench"
+    cmake_target: "SevenZip::con_bench"
+    pc_name: "7zip_con_bench"
+    pc_description: "Benchmark on a terminal"
+    sources: ["CPP/7zip/UI/Console/BenchCon.cpp"]
+    atom_deps: ["ui-bench", "con-break"]
+# upstream's 7z.so (CPP/7zip/Bundles/Format7zF) without the hook for codecs from other files (Z7_EXTERNAL_CODECS)
+lib7z:
+  lib_name: "7z"
+  cmake_package: "7zip_lib7z"
+  cmake_target: "SevenZip::lib7z"
+  pc_name: "7zip_lib7z"
+  pc_description: "7-Zip formats, codecs and hashes behind the C interface of 7z.dll"
+  def_file: "CPP/7zip/Archive/Archive2.def"
+  whole_archive: true
+  sys_libs: { linux: ["pthread"], freebsd: ["pthread"], windows: ["oleaut32", "user32", "advapi32", "uuid"] }
+  external_deps: [{ ext: "blake2sp" }, { ext: "xxh64" }]
+  # in the order of upstream's object files, which is the order of the formats and codecs
+  base_atoms:
+    - { atom: "c-blake2sp" }
+    - { atom: "c-xxh64" }
+    - { atom: "com-ids" }
+    - { atom: "win-file-system", when: { os: "windows" } }
+    - { atom: "api-formats" }
+    - { atom: "api-methods" }
+    - { atom: "api-hashers" }
+    - { atom: "api-object" }
+    - { atom: "c-look-stream" }
+    - { atom: "c-aes" }
+    - { atom: "c-alloc" }
+    - { atom: "c-bcj2-dec" }
+    - { atom: "c-bcj2-enc" }
+    - { atom: "c-branch-arm64" }
+    - { atom: "c-branch-arm" }
+    - { atom: "c-branch-ppc" }
+    - { atom: "c-branch-sparc" }
+    - { atom: "c-branch-armt" }
+    - { atom: "c-branch-ia64" }
+    - { atom: "c-branch-riscv" }
+    - { atom: "c-bcj-x86" }
+    - { atom: "c-bwt-sort" }
+    - { atom: "c-cpu" }
+    - { atom: "c-delta" }
+    - { atom: "c-huffman-enc" }
+    - { atom: "c-lzma2-dec" }
+    - { atom: "c-lzma2-dec-mt" }
+    - { atom: "c-lzma2-enc" }
+    - { atom: "c-lzma-dec" }
+    - { atom: "c-lzma-enc" }
+    - { atom: "c-md5" }
+    - { atom: "c-mt-coder" }
+    - { atom: "c-mt-dec" }
+    - { atom: "c-ppmd7-model" }
+    - { atom: "c-ppmd7-dec" }
+    - { atom: "c-ppmd7-dec-rar" }
+    - { atom: "c-ppmd7-enc" }
+    - { atom: "c-ppmd8-model" }
+    - { atom: "c-ppmd8-dec" }
+    - { atom: "c-ppmd8-enc" }
+    - { atom: "c-sha3" }
+    - { atom: "c-heap-sort" }
+    - { atom: "c-swap-bytes" }
+    - { atom: "c-xz-check" }
+    - { atom: "c-xz-dec" }
+    - { atom: "c-xz-dec-mt" }
+    - { atom: "c-xz-enc" }
+    - { atom: "c-xz-index" }
+    - { atom: "c-zstd-dec" }
+    - { atom: "c-lz-find-mt" }
+    - { atom: "c-threads" }
+    - { atom: "stream-mem-blocks" }
+    - { atom: "stream-mem-blocks-out" }
+    - { atom: "coder-progress-mt" }
+    - { atom: "stream-binder" }
+    - { atom: "win-sync", when: { os: { not: "windows" } } }
+    - { atom: "coder-thread" }
+    - { atom: "c-crc32" }
+    - { atom: "hash-crc32" }
+    - { atom: "common-int-to-string" }
+    - { atom: "c-lz-find" }
+    - { atom: "hash-md5" }
+    - { atom: "common-map" }
+    - { atom: "common-string" }
+    - { atom: "common-xml" }
+    - { atom: "c-sha1" }
+    - { atom: "hash-sha1" }
+    - { atom: "c-sha256" }
+    - { atom: "hash-sha256" }
+    - { atom: "hash-sha3" }
+    - { atom: "c-sha512" }
+    - { atom: "hash-sha512" }
+    - { atom: "common-string-convert" }
+    - { atom: "common-string-to-int" }
+    - { atom: "common-utf" }
+    - { atom: "common-path-compare" }
+    - { atom: "hash-xxh64" }
+    - { atom: "c-crc64" }
+    - { atom: "hash-crc64" }
+    - { atom: "win-set-file-time" }
+    - { atom: "win-file-attrib" }
+    - { atom: "win-delete-file" }
+    - { atom: "win-move-file" }
+    - { atom: "win-create-dir" }
+    - { atom: "win-current-dir" }
+    - { atom: "win-temp-file" }
+    - { atom: "win-file-find" }
+    - { atom: "win-file-io" }
+    - { atom: "win-file-name" }
+    - { atom: "win-full-path" }
+    - { atom: "win-propvariant" }
+    - { atom: "win-time-text" }
+    - { atom: "win-flag-text" }
+    - { atom: "win-cpu-count" }
+    - { atom: "win-ram-size" }
+    - { atom: "win-open-max" }
+    - { atom: "win-time" }
+    - { atom: "coder-registry" }
+    - { atom: "hasher-registry" }
+    - { atom: "coder-c-streams" }
+    - { atom: "stream-in-buffer" }
+    - { atom: "stream-temp-buffer" }
+    - { atom: "coder-filter" }
+    - { atom: "stream-limited-in" }
+    - { atom: "stream-cluster-in" }
+    - { atom: "stream-extents-in" }
+    - { atom: "stream-limited-out" }
+    - { atom: "coder-prop-values" }
+    - { atom: "coder-method-props" }
+    - { atom: "stream-offset-out" }
+    - { atom: "stream-out-buffer" }
+    - { atom: "coder-progress" }
+    - { atom: "arc-prop-types" }
+    - { atom: "stream-memory-in" }
+    - { atom: "stream-memory-out" }
+    - { atom: "stream-size-count" }
+    - { atom: "stream-block-cache" }
+    - { atom: "stream-utils" }
+    - { atom: "arc-uniq-blocks" }
+    - { atom: "archive-apfs" }
+    - { atom: "archive-apm" }
+    - { atom: "archive-ar" }
+    - { atom: "archive-arj" }
+    - { atom: "arc-base64" }
+    - { atom: "archive-base64" }
+    - { atom: "archive-bz2" }
+    - { atom: "archive-compound" }
+    - { atom: "archive-cpio" }
+    - { atom: "archive-cramfs" }
+    - { atom: "archive-dmg" }
+    - { atom: "arc-apple-fs" }
+    - { atom: "archive-elf" }
+    - { atom: "arc-probe-ext" }
+    - { atom: "archive-ext" }
+    - { atom: "arc-probe-fat" }
+    - { atom: "archive-fat" }
+    - { atom: "archive-flv" }
+    - { atom: "archive-gz" }
+    - { atom: "archive-gpt" }
+    - { atom: "arc-disk-image" }
+    - { atom: "arc-container" }
+    - { atom: "archive-hfs" }
+    - { atom: "arc-decmpfs" }
+    - { atom: "archive-ihex" }
+    - { atom: "archive-lp" }
+    - { atom: "arc-lzh-crc16" }
+    - { atom: "archive-lzh" }
+    - { atom: "archive-lzma" }
+    - { atom: "arc-macho-cpu" }
+    - { atom: "archive-macho" }
+    - { atom: "archive-mbr" }
+    - { atom: "arc-probe-partition" }
+    - { atom: "archive-mslz" }
+    - { atom: "archive-mub" }
+    - { atom: "archive-ntfs" }
+    - { atom: "archive-pe" }
+    - { atom: "arc-pe-names" }
+    - { atom: "archive-te" }
+    - { atom: "archive-ppmd" }
+    - { atom: "archive-qcow" }
+    - { atom: "archive-rpm" }
+    - { atom: "archive-sparse" }
+    - { atom: "archive-split" }
+    - { atom: "archive-squashfs" }
+    - { atom: "archive-swf" }
+    - { atom: "archive-swfc" }
+    - { atom: "archive-uefi" }
+    - { atom: "archive-vdi" }
+    - { atom: "archive-vhd" }
+    - { atom: "archive-vhdx" }
+    - { atom: "archive-vmdk" }
+    - { atom: "archive-xar" }
+    - { atom: "archive-xz" }
+    - { atom: "archive-z" }
+    - { atom: "archive-zstd" }
+    - { atom: "arc-coder-graph-st" }
+    - { atom: "arc-coder-graph" }
+    - { atom: "arc-coder-graph-mt" }
+    - { atom: "stream-dummy-out" }
+    - { atom: "arc-find-signature" }
+    - { atom: "arc-zero-tail" }
+    - { atom: "stream-crc-in" }
+    - { atom: "arc-item-name" }
+    - { atom: "stream-crc-out" }
+    - { atom: "stream-sha1" }
+    - { atom: "arc-method-options" }
+    - { atom: "archive-7z-encode" }
+    - { atom: "archive-7z-in" }
+    - { atom: "archive-7z-out" }
+    - { atom: "archive-7z-update" }
+    - { atom: "archive-7z" }
+    - { atom: "archive-cab-blocks" }
+    - { atom: "archive-cab-in" }
+    - { atom: "archive-cab" }
+    - { atom: "archive-chm" }
+    - { atom: "archive-chm-in" }
+    - { atom: "archive-iso-in" }
+    - { atom: "archive-iso" }
+    - { atom: "archive-nsis-decode" }
+    - { atom: "archive-nsis-in" }
+    - { atom: "archive-nsis" }
+    - { atom: "archive-rar" }
+    - { atom: "archive-rar5" }
+    - { atom: "hash-blake2sp" }
+    - { atom: "archive-tar-header" }
+    - { atom: "archive-tar-in" }
+    - { atom: "archive-tar-out" }
+    - { atom: "archive-tar-update" }
+    - { atom: "archive-tar" }
+    - { atom: "archive-udf" }
+    - { atom: "archive-udf-in" }
+    - { atom: "archive-wim-in" }
+    - { atom: "archive-wim" }
+    - { atom: "archive-zip-add" }
+    - { atom: "archive-zip-in" }
+    - { atom: "archive-zip-item" }
+    - { atom: "archive-zip-out" }
+    - { atom: "archive-zip-update" }
+    - { atom: "archive-zip" }
+    - { atom: "codec-bcj2-base" }
+    - { atom: "codec-bcj2-enc" }
+    - { atom: "codec-bcj2-dec" }
+    - { atom: "codec-bcj2" }
+    - { atom: "codec-bcj-coder" }
+    - { atom: "codec-bcj" }
+    - { atom: "coder-bit-reverse" }
+    - { atom: "codec-branch-coder" }
+    - { atom: "codec-branch-ppc" }
+    - { atom: "codec-branch-ia64" }
+    - { atom: "codec-branch-arm" }
+    - { atom: "codec-branch-armt" }
+    - { atom: "codec-branch-sparc" }
+    - { atom: "codec-branch-arm64" }
+    - { atom: "codec-branch-riscv" }
+    - { atom: "codec-byte-swap" }
+    - { atom: "codec-bzip2-crc" }
+    - { atom: "codec-bzip2-dec" }
+    - { atom: "codec-bzip2-enc" }
+    - { atom: "codec-bzip2" }
+    - { atom: "codec-copy-coder" }
+    - { atom: "codec-copy" }
+    - { atom: "codec-deflate64" }
+    - { atom: "codec-deflate-dec" }
+    - { atom: "codec-deflate-enc" }
+    - { atom: "codec-deflate" }
+    - { atom: "codec-delta" }
+    - { atom: "codec-implode-dec" }
+    - { atom: "codec-lzfse-dec" }
+    - { atom: "codec-lzh-dec" }
+    - { atom: "codec-lzma2-dec" }
+    - { atom: "codec-lzma2-enc" }
+    - { atom: "codec-lzma2" }
+    - { atom: "codec-lzma-dec" }
+    - { atom: "codec-lzma-enc" }
+    - { atom: "codec-lzma" }
+    - { atom: "codec-lzms-dec" }
+    - { atom: "coder-lz-window" }
+    - { atom: "codec-lzx-dec" }
+    - { atom: "codec-ppmd-dec" }
+    - { atom: "codec-ppmd-enc" }
+    - { atom: "codec-ppmd" }
+    - { atom: "codec-ppmd-zip-dec" }
+    - { atom: "codec-ppmd-zip-enc" }
+    - { atom: "codec-quantum-dec" }
+    - { atom: "codec-shrink-dec" }
+    - { atom: "codec-xpress-dec" }
+    - { atom: "codec-xz-dec" }
+    - { atom: "codec-xz-enc" }
+    - { atom: "codec-adler32" }
+    - { atom: "codec-zlib-dec" }
+    - { atom: "codec-lzw-dec" }
+    - { atom: "codec-zstd-dec" }
+    - { atom: "codec-rar1-dec" }
+    - { atom: "codec-rar2-dec" }
+    - { atom: "codec-rar3-dec" }
+    - { atom: "codec-rar3-vm" }
+    - { atom: "codec-rar5-dec" }
+    - { atom: "codec-rar1" }
+    - { atom: "codec-rar2" }
+    - { atom: "codec-rar3" }
+    - { atom: "codec-rar5" }
+    - { atom: "crypto-7z-kdf" }
+    - { atom: "crypto-7z-aes-coder" }
+    - { atom: "crypto-7z-aes" }
+    - { atom: "crypto-hmac-sha1" }
+    - { atom: "crypto-hmac-sha256" }
+    - { atom: "crypto-aes-coder" }
+    - { atom: "crypto-aes" }
+    - { atom: "crypto-pbkdf2-sha1" }
+    - { atom: "crypto-random" }
+    - { atom: "crypto-zip-aes" }
+    - { atom: "crypto-zip" }
+    - { atom: "crypto-zip-strong" }
+    - { atom: "crypto-rar2" }
+    - { atom: "crypto-rar5" }
+    - { atom: "crypto-rar3" }
+    - { atom: "win-bstr", when: { os: { not: "windows" } } }
+    - { atom: "win-filetime", when: { os: { not: "windows" } } }
+    - { atom: "win-last-error", when: { os: { not: "windows" } } }
+    - { atom: "win-tick-count", when: { os: { not: "windows" } } }
+    - { atom: "arc-registry" }
+cli:
+  exe_name: "7zz"
+  aliases: ["7z"]
+  sources:
+    - { src: "CPP/7zip/UI/Console/Main.cpp", patch: "patches/Main.yaml" }
+    - { src: "CPP/7zip/UI/Console/MainAr.cpp", patch: "patches/MainAr.yaml" }
+  defines: ["NDEBUG", "_REENTRANT", "_FILE_OFFSET_BITS=64", "_LARGEFILE_SOURCE", "Z7_PROG_VARIANT_Z", "Z7_ATOM_CLI"]
+  sys_libs: { linux: ["pthread"], freebsd: ["pthread"], windows: ["oleaut32", "user32", "advapi32", "uuid"] }
+  link_deps:
+    # formats, codecs and hashes in the order of upstream's object files, which is the order of `7zz i`
+    - { atom: "c-crc32" }
+    - { atom: "hash-crc32" }
+    - { atom: "c-lz-find" }
+    - { atom: "hash-md5" }
+    - { atom: "c-sha1" }
+    - { atom: "hash-sha1" }
+    - { atom: "c-sha256" }
+    - { atom: "hash-sha256" }
+    - { atom: "hash-sha3" }
+    - { atom: "c-sha512" }
+    - { atom: "hash-sha512" }
+    - { atom: "hash-xxh64" }
+    - { atom: "c-crc64" }
+    - { atom: "hash-crc64" }
+    - { atom: "archive-apfs" }
+    - { atom: "archive-apm" }
+    - { atom: "archive-ar" }
+    - { atom: "archive-arj" }
+    - { atom: "archive-base64" }
+    - { atom: "archive-bz2" }
+    - { atom: "archive-compound" }
+    - { atom: "archive-cpio" }
+    - { atom: "archive-cramfs" }
+    - { atom: "archive-dmg" }
+    - { atom: "archive-elf" }
+    - { atom: "archive-ext" }
+    - { atom: "archive-fat" }
+    - { atom: "archive-flv" }
+    - { atom: "archive-gz" }
+    - { atom: "archive-gpt" }
+    - { atom: "archive-hfs" }
+    - { atom: "archive-ihex" }
+    - { atom: "archive-lp" }
+    - { atom: "archive-lzh" }
+    - { atom: "archive-lzma" }
+    - { atom: "archive-macho" }
+    - { atom: "archive-mbr" }
+    - { atom: "archive-mslz" }
+    - { atom: "archive-mub" }
+    - { atom: "archive-ntfs" }
+    - { atom: "archive-pe" }
+    - { atom: "archive-te" }
+    - { atom: "archive-ppmd" }
+    - { atom: "archive-qcow" }
+    - { atom: "archive-rpm" }
+    - { atom: "archive-sparse" }
+    - { atom: "archive-split" }
+    - { atom: "archive-squashfs" }
+    - { atom: "archive-swf" }
+    - { atom: "archive-swfc" }
+    - { atom: "archive-uefi" }
+    - { atom: "archive-vdi" }
+    - { atom: "archive-vhd" }
+    - { atom: "archive-vhdx" }
+    - { atom: "archive-vmdk" }
+    - { atom: "archive-xar" }
+    - { atom: "archive-xz" }
+    - { atom: "archive-z" }
+    - { atom: "archive-zstd" }
+    - { atom: "archive-7z" }
+    - { atom: "archive-cab" }
+    - { atom: "archive-chm" }
+    - { atom: "archive-iso" }
+    - { atom: "archive-nsis" }
+    - { atom: "archive-rar" }
+    - { atom: "archive-rar5" }
+    - { atom: "hash-blake2sp" }
+    - { atom: "archive-tar" }
+    - { atom: "archive-udf" }
+    - { atom: "archive-wim" }
+    - { atom: "archive-zip" }
+    - { atom: "codec-bcj2" }
+    - { atom: "codec-bcj" }
+    - { atom: "codec-branch-ppc" }
+    - { atom: "codec-branch-ia64" }
+    - { atom: "codec-branch-arm" }
+    - { atom: "codec-branch-armt" }
+    - { atom: "codec-branch-sparc" }
+    - { atom: "codec-branch-arm64" }
+    - { atom: "codec-branch-riscv" }
+    - { atom: "codec-byte-swap" }
+    - { atom: "codec-bzip2-crc" }
+    - { atom: "codec-bzip2" }
+    - { atom: "codec-copy" }
+    - { atom: "codec-deflate64" }
+    - { atom: "codec-deflate" }
+    - { atom: "codec-delta" }
+    - { atom: "codec-lzma2" }
+    - { atom: "codec-lzma" }
+    - { atom: "codec-ppmd" }
+    - { atom: "codec-rar1" }
+    - { atom: "codec-rar2" }
+    - { atom: "codec-rar3" }
+    - { atom: "codec-rar5" }
+    - { atom: "crypto-7z-aes" }
+    - { atom: "crypto-aes-coder" }
+    - { atom: "crypto-aes" }
+    # called by the program itself
+    - { atom: "com-ids" }
+    - { atom: "win-time", when: { os: "windows" } }
+    - { atom: "win-error-text" }
+    - { atom: "win-cpu-count" }
+    - { atom: "win-open-max" }
+    - { atom: "win-system-info", when: { os: "windows" } }
+    - { atom: "win-temp-file" }
+    - { atom: "win-dll-search", when: { os: "windows" } }
+    - { atom: "common-string" }
+    - { atom: "common-string-convert" }
+    - { atom: "common-int-to-string" }
+    - { atom: "common-switches" }
+    - { atom: "common-stdin" }
+    - { atom: "common-stdout" }
+    - { atom: "coder-registry" }
+    - { atom: "hasher-registry" }
+    - { atom: "ui-codecs" }
+    - { atom: "ui-command-line" }
+    - { atom: "ui-module-dir", when: { os: { not: "windows" } } }
+    - { atom: "ui-open-archive" }
+    - { atom: "ui-extract" }
+    - { atom: "ui-dir-items" }
+    - { atom: "ui-update" }
+    - { atom: "ui-hash-bundle" }
+    - { atom: "ui-hash-calc" }
+    - { atom: "ui-hash-handler" }
+    - { atom: "con-break" }
+    - { atom: "con-percent" }
+    - { atom: "con-list" }
+    - { atom: "con-open-callback" }
+    - { atom: "con-extract-callback" }
+    - { atom: "con-update-callback" }
+    - { atom: "con-hash" }
+    - { atom: "con-bench" }
+umbrella:
+  cmake_package: "7zip"
+  cmake_config_file: "7zipConfig.cmake"
+  guard_prop: "_GCPKG_7ZIP__IP7ZIP_META_KEY"
+  members:
+    - { id: "ports/7zip--ip7zip/config", pkg: "7zip_config" }
+    - { id: "ports/7zip--ip7zip/lib7z", pkg: "7zip_lib7z" }

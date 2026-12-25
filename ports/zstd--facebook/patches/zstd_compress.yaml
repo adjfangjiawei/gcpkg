@@ -1,0 +1,833 @@
+# §7.0.4 split of lib/compress/zstd_compress.c (zstd 1.5.7) by function.
+# Every atom compiles the same patched copy; its ZSTD_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "lib/compress/zstd_compress.c"
+rules:
+  - desc: "cctx frees the multi-threading context through the hook stored with it, so that it needs no compress-mt"
+    find: "    ZSTDMT_freeCCtx(cctx->mtctx); cctx->mtctx = NULL;"
+    replace: "    if (cctx->mtctx != NULL) { cctx->mtctxFree(cctx->mtctx); cctx->mtctx = NULL; }"
+  - desc: "cctx measures the multi-threading context through the hook stored with it"
+    find: "    return ZSTDMT_sizeof_CCtx(cctx->mtctx);"
+    replace: "    return (cctx->mtctx != NULL) ? cctx->mtctxSizeof(cctx->mtctx) : 0;"
+  - desc: "compress-stream, which creates the multi-threading context, installs the hooks"
+    find: "            RETURN_ERROR_IF(cctx->mtctx == NULL, memory_allocation, \"NULL pointer!\");"
+    replace: "            RETURN_ERROR_IF(cctx->mtctx == NULL, memory_allocation, \"NULL pointer!\");\n            cctx->mtctxFree = ZSTDMT_freeCCtx;\n            cctx->mtctxSizeof = ZSTDMT_sizeof_CCtx;"
+  - desc: "export ZSTD_initCCtx (cctx) to sibling atoms"
+    find: "static void ZSTD_initCCtx("
+    replace: "void ZSTD_initCCtx("
+  - desc: "export ZSTD_freeCCtxContent (cctx) to sibling atoms"
+    find: "static void ZSTD_freeCCtxContent("
+    replace: "void ZSTD_freeCCtxContent("
+  - desc: "export ZSTD_resolveRowMatchFinderMode (cctx-params) to sibling atoms"
+    find: "static ZSTD_ParamSwitch_e ZSTD_resolveRowMatchFinderMode("
+    replace: "ZSTD_ParamSwitch_e ZSTD_resolveRowMatchFinderMode("
+  - desc: "export ZSTD_resolveBlockSplitterMode (cctx-params) to sibling atoms"
+    find: "static ZSTD_ParamSwitch_e ZSTD_resolveBlockSplitterMode("
+    replace: "ZSTD_ParamSwitch_e ZSTD_resolveBlockSplitterMode("
+  - desc: "export ZSTD_resolveEnableLdm (cctx-params) to sibling atoms"
+    find: "static ZSTD_ParamSwitch_e ZSTD_resolveEnableLdm("
+    replace: "ZSTD_ParamSwitch_e ZSTD_resolveEnableLdm("
+  - desc: "export ZSTD_resolveExternalSequenceValidation (cctx-params) to sibling atoms"
+    find: "static int ZSTD_resolveExternalSequenceValidation("
+    replace: "int ZSTD_resolveExternalSequenceValidation("
+  - desc: "export ZSTD_resolveMaxBlockSize (cctx-params) to sibling atoms"
+    find: "static size_t ZSTD_resolveMaxBlockSize("
+    replace: "size_t ZSTD_resolveMaxBlockSize("
+  - desc: "export ZSTD_resolveExternalRepcodeSearch (cctx-params) to sibling atoms"
+    find: "static ZSTD_ParamSwitch_e ZSTD_resolveExternalRepcodeSearch("
+    replace: "ZSTD_ParamSwitch_e ZSTD_resolveExternalRepcodeSearch("
+  - desc: "export ZSTD_makeCCtxParamsFromCParams (cctx-params) to sibling atoms"
+    find: "static ZSTD_CCtx_params ZSTD_makeCCtxParamsFromCParams("
+    replace: "ZSTD_CCtx_params ZSTD_makeCCtxParamsFromCParams("
+  - desc: "export ZSTD_CCtxParams_init_internal (cctx-params) to sibling atoms"
+    find: |-
+      static void
+      ZSTD_CCtxParams_init_internal(
+    replace: |-
+      void
+      ZSTD_CCtxParams_init_internal(
+  - desc: "export ZSTD_CCtxParams_setZstdParams (cctx-params) to sibling atoms"
+    find: "static void ZSTD_CCtxParams_setZstdParams("
+    replace: "void ZSTD_CCtxParams_setZstdParams("
+  - desc: "export ZSTD_initLocalDict (cctx) to sibling atoms"
+    find: "static size_t ZSTD_initLocalDict("
+    replace: "size_t ZSTD_initLocalDict("
+  - desc: "export ZSTD_adjustCParams_internal (cparams) to sibling atoms"
+    find: |-
+      static ZSTD_compressionParameters
+      ZSTD_adjustCParams_internal(
+    replace: |-
+      ZSTD_compressionParameters
+      ZSTD_adjustCParams_internal(
+  - desc: "export ZSTD_overrideCParams (cparams) to sibling atoms"
+    find: "static void ZSTD_overrideCParams("
+    replace: "void ZSTD_overrideCParams("
+  - desc: "export ZSTD_sizeof_matchState (compress-estimate) to sibling atoms"
+    find: |-
+      static size_t
+      ZSTD_sizeof_matchState(
+    replace: |-
+      size_t
+      ZSTD_sizeof_matchState(
+  - desc: "export ZSTD_maxNbSeq (compress-estimate) to sibling atoms"
+    find: "static size_t ZSTD_maxNbSeq("
+    replace: "size_t ZSTD_maxNbSeq("
+  - desc: "export ZSTD_estimateCCtxSize_usingCCtxParams_internal (compress-estimate) to sibling atoms"
+    find: "static size_t ZSTD_estimateCCtxSize_usingCCtxParams_internal("
+    replace: "size_t ZSTD_estimateCCtxSize_usingCCtxParams_internal("
+  - desc: "export ZSTD_reset_matchState (match-state) to sibling atoms"
+    find: |-
+      static size_t
+      ZSTD_reset_matchState(
+    replace: |-
+      size_t
+      ZSTD_reset_matchState(
+  - desc: "export ZSTD_shouldAttachDict (compress-bufferless) to sibling atoms"
+    find: "static int ZSTD_shouldAttachDict("
+    replace: "int ZSTD_shouldAttachDict("
+  - desc: "export ZSTD_buildSequencesStatistics (block-entropy) to sibling atoms"
+    find: |-
+      static ZSTD_symbolEncodingTypeStats_t
+      ZSTD_buildSequencesStatistics(
+    replace: |-
+      ZSTD_symbolEncodingTypeStats_t
+      ZSTD_buildSequencesStatistics(
+  - desc: "export ZSTD_entropyCompressSeqStore_internal (block-entropy) to sibling atoms"
+    find: |-
+      MEM_STATIC size_t
+      ZSTD_entropyCompressSeqStore_internal(
+    replace: |-
+      size_t
+      ZSTD_entropyCompressSeqStore_internal(
+  - desc: "export ZSTD_entropyCompressSeqStore (block-entropy) to sibling atoms"
+    find: |-
+      static size_t
+      ZSTD_entropyCompressSeqStore(
+    replace: |-
+      size_t
+      ZSTD_entropyCompressSeqStore(
+  - desc: "export ZSTD_storeLastLiterals (seqstore) to sibling atoms"
+    find: "static void ZSTD_storeLastLiterals("
+    replace: "void ZSTD_storeLastLiterals("
+  - desc: "export ZSTD_copyBlockSequences (seqstore) to sibling atoms"
+    find: "static size_t ZSTD_copyBlockSequences("
+    replace: "size_t ZSTD_copyBlockSequences("
+  - desc: "export ZSTD_isRLE (block-entropy) to sibling atoms"
+    find: "static int ZSTD_isRLE("
+    replace: "int ZSTD_isRLE("
+  - desc: "export ZSTD_maybeRLE (block-entropy) to sibling atoms"
+    find: "static int ZSTD_maybeRLE("
+    replace: "int ZSTD_maybeRLE("
+  - desc: "export ZSTD_blockState_confirmRepcodesAndEntropyTables (block-entropy) to sibling atoms"
+    find: |-
+      static void
+      ZSTD_blockState_confirmRepcodesAndEntropyTables(
+    replace: |-
+      void
+      ZSTD_blockState_confirmRepcodesAndEntropyTables(
+  - desc: "export ZSTD_buildEntropyStatisticsAndEstimateSubBlockSize (block-entropy-stats) to sibling atoms"
+    find: |-
+      static size_t
+      ZSTD_buildEntropyStatisticsAndEstimateSubBlockSize(
+    replace: |-
+      size_t
+      ZSTD_buildEntropyStatisticsAndEstimateSubBlockSize(
+  - desc: "export ZSTD_countSeqStoreLiteralsBytes (seqstore) to sibling atoms"
+    find: "static size_t ZSTD_countSeqStoreLiteralsBytes("
+    replace: "size_t ZSTD_countSeqStoreLiteralsBytes("
+  - desc: "export ZSTD_countSeqStoreMatchBytes (seqstore) to sibling atoms"
+    find: "static size_t ZSTD_countSeqStoreMatchBytes("
+    replace: "size_t ZSTD_countSeqStoreMatchBytes("
+  - desc: "export ZSTD_deriveSeqStoreChunk (seqstore) to sibling atoms"
+    find: "static void ZSTD_deriveSeqStoreChunk("
+    replace: "void ZSTD_deriveSeqStoreChunk("
+  - desc: "export ZSTD_seqStore_resolveOffCodes (seqstore) to sibling atoms"
+    find: |-
+      static void
+      ZSTD_seqStore_resolveOffCodes(
+    replace: |-
+      void
+      ZSTD_seqStore_resolveOffCodes(
+  - desc: "export ZSTD_compressBlock_splitBlock_internal (block-splitter) to sibling atoms"
+    find: |-
+      static size_t
+      ZSTD_compressBlock_splitBlock_internal(
+    replace: |-
+      size_t
+      ZSTD_compressBlock_splitBlock_internal(
+  - desc: "export ZSTD_compressBlock_splitBlock (compress-block) to sibling atoms"
+    find: |-
+      static size_t
+      ZSTD_compressBlock_splitBlock(
+    replace: |-
+      size_t
+      ZSTD_compressBlock_splitBlock(
+  - desc: "export ZSTD_compressBlock_internal (compress-block) to sibling atoms"
+    find: |-
+      static size_t
+      ZSTD_compressBlock_internal(
+    replace: |-
+      size_t
+      ZSTD_compressBlock_internal(
+  - desc: "export ZSTD_compressBlock_targetCBlockSize (compress-block) to sibling atoms"
+    find: "static size_t ZSTD_compressBlock_targetCBlockSize("
+    replace: "size_t ZSTD_compressBlock_targetCBlockSize("
+  - desc: "export ZSTD_overflowCorrectIfNeeded (match-state) to sibling atoms"
+    find: "static void ZSTD_overflowCorrectIfNeeded("
+    replace: "void ZSTD_overflowCorrectIfNeeded("
+  - desc: "export ZSTD_writeFrameHeader (frame-header-write) to sibling atoms"
+    find: "static size_t ZSTD_writeFrameHeader("
+    replace: "size_t ZSTD_writeFrameHeader("
+  - desc: "export ZSTD_compress_insertDictionary (cdict) to sibling atoms"
+    find: |-
+      static size_t
+      ZSTD_compress_insertDictionary(
+    replace: |-
+      size_t
+      ZSTD_compress_insertDictionary(
+  - desc: "export ZSTD_compressBegin_internal (compress-bufferless) to sibling atoms"
+    find: "static size_t ZSTD_compressBegin_internal("
+    replace: "size_t ZSTD_compressBegin_internal("
+  - desc: "export ZSTD_compressBegin_usingCDict_internal (compress-bufferless) to sibling atoms"
+    find: "static size_t ZSTD_compressBegin_usingCDict_internal("
+    replace: "size_t ZSTD_compressBegin_usingCDict_internal("
+  - desc: "export ZSTD_CCtx_init_compressStream2 (compress-stream) to sibling atoms"
+    find: "static size_t ZSTD_CCtx_init_compressStream2("
+    replace: "size_t ZSTD_CCtx_init_compressStream2("
+  - desc: "export ZSTD_finalizeOffBase (seqstore) to sibling atoms"
+    find: "static U32 ZSTD_finalizeOffBase("
+    replace: "U32 ZSTD_finalizeOffBase("
+  - desc: "export ZSTD_transferSequences_wBlockDelim (seqstore) to sibling atoms"
+    find: |-
+      static size_t
+      ZSTD_transferSequences_wBlockDelim(
+    replace: |-
+      size_t
+      ZSTD_transferSequences_wBlockDelim(
+    min_matches: 2
+    max_matches: 2
+  - desc: "export ZSTD_selectSequenceCopier (seqstore) to sibling atoms"
+    find: "static ZSTD_SequenceCopier_f ZSTD_selectSequenceCopier("
+    replace: "ZSTD_SequenceCopier_f ZSTD_selectSequenceCopier("
+  - desc: "export ZSTD_dedicatedDictSearch_getCParams (cparams) to sibling atoms"
+    find: "static ZSTD_compressionParameters ZSTD_dedicatedDictSearch_getCParams("
+    replace: "ZSTD_compressionParameters ZSTD_dedicatedDictSearch_getCParams("
+    min_matches: 2
+    max_matches: 2
+  - desc: "export ZSTD_dedicatedDictSearch_isSupported (cparams) to sibling atoms"
+    find: "static int ZSTD_dedicatedDictSearch_isSupported("
+    replace: "int ZSTD_dedicatedDictSearch_isSupported("
+    min_matches: 2
+    max_matches: 2
+  - desc: "export ZSTD_dedicatedDictSearch_revertCParams (cparams) to sibling atoms"
+    find: "static void ZSTD_dedicatedDictSearch_revertCParams("
+    replace: "void ZSTD_dedicatedDictSearch_revertCParams("
+    min_matches: 2
+    max_matches: 2
+  - desc: "export ZSTD_getCParams_internal (cparams) to sibling atoms"
+    find: "static ZSTD_compressionParameters ZSTD_getCParams_internal("
+    replace: "ZSTD_compressionParameters ZSTD_getCParams_internal("
+    min_matches: 2
+    max_matches: 2
+  - desc: "export ZSTD_getParams_internal (cparams) to sibling atoms"
+    find: "static ZSTD_parameters ZSTD_getParams_internal("
+    replace: "ZSTD_parameters ZSTD_getParams_internal("
+  - desc: "export ZSTD_getParams_internal (cparams) to sibling atoms"
+    find: |-
+      static ZSTD_parameters
+      ZSTD_getParams_internal(
+    replace: |-
+      ZSTD_parameters
+      ZSTD_getParams_internal(
+  - desc: "compress-bound begins at ZSTD_compressBound"
+    find: |-
+      /*-*************************************
+      *  Helper functions
+    replace: |-
+      #if defined(ZSTD_ATOM_COMPRESS_BOUND)
+      /*-*************************************
+      *  Helper functions
+  - desc: "compress-bound ends"
+    find: |-
+      /*-*************************************
+      *  Context memory management
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_BOUND */
+      /*-*************************************
+      *  Context memory management
+  - desc: "cctx begins at ZSTD_createCCtx .. ZSTD_sizeof_CCtx"
+    find: "ZSTD_CCtx* ZSTD_createCCtx(void)"
+    replace: |-
+      #if defined(ZSTD_ATOM_CCTX)
+      ZSTD_CCtx* ZSTD_createCCtx(void)
+  - desc: "cctx ends; compress-stream begins at ZSTD_sizeof_CStream"
+    find: "size_t ZSTD_sizeof_CStream(const ZSTD_CStream* zcs)"
+    replace: |-
+      #else  /* exported by cctx */
+      void ZSTD_initCCtx(ZSTD_CCtx* cctx, ZSTD_customMem memManager);
+      void ZSTD_freeCCtxContent(ZSTD_CCtx* cctx);
+      #endif /* ZSTD_ATOM_CCTX */
+      #if defined(ZSTD_ATOM_COMPRESS_STREAM)
+      size_t ZSTD_sizeof_CStream(const ZSTD_CStream* zcs)
+  - desc: "compress-stream ends; seqstore begins at ZSTD_getSeqStore"
+    find: "/* private API call, for dictBuilder only */"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_STREAM */
+      #if defined(ZSTD_ATOM_SEQSTORE)
+      /* private API call, for dictBuilder only */
+  - desc: "seqstore ends"
+    find: "/* Returns true if the strategy supports using a row based matchfinder */"
+    replace: |-
+      #endif /* ZSTD_ATOM_SEQSTORE */
+      /* Returns true if the strategy supports using a row based matchfinder */
+  - desc: "cctx-params begins at ZSTD_resolveRowMatchFinderMode .. ZSTD_resolveBlockSplitterMode"
+    find: "/* Returns row matchfinder usage given an initial mode and cParams */"
+    replace: |-
+      #if defined(ZSTD_ATOM_CCTX_PARAMS)
+      /* Returns row matchfinder usage given an initial mode and cParams */
+  - desc: "cctx-params ends"
+    find: "/* Returns 1 if the arguments indicate that we should allocate a chainTable, 0 otherwise */"
+    replace: |-
+      #else  /* exported by cctx-params */
+      ZSTD_ParamSwitch_e ZSTD_resolveRowMatchFinderMode(ZSTD_ParamSwitch_e mode, const ZSTD_compressionParameters* const cParams);
+      ZSTD_ParamSwitch_e ZSTD_resolveBlockSplitterMode(ZSTD_ParamSwitch_e mode, const ZSTD_compressionParameters* const cParams);
+      #endif /* ZSTD_ATOM_CCTX_PARAMS */
+      /* Returns 1 if the arguments indicate that we should allocate a chainTable, 0 otherwise */
+  - desc: "cctx-params begins at ZSTD_resolveEnableLdm .. ZSTD_resolveExternalRepcodeSearch"
+    find: "/* Returns ZSTD_ps_enable if compression parameters are such that we should"
+    replace: |-
+      #if defined(ZSTD_ATOM_CCTX_PARAMS)
+      /* Returns ZSTD_ps_enable if compression parameters are such that we should
+  - desc: "cctx-params ends"
+    find: "/* Returns 1 if compression parameters are such that CDict hashtable and chaintable indices are tagged."
+    replace: |-
+      #else  /* exported by cctx-params */
+      ZSTD_ParamSwitch_e ZSTD_resolveEnableLdm(ZSTD_ParamSwitch_e mode, const ZSTD_compressionParameters* const cParams);
+      int ZSTD_resolveExternalSequenceValidation(int mode);
+      size_t ZSTD_resolveMaxBlockSize(size_t maxBlockSize);
+      ZSTD_ParamSwitch_e ZSTD_resolveExternalRepcodeSearch(ZSTD_ParamSwitch_e value, int cLevel);
+      #endif /* ZSTD_ATOM_CCTX_PARAMS */
+      /* Returns 1 if compression parameters are such that CDict hashtable and chaintable indices are tagged.
+  - desc: "cctx-params begins at ZSTD_makeCCtxParamsFromCParams .. ZSTD_CCtxParams_init"
+    find: "ZSTD_CCtx_params ZSTD_makeCCtxParamsFromCParams("
+    replace: |-
+      #if defined(ZSTD_ATOM_CCTX_PARAMS)
+      ZSTD_CCtx_params ZSTD_makeCCtxParamsFromCParams(
+  - desc: "cctx-params ends"
+    find: "#define ZSTD_NO_CLEVEL 0"
+    replace: |-
+      #else  /* exported by cctx-params */
+      ZSTD_CCtx_params ZSTD_makeCCtxParamsFromCParams( ZSTD_compressionParameters cParams);
+      #endif /* ZSTD_ATOM_CCTX_PARAMS */
+      #define ZSTD_NO_CLEVEL 0
+  - desc: "cctx-params begins at ZSTD_CCtxParams_init_internal .. ZSTD_CCtxParams_setZstdParams"
+    find: |-
+      /**
+       * Initializes `cctxParams` from `params` and `compressionLevel`.
+    replace: |-
+      #if defined(ZSTD_ATOM_CCTX_PARAMS)
+      /**
+       * Initializes `cctxParams` from `params` and `compressionLevel`.
+  - desc: "cctx-params ends; cparams begins at ZSTD_cParam_getBounds"
+    find: "ZSTD_bounds ZSTD_cParam_getBounds(ZSTD_cParameter param)"
+    replace: |-
+      #else  /* exported by cctx-params */
+      void ZSTD_CCtxParams_init_internal(ZSTD_CCtx_params* cctxParams, const ZSTD_parameters* params, int compressionLevel);
+      void ZSTD_CCtxParams_setZstdParams( ZSTD_CCtx_params* cctxParams, const ZSTD_parameters* params);
+      #endif /* ZSTD_ATOM_CCTX_PARAMS */
+      #if defined(ZSTD_ATOM_CPARAMS)
+      ZSTD_bounds ZSTD_cParam_getBounds(ZSTD_cParameter param)
+  - desc: "cparams ends; cctx-params begins at ZSTD_cParam_clampBounds"
+    find: "/* ZSTD_cParam_clampBounds:"
+    replace: |-
+      #endif /* ZSTD_ATOM_CPARAMS */
+      #if defined(ZSTD_ATOM_CCTX_PARAMS)
+      /* ZSTD_cParam_clampBounds:
+  - desc: "cctx-params ends"
+    find: "#define BOUNDCHECK(cParam, val)                                       \\"
+    replace: |-
+      #endif /* ZSTD_ATOM_CCTX_PARAMS */
+      #define BOUNDCHECK(cParam, val)                                       \
+  - desc: "cctx begins at ZSTD_isUpdateAuthorized .. ZSTD_CCtx_setParameter"
+    find: "static int ZSTD_isUpdateAuthorized(ZSTD_cParameter param)"
+    replace: |-
+      #if defined(ZSTD_ATOM_CCTX)
+      static int ZSTD_isUpdateAuthorized(ZSTD_cParameter param)
+  - desc: "cctx ends; cctx-params begins at ZSTD_CCtxParams_setParameter"
+    find: "size_t ZSTD_CCtxParams_setParameter(ZSTD_CCtx_params* CCtxParams,"
+    replace: |-
+      #endif /* ZSTD_ATOM_CCTX */
+      #if defined(ZSTD_ATOM_CCTX_PARAMS)
+      size_t ZSTD_CCtxParams_setParameter(ZSTD_CCtx_params* CCtxParams,
+  - desc: "cctx-params ends; cctx begins at ZSTD_CCtx_getParameter"
+    find: "size_t ZSTD_CCtx_getParameter(ZSTD_CCtx const* cctx, ZSTD_cParameter param, int* value)"
+    replace: |-
+      #endif /* ZSTD_ATOM_CCTX_PARAMS */
+      #if defined(ZSTD_ATOM_CCTX)
+      size_t ZSTD_CCtx_getParameter(ZSTD_CCtx const* cctx, ZSTD_cParameter param, int* value)
+  - desc: "cctx ends; cctx-params begins at ZSTD_CCtxParams_getParameter"
+    find: "size_t ZSTD_CCtxParams_getParameter("
+    replace: |-
+      #endif /* ZSTD_ATOM_CCTX */
+      #if defined(ZSTD_ATOM_CCTX_PARAMS)
+      size_t ZSTD_CCtxParams_getParameter(
+  - desc: "cctx-params ends; cctx begins at ZSTD_CCtx_setParametersUsingCCtxParams .. ZSTD_CCtx_setPledgedSrcSize"
+    find: "/** ZSTD_CCtx_setParametersUsingCCtxParams() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_CCTX_PARAMS */
+      #if defined(ZSTD_ATOM_CCTX)
+      /** ZSTD_CCtx_setParametersUsingCCtxParams() :
+  - desc: "cctx ends"
+    find: |-
+      ZSTD_compressionParameters ZSTD_dedicatedDictSearch_getCParams(
+              int const compressionLevel,
+    replace: |-
+      #endif /* ZSTD_ATOM_CCTX */
+      ZSTD_compressionParameters ZSTD_dedicatedDictSearch_getCParams(
+              int const compressionLevel,
+  - desc: "cctx begins at ZSTD_initLocalDict .. ZSTD_CCtx_reset"
+    find: |-
+      /**
+       * Initializes the local dictionary using requested parameters.
+    replace: |-
+      #if defined(ZSTD_ATOM_CCTX)
+      /**
+       * Initializes the local dictionary using requested parameters.
+  - desc: "cctx ends; cparams begins at ZSTD_checkCParams .. ZSTD_adjustCParams"
+    find: "/** ZSTD_checkCParams() :"
+    replace: |-
+      #else  /* exported by cctx */
+      size_t ZSTD_initLocalDict(ZSTD_CCtx* cctx);
+      #endif /* ZSTD_ATOM_CCTX */
+      #if defined(ZSTD_ATOM_CPARAMS)
+      /** ZSTD_checkCParams() :
+  - desc: "cparams ends"
+    find: "ZSTD_compressionParameters ZSTD_getCParams_internal(int compressionLevel, unsigned long long srcSizeHint, size_t dictSize, ZSTD_CParamMode_e mode);"
+    replace: |-
+      #else  /* exported by cparams */
+      ZSTD_compressionParameters ZSTD_adjustCParams_internal(ZSTD_compressionParameters cPar, unsigned long long srcSize, size_t dictSize, ZSTD_CParamMode_e mode, ZSTD_ParamSwitch_e useRowMatchFinder);
+      #endif /* ZSTD_ATOM_CPARAMS */
+      ZSTD_compressionParameters ZSTD_getCParams_internal(int compressionLevel, unsigned long long srcSizeHint, size_t dictSize, ZSTD_CParamMode_e mode);
+  - desc: "cparams begins at ZSTD_overrideCParams"
+    find: "void ZSTD_overrideCParams("
+    replace: |-
+      #if defined(ZSTD_ATOM_CPARAMS)
+      void ZSTD_overrideCParams(
+  - desc: "cparams ends; cctx-params begins at ZSTD_getCParamsFromCCtxParams"
+    find: "ZSTD_compressionParameters ZSTD_getCParamsFromCCtxParams("
+    replace: |-
+      #else  /* exported by cparams */
+      void ZSTD_overrideCParams( ZSTD_compressionParameters* cParams, const ZSTD_compressionParameters* overrides);
+      #endif /* ZSTD_ATOM_CPARAMS */
+      #if defined(ZSTD_ATOM_CCTX_PARAMS)
+      ZSTD_compressionParameters ZSTD_getCParamsFromCCtxParams(
+  - desc: "cctx-params ends; compress-estimate begins at ZSTD_sizeof_matchState .. ZSTD_estimateCStreamSize"
+    find: |-
+      size_t
+      ZSTD_sizeof_matchState(const ZSTD_compressionParameters* const cParams,
+    replace: |-
+      #endif /* ZSTD_ATOM_CCTX_PARAMS */
+      #if defined(ZSTD_ATOM_COMPRESS_ESTIMATE)
+      size_t
+      ZSTD_sizeof_matchState(const ZSTD_compressionParameters* const cParams,
+  - desc: "compress-estimate ends; compress-stream begins at ZSTD_getFrameProgression .. ZSTD_toFlushNow"
+    find: "/* ZSTD_getFrameProgression():"
+    replace: |-
+      #else  /* exported by compress-estimate */
+      size_t ZSTD_sizeof_matchState(const ZSTD_compressionParameters* const cParams, const ZSTD_ParamSwitch_e useRowMatchFinder, const int enableDedicatedDictSearch, const U32 forCCtx);
+      size_t ZSTD_maxNbSeq(size_t blockSize, unsigned minMatch, int useSequenceProducer);
+      size_t ZSTD_estimateCCtxSize_usingCCtxParams_internal( const ZSTD_compressionParameters* cParams, const ldmParams_t* ldmParams, const int isStatic, const ZSTD_ParamSwitch_e useRowMatchFinder, const size_t buffInSize, const size_t buffOutSize, const U64 pledgedSrcSize, int useSequenceProducer, size_t maxBlockSize);
+      #endif /* ZSTD_ATOM_COMPRESS_ESTIMATE */
+      #if defined(ZSTD_ATOM_COMPRESS_STREAM)
+      /* ZSTD_getFrameProgression():
+  - desc: "compress-stream ends"
+    find: "static void ZSTD_assertEqualCParams(ZSTD_compressionParameters cParams1,"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_STREAM */
+      static void ZSTD_assertEqualCParams(ZSTD_compressionParameters cParams1,
+  - desc: "match-state begins at ZSTD_reset_compressedBlockState .. ZSTD_invalidateMatchState"
+    find: "void ZSTD_reset_compressedBlockState(ZSTD_compressedBlockState_t* bs)"
+    replace: |-
+      #if defined(ZSTD_ATOM_MATCH_STATE)
+      void ZSTD_reset_compressedBlockState(ZSTD_compressedBlockState_t* bs)
+  - desc: "match-state ends"
+    find: |-
+      /**
+       * Controls, for this matchState reset, whether the tables need to be cleared /
+    replace: |-
+      #endif /* ZSTD_ATOM_MATCH_STATE */
+      /**
+       * Controls, for this matchState reset, whether the tables need to be cleared /
+  - desc: "match-state begins at ZSTD_bitmix .. ZSTD_reset_matchState"
+    find: "/* Mixes bits in a 64 bits in a value, based on XXH3_rrmxmx */"
+    replace: |-
+      #if defined(ZSTD_ATOM_MATCH_STATE)
+      /* Mixes bits in a 64 bits in a value, based on XXH3_rrmxmx */
+  - desc: "match-state ends; compress-bufferless begins at ZSTD_indexTooCloseToMax .. ZSTD_copyCCtx"
+    find: "/* ZSTD_indexTooCloseToMax() :"
+    replace: |-
+      #else  /* exported by match-state */
+      size_t ZSTD_reset_matchState(ZSTD_MatchState_t* ms, ZSTD_cwksp* ws, const ZSTD_compressionParameters* cParams, const ZSTD_ParamSwitch_e useRowMatchFinder, const ZSTD_compResetPolicy_e crp, const ZSTD_indexResetPolicy_e forceResetIndex, const ZSTD_resetTarget_e forWho);
+      #endif /* ZSTD_ATOM_MATCH_STATE */
+      #if defined(ZSTD_ATOM_COMPRESS_BUFFERLESS)
+      /* ZSTD_indexTooCloseToMax() :
+  - desc: "compress-bufferless ends; match-state begins at ZSTD_reduceTable_internal .. ZSTD_reduceIndex"
+    find: "#define ZSTD_ROWSIZE 16"
+    replace: |-
+      #else  /* exported by compress-bufferless */
+      int ZSTD_shouldAttachDict(const ZSTD_CDict* cdict, const ZSTD_CCtx_params* params, U64 pledgedSrcSize);
+      #endif /* ZSTD_ATOM_COMPRESS_BUFFERLESS */
+      #if defined(ZSTD_ATOM_MATCH_STATE)
+      #define ZSTD_ROWSIZE 16
+  - desc: "match-state ends; seqstore begins at ZSTD_seqToCodes"
+    find: "/*-*******************************************************"
+    replace: |-
+      #endif /* ZSTD_ATOM_MATCH_STATE */
+      #if defined(ZSTD_ATOM_SEQSTORE)
+      /*-*******************************************************
+  - desc: "seqstore ends; compress-bufferless begins at ZSTD_useTargetCBlockSize .. ZSTD_blockSplitterEnabled"
+    find: "/* ZSTD_useTargetCBlockSize():"
+    replace: |-
+      #endif /* ZSTD_ATOM_SEQSTORE */
+      #if defined(ZSTD_ATOM_COMPRESS_BUFFERLESS)
+      /* ZSTD_useTargetCBlockSize():
+  - desc: "compress-bufferless ends"
+    find: "/* Type returned by ZSTD_buildSequencesStatistics containing finalized symbol encoding types"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_BUFFERLESS */
+      /* Type returned by ZSTD_buildSequencesStatistics containing finalized symbol encoding types
+  - desc: "block-entropy begins at ZSTD_buildSequencesStatistics .. ZSTD_entropyCompressSeqStore"
+    find: "/* ZSTD_buildSequencesStatistics():"
+    replace: |-
+      #if defined(ZSTD_ATOM_BLOCK_ENTROPY)
+      /* ZSTD_buildSequencesStatistics():
+  - desc: "block-entropy ends; compress-dispatch begins at ZSTD_selectBlockCompressor"
+    find: "/* ZSTD_selectBlockCompressor() :"
+    replace: |-
+      #else  /* exported by block-entropy */
+      ZSTD_symbolEncodingTypeStats_t ZSTD_buildSequencesStatistics( const SeqStore_t* seqStorePtr, size_t nbSeq, const ZSTD_fseCTables_t* prevEntropy, ZSTD_fseCTables_t* nextEntropy, BYTE* dst, const BYTE* const dstEnd, ZSTD_strategy strategy, unsigned* countWorkspace, void* entropyWorkspace, size_t entropyWkspSize);
+      size_t ZSTD_entropyCompressSeqStore_internal( void* dst, size_t dstCapacity, const void* literals, size_t litSize, const SeqStore_t* seqStorePtr, const ZSTD_entropyCTables_t* prevEntropy, ZSTD_entropyCTables_t* nextEntropy, const ZSTD_CCtx_params* cctxParams, void* entropyWorkspace, size_t entropyWkspSize, const int bmi2);
+      size_t ZSTD_entropyCompressSeqStore( const SeqStore_t* seqStorePtr, const ZSTD_entropyCTables_t* prevEntropy, ZSTD_entropyCTables_t* nextEntropy, const ZSTD_CCtx_params* cctxParams, void* dst, size_t dstCapacity, size_t srcSize, void* entropyWorkspace, size_t entropyWkspSize, int bmi2);
+      #endif /* ZSTD_ATOM_BLOCK_ENTROPY */
+      #if defined(ZSTD_ATOM_COMPRESS_DISPATCH)
+      /* ZSTD_selectBlockCompressor() :
+  - desc: "compress-dispatch ends; seqstore begins at ZSTD_storeLastLiterals .. ZSTD_resetSeqStore"
+    find: "void ZSTD_storeLastLiterals(SeqStore_t* seqStorePtr,"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_DISPATCH */
+      #if defined(ZSTD_ATOM_SEQSTORE)
+      void ZSTD_storeLastLiterals(SeqStore_t* seqStorePtr,
+  - desc: "seqstore ends; compress-block begins at ZSTD_postProcessSequenceProducerResult .. ZSTD_validateSeqStore"
+    find: "/* ZSTD_postProcessSequenceProducerResult() :"
+    replace: |-
+      #else  /* exported by seqstore */
+      void ZSTD_storeLastLiterals(SeqStore_t* seqStorePtr, const BYTE* anchor, size_t lastLLSize);
+      #endif /* ZSTD_ATOM_SEQSTORE */
+      #if defined(ZSTD_ATOM_COMPRESS_BLOCK)
+      /* ZSTD_postProcessSequenceProducerResult() :
+  - desc: "compress-block ends"
+    find: |-
+      size_t
+      ZSTD_transferSequences_wBlockDelim(ZSTD_CCtx* cctx,
+                                         ZSTD_SequencePosition* seqPos,
+                                   const ZSTD_Sequence* const inSeqs, size_t inSeqsSize,
+                                   const void* src, size_t blockSize,
+                                         ZSTD_ParamSwitch_e externalRepSearch);
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_BLOCK */
+      size_t
+      ZSTD_transferSequences_wBlockDelim(ZSTD_CCtx* cctx,
+                                         ZSTD_SequencePosition* seqPos,
+                                   const ZSTD_Sequence* const inSeqs, size_t inSeqsSize,
+                                   const void* src, size_t blockSize,
+                                         ZSTD_ParamSwitch_e externalRepSearch);
+  - desc: "compress-block begins at ZSTD_buildSeqStore"
+    find: "typedef enum { ZSTDbss_compress, ZSTDbss_noCompress } ZSTD_BuildSeqStore_e;"
+    replace: |-
+      #if defined(ZSTD_ATOM_COMPRESS_BLOCK)
+      typedef enum { ZSTDbss_compress, ZSTDbss_noCompress } ZSTD_BuildSeqStore_e;
+  - desc: "compress-block ends; seqstore begins at ZSTD_copyBlockSequences"
+    find: "size_t ZSTD_copyBlockSequences(SeqCollector* seqCollector, const SeqStore_t* seqStore, const U32 prevRepcodes[ZSTD_REP_NUM])"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_BLOCK */
+      #if defined(ZSTD_ATOM_SEQSTORE)
+      size_t ZSTD_copyBlockSequences(SeqCollector* seqCollector, const SeqStore_t* seqStore, const U32 prevRepcodes[ZSTD_REP_NUM])
+  - desc: "seqstore ends; compress-bound begins at ZSTD_sequenceBound"
+    find: "size_t ZSTD_sequenceBound(size_t srcSize) {"
+    replace: |-
+      #else  /* exported by seqstore */
+      size_t ZSTD_copyBlockSequences(SeqCollector* seqCollector, const SeqStore_t* seqStore, const U32 prevRepcodes[ZSTD_REP_NUM]);
+      #endif /* ZSTD_ATOM_SEQSTORE */
+      #if defined(ZSTD_ATOM_COMPRESS_BOUND)
+      size_t ZSTD_sequenceBound(size_t srcSize) {
+  - desc: "compress-bound ends; generate-sequences begins at ZSTD_generateSequences .. ZSTD_mergeBlockDelimiters"
+    find: "size_t ZSTD_generateSequences(ZSTD_CCtx* zc, ZSTD_Sequence* outSeqs,"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_BOUND */
+      #if defined(ZSTD_ATOM_GENERATE_SEQUENCES)
+      size_t ZSTD_generateSequences(ZSTD_CCtx* zc, ZSTD_Sequence* outSeqs,
+  - desc: "generate-sequences ends; block-entropy begins at ZSTD_isRLE .. ZSTD_blockState_confirmRepcodesAndEntropyTables"
+    find: "/* Unrolled loop to read four size_ts of input at a time. Returns 1 if is RLE, 0 if not. */"
+    replace: |-
+      #endif /* ZSTD_ATOM_GENERATE_SEQUENCES */
+      #if defined(ZSTD_ATOM_BLOCK_ENTROPY)
+      /* Unrolled loop to read four size_ts of input at a time. Returns 1 if is RLE, 0 if not. */
+  - desc: "block-entropy ends; block-splitter begins at writeBlockHeader"
+    find: "/* Writes the block header */"
+    replace: |-
+      #else  /* exported by block-entropy */
+      int ZSTD_isRLE(const BYTE* src, size_t length);
+      int ZSTD_maybeRLE(SeqStore_t const* seqStore);
+      void ZSTD_blockState_confirmRepcodesAndEntropyTables(ZSTD_blockState_t* const bs);
+      #endif /* ZSTD_ATOM_BLOCK_ENTROPY */
+      #if defined(ZSTD_ATOM_BLOCK_SPLITTER)
+      /* Writes the block header */
+  - desc: "block-splitter ends; block-entropy-stats begins at ZSTD_buildBlockEntropyStats_literals .. ZSTD_buildEntropyStatisticsAndEstimateSubBlockSize"
+    find: "/** ZSTD_buildBlockEntropyStats_literals() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_BLOCK_SPLITTER */
+      #if defined(ZSTD_ATOM_BLOCK_ENTROPY_STATS)
+      /** ZSTD_buildBlockEntropyStats_literals() :
+  - desc: "block-entropy-stats ends; seqstore begins at ZSTD_countSeqStoreLiteralsBytes .. ZSTD_seqStore_resolveOffCodes"
+    find: "/* Returns literals bytes represented in a seqStore */"
+    replace: |-
+      #else  /* exported by block-entropy-stats */
+      size_t ZSTD_buildEntropyStatisticsAndEstimateSubBlockSize(SeqStore_t* seqStore, ZSTD_CCtx* zc);
+      #endif /* ZSTD_ATOM_BLOCK_ENTROPY_STATS */
+      #if defined(ZSTD_ATOM_SEQSTORE)
+      /* Returns literals bytes represented in a seqStore */
+  - desc: "seqstore ends; block-splitter begins at ZSTD_compressSeqStore_singleBlock .. ZSTD_compressBlock_splitBlock_internal"
+    find: "/* ZSTD_compressSeqStore_singleBlock():"
+    replace: |-
+      #else  /* exported by seqstore */
+      size_t ZSTD_countSeqStoreLiteralsBytes(const SeqStore_t* const seqStore);
+      size_t ZSTD_countSeqStoreMatchBytes(const SeqStore_t* const seqStore);
+      void ZSTD_deriveSeqStoreChunk(SeqStore_t* resultSeqStore, const SeqStore_t* originalSeqStore, size_t startIdx, size_t endIdx);
+      void ZSTD_seqStore_resolveOffCodes(Repcodes_t* const dRepcodes, Repcodes_t* const cRepcodes, const SeqStore_t* const seqStore, U32 const nbSeq);
+      #endif /* ZSTD_ATOM_SEQSTORE */
+      #if defined(ZSTD_ATOM_BLOCK_SPLITTER)
+      /* ZSTD_compressSeqStore_singleBlock():
+  - desc: "block-splitter ends; compress-block begins at ZSTD_compressBlock_splitBlock .. ZSTD_compressBlock_targetCBlockSize"
+    find: |-
+      size_t
+      ZSTD_compressBlock_splitBlock(ZSTD_CCtx* zc,
+    replace: |-
+      #else  /* exported by block-splitter */
+      size_t ZSTD_compressBlock_splitBlock_internal(ZSTD_CCtx* zc, void* dst, size_t dstCapacity, const void* src, size_t blockSize, U32 lastBlock, U32 nbSeq);
+      #endif /* ZSTD_ATOM_BLOCK_SPLITTER */
+      #if defined(ZSTD_ATOM_COMPRESS_BLOCK)
+      size_t
+      ZSTD_compressBlock_splitBlock(ZSTD_CCtx* zc,
+  - desc: "compress-block ends; match-state begins at ZSTD_overflowCorrectIfNeeded"
+    find: "void ZSTD_overflowCorrectIfNeeded(ZSTD_MatchState_t* ms,"
+    replace: |-
+      #else  /* exported by compress-block */
+      size_t ZSTD_compressBlock_splitBlock(ZSTD_CCtx* zc, void* dst, size_t dstCapacity, const void* src, size_t srcSize, U32 lastBlock);
+      size_t ZSTD_compressBlock_internal(ZSTD_CCtx* zc, void* dst, size_t dstCapacity, const void* src, size_t srcSize, U32 frame);
+      size_t ZSTD_compressBlock_targetCBlockSize(ZSTD_CCtx* zc, void* dst, size_t dstCapacity, const void* src, size_t srcSize, U32 lastBlock);
+      #endif /* ZSTD_ATOM_COMPRESS_BLOCK */
+      #if defined(ZSTD_ATOM_MATCH_STATE)
+      void ZSTD_overflowCorrectIfNeeded(ZSTD_MatchState_t* ms,
+  - desc: "match-state ends"
+    find: "#include \"zstd_preSplit.h\""
+    replace: |-
+      #else  /* exported by match-state */
+      void ZSTD_overflowCorrectIfNeeded(ZSTD_MatchState_t* ms, ZSTD_cwksp* ws, ZSTD_CCtx_params const* params, void const* ip, void const* iend);
+      #endif /* ZSTD_ATOM_MATCH_STATE */
+      #include "zstd_preSplit.h"
+  - desc: "compress-bufferless begins at ZSTD_optimalBlockSize .. ZSTD_compress_frameChunk"
+    find: "static size_t ZSTD_optimalBlockSize(ZSTD_CCtx* cctx, const void* src, size_t srcSize, size_t blockSizeMax, int splitLevel, ZSTD_strategy strat, S64 savings)"
+    replace: |-
+      #if defined(ZSTD_ATOM_COMPRESS_BUFFERLESS)
+      static size_t ZSTD_optimalBlockSize(ZSTD_CCtx* cctx, const void* src, size_t srcSize, size_t blockSizeMax, int splitLevel, ZSTD_strategy strat, S64 savings)
+  - desc: "compress-bufferless ends; frame-header-write begins at ZSTD_writeFrameHeader"
+    find: "size_t ZSTD_writeFrameHeader(void* dst, size_t dstCapacity,"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_BUFFERLESS */
+      #if defined(ZSTD_ATOM_FRAME_HEADER_WRITE)
+      size_t ZSTD_writeFrameHeader(void* dst, size_t dstCapacity,
+  - desc: "frame-header-write ends; skippable-frame begins at ZSTD_writeSkippableFrame"
+    find: "/* ZSTD_writeSkippableFrame_advanced() :"
+    replace: |-
+      #else  /* exported by frame-header-write */
+      size_t ZSTD_writeFrameHeader(void* dst, size_t dstCapacity, const ZSTD_CCtx_params* params, U64 pledgedSrcSize, U32 dictID);
+      #endif /* ZSTD_ATOM_FRAME_HEADER_WRITE */
+      #if defined(ZSTD_ATOM_SKIPPABLE_FRAME)
+      /* ZSTD_writeSkippableFrame_advanced() :
+  - desc: "skippable-frame ends; compress-mt begins at ZSTD_writeLastEmptyBlock"
+    find: "/* ZSTD_writeLastEmptyBlock() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_SKIPPABLE_FRAME */
+      #if defined(ZSTD_ATOM_COMPRESS_MT)
+      /* ZSTD_writeLastEmptyBlock() :
+  - desc: "compress-mt ends; compress-bufferless begins at ZSTD_referenceExternalSequences .. ZSTD_compressBlock"
+    find: "void ZSTD_referenceExternalSequences(ZSTD_CCtx* cctx, rawSeq* seq, size_t nbSeq)"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_MT */
+      #if defined(ZSTD_ATOM_COMPRESS_BUFFERLESS)
+      void ZSTD_referenceExternalSequences(ZSTD_CCtx* cctx, rawSeq* seq, size_t nbSeq)
+  - desc: "compress-bufferless ends; cdict begins at ZSTD_loadDictionaryContent .. ZSTD_compress_insertDictionary"
+    find: "/*! ZSTD_loadDictionaryContent() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_BUFFERLESS */
+      #if defined(ZSTD_ATOM_CDICT)
+      /*! ZSTD_loadDictionaryContent() :
+  - desc: "cdict ends; compress-bufferless begins at ZSTD_compressBegin_internal .. ZSTD_compressEnd"
+    find: "#define ZSTD_USE_CDICT_PARAMS_SRCSIZE_CUTOFF (128 KB)"
+    replace: |-
+      #else  /* exported by cdict */
+      size_t ZSTD_compress_insertDictionary(ZSTD_compressedBlockState_t* bs, ZSTD_MatchState_t* ms, ldmState_t* ls, ZSTD_cwksp* ws, const ZSTD_CCtx_params* params, const void* dict, size_t dictSize, ZSTD_dictContentType_e dictContentType, ZSTD_dictTableLoadMethod_e dtlm, ZSTD_tableFillPurpose_e tfp, void* workspace);
+      #endif /* ZSTD_ATOM_CDICT */
+      #if defined(ZSTD_ATOM_COMPRESS_BUFFERLESS)
+      #define ZSTD_USE_CDICT_PARAMS_SRCSIZE_CUTOFF (128 KB)
+  - desc: "compress-bufferless ends; compress-frame begins at ZSTD_compress_advanced .. ZSTD_compress"
+    find: "size_t ZSTD_compress_advanced (ZSTD_CCtx* cctx,"
+    replace: |-
+      #else  /* exported by compress-bufferless */
+      size_t ZSTD_compressBegin_internal(ZSTD_CCtx* cctx, const void* dict, size_t dictSize, ZSTD_dictContentType_e dictContentType, ZSTD_dictTableLoadMethod_e dtlm, const ZSTD_CDict* cdict, const ZSTD_CCtx_params* params, U64 pledgedSrcSize, ZSTD_buffered_policy_e zbuff);
+      #endif /* ZSTD_ATOM_COMPRESS_BUFFERLESS */
+      #if defined(ZSTD_ATOM_COMPRESS_FRAME)
+      size_t ZSTD_compress_advanced (ZSTD_CCtx* cctx,
+  - desc: "compress-frame ends; compress-estimate begins at ZSTD_estimateCDictSize_advanced .. ZSTD_estimateCDictSize"
+    find: "/* =====  Dictionary API  ===== */"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_FRAME */
+      #if defined(ZSTD_ATOM_COMPRESS_ESTIMATE)
+      /* =====  Dictionary API  ===== */
+  - desc: "compress-estimate ends; cdict begins at ZSTD_sizeof_CDict .. ZSTD_getDictID_fromCDict"
+    find: "size_t ZSTD_sizeof_CDict(const ZSTD_CDict* cdict)"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_ESTIMATE */
+      #if defined(ZSTD_ATOM_CDICT)
+      size_t ZSTD_sizeof_CDict(const ZSTD_CDict* cdict)
+  - desc: "cdict ends; compress-bufferless begins at ZSTD_compressBegin_usingCDict_internal .. ZSTD_compressBegin_usingCDict"
+    find: "/* ZSTD_compressBegin_usingCDict_internal() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_CDICT */
+      #if defined(ZSTD_ATOM_COMPRESS_BUFFERLESS)
+      /* ZSTD_compressBegin_usingCDict_internal() :
+  - desc: "compress-bufferless ends; compress-frame begins at ZSTD_compress_usingCDict_internal .. ZSTD_compress_usingCDict"
+    find: "/*! ZSTD_compress_usingCDict_internal():"
+    replace: |-
+      #else  /* exported by compress-bufferless */
+      size_t ZSTD_compressBegin_usingCDict_internal( ZSTD_CCtx* const cctx, const ZSTD_CDict* const cdict, ZSTD_frameParameters const fParams, unsigned long long const pledgedSrcSize);
+      #endif /* ZSTD_ATOM_COMPRESS_BUFFERLESS */
+      #if defined(ZSTD_ATOM_COMPRESS_FRAME)
+      /*! ZSTD_compress_usingCDict_internal():
+  - desc: "compress-frame ends; compress-stream begins at ZSTD_createCStream .. ZSTD_compress2"
+    find: "/* ******************************************************************"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_FRAME */
+      #if defined(ZSTD_ATOM_COMPRESS_STREAM)
+      /* ******************************************************************
+  - desc: "compress-stream ends; seqstore begins at ZSTD_validateSequence .. ZSTD_transferSequences_noDelim"
+    find: "/* ZSTD_validateSequence() :"
+    replace: |-
+      #else  /* exported by compress-stream */
+      size_t ZSTD_CCtx_init_compressStream2(ZSTD_CCtx* cctx, ZSTD_EndDirective endOp, size_t inSize);
+      #endif /* ZSTD_ATOM_COMPRESS_STREAM */
+      #if defined(ZSTD_ATOM_SEQSTORE)
+      /* ZSTD_validateSequence() :
+  - desc: "seqstore ends"
+    find: "/* @seqPos represents a position within @inSeqs,"
+    replace: |-
+      #else  /* exported by seqstore */
+      U32 ZSTD_finalizeOffBase(U32 rawOffset, const U32 rep[ZSTD_REP_NUM], U32 ll0);
+      size_t ZSTD_transferSequences_wBlockDelim(ZSTD_CCtx* cctx, ZSTD_SequencePosition* seqPos, const ZSTD_Sequence* const inSeqs, size_t inSeqsSize, const void* src, size_t blockSize, ZSTD_ParamSwitch_e externalRepSearch);
+      #endif /* ZSTD_ATOM_SEQSTORE */
+      /* @seqPos represents a position within @inSeqs,
+  - desc: "seqstore begins at ZSTD_selectSequenceCopier"
+    find: "ZSTD_SequenceCopier_f ZSTD_selectSequenceCopier(ZSTD_SequenceFormat_e mode)"
+    replace: |-
+      #if defined(ZSTD_ATOM_SEQSTORE)
+      ZSTD_SequenceCopier_f ZSTD_selectSequenceCopier(ZSTD_SequenceFormat_e mode)
+  - desc: "seqstore ends; external-sequences begins at blockSize_explicitDelimiter .. ZSTD_compressSequences"
+    find: "/* Discover the size of next block by searching for the delimiter."
+    replace: |-
+      #else  /* exported by seqstore */
+      ZSTD_SequenceCopier_f ZSTD_selectSequenceCopier(ZSTD_SequenceFormat_e mode);
+      #endif /* ZSTD_ATOM_SEQSTORE */
+      #if defined(ZSTD_ATOM_EXTERNAL_SEQUENCES)
+      /* Discover the size of next block by searching for the delimiter.
+  - desc: "external-sequences ends"
+    find: "#if defined(__AVX2__)"
+    replace: |-
+      #endif /* ZSTD_ATOM_EXTERNAL_SEQUENCES */
+      #if defined(__AVX2__)
+  - desc: "external-sequences begins at convertSequences_noRepcodes"
+    find: |-
+      /*
+       * Convert 2 sequences per iteration, using AVX2 intrinsics:
+    replace: |-
+      #if defined(ZSTD_ATOM_EXTERNAL_SEQUENCES)
+      /*
+       * Convert 2 sequences per iteration, using AVX2 intrinsics:
+  - desc: "external-sequences ends"
+    find: "/* the vector implementation could also be ported to SSSE3,"
+    replace: |-
+      #endif /* ZSTD_ATOM_EXTERNAL_SEQUENCES */
+      /* the vector implementation could also be ported to SSSE3,
+  - desc: "external-sequences begins at convertSequences_noRepcodes"
+    find: |-
+      static size_t convertSequences_noRepcodes(
+          SeqDef* dstSeqs,
+          const ZSTD_Sequence* inSeqs,
+          size_t nbSequences)
+      {
+          size_t longLen = 0;
+    replace: |-
+      #if defined(ZSTD_ATOM_EXTERNAL_SEQUENCES)
+      static size_t convertSequences_noRepcodes(
+          SeqDef* dstSeqs,
+          const ZSTD_Sequence* inSeqs,
+          size_t nbSequences)
+      {
+          size_t longLen = 0;
+  - desc: "external-sequences ends"
+    find: "}\n\n#endif\n"
+    replace: "}\n\n#endif /* ZSTD_ATOM_EXTERNAL_SEQUENCES */\n#endif\n"
+  - desc: "external-sequences begins at ZSTD_convertBlockSequences .. ZSTD_compressSequencesAndLiterals"
+    find: |-
+      /*
+       * Precondition: Sequences must end on an explicit Block Delimiter
+    replace: |-
+      #if defined(ZSTD_ATOM_EXTERNAL_SEQUENCES)
+      /*
+       * Precondition: Sequences must end on an explicit Block Delimiter
+  - desc: "external-sequences ends; compress-stream begins at inBuffer_forEndFlush .. ZSTD_endStream"
+    find: "/*======   Finalize   ======*/"
+    replace: |-
+      #endif /* ZSTD_ATOM_EXTERNAL_SEQUENCES */
+      #if defined(ZSTD_ATOM_COMPRESS_STREAM)
+      /*======   Finalize   ======*/
+  - desc: "compress-stream ends"
+    find: "/*-=====  Pre-defined compression levels  =====-*/"
+    replace: |-
+      #endif /* ZSTD_ATOM_COMPRESS_STREAM */
+      /*-=====  Pre-defined compression levels  =====-*/
+  - desc: "cparams begins at ZSTD_maxCLevel .. ZSTD_getParams"
+    find: "int ZSTD_maxCLevel(void) { return ZSTD_MAX_CLEVEL; }"
+    replace: |-
+      #if defined(ZSTD_ATOM_CPARAMS)
+      int ZSTD_maxCLevel(void) { return ZSTD_MAX_CLEVEL; }
+  - desc: "cparams ends; cctx begins at ZSTD_registerSequenceProducer"
+    find: "void ZSTD_registerSequenceProducer("
+    replace: |-
+      #else  /* exported by cparams */
+      ZSTD_compressionParameters ZSTD_dedicatedDictSearch_getCParams(int const compressionLevel, size_t const dictSize);
+      int ZSTD_dedicatedDictSearch_isSupported( ZSTD_compressionParameters const* cParams);
+      void ZSTD_dedicatedDictSearch_revertCParams( ZSTD_compressionParameters* cParams);
+      ZSTD_compressionParameters ZSTD_getCParams_internal(int compressionLevel, unsigned long long srcSizeHint, size_t dictSize, ZSTD_CParamMode_e mode);
+      ZSTD_parameters ZSTD_getParams_internal(int compressionLevel, unsigned long long srcSizeHint, size_t dictSize, ZSTD_CParamMode_e mode);
+      #endif /* ZSTD_ATOM_CPARAMS */
+      #if defined(ZSTD_ATOM_CCTX)
+      void ZSTD_registerSequenceProducer(
+  - desc: "cctx ends; cctx-params begins at ZSTD_CCtxParams_registerSequenceProducer"
+    find: "void ZSTD_CCtxParams_registerSequenceProducer("
+    replace: |-
+      #endif /* ZSTD_ATOM_CCTX */
+      #if defined(ZSTD_ATOM_CCTX_PARAMS)
+      void ZSTD_CCtxParams_registerSequenceProducer(
+  - desc: "cctx-params ends"
+    find: "        params->extSeqProdState = NULL;\n    }\n}\n"
+    replace: "        params->extSeqProdState = NULL;\n    }\n}\n\n#endif /* ZSTD_ATOM_CCTX_PARAMS */"

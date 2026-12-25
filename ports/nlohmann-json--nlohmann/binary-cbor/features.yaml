@@ -1,0 +1,34 @@
+schema: 2
+port: ports/nlohmann-json--nlohmann/binary-cbor
+version: "3.12.0"
+version_range: "3.0.0..3.99.99"
+license: "MIT"
+homepage: "https://github.com/nlohmann/json"
+description: "CBOR（RFC 7049）读写与 from_cbor/to_cbor API"
+url_template: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/{version}"
+abi_surface: header
+compat_ring: 0
+exports_link_artifacts: false
+stdlib_support: [libstdc++, libc++]
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.12.0"
+      sha256: "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187"
+      strip: 1
+      extract_paths:
+        - "*/include/nlohmann/detail/input/binary_reader.hpp"
+        - "*/include/nlohmann/detail/output/binary_writer.hpp"
+        - "*/include/nlohmann/json.hpp"
+        - "*/LICENSE.MIT"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/nlohmann-json--nlohmann/basic-json"
+      - "ports/nlohmann-json--nlohmann/binary-dispatch"
+      - "ports/nlohmann-json--nlohmann/binary-reader-core"
+      - "ports/nlohmann-json--nlohmann/binary-writer-core"
+    runtime_dependencies: []
+features: {}

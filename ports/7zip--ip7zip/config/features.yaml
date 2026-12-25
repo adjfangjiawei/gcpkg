@@ -2,10 +2,11 @@ schema: 2
 port: ports/7zip--ip7zip/config
 version: "26.06"
 version_range: "21.00..29.99"
-license: "LGPL-2.1-or-later"
+license: "LGPL-2.1-or-later AND LicenseRef-unRAR-Restriction AND BSD-3-Clause AND LicenseRef-7-Zip-Public-Domain"
 homepage: "https://github.com/ip7z/7zip"
-description: "7-Zip 26.06 L0 pure-platform headers and ABI-patched Blake2/Xxh64 decoupling headers"
-abi_surface: c
+description: "Headers of the 7-Zip sources"
+no_example_reason: "L0 headers without compiled symbols; consumed by all ports/7zip--ip7zip/* atoms."
+abi_surface: cxx
 compat_ring: 1
 exports_link_artifacts: false
 default_mode: source
@@ -17,7 +18,12 @@ modes:
       url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
       sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
       strip: 1
-      extract_paths: ["*/C/*.h", "*/CPP/**/*.h", "*/CPP/**/*.hpp"]
+      extract_paths:
+        - "*/C/*.h"
+        - "*/CPP/**/*.h"
+        - "*/CPP/**/*.hpp"
+        - "*/CPP/7zip/Archive/Archive2.def"
+        - "*/DOC/License.txt"
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/recipe"

@@ -20,4 +20,4 @@ plugin:
 build_dependencies: []
 runtime_dependencies:
   - "@profile"
-  - "ports/llvm-project"
+  - { id: "ports/llvm-project", visibility: public }

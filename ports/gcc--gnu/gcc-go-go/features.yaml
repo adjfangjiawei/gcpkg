@@ -1,0 +1,37 @@
+schema: 2
+port: ports/gcc--gnu/gcc-go-go
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: gcc-go go unit go"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/gcc-go-ast-dump"
+      - "ports/gcc--gnu/gcc-go-embed"
+      - "ports/gcc--gnu/gcc-go-escape"
+      - "ports/gcc--gnu/gcc-go-go-diagnostics"
+      - "ports/gcc--gnu/gcc-go-go-linemap"
+      - "ports/gcc--gnu/gcc-go-gogo"
+      - "ports/gcc--gnu/gcc-go-import"
+      - "ports/gcc--gnu/gcc-go-lex"
+      - "ports/gcc--gnu/gcc-go-parse"
+      - "ports/gcc--gnu/gcc-go-statements"
+      - "ports/gcc--gnu/gcc-go-wb"
+    runtime_dependencies: []
+features: {}

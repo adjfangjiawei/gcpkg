@@ -4,7 +4,7 @@ version: "26.06"
 version_range: "21.00..29.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://github.com/ip7z/7zip"
-description: "7-Zip COM PROPVARIANT wrapper and property formatting helpers"
+description: "PROPVARIANT value class"
 abi_surface: cxx
 stdlib_support: [libstdc++, libc++, msvc-stl]
 compat_ring: 1
@@ -17,10 +17,7 @@ modes:
       url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
       sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
       strip: 1
-      extract_paths:
-        - "*/CPP/Windows/PropVariant.cpp"
-        - "*/CPP/Windows/PropVariantConv.cpp"
-        - "*/CPP/Windows/PropVariantUtils.cpp"
+      extract_paths: ["*/CPP/Windows/PropVariant.cpp"]
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cc"
@@ -28,8 +25,19 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/7zip--ip7zip/config"
-      - "ports/7zip--ip7zip/common-containers"
-      - "ports/7zip--ip7zip/common-text"
-      - "ports/7zip--ip7zip/win-sys"
+      - port: "ports/7zip--ip7zip/win-bstr"
+        visibility: public
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/win-filetime"
+        visibility: public
+        when: { os: { not: "windows" } }
     runtime_dependencies: []
-features: {}
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

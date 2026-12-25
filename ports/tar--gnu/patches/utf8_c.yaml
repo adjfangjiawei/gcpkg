@@ -1,0 +1,16 @@
+# Which atom each function of src/utf8.c belongs to; statics that several atoms use become external.
+schema: 1
+source_file: "src/utf8.c"
+rules:
+  - desc: "utf8-convert begins"
+    find: "static iconv_t conv_desc[2] = { (iconv_t) -1, (iconv_t) -1 };\n"
+    replace: "#if defined(TAR_ATOM_UTF8_CONVERT)\nstatic iconv_t conv_desc[2] = { (iconv_t) -1, (iconv_t) -1 };\n"
+  - desc: "utf8-convert ends"
+    find: "\f\n\nbool\n"
+    replace: "#endif  // TAR_ATOM_UTF8_CONVERT\n\f\n\nbool\n"
+  - desc: "ascii-check begins"
+    find: "bool\nstring_ascii_p (char const *p)\n"
+    replace: "#if defined(TAR_ATOM_ASCII_CHECK)\nbool\nstring_ascii_p (char const *p)\n"
+  - desc: "ascii-check ends"
+    find: "      return false;\n  return true;\n}\n"
+    replace: "      return false;\n  return true;\n}\n#endif  // TAR_ATOM_ASCII_CHECK\n"

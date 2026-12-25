@@ -4,7 +4,7 @@ version: "1.12.1"
 version_range: "1.10.0..6.99.99"
 license: "Apache-2.0"
 homepage: "https://ninja-build.org"
-description: "Ninja functional atom (state): Build dependency graph (Node/Edge/Pool) and global State model"
+description: "Contents of a parsed manifest"
 abi_surface: cxx
 compat_ring: 0
 default_mode: source
@@ -16,21 +16,20 @@ modes:
       url: "https://codeload.github.com/ninja-build/ninja/tar.gz/refs/tags/v1.12.1"
       sha256: "821bdff48a3f683bc4bb3b6f0b5fe7b2d647cf65d52aeb63328c91a6c6df285a"
       strip: 1
-      extract_paths:
-        - "src/state.cc"
-        - "src/graph.cc"
+      extract_paths: ["src/state.cc"]
     build_dependencies:
       - "plugins/acquire/http-tar[gz]"
       - "plugins/systems/cc[bootstrap]"
+      - "plugins/recipe[meta]"
     consume_dependencies:
       - "ports/ninja--ninja-build/headers"
-      - "ports/ninja--ninja-build/util"
-      - "ports/ninja--ninja-build/eval-env"
-      - "ports/ninja--ninja-build/metrics"
-      - "ports/ninja--ninja-build/disk-interface"
-      - "ports/ninja--ninja-build/depfile-parser"
+      - port: "ports/ninja--ninja-build/edit-distance"
+        visibility: public
+      - port: "ports/ninja--ninja-build/eval-env"
+        visibility: public
+      - port: "ports/ninja--ninja-build/graph"
+        visibility: public
+      - port: "ports/ninja--ninja-build/pool"
+        visibility: public
     runtime_dependencies: []
-features:
-  pselect:
-    default: false
-    description: "Use pselect() even on platforms that provide ppoll()"
+features: {}

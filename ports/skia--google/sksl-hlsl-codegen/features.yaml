@@ -24,6 +24,5 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
-    - ports/spirv-cross--khronosgroup
     runtime_dependencies: []
 features: {}

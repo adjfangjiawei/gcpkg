@@ -1,0 +1,16 @@
+# Which atom each function of gnu/backup-find.c belongs to; statics that several atoms use become external.
+schema: 1
+source_file: "gnu/backup-find.c"
+rules:
+  - desc: "gnulib-backup-name begins"
+    find: "char *\n"
+    replace: "#if defined(TAR_ATOM_GNULIB_BACKUP_NAME)\nchar *\n"
+  - desc: "gnulib-backup-name ends"
+    find: "\nstatic char const *const backup_args[] =\n"
+    replace: "#endif  // TAR_ATOM_GNULIB_BACKUP_NAME\n\nstatic char const *const backup_args[] =\n"
+  - desc: "gnulib-backup-type begins"
+    find: "static char const *const backup_args[] =\n"
+    replace: "#if defined(TAR_ATOM_GNULIB_BACKUP_TYPE)\nstatic char const *const backup_args[] =\n"
+  - desc: "gnulib-backup-type ends"
+    find: "    return get_version (\"$VERSION_CONTROL\", getenv (\"VERSION_CONTROL\"));\n}\n"
+    replace: "    return get_version (\"$VERSION_CONTROL\", getenv (\"VERSION_CONTROL\"));\n}\n#endif  // TAR_ATOM_GNULIB_BACKUP_TYPE\n"

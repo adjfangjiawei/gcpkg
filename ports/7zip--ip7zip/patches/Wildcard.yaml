@@ -1,0 +1,23 @@
+# §7.0.4 split of CPP/Common/Wildcard.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/Common/Wildcard.cpp"
+rules:
+  - desc: "common-path-compare begins"
+    find: "bool g_CaseSensitive ="
+    replace: "#if defined(Z7_ATOM_COMMON_PATH_COMPARE)\nbool g_CaseSensitive ="
+  - desc: "common-path-compare ends; common-wildcard begins"
+    find: "// -----------------------------------------\n// this function compares name with mask"
+    replace: "#endif  // Z7_ATOM_COMMON_PATH_COMPARE\n#if defined(Z7_ATOM_COMMON_WILDCARD)\n// -----------------------------------------\n// this function compares name with mask"
+  - desc: "common-wildcard ends; common-path-split begins"
+    find: "// --------------------------------------------------\n// Splits path to strings"
+    replace: "#endif  // Z7_ATOM_COMMON_WILDCARD\n#if defined(Z7_ATOM_COMMON_PATH_SPLIT)\n// --------------------------------------------------\n// Splits path to strings"
+  - desc: "common-path-split ends; common-wildcard begins"
+    find: "bool DoesWildcardMatchName(const UString &mask, const UString &name)"
+    replace: "#endif  // Z7_ATOM_COMMON_PATH_SPLIT\n#if defined(Z7_ATOM_COMMON_WILDCARD)\nbool DoesWildcardMatchName(const UString &mask, const UString &name)"
+  - desc: "common-wildcard ends; common-censor begins"
+    find: "// ----------------------------------------------------------'"
+    replace: "#endif  // Z7_ATOM_COMMON_WILDCARD\n#if defined(Z7_ATOM_COMMON_CENSOR)\n// ----------------------------------------------------------'"
+  - desc: "common-censor ends"
+    find: "}\n\n}\n"
+    replace: "}\n\n}\n#endif  // Z7_ATOM_COMMON_CENSOR\n"

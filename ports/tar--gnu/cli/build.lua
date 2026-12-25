@@ -1,1 +1,1 @@
-return load_local("../_common.lua").cli()
+return load_local("../_common.lua").cli("cli")

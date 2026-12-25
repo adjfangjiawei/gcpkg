@@ -1,0 +1,60 @@
+{
+ "tus": {
+  "charmaps": "charmaps.cc",
+  "constants": "constants.cc",
+  "errno": "posix/shim/errno.cc",
+  "gfileio": "gfileio.cc",
+  "gmath": "gmath.cc",
+  "inspect": "inspect.cc",
+  "intrinsic": "intrinsic.cc",
+  "io": "io.cc",
+  "libgcobol": "libgcobol.cc",
+  "localtime": "posix/shim/localtime.cc",
+  "open": "posix/shim/open.cc",
+  "stat": "posix/shim/stat.cc",
+  "stringbin": "stringbin.cc",
+  "valconv": "valconv.cc"
+ },
+ "order": [
+  "charmaps",
+  "constants",
+  "errno",
+  "gfileio",
+  "gmath",
+  "inspect",
+  "intrinsic",
+  "io",
+  "libgcobol",
+  "localtime",
+  "open",
+  "stat",
+  "stringbin",
+  "valconv"
+ ],
+ "assembly": [
+  "charmaps",
+  "constants",
+  "errno",
+  "gfileio",
+  "gmath",
+  "inspect",
+  "intrinsic",
+  "io",
+  "libgcobol",
+  "localtime",
+  "open",
+  "stat",
+  "stringbin",
+  "valconv"
+ ],
+ "nm_edges": {
+  "source_keys": 7,
+  "directed_pairs": 16
+ },
+ "expected_compiled": 14,
+ "expected_guarded": 0,
+ "expected_edge_source_keys": 7,
+ "expected_directed_pairs": 16,
+ "smoke_checks": 12,
+ "boundary": "xmlparse.cc libxml2-dependent (libxml/SAX2.h) - host has no libxml2, build-proof deferred, directory complete"
+}

@@ -1,0 +1,55 @@
+# §7.0.4 split of error.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "error.c"
+rules:
+  - desc: "error begins at xmlIsCatastrophicError .. xmlVUpdateError"
+    find: |-
+      /**
+       * xmlIsCatastrophicError:
+    replace: |-
+      #if defined(XML_ATOM_ERROR)
+      /**
+       * xmlIsCatastrophicError:
+  - desc: "error ends; globals begins at xmlGenericErrorDefaultFunc"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tHandling of out of context errors\t\t*"
+    replace: "#endif /* XML_ATOM_ERROR */\n#if defined(XML_ATOM_GLOBALS)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tHandling of out of context errors\t\t*"
+  - desc: "globals ends; error begins at xmlSetGenericErrorFunc .. xmlGetLastError"
+    find: |-
+      /**
+       * xmlSetGenericErrorFunc:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_ERROR)
+      /**
+       * xmlSetGenericErrorFunc:
+  - desc: "error ends; globals begins at xmlResetError"
+    find: |-
+      /**
+       * xmlResetError:
+    replace: |-
+      #endif /* XML_ATOM_ERROR */
+      #if defined(XML_ATOM_GLOBALS)
+      /**
+       * xmlResetError:
+  - desc: "globals ends; error begins at xmlResetLastError .. xmlErrString"
+    find: |-
+      /**
+       * xmlResetLastError:
+    replace: |-
+      #endif /* XML_ATOM_GLOBALS */
+      #if defined(XML_ATOM_ERROR)
+      /**
+       * xmlResetLastError:
+  - desc: "error ends; message begins at xmlVPrintErrorMessage .. xmlAbort"
+    find: |-
+      /**
+       * xmlVPrintErrorMessage:
+    replace: |-
+      #endif /* XML_ATOM_ERROR */
+      #if defined(XML_ATOM_MESSAGE)
+      /**
+       * xmlVPrintErrorMessage:
+  - desc: "message ends"
+    find: "    abort();\n}\n"
+    replace: "    abort();\n}\n\n#endif /* XML_ATOM_MESSAGE */"

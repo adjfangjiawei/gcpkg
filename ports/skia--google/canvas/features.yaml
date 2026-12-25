@@ -20,12 +20,40 @@ modes:
       - '*/src/core/SkCanvas_Raster.cpp'
       - '*/src/core/SkCanvasPriv.cpp'
       - '*/src/core/SkDrawable.cpp'
-      - '*/src/core/SkOverdrawCanvas.cpp'
     build_dependencies:
     - plugins/acquire/http-tar
     - plugins/toolchain/c-toolchain
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-deque
+    - ports/skia--google/base-malloc
+    - ports/skia--google/blend-mode
+    - ports/skia--google/blur-engine
+    - ports/skia--google/color
+    - ports/skia--google/color-space
+    - ports/skia--google/colorfilter-blend
+    - ports/skia--google/colorfilter-compose
+    - ports/skia--google/colorfilter-matrix
+    - ports/skia--google/device
+    - ports/skia--google/glyph-scaler
+    - ports/skia--google/image-base
+    - ports/skia--google/image-filter-core
+    - ports/skia--google/image-info
+    - ports/skia--google/lattice-iter
+    - ports/skia--google/matrix
+    - ports/skia--google/paint
+    - ports/skia--google/path-core
+    - ports/skia--google/picture-playback
+    - ports/skia--google/pixmap
+    - ports/skia--google/point-rect
+    - ports/skia--google/region
+    - ports/skia--google/rrect
+    - ports/skia--google/shader-base
+    - ports/skia--google/shader-image
+    - ports/skia--google/shadow-tessellator
+    - ports/skia--google/stroke
+    - ports/skia--google/surface
+    - ports/skia--google/text-blob
     runtime_dependencies: []
 features: {}

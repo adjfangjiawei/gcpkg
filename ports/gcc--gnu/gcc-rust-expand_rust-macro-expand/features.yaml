@@ -1,0 +1,41 @@
+schema: 2
+port: ports/gcc--gnu/gcc-rust-expand_rust-macro-expand
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: gcc-rust rust unit expand_rust-macro-expand"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/gcc-rust-ast_rust-ast"
+      - "ports/gcc--gnu/gcc-rust-ast_rust-ast-fragment"
+      - "ports/gcc--gnu/gcc-rust-ast_rust-ast-visitor"
+      - "ports/gcc--gnu/gcc-rust-ast_rust-path"
+      - "ports/gcc--gnu/gcc-rust-expand_rust-macro-builtins-offset-of"
+      - "ports/gcc--gnu/gcc-rust-expand_rust-macro-invoc-lexer"
+      - "ports/gcc--gnu/gcc-rust-expand_rust-macro-substitute-ctx"
+      - "ports/gcc--gnu/gcc-rust-expand_rust-token-tree-desugar"
+      - "ports/gcc--gnu/gcc-rust-parse_rust-parse-impl-macro"
+      - "ports/gcc--gnu/gcc-rust-rust-diagnostics"
+      - "ports/gcc--gnu/gcc-rust-util_rust-hir-map"
+      - "ports/gcc--gnu/gcc-rust-util_rust-token-converter"
+      - "ports/gcc--gnu/gcc-options"
+      - "ports/gcc--gnu/libgrust"
+      - "ports/gcc--gnu/libcpp-line-map"
+    runtime_dependencies: []
+features: {}

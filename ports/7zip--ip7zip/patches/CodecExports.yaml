@@ -1,0 +1,26 @@
+# §7.0.4 split of CPP/7zip/Compress/CodecExports.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/7zip/Compress/CodecExports.cpp"
+rules:
+  - desc: "api-methods begins"
+    find: "static HRESULT FindCodecClassId(const GUID *clsid, bool isCoder2, bool isFilter, bool &encode, int &index) throw()"
+    replace: "#if defined(Z7_ATOM_API_METHODS)\nstatic HRESULT FindCodecClassId(const GUID *clsid, bool isCoder2, bool isFilter, bool &encode, int &index) throw()"
+  - desc: "api-methods ends; api-hashers begins"
+    find: "// ---------- Hashers ----------"
+    replace: "#endif  // Z7_ATOM_API_METHODS\n#if defined(Z7_ATOM_API_HASHERS)\n// ---------- Hashers ----------"
+  - desc: "api-hashers ends; api-object begins"
+    find: "STDAPI GetModuleProp(PROPID propID, PROPVARIANT *value);"
+    replace: "#endif  // Z7_ATOM_API_HASHERS\n#if defined(Z7_ATOM_API_OBJECT)\nSTDAPI GetModuleProp(PROPID propID, PROPVARIANT *value);"
+  - desc: "api-object ends"
+    find: "    }\n  }\n  return S_OK;\n}\n"
+    replace: "    }\n  }\n  return S_OK;\n}\n#endif  // Z7_ATOM_API_OBJECT\n"
+  - desc: "a few lines that both atoms inline"
+    find: "static void SetPropFromAscii(const char *s, PROPVARIANT *prop) throw()\n"
+    replace: "static inline void SetPropFromAscii(const char *s, PROPVARIANT *prop) throw()\n"
+  - desc: "a few lines that both atoms inline"
+    find: "static HRESULT MethodToClassID(UInt16 typeId, CMethodId id, PROPVARIANT *value) throw()\n"
+    replace: "static inline HRESULT MethodToClassID(UInt16 typeId, CMethodId id, PROPVARIANT *value) throw()\n"
+  - desc: "upstream searches as many hash functions as there are codecs"
+    find: "  for (unsigned i = 0; i < g_NumCodecs; i++)\n    if (id == g_Hashers[i]->Id)\n"
+    replace: "  for (unsigned i = 0; i < g_NumHashers; i++)\n    if (id == g_Hashers[i]->Id)\n"

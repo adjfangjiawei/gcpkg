@@ -1,0 +1,43 @@
+schema: 2
+port: ports/gcc--gnu/gcc-fortran-coarray
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: gcc-fortran Fortran coarray (coarray expressions, teams, co_await)"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://codeload.github.com/gcc-mirror/gcc/tar.gz/refs/tags/releases/gcc-16.2.0"
+      sha256: "efcf9975b5714f6bb1c6dcbc083558aa389278ad9af5d92fc52d1097541ee4bc"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/gcc-fortran-array"
+      - "ports/gcc--gnu/gcc-fortran-class"
+      - "ports/gcc--gnu/gcc-fortran-expr"
+      - "ports/gcc--gnu/gcc-fortran-frontend-passes"
+      - "ports/gcc--gnu/gcc-fortran-intrinsic"
+      - "ports/gcc--gnu/gcc-fortran-misc"
+      - "ports/gcc--gnu/gcc-fortran-primary"
+      - "ports/gcc--gnu/gcc-fortran-resolve"
+      - "ports/gcc--gnu/gcc-fortran-scanner"
+      - "ports/gcc--gnu/gcc-fortran-st"
+      - "ports/gcc--gnu/gcc-fortran-symbol"
+      - "ports/gcc--gnu/gcc-fortran-trans-decl"
+      - "ports/gcc--gnu/gcc-fortran-trans-types"
+      - "ports/gcc--gnu/gcc-diagnostics-context"
+      - "ports/gcc--gnu/libiberty-xmalloc"
+      - "ports/gcc--gnu/libiberty-xasprintf"
+      - "ports/gcc--gnu/gcc-diagnostics-buffering"
+    runtime_dependencies: []
+features: {}

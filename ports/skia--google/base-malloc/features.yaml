@@ -26,5 +26,6 @@ modes:
     consume_dependencies:
     - ports/skia--google/config
     - ports/skia--google/base-log
+    - ports/skia--google/base-math
     runtime_dependencies: []
 features: {}

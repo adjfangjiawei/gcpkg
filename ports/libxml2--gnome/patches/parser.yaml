@@ -1,0 +1,526 @@
+# §7.0.4 split of parser.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "parser.c"
+rules:
+  - desc: "calls into the catalog go through the table in private/cata.h"
+    find: "#include \"private/parser.h\"\n"
+    replace: "#include \"private/parser.h\"\n#include \"private/cata.h\"\n\n/* the linker sees these under the prefix of the library */\n#define spacePush xmlSpacePush\n#define spacePop xmlSpacePop\n#define namePop xmlNamePop\n#define nameNsPush xmlNameNsPush\n#define nameNsPop xmlNameNsPop\n\n#define xmlCatalogGetDefaults() (xmlParserCatalog ? xmlParserCatalog->getDefaults() : XML_CATA_ALLOW_NONE)\n#define xmlCatalogAddLocal(c, url) (xmlParserCatalog ? xmlParserCatalog->addLocal(c, url) : (c))\n#define xmlCatalogFreeLocal(c) do { if (xmlParserCatalog) xmlParserCatalog->freeLocal(c); } while (0)\n#define xmlCatalogLocalResolve(c, id, url) (xmlParserCatalog ? xmlParserCatalog->localResolve(c, id, url) : NULL)\n#define xmlCatalogLocalResolveURI(c, uri) (xmlParserCatalog ? xmlParserCatalog->localResolveURI(c, uri) : NULL)\n#define xmlCatalogResolve(id, url) (xmlParserCatalog ? xmlParserCatalog->resolve(id, url) : NULL)\n#define xmlCatalogResolveURI(uri) (xmlParserCatalog ? xmlParserCatalog->resolveURI(uri) : NULL)\n"
+  - desc: "export xmlErrMemory (parser-error) to sibling atoms"
+    find: |-
+      static void
+      xmlErrMemory(
+    replace: |-
+      XML_HIDDEN void
+      xmlErrMemory(
+  - desc: "export xmlErrAttributeDup (parser-error) to sibling atoms"
+    find: |-
+      static void
+      xmlErrAttributeDup(
+    replace: |-
+      XML_HIDDEN void
+      xmlErrAttributeDup(
+  - desc: "export xmlFatalErrMsg (parser-error) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(3,0)
+      xmlFatalErrMsg(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(3,0)
+      xmlFatalErrMsg(
+  - desc: "export xmlValidityError (parser-error) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(3,0)
+      xmlValidityError(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(3,0)
+      xmlValidityError(
+  - desc: "export xmlFatalErrMsgInt (parser-error) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(3,0)
+      xmlFatalErrMsgInt(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(3,0)
+      xmlFatalErrMsgInt(
+  - desc: "export xmlFatalErrMsgStrIntStr (parser-error) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(3,0)
+      xmlFatalErrMsgStrIntStr(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(3,0)
+      xmlFatalErrMsgStrIntStr(
+  - desc: "export xmlFatalErrMsgStr (parser-error) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(3,0)
+      xmlFatalErrMsgStr(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(3,0)
+      xmlFatalErrMsgStr(
+  - desc: "export xmlErrMsgStr (parser-error) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(3,0)
+      xmlErrMsgStr(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(3,0)
+      xmlErrMsgStr(
+  - desc: "export xmlNsErr (parser-error) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(3,0)
+      xmlNsErr(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(3,0)
+      xmlNsErr(
+  - desc: "export xmlNsWarn (parser-error) to sibling atoms"
+    find: |-
+      static void LIBXML_ATTR_FORMAT(3,0)
+      xmlNsWarn(
+    replace: |-
+      XML_HIDDEN void LIBXML_ATTR_FORMAT(3,0)
+      xmlNsWarn(
+  - desc: "export xmlCtxtInitializeLate (parser-context) to sibling atoms"
+    find: |-
+      static void
+      xmlCtxtInitializeLate(
+    replace: |-
+      XML_HIDDEN void
+      xmlCtxtInitializeLate(
+  - desc: "export xmlCleanSpecialAttr (parser) to sibling atoms"
+    find: |-
+      static void
+      xmlCleanSpecialAttr(
+    replace: |-
+      XML_HIDDEN void
+      xmlCleanSpecialAttr(
+  - desc: "export xmlParserNsStartElement (parser-context) to sibling atoms"
+    find: |-
+      static int
+      xmlParserNsStartElement(
+    replace: |-
+      XML_HIDDEN int
+      xmlParserNsStartElement(
+  - desc: "export xmlParserNsLookup (parser-context) to sibling atoms"
+    find: |-
+      static int
+      xmlParserNsLookup(
+    replace: |-
+      XML_HIDDEN int
+      xmlParserNsLookup(
+  - desc: "export xmlParserNsLookupUri (parser-context) to sibling atoms"
+    find: |-
+      static const xmlChar *
+      xmlParserNsLookupUri(
+    replace: |-
+      XML_HIDDEN const xmlChar *
+      xmlParserNsLookupUri(
+  - desc: "export xmlParserNsPush (parser-context) to sibling atoms"
+    find: |-
+      static int
+      xmlParserNsPush(
+    replace: |-
+      XML_HIDDEN int
+      xmlParserNsPush(
+  - desc: "export xmlParserNsPop (parser-context) to sibling atoms"
+    find: |-
+      static int
+      xmlParserNsPop(
+    replace: |-
+      XML_HIDDEN int
+      xmlParserNsPop(
+  - desc: "export nameNsPush (parser-context) to sibling atoms"
+    find: |-
+      static int
+      nameNsPush(
+    replace: |-
+      XML_HIDDEN int
+      nameNsPush(
+  - desc: "export nameNsPop (parser-context) to sibling atoms"
+    find: |-
+      static const xmlChar *
+      nameNsPop(
+    replace: |-
+      XML_HIDDEN const xmlChar *
+      nameNsPop(
+  - desc: "export namePop (parser-context) to sibling atoms"
+    find: |-
+      static const xmlChar *
+      namePop(
+    replace: |-
+      XML_HIDDEN const xmlChar *
+      namePop(
+  - desc: "export spacePush (parser-context) to sibling atoms"
+    find: "static int spacePush("
+    replace: "XML_HIDDEN int spacePush("
+  - desc: "export spacePop (parser-context) to sibling atoms"
+    find: "static int spacePop("
+    replace: "XML_HIDDEN int spacePop("
+  - desc: "export xmlParseCharDataInternal (parser) to sibling atoms"
+    find: |-
+      static void
+      xmlParseCharDataInternal(
+    replace: |-
+      XML_HIDDEN void
+      xmlParseCharDataInternal(
+  - desc: "export xmlParseInternalSubset (parser) to sibling atoms"
+    find: |-
+      static void
+      xmlParseInternalSubset(
+    replace: |-
+      XML_HIDDEN void
+      xmlParseInternalSubset(
+  - desc: "export xmlParseEndTag1 (parser) to sibling atoms"
+    find: |-
+      static void
+      xmlParseEndTag1(
+    replace: |-
+      XML_HIDDEN void
+      xmlParseEndTag1(
+  - desc: "export xmlParseStartTag2 (parser) to sibling atoms"
+    find: |-
+      static const xmlChar *
+      xmlParseStartTag2(
+    replace: |-
+      XML_HIDDEN const xmlChar *
+      xmlParseStartTag2(
+  - desc: "export xmlParseEndTag2 (parser) to sibling atoms"
+    find: |-
+      static void
+      xmlParseEndTag2(
+    replace: |-
+      XML_HIDDEN void
+      xmlParseEndTag2(
+  - desc: "export xmlFinishDocument (parser) to sibling atoms"
+    find: |-
+      static void
+      xmlFinishDocument(
+    replace: |-
+      XML_HIDDEN void
+      xmlFinishDocument(
+  - desc: "export xmlCtxtParseContentInternal (parser) to sibling atoms"
+    find: |-
+      static xmlNodePtr
+      xmlCtxtParseContentInternal(
+    replace: |-
+      XML_HIDDEN xmlNodePtr
+      xmlCtxtParseContentInternal(
+  - desc: "parser begins at xmlCatalogGetDefaults"
+    find: "#define xmlCatalogGetDefaults() (xmlParserCatalog ? xmlParserCatalog->getDefaults() : XML_CATA_ALLOW_NONE)"
+    replace: |-
+      #if defined(XML_ATOM_PARSER)
+      #define xmlCatalogGetDefaults() (xmlParserCatalog ? xmlParserCatalog->getDefaults() : XML_CATA_ALLOW_NONE)
+  - desc: "parser ends; parser-context begins at xmlCatalogFreeLocal"
+    find: "#define xmlCatalogFreeLocal(c) do { if (xmlParserCatalog) xmlParserCatalog->freeLocal(c); } while (0)"
+    replace: |-
+      #endif /* XML_ATOM_PARSER */
+      #if defined(XML_ATOM_PARSER_CONTEXT)
+      #define xmlCatalogFreeLocal(c) do { if (xmlParserCatalog) xmlParserCatalog->freeLocal(c); } while (0)
+  - desc: "parser-context ends"
+    find: "#define xmlCatalogLocalResolve(c, id, url) (xmlParserCatalog ? xmlParserCatalog->localResolve(c, id, url) : NULL)"
+    replace: |-
+      #endif /* XML_ATOM_PARSER_CONTEXT */
+      #define xmlCatalogLocalResolve(c, id, url) (xmlParserCatalog ? xmlParserCatalog->localResolve(c, id, url) : NULL)
+  - desc: "parser begins at NS_INDEX_EMPTY"
+    find: "#define NS_INDEX_EMPTY  INT_MAX"
+    replace: |-
+      #if defined(XML_ATOM_PARSER)
+      #define NS_INDEX_EMPTY  INT_MAX
+  - desc: "parser ends"
+    find: "#ifndef STDIN_FILENO"
+    replace: |-
+      #endif /* XML_ATOM_PARSER */
+      #ifndef STDIN_FILENO
+  - desc: "parser begins at XML_MAX_ATTRS"
+    find: "#define XML_MAX_ATTRS 100000000 /* 100 million */"
+    replace: |-
+      #if defined(XML_ATOM_PARSER)
+      #define XML_MAX_ATTRS 100000000 /* 100 million */
+  - desc: "parser ends"
+    find: "struct _xmlStartTag {"
+    replace: |-
+      #endif /* XML_ATOM_PARSER */
+      struct _xmlStartTag {
+  - desc: "parser begins at xmlParseElementStart"
+    find: |-
+      static int
+      xmlParseElementStart(xmlParserCtxtPtr ctxt);
+    replace: |-
+      #if defined(XML_ATOM_PARSER)
+      static int
+      xmlParseElementStart(xmlParserCtxtPtr ctxt);
+  - desc: "parser ends"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tArbitrary limits set in the parser. See XML_PARSE_HUGE\t\t*"
+    replace: "#endif /* XML_ATOM_PARSER */\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tArbitrary limits set in the parser. See XML_PARSE_HUGE\t\t*"
+  - desc: "parser begins at XML_PARSER_ALLOWED_EXPANSION"
+    find: |-
+      /*
+       * Constants for protection against abusive entity expansion
+    replace: |-
+      #if defined(XML_ATOM_PARSER)
+      /*
+       * Constants for protection against abusive entity expansion
+  - desc: "parser ends"
+    find: "#define XML_PARSER_BIG_BUFFER_SIZE 300"
+    replace: |-
+      #endif /* XML_ATOM_PARSER */
+      #define XML_PARSER_BIG_BUFFER_SIZE 300
+  - desc: "parser begins at XML_PARSER_BUFFER_SIZE"
+    find: "#define XML_PARSER_BUFFER_SIZE 100"
+    replace: |-
+      #if defined(XML_ATOM_PARSER)
+      #define XML_PARSER_BUFFER_SIZE 100
+  - desc: "parser ends"
+    find: |-
+      /**
+       * XML_PARSER_CHUNK_SIZE
+    replace: |-
+      #endif /* XML_ATOM_PARSER */
+      /**
+       * XML_PARSER_CHUNK_SIZE
+  - desc: "parser begins at xmlParserVersion"
+    find: |-
+      /**
+       * xmlParserVersion:
+    replace: |-
+      #if defined(XML_ATOM_PARSER)
+      /**
+       * xmlParserVersion:
+  - desc: "parser ends; parser-error begins at xmlErrMemory .. xmlNsWarn"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tSome factorized error routines\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_PARSER */\n#if defined(XML_ATOM_PARSER_ERROR)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tSome factorized error routines\t\t\t\t*"
+  - desc: "parser-error ends; parser begins at xmlSaturatedAdd .. xmlParserEntityCheck"
+    find: |-
+      static void
+      xmlSaturatedAdd(unsigned long *dst, unsigned long val) {
+    replace: |-
+      #else  /* exported by parser-error */
+      void xmlErrMemory(xmlParserCtxtPtr ctxt);
+      void xmlErrAttributeDup(xmlParserCtxtPtr ctxt, const xmlChar * prefix, const xmlChar * localname);
+      void LIBXML_ATTR_FORMAT(3,0) xmlFatalErrMsg(xmlParserCtxtPtr ctxt, xmlParserErrors error, const char *msg);
+      void LIBXML_ATTR_FORMAT(3,0) xmlValidityError(xmlParserCtxtPtr ctxt, xmlParserErrors error, const char *msg, const xmlChar *str1, const xmlChar *str2);
+      void LIBXML_ATTR_FORMAT(3,0) xmlFatalErrMsgInt(xmlParserCtxtPtr ctxt, xmlParserErrors error, const char *msg, int val);
+      void LIBXML_ATTR_FORMAT(3,0) xmlFatalErrMsgStrIntStr(xmlParserCtxtPtr ctxt, xmlParserErrors error, const char *msg, const xmlChar *str1, int val, const xmlChar *str2);
+      void LIBXML_ATTR_FORMAT(3,0) xmlFatalErrMsgStr(xmlParserCtxtPtr ctxt, xmlParserErrors error, const char *msg, const xmlChar * val);
+      void LIBXML_ATTR_FORMAT(3,0) xmlErrMsgStr(xmlParserCtxtPtr ctxt, xmlParserErrors error, const char *msg, const xmlChar * val);
+      void LIBXML_ATTR_FORMAT(3,0) xmlNsErr(xmlParserCtxtPtr ctxt, xmlParserErrors error, const char *msg, const xmlChar * info1, const xmlChar * info2, const xmlChar * info3);
+      void LIBXML_ATTR_FORMAT(3,0) xmlNsWarn(xmlParserCtxtPtr ctxt, xmlParserErrors error, const char *msg, const xmlChar * info1, const xmlChar * info2, const xmlChar * info3);
+      #endif /* XML_ATOM_PARSER_ERROR */
+      #if defined(XML_ATOM_PARSER)
+      static void
+      xmlSaturatedAdd(unsigned long *dst, unsigned long val) {
+  - desc: "parser ends; features begins at xmlHasFeature"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tLibrary wide options\t\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_PARSER */\n#if defined(XML_ATOM_FEATURES)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tLibrary wide options\t\t\t\t\t*"
+  - desc: "features ends; parser begins at xmlSBufInit .. xmlUTF8MultibyteLen"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tSimple string buffer\t\t\t\t*"
+    replace: "#endif /* XML_ATOM_FEATURES */\n#if defined(XML_ATOM_PARSER)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\t\tSimple string buffer\t\t\t\t*"
+  - desc: "parser ends; parser-context begins at xmlCtxtInitializeLate"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tSAX2 defaulted attributes handling\t\t\t*"
+    replace: "#endif /* XML_ATOM_PARSER */\n#if defined(XML_ATOM_PARSER_CONTEXT)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tSAX2 defaulted attributes handling\t\t\t*"
+  - desc: "parser-context ends; parser begins at xmlAttrNormalizeSpace .. xmlCheckLanguageID"
+    find: |-
+      typedef struct {
+          xmlHashedString prefix;
+    replace: |-
+      #else  /* exported by parser-context */
+      void xmlCtxtInitializeLate(xmlParserCtxtPtr ctxt);
+      #endif /* XML_ATOM_PARSER_CONTEXT */
+      #if defined(XML_ATOM_PARSER)
+      typedef struct {
+          xmlHashedString prefix;
+  - desc: "parser ends; parser-context begins at xmlParserNsCreate .. xmlParserNsPop"
+    find: |-
+      /**
+       * xmlParserNsCreate:
+    replace: |-
+      #else  /* exported by parser */
+      void xmlCleanSpecialAttr(xmlParserCtxtPtr ctxt);
+      #endif /* XML_ATOM_PARSER */
+      #if defined(XML_ATOM_PARSER_CONTEXT)
+      /**
+       * xmlParserNsCreate:
+  - desc: "parser-context ends; parser begins at xmlCtxtGrowAttrs"
+    find: |-
+      static int
+      xmlCtxtGrowAttrs(xmlParserCtxtPtr ctxt) {
+    replace: |-
+      #else  /* exported by parser-context */
+      int xmlParserNsStartElement(xmlParserNsData *nsdb);
+      int xmlParserNsLookup(xmlParserCtxtPtr ctxt, const xmlHashedString *prefix, xmlParserNsBucket **bucketPtr);
+      const xmlChar * xmlParserNsLookupUri(xmlParserCtxtPtr ctxt, const xmlHashedString *prefix);
+      int xmlParserNsPush(xmlParserCtxtPtr ctxt, const xmlHashedString *prefix, const xmlHashedString *uri, void *saxData, int defAttr);
+      int xmlParserNsPop(xmlParserCtxtPtr ctxt, int nr);
+      #endif /* XML_ATOM_PARSER_CONTEXT */
+      #if defined(XML_ATOM_PARSER)
+      static int
+      xmlCtxtGrowAttrs(xmlParserCtxtPtr ctxt) {
+  - desc: "parser ends; parser-context begins at xmlCtxtPushInput .. spacePop"
+    find: |-
+      /**
+       * xmlCtxtPushInput:
+    replace: |-
+      #endif /* XML_ATOM_PARSER */
+      #if defined(XML_ATOM_PARSER_CONTEXT)
+      /**
+       * xmlCtxtPushInput:
+  - desc: "parser-context ends"
+    find: |-
+      /*
+       * Macros for accessing the content. Those should be used only by the parser,
+    replace: |-
+      #else  /* exported by parser-context */
+      int nameNsPush(xmlParserCtxtPtr ctxt, const xmlChar * value, const xmlChar *prefix, const xmlChar *URI, int line, int nsNr);
+      const xmlChar * nameNsPop(xmlParserCtxtPtr ctxt);
+      const xmlChar * namePop(xmlParserCtxtPtr ctxt);
+      XML_HIDDEN int spacePush(xmlParserCtxtPtr ctxt, int val);
+      XML_HIDDEN int spacePop(xmlParserCtxtPtr ctxt);
+      #endif /* XML_ATOM_PARSER_CONTEXT */
+      /*
+       * Macros for accessing the content. Those should be used only by the parser,
+  - desc: "parser begins at CUR"
+    find: "#define CUR (*ctxt->input->cur)"
+    replace: |-
+      #if defined(XML_ATOM_PARSER)
+      #define CUR (*ctxt->input->cur)
+  - desc: "parser ends"
+    find: "#define NXT(val) ctxt->input->cur[(val)]"
+    replace: |-
+      #endif /* XML_ATOM_PARSER */
+      #define NXT(val) ctxt->input->cur[(val)]
+  - desc: "parser begins at BASE_PTR"
+    find: "#define BASE_PTR ctxt->input->base"
+    replace: |-
+      #if defined(XML_ATOM_PARSER)
+      #define BASE_PTR ctxt->input->base
+  - desc: "parser ends"
+    find: "#define CMP4( s, c1, c2, c3, c4 ) \\"
+    replace: |-
+      #endif /* XML_ATOM_PARSER */
+      #define CMP4( s, c1, c2, c3, c4 ) \
+  - desc: "parser begins at CMP5"
+    find: "#define CMP5( s, c1, c2, c3, c4, c5 ) \\"
+    replace: |-
+      #if defined(XML_ATOM_PARSER)
+      #define CMP5( s, c1, c2, c3, c4, c5 ) \
+  - desc: "parser ends"
+    find: "#define SKIP(val) do {\t\t\t\t\t\t\t\\"
+    replace: "#endif /* XML_ATOM_PARSER */\n#define SKIP(val) do {\t\t\t\t\t\t\t\\"
+  - desc: "parser begins at SHRINK"
+    find: "#define SHRINK \\"
+    replace: |-
+      #if defined(XML_ATOM_PARSER)
+      #define SHRINK \
+  - desc: "parser ends"
+    find: "#define SKIP_BLANKS xmlSkipBlankChars(ctxt)"
+    replace: |-
+      #endif /* XML_ATOM_PARSER */
+      #define SKIP_BLANKS xmlSkipBlankChars(ctxt)
+  - desc: "parser begins at SKIP_BLANKS_PE"
+    find: "#define SKIP_BLANKS_PE xmlSkipBlankCharsPE(ctxt)"
+    replace: |-
+      #if defined(XML_ATOM_PARSER)
+      #define SKIP_BLANKS_PE xmlSkipBlankCharsPE(ctxt)
+  - desc: "parser ends"
+    find: "#define NEXT xmlNextChar(ctxt)"
+    replace: |-
+      #endif /* XML_ATOM_PARSER */
+      #define NEXT xmlNextChar(ctxt)
+  - desc: "parser begins at xmlCurrentCharRecover .. xmlParseExtParsedEnt"
+    find: "#define NEXT1 {\t\t\t\t\t\t\t\t\\"
+    replace: "#if defined(XML_ATOM_PARSER)\n#define NEXT1 {\t\t\t\t\t\t\t\t\\"
+  - desc: "parser ends; push-parser begins at xmlParseLookupChar .. xmlCreatePushParserCtxt"
+    find: |-
+      #ifdef LIBXML_PUSH_ENABLED
+      /************************************************************************
+    replace: |-
+      #else  /* exported by parser */
+      void xmlParseCharDataInternal(xmlParserCtxtPtr ctxt, int partial);
+      void xmlParseInternalSubset(xmlParserCtxtPtr ctxt);
+      void xmlParseEndTag1(xmlParserCtxtPtr ctxt, int line);
+      const xmlChar * xmlParseStartTag2(xmlParserCtxtPtr ctxt, const xmlChar **pref, const xmlChar **URI, int *nbNsPtr);
+      void xmlParseEndTag2(xmlParserCtxtPtr ctxt, const xmlStartTag *tag);
+      void xmlFinishDocument(xmlParserCtxtPtr ctxt);
+      #endif /* XML_ATOM_PARSER */
+      #if defined(XML_ATOM_PUSH_PARSER)
+      #ifdef LIBXML_PUSH_ENABLED
+      /************************************************************************
+  - desc: "push-parser ends; parser begins at xmlStopParser"
+    find: |-
+      /**
+       * xmlStopParser:
+    replace: |-
+      #endif /* XML_ATOM_PUSH_PARSER */
+      #if defined(XML_ATOM_PARSER)
+      /**
+       * xmlStopParser:
+  - desc: "parser ends; parse-document begins at xmlCreateIOParserCtxt"
+    find: |-
+      /**
+       * xmlCreateIOParserCtxt:
+    replace: |-
+      #endif /* XML_ATOM_PARSER */
+      #if defined(XML_ATOM_PARSE_DOCUMENT)
+      /**
+       * xmlCreateIOParserCtxt:
+  - desc: "parse-document ends; parse-dtd begins at xmlCtxtParseDtd .. xmlParseDTD"
+    find: |-
+      #ifdef LIBXML_VALID_ENABLED
+      /************************************************************************
+    replace: |-
+      #endif /* XML_ATOM_PARSE_DOCUMENT */
+      #if defined(XML_ATOM_PARSE_DTD)
+      #ifdef LIBXML_VALID_ENABLED
+      /************************************************************************
+  - desc: "parse-dtd ends; parser begins at xmlCtxtParseContentInternal .. xmlCtxtParseEntity"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tFront ends when parsing an Entity\t\t\t*"
+    replace: "#endif /* XML_ATOM_PARSE_DTD */\n#if defined(XML_ATOM_PARSER)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\t\tFront ends when parsing an Entity\t\t\t*"
+  - desc: "parser ends; parse-fragment begins at xmlParseCtxtExternalEntity .. xmlParseEntity"
+    find: |-
+      /**
+       * xmlParseCtxtExternalEntity:
+    replace: |-
+      #else  /* exported by parser */
+      xmlNodePtr xmlCtxtParseContentInternal(xmlParserCtxtPtr ctxt, xmlParserInputPtr input, int hasTextDecl, int buildTree);
+      #endif /* XML_ATOM_PARSER */
+      #if defined(XML_ATOM_PARSE_FRAGMENT)
+      /**
+       * xmlParseCtxtExternalEntity:
+  - desc: "parse-fragment ends; parse-document begins at xmlCreateEntityParserCtxt .. xmlParseDoc"
+    find: |-
+      /**
+       * xmlCreateEntityParserCtxt:
+    replace: |-
+      #endif /* XML_ATOM_PARSE_FRAGMENT */
+      #if defined(XML_ATOM_PARSE_DOCUMENT)
+      /**
+       * xmlCreateEntityParserCtxt:
+  - desc: "parse-document ends; parser-context begins at xmlCtxtReset"
+    find: "/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tNew set (2.6.0) of simpler and more flexible APIs\t\t*"
+    replace: "#endif /* XML_ATOM_PARSE_DOCUMENT */\n#if defined(XML_ATOM_PARSER_CONTEXT)\n/************************************************************************\n *\t\t\t\t\t\t\t\t\t*\n *\tNew set (2.6.0) of simpler and more flexible APIs\t\t*"
+  - desc: "parser-context ends; push-parser begins at xmlCtxtResetPush"
+    find: |-
+      /**
+       * xmlCtxtResetPush:
+    replace: |-
+      #endif /* XML_ATOM_PARSER_CONTEXT */
+      #if defined(XML_ATOM_PUSH_PARSER)
+      /**
+       * xmlCtxtResetPush:
+  - desc: "push-parser ends; parser-options begins at xmlCtxtSetOptionsInternal .. xmlCtxtSetMaxAmplification"
+    find: |-
+      static int
+      xmlCtxtSetOptionsInternal(xmlParserCtxtPtr ctxt, int options, int keepMask)
+    replace: |-
+      #endif /* XML_ATOM_PUSH_PARSER */
+      #if defined(XML_ATOM_PARSER_OPTIONS)
+      static int
+      xmlCtxtSetOptionsInternal(xmlParserCtxtPtr ctxt, int options, int keepMask)
+  - desc: "parser-options ends; parse-document begins at xmlCtxtParseDocument .. xmlCtxtReadIO"
+    find: |-
+      /**
+       * xmlCtxtParseDocument:
+    replace: |-
+      #endif /* XML_ATOM_PARSER_OPTIONS */
+      #if defined(XML_ATOM_PARSE_DOCUMENT)
+      /**
+       * xmlCtxtParseDocument:
+  - desc: "parse-document ends"
+    find: "                                  encoding, 0);\n    if (input == NULL)\n        return(NULL);\n\n    return(xmlCtxtParseDocument(ctxt, input));\n}\n\n"
+    replace: "                                  encoding, 0);\n    if (input == NULL)\n        return(NULL);\n\n    return(xmlCtxtParseDocument(ctxt, input));\n}\n\n\n#endif /* XML_ATOM_PARSE_DOCUMENT */"

@@ -1,0 +1,8 @@
+# The compression context stores how to free and measure its multi-threading context, so that the cctx atom
+# needs no compress-mt. Only compress-stream, which creates that context, sets the two functions.
+schema: 1
+source_file: "lib/compress/zstd_compress_internal.h"
+rules:
+  - desc: "two functions next to mtctx"
+    find: "    ZSTDMT_CCtx* mtctx;\n"
+    replace: "    ZSTDMT_CCtx* mtctx;\n    size_t (*mtctxFree)(ZSTDMT_CCtx*);\n    size_t (*mtctxSizeof)(ZSTDMT_CCtx*);\n"

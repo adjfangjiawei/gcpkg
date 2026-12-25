@@ -1,0 +1,36 @@
+schema: 2
+port: ports/libbacktrace--ianlancetaylor/dwarf-attr
+version: "1.0.0"
+version_range: "0.0.0..99.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/ianlancetaylor/libbacktrace"
+description: "libbacktrace functional atom: DWARF attribute decoding (abbrev application, string/index resolution)"
+url_template: "https://codeload.github.com/ianlancetaylor/libbacktrace/tar.gz/{version}"
+abi_surface: c
+compat_ring: 2
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://codeload.github.com/ianlancetaylor/libbacktrace/tar.gz/0b9b49cf4a2c9229fc052d6716e1528b2f23e91a"
+      sha256: "fabcb6868b3d09734d4c537637dacac0bf8c9aa28e07486de5c6ce2eb749d413"
+      strip: 1
+      extract_paths:
+        - "*/dwarf.c"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/systems/cc"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/libbacktrace--ianlancetaylor/headers"
+      - "ports/libbacktrace--ianlancetaylor/state"
+      - "ports/libbacktrace--ianlancetaylor/alloc"
+      - "ports/libbacktrace--ianlancetaylor/atomic"
+      - "ports/libbacktrace--ianlancetaylor/dwarf-buf"
+    runtime_dependencies: []
+features: {}

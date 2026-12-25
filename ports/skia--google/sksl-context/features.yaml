@@ -26,5 +26,7 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/checksum
+    - ports/skia--google/sksl-ir-types
     runtime_dependencies: []
 features: {}

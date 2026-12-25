@@ -1,0 +1,154 @@
+# §7.0.4 split of libpkgconf/pkg.c (pkgconf 2.3.0) by function.
+# Every atom compiles the same patched copy; its PKGCONF_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "libpkgconf/pkg.c"
+rules:
+  - desc: "export pkgconf_pkg_comparator_lt (version) to sibling atoms"
+    find: "static bool pkgconf_pkg_comparator_lt("
+    replace: "bool pkgconf_pkg_comparator_lt("
+  - desc: "export pkgconf_pkg_comparator_gt (version) to sibling atoms"
+    find: "static bool pkgconf_pkg_comparator_gt("
+    replace: "bool pkgconf_pkg_comparator_gt("
+  - desc: "export pkgconf_pkg_comparator_lte (version) to sibling atoms"
+    find: "static bool pkgconf_pkg_comparator_lte("
+    replace: "bool pkgconf_pkg_comparator_lte("
+  - desc: "export pkgconf_pkg_comparator_gte (version) to sibling atoms"
+    find: "static bool pkgconf_pkg_comparator_gte("
+    replace: "bool pkgconf_pkg_comparator_gte("
+  - desc: "export pkgconf_pkg_comparator_eq (version) to sibling atoms"
+    find: "static bool pkgconf_pkg_comparator_eq("
+    replace: "bool pkgconf_pkg_comparator_eq("
+  - desc: "export pkgconf_pkg_comparator_ne (version) to sibling atoms"
+    find: "static bool pkgconf_pkg_comparator_ne("
+    replace: "bool pkgconf_pkg_comparator_ne("
+  - desc: "export pkgconf_pkg_comparator_any (version) to sibling atoms"
+    find: "static bool pkgconf_pkg_comparator_any("
+    replace: "bool pkgconf_pkg_comparator_any("
+  - desc: "export pkgconf_pkg_comparator_none (version) to sibling atoms"
+    find: "static bool pkgconf_pkg_comparator_none("
+    replace: "bool pkgconf_pkg_comparator_none("
+  - desc: "pkg-find begins at PKG_CONFIG_REG_KEY"
+    find: "#\tdefine PKG_CONFIG_REG_KEY \"Software\\\\pkgconfig\\\\PKG_CONFIG_PATH\""
+    replace: "#if defined(PKGCONF_ATOM_PKG_FIND)\n#\tdefine PKG_CONFIG_REG_KEY \"Software\\\\pkgconfig\\\\PKG_CONFIG_PATH\""
+  - desc: "pkg-find ends"
+    find: "#\tundef PKG_DEFAULT_PATH"
+    replace: "#endif /* PKGCONF_ATOM_PKG_FIND */\n#\tundef PKG_DEFAULT_PATH"
+  - desc: "pkg-find begins at strncasecmp"
+    find: "#\tdefine strncasecmp _strnicmp"
+    replace: "#if defined(PKGCONF_ATOM_PKG_FIND)\n#\tdefine strncasecmp _strnicmp"
+  - desc: "pkg-find ends"
+    find: "#\tdefine strcasecmp _stricmp"
+    replace: "#endif /* PKGCONF_ATOM_PKG_FIND */\n#\tdefine strcasecmp _stricmp"
+  - desc: "pkg-find begins at PKG_CONFIG_EXT"
+    find: "#define PKG_CONFIG_EXT \".pc\""
+    replace: |-
+      #if defined(PKGCONF_ATOM_PKG_FIND)
+      #define PKG_CONFIG_EXT ".pc"
+  - desc: "pkg-find ends; pkg-graph begins at pkgconf_pkg_traverse_main"
+    find: "static unsigned int\npkgconf_pkg_traverse_main(pkgconf_client_t *client,\n\tpkgconf_pkg_t *root,\n\tpkgconf_pkg_traverse_func_t func,\n\tvoid *data,\n\tint maxdepth,\n\tunsigned int skip_flags);"
+    replace: "#endif /* PKGCONF_ATOM_PKG_FIND */\n#if defined(PKGCONF_ATOM_PKG_GRAPH)\nstatic unsigned int\npkgconf_pkg_traverse_main(pkgconf_client_t *client,\n\tpkgconf_pkg_t *root,\n\tpkgconf_pkg_traverse_func_t func,\n\tvoid *data,\n\tint maxdepth,\n\tunsigned int skip_flags);"
+  - desc: "pkg-graph ends; pkg-find begins at str_has_suffix"
+    find: "static inline bool"
+    replace: |-
+      #endif /* PKGCONF_ATOM_PKG_GRAPH */
+      #if defined(PKGCONF_ATOM_PKG_FIND)
+      static inline bool
+  - desc: "pkg-find ends; pkg-load begins at pkg_get_parent_dir .. pkgconf_pkg_new_from_file"
+    find: |-
+      static char *
+      pkg_get_parent_dir(pkgconf_pkg_t *pkg)
+    replace: |-
+      #endif /* PKGCONF_ATOM_PKG_FIND */
+      #if defined(PKGCONF_ATOM_PKG_LOAD)
+      static char *
+      pkg_get_parent_dir(pkgconf_pkg_t *pkg)
+  - desc: "pkg-load ends; pkg-lifetime begins at pkgconf_pkg_free .. pkgconf_pkg_unref"
+    find: |-
+      /*
+       * !doc
+       *
+       * .. c:function:: void pkgconf_pkg_free(pkgconf_client_t *client, pkgconf_pkg_t *pkg)
+    replace: |-
+      #endif /* PKGCONF_ATOM_PKG_LOAD */
+      #if defined(PKGCONF_ATOM_PKG_LIFETIME)
+      /*
+       * !doc
+       *
+       * .. c:function:: void pkgconf_pkg_free(pkgconf_client_t *client, pkgconf_pkg_t *pkg)
+  - desc: "pkg-lifetime ends; pkg-find begins at pkgconf_pkg_try_specific_path .. pkgconf_pkg_find"
+    find: "static inline pkgconf_pkg_t *"
+    replace: |-
+      #endif /* PKGCONF_ATOM_PKG_LIFETIME */
+      #if defined(PKGCONF_ATOM_PKG_FIND)
+      static inline pkgconf_pkg_t *
+  - desc: "pkg-find ends; version begins at pkgconf_compare_version"
+    find: |-
+      /*
+       * !doc
+       *
+       * .. c:function:: int pkgconf_compare_version(const char *a, const char *b)
+    replace: |-
+      #endif /* PKGCONF_ATOM_PKG_FIND */
+      #if defined(PKGCONF_ATOM_VERSION)
+      /*
+       * !doc
+       *
+       * .. c:function:: int pkgconf_compare_version(const char *a, const char *b)
+  - desc: "version ends; pkg-find begins at pkgconf_builtin_pkg_pair_cmp .. pkgconf_builtin_pkg_get"
+    find: "static pkgconf_pkg_t pkg_config_virtual = {"
+    replace: |-
+      #endif /* PKGCONF_ATOM_VERSION */
+      #if defined(PKGCONF_ATOM_PKG_FIND)
+      static pkgconf_pkg_t pkg_config_virtual = {
+  - desc: "pkg-find ends; pkg-graph begins at pkgconf_vercmp_res_func_t"
+    find: "typedef bool (*pkgconf_vercmp_res_func_t)(const char *a, const char *b);"
+    replace: |-
+      #endif /* PKGCONF_ATOM_PKG_FIND */
+      #if defined(PKGCONF_ATOM_PKG_GRAPH)
+      typedef bool (*pkgconf_vercmp_res_func_t)(const char *a, const char *b);
+  - desc: "pkg-graph ends; version begins at pkgconf_pkg_comparator_pair_namecmp .. pkgconf_pkg_comparator_none"
+    find: "typedef struct {\n\tconst char *name;\n\tpkgconf_pkg_comparator_t compare;"
+    replace: "#endif /* PKGCONF_ATOM_PKG_GRAPH */\n#if defined(PKGCONF_ATOM_VERSION)\ntypedef struct {\n\tconst char *name;\n\tpkgconf_pkg_comparator_t compare;"
+  - desc: "version ends; pkg-graph begins at pkgconf_pkg_comparator_impls"
+    find: "static const pkgconf_vercmp_res_func_t pkgconf_pkg_comparator_impls[] = {"
+    replace: |-
+      #else  /* exported by version */
+      bool pkgconf_pkg_comparator_lt(const char *a, const char *b);
+      bool pkgconf_pkg_comparator_gt(const char *a, const char *b);
+      bool pkgconf_pkg_comparator_lte(const char *a, const char *b);
+      bool pkgconf_pkg_comparator_gte(const char *a, const char *b);
+      bool pkgconf_pkg_comparator_eq(const char *a, const char *b);
+      bool pkgconf_pkg_comparator_ne(const char *a, const char *b);
+      bool pkgconf_pkg_comparator_any(const char *a, const char *b);
+      bool pkgconf_pkg_comparator_none(const char *a, const char *b);
+      #endif /* PKGCONF_ATOM_VERSION */
+      #if defined(PKGCONF_ATOM_PKG_GRAPH)
+      static const pkgconf_vercmp_res_func_t pkgconf_pkg_comparator_impls[] = {
+  - desc: "pkg-graph ends; version begins at pkgconf_pkg_get_comparator .. pkgconf_pkg_comparator_lookup_by_name"
+    find: |-
+      /*
+       * !doc
+       *
+       * .. c:function:: const char *pkgconf_pkg_get_comparator(const pkgconf_dependency_t *pkgdep)
+    replace: |-
+      #endif /* PKGCONF_ATOM_PKG_GRAPH */
+      #if defined(PKGCONF_ATOM_VERSION)
+      /*
+       * !doc
+       *
+       * .. c:function:: const char *pkgconf_pkg_get_comparator(const pkgconf_dependency_t *pkgdep)
+  - desc: "version ends; pkg-graph begins at pkgconf_pkg_scan_provides_vercmp .. pkgconf_pkg_traverse"
+    find: "typedef struct {\n\tpkgconf_dependency_t *pkgdep;"
+    replace: "#endif /* PKGCONF_ATOM_VERSION */\n#if defined(PKGCONF_ATOM_PKG_GRAPH)\ntypedef struct {\n\tpkgconf_dependency_t *pkgdep;"
+  - desc: "pkg-graph ends; pkg-flags begins at pkgconf_pkg_cflags_collect .. pkgconf_pkg_libs"
+    find: |-
+      static void
+      pkgconf_pkg_cflags_collect(pkgconf_client_t *client, pkgconf_pkg_t *pkg, void *data)
+    replace: |-
+      #endif /* PKGCONF_ATOM_PKG_GRAPH */
+      #if defined(PKGCONF_ATOM_PKG_FLAGS)
+      static void
+      pkgconf_pkg_cflags_collect(pkgconf_client_t *client, pkgconf_pkg_t *pkg, void *data)
+  - desc: "pkg-flags ends"
+    find: "\t}\n\n\treturn eflag;\n}\n"
+    replace: "\t}\n\n\treturn eflag;\n}\n\n#endif /* PKGCONF_ATOM_PKG_FLAGS */"

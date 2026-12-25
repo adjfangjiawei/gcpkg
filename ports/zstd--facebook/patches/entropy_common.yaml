@@ -1,0 +1,31 @@
+# §7.0.4 split of lib/common/entropy_common.c (zstd 1.5.7) by function.
+# Every atom compiles the same patched copy; its ZSTD_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "lib/common/entropy_common.c"
+rules:
+  - desc: "fse-ncount begins at FSE_versionNumber .. FSE_getErrorName"
+    find: "/*===   Version   ===*/"
+    replace: |-
+      #if defined(ZSTD_ATOM_FSE_NCOUNT)
+      /*===   Version   ===*/
+  - desc: "fse-ncount ends; huf-stats begins at HUF_isError .. HUF_getErrorName"
+    find: "unsigned HUF_isError(size_t code) { return ERR_isError(code); }"
+    replace: |-
+      #endif /* ZSTD_ATOM_FSE_NCOUNT */
+      #if defined(ZSTD_ATOM_HUF_STATS)
+      unsigned HUF_isError(size_t code) { return ERR_isError(code); }
+  - desc: "huf-stats ends; fse-ncount begins at FSE_readNCount_body .. FSE_readNCount"
+    find: "/*-**************************************************************"
+    replace: |-
+      #endif /* ZSTD_ATOM_HUF_STATS */
+      #if defined(ZSTD_ATOM_FSE_NCOUNT)
+      /*-**************************************************************
+  - desc: "fse-ncount ends; huf-stats begins at HUF_readStats .. HUF_readStats_wksp"
+    find: "/*! HUF_readStats() :"
+    replace: |-
+      #endif /* ZSTD_ATOM_FSE_NCOUNT */
+      #if defined(ZSTD_ATOM_HUF_STATS)
+      /*! HUF_readStats() :
+  - desc: "huf-stats ends"
+    find: "    return HUF_readStats_body_default(huffWeight, hwSize, rankStats, nbSymbolsPtr, tableLogPtr, src, srcSize, workSpace, wkspSize);\n}\n"
+    replace: "    return HUF_readStats_body_default(huffWeight, hwSize, rankStats, nbSymbolsPtr, tableLogPtr, src, srcSize, workSpace, wkspSize);\n}\n\n#endif /* ZSTD_ATOM_HUF_STATS */"

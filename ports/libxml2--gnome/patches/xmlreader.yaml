@@ -1,0 +1,70 @@
+# §7.0.4 split of xmlreader.c (libxml2 2.14.5) by function.
+# Every atom compiles the same patched copy; its XML_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "xmlreader.c"
+rules:
+  - desc: "reader begins at ?"
+    find: "#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION"
+    replace: |-
+      #if defined(XML_ATOM_READER)
+      #ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
+  - desc: "reader ends"
+    find: "#ifndef va_copy"
+    replace: |-
+      #endif /* XML_ATOM_READER */
+      #ifndef va_copy
+  - desc: "reader begins at CHUNK_SIZE"
+    find: "#define CHUNK_SIZE 512"
+    replace: |-
+      #if defined(XML_ATOM_READER)
+      #define CHUNK_SIZE 512
+  - desc: "reader ends"
+    find: |-
+      typedef enum {
+          XML_TEXTREADER_NONE = -1,
+    replace: |-
+      #endif /* XML_ATOM_READER */
+      typedef enum {
+          XML_TEXTREADER_NONE = -1,
+  - desc: "reader begins at xmlTextReaderErr"
+    find: "#define NODE_IS_EMPTY\t\t0x1"
+    replace: "#if defined(XML_ATOM_READER)\n#define NODE_IS_EMPTY\t\t0x1"
+  - desc: "reader ends"
+    find: |-
+      static void
+      xmlTextReaderErrMemory(xmlTextReaderPtr reader) {
+    replace: |-
+      #endif /* XML_ATOM_READER */
+      static void
+      xmlTextReaderErrMemory(xmlTextReaderPtr reader) {
+  - desc: "reader begins at constString .. xmlTextReaderGetRemainder"
+    find: |-
+      static const xmlChar *
+      constString(xmlTextReaderPtr reader, const xmlChar *string) {
+    replace: |-
+      #if defined(XML_ATOM_READER)
+      static const xmlChar *
+      constString(xmlTextReaderPtr reader, const xmlChar *string) {
+  - desc: "reader ends; reader-namespace begins at xmlTextReaderLookupNamespace"
+    find: |-
+      /**
+       * xmlTextReaderLookupNamespace:
+    replace: |-
+      #endif /* XML_ATOM_READER */
+      #if defined(XML_ATOM_READER_NAMESPACE)
+      /**
+       * xmlTextReaderLookupNamespace:
+  - desc: "reader-namespace ends; reader begins at xmlTextReaderMoveToAttributeNo .. xmlReaderNewIO"
+    find: |-
+      /**
+       * xmlTextReaderMoveToAttributeNo:
+    replace: |-
+      #endif /* XML_ATOM_READER_NAMESPACE */
+      #if defined(XML_ATOM_READER)
+      /**
+       * xmlTextReaderMoveToAttributeNo:
+  - desc: "reader ends"
+    find: "#endif /* LIBXML_READER_ENABLED */"
+    replace: |-
+      #endif /* XML_ATOM_READER */
+      #endif /* LIBXML_READER_ENABLED */

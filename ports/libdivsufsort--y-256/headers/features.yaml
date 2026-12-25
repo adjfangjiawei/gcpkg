@@ -1,0 +1,27 @@
+schema: 2
+port: ports/libdivsufsort--y-256/headers
+version: "2.0.1"
+version_range: "2.0.0..2.99.99"
+license: "MIT"
+homepage: "https://github.com/y-256/libdivsufsort"
+description: "Public header divsufsort.h and the private headers of its atoms"
+no_example_reason: "L0 headers without compiled symbols; consumed by all ports/libdivsufsort--y-256/* atoms."
+abi_surface: c
+compat_ring: 1
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://codeload.github.com/y-256/libdivsufsort/tar.gz/refs/tags/2.0.1"
+      sha256: "9164cb6044dcb6e430555721e3318d5a8f38871c2da9fd9256665746a69351e0"
+      strip: 1
+      extract_paths: ["include/divsufsort.h.cmake", "include/divsufsort_private.h", "COPYING"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    runtime_dependencies: []
+features: {}

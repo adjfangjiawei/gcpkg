@@ -1,0 +1,7 @@
+# gnulib's stand-in for <selinux/selinux.h> gives way to the header of libselinux.
+schema: 1
+source_file: "gnu/se-selinux.in.h"
+rules:
+  - desc: "libselinux has the real header"
+    find: "#if @HAVE_SELINUX_SELINUX_H@\n\n#@INCLUDE_NEXT@ @NEXT_SELINUX_SELINUX_H@\n"
+    replace: "#if HAVE_SELINUX_SELINUX_H\n\n#include_next <selinux/selinux.h>\n"

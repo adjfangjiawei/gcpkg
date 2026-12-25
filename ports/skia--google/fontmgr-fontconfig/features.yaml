@@ -25,7 +25,6 @@ modes:
     consume_dependencies:
     - ports/skia--google/config
     - ports/skia--google/typeface-freetype
-    - ports/fontconfig--freedesktop/libfontconfig
     runtime_dependencies: []
     when:
       os: linux

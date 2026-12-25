@@ -4,7 +4,7 @@ version: "26.06"
 version_range: "21.00..29.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://github.com/ip7z/7zip"
-description: "7-Zip Windows Imaging Format (.wim) handler"
+description: "Windows imaging files"
 abi_surface: cxx
 stdlib_support: [libstdc++, libc++, msvc-stl]
 compat_ring: 1
@@ -20,7 +20,6 @@ modes:
       extract_paths:
         - "*/CPP/7zip/Archive/Wim/WimHandler.cpp"
         - "*/CPP/7zip/Archive/Wim/WimHandlerOut.cpp"
-        - "*/CPP/7zip/Archive/Wim/WimIn.cpp"
         - "*/CPP/7zip/Archive/Wim/WimRegister.cpp"
     build_dependencies:
       - "plugins/acquire/http-tar"
@@ -29,8 +28,68 @@ modes:
       - "plugins/recipe"
     consume_dependencies:
       - "ports/7zip--ip7zip/config"
-      - "ports/7zip--ip7zip/archive-common"
-      - "ports/7zip--ip7zip/codec-lzx"
-      - "ports/7zip--ip7zip/c-sha1"
+      - port: "ports/7zip--ip7zip/c-alloc"
+        visibility: public
+      - port: "ports/7zip--ip7zip/c-sha1"
+        visibility: public
+      - port: "ports/7zip--ip7zip/com-ids"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-filetime"
+        visibility: public
+        when: { os: { not: "windows" } }
+      - port: "ports/7zip--ip7zip/win-time"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-propvariant"
+        visibility: public
+      - port: "ports/7zip--ip7zip/win-ram-size"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-utf"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-int-to-string"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-string-to-int"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-path-compare"
+        visibility: public
+      - port: "ports/7zip--ip7zip/common-xml"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-utils"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-limited-in"
+        visibility: public
+      - port: "ports/7zip--ip7zip/stream-sha1"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-prop-values"
+        visibility: public
+      - port: "ports/7zip--ip7zip/coder-progress"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-copy-coder"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-lzx-dec"
+        visibility: public
+      - port: "ports/7zip--ip7zip/codec-lzms-dec"
+        visibility: public
+      - port: "ports/7zip--ip7zip/crypto-random"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-registry"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-prop-types"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-method-options"
+        visibility: public
+      - port: "ports/7zip--ip7zip/arc-uniq-blocks"
+        visibility: public
+      - port: "ports/7zip--ip7zip/archive-wim-in"
+        visibility: public
     runtime_dependencies: []
-features: {}
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static atomic archive"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared atomic library"

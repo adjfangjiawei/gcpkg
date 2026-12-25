@@ -1,0 +1,17 @@
+# §7.0.4 split of CPP/Windows/System.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/Windows/System.cpp"
+rules:
+  - desc: "win-cpu-count begins"
+    find: "#ifdef _WIN32\n\n/*"
+    replace: "#if defined(Z7_ATOM_WIN_CPU_COUNT)\n#ifdef _WIN32\n\n/*"
+  - desc: "win-cpu-count ends; win-ram-size begins"
+    find: "#ifdef _WIN32\n\n#ifndef UNDER_CE"
+    replace: "#endif  // Z7_ATOM_WIN_CPU_COUNT\n#if defined(Z7_ATOM_WIN_RAM_SIZE)\n#ifdef _WIN32\n\n#ifndef UNDER_CE"
+  - desc: "win-ram-size ends; win-open-max begins"
+    find: "unsigned long Get_File_OPEN_MAX()"
+    replace: "#endif  // Z7_ATOM_WIN_RAM_SIZE\n#if defined(Z7_ATOM_WIN_OPEN_MAX)\nunsigned long Get_File_OPEN_MAX()"
+  - desc: "win-open-max ends; shared code"
+    find: "}}"
+    replace: "#endif  // Z7_ATOM_WIN_OPEN_MAX\n}}"

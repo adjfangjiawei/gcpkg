@@ -1,5 +1,9 @@
 # Strict `ports/curl`-grade Declarative Atomic Catalog for `ports/skia--google/*` (Schema 1).
-# ZERO atoms > 5 files, ZERO coarse buckets, ZERO vendored 3rd-party code, real inter-atom consume_dependencies.
+# ZERO coarse buckets, ZERO vendored 3rd-party code, real inter-atom consume_dependencies.
+# Atom file counts follow SEMANTIC COHESION (ATOMIC_GRANULARITY.md §3): a tightly-coupled
+# upstream state machine is ONE atom even across many files (e.g. pathops-engine), while
+# unrelated functions are separate atoms even when tiny. Never bucket by module, never
+# mechanically shred a cohesive unit into fragments without independent soft use.
 schema: 1
 meta:
   version: 148.0.0
@@ -25,13 +29,11 @@ meta:
   glue_sources:
   - src/core/SkGlobalInitialization_core.cpp
   deferred_subsystems:
-    src/gpu: 'Phase B: Ganesh & Graphite GPU backends (requires dedicated code-line atomization + Vulkan/Dawn/GL ports; zero
-      coarse buckets permitted)'
+    src/gpu: 'Phase B: Ganesh & Graphite GPU backends (requires dedicated code-line atomization + Vulkan/Dawn/GL ports; zero coarse buckets permitted)'
     src/text/gpu: 'Phase B: GPU glyph atlas & SubRun text pipeline (part of Ganesh/Graphite GPU phase)'
     modules/svg: 'Phase B: Full SVG DOM renderer (44 files; deferred until code-line atomized per SVG element/filter family)'
     modules/sksg: 'Phase B: SkSG retained scene graph (23 files; deferred until code-line atomized)'
-    modules/skparagraph: 'Phase B: SkParagraph multi-line rich text engine (15 files; deferred until code-line atomized alongside
-      HarfBuzz/ICU)'
+    modules/skparagraph: 'Phase B: SkParagraph multi-line rich text engine (15 files; deferred until code-line atomized alongside HarfBuzz/ICU)'
     modules/skresources: 'Phase B: External resource provider for SVG-DOM & Skottie'
     modules/skottie: 'Phase B: Lottie animation player module'
     modules/canvaskit: 'Out of scope: Emscripten WebAssembly JS bindings'
@@ -700,8 +702,7 @@ libskia_atoms_order:
 - pathops-curves
 - pathops-line-intersect
 - pathops-tsect
-- pathops-topology
-- pathops-coincidence
+- pathops-engine
 - pathops-ops
 - sksl-lexer
 - sksl-parser
@@ -828,6 +829,9 @@ atoms:
     extra_internal_inc_rels:
     - modules/skcms
     - modules/skcms/src
+    atom_deps:
+    - skcms-hsw
+    - skcms-skx
   skcms-hsw:
     lib_name: skia_skcms_hsw
     cmake_package: SkiaSkcmsHsw
@@ -845,6 +849,7 @@ atoms:
     extra_internal_inc_rels:
     - modules/skcms
     - modules/skcms/src
+    atom_deps: []
   skcms-skx:
     lib_name: skia_skcms_skx
     cmake_package: SkiaSkcmsSkx
@@ -865,6 +870,7 @@ atoms:
     extra_internal_inc_rels:
     - modules/skcms
     - modules/skcms/src
+    atom_deps: []
   base-log:
     lib_name: skia_base_log
     cmake_package: SkiaBaseLog
@@ -883,6 +889,7 @@ atoms:
       - src/ports/SkLog_android.cpp
       windows:
       - src/ports/SkLog_win.cpp
+    atom_deps: []
   base-malloc:
     lib_name: skia_base_malloc
     cmake_package: SkiaBaseMalloc
@@ -895,6 +902,7 @@ atoms:
     - src/ports/SkMemory_malloc.cpp
     atom_deps:
     - base-log
+    - base-math
   base-arena-alloc:
     lib_name: skia_base_arena_alloc
     cmake_package: SkiaBaseArenaAlloc
@@ -904,8 +912,8 @@ atoms:
     sources:
     - src/base/SkArenaAlloc.cpp
     atom_deps:
-    - base-malloc
     - base-log
+    - base-malloc
     standalone_headers:
     - src/base/SkArenaAlloc.h
   base-block-alloc:
@@ -918,6 +926,7 @@ atoms:
     - src/base/SkBlockAllocator.cpp
     standalone_headers:
     - src/base/SkBlockAllocator.h
+    atom_deps: []
   base-base64:
     lib_name: skia_base_base64
     cmake_package: SkiaBaseBase64
@@ -928,6 +937,7 @@ atoms:
     - src/base/SkBase64.cpp
     standalone_headers:
     - src/base/SkBase64.h
+    atom_deps: []
   base-bezier:
     lib_name: skia_base_bezier
     cmake_package: SkiaBaseBezier
@@ -942,6 +952,8 @@ atoms:
     - src/base/SkBezierCurves.h
     - src/base/SkCubics.h
     - src/base/SkQuads.h
+    atom_deps:
+    - base-math
   base-buffer:
     lib_name: skia_base_buffer
     cmake_package: SkiaBaseBuffer
@@ -952,6 +964,7 @@ atoms:
     - src/base/SkBuffer.cpp
     standalone_headers:
     - src/base/SkBuffer.h
+    atom_deps: []
   base-deque:
     lib_name: skia_base_deque
     cmake_package: SkiaBaseDeque
@@ -971,6 +984,7 @@ atoms:
     sources:
     - src/base/SkTDArray.cpp
     atom_deps:
+    - base-log
     - base-malloc
   base-tsearch:
     lib_name: skia_base_tsearch
@@ -982,6 +996,8 @@ atoms:
     - src/base/SkTSearch.cpp
     standalone_headers:
     - src/base/SkTSearch.h
+    atom_deps:
+    - base-malloc
   base-half-float:
     lib_name: skia_base_half_float
     cmake_package: SkiaBaseHalfFloat
@@ -992,6 +1008,7 @@ atoms:
     - src/base/SkHalf.cpp
     standalone_headers:
     - src/base/SkHalf.h
+    atom_deps: []
   base-math:
     lib_name: skia_base_math
     cmake_package: SkiaBaseMath
@@ -1005,6 +1022,7 @@ atoms:
     standalone_headers:
     - src/base/SkMathPriv.h
     - src/base/SkSafeMath.h
+    atom_deps: []
   base-semaphore:
     lib_name: skia_base_semaphore
     cmake_package: SkiaBaseSemaphore
@@ -1013,6 +1031,7 @@ atoms:
     description: Skia lightweight OS-backed counting semaphore
     sources:
     - src/base/SkSemaphore.cpp
+    atom_deps: []
   base-shared-mutex:
     lib_name: skia_base_shared_mutex
     cmake_package: SkiaBaseSharedMutex
@@ -1035,6 +1054,7 @@ atoms:
     description: Skia portable current-thread identifier query
     sources:
     - src/base/SkThreadID.cpp
+    atom_deps: []
   base-time:
     lib_name: skia_base_time
     cmake_package: SkiaBaseTime
@@ -1045,6 +1065,7 @@ atoms:
     - src/base/SkTime.cpp
     standalone_headers:
     - src/base/SkTime.h
+    atom_deps: []
   base-utf:
     lib_name: skia_base_utf
     cmake_package: SkiaBaseUtf
@@ -1055,6 +1076,7 @@ atoms:
     - src/base/SkUTF.cpp
     standalone_headers:
     - src/base/SkUTF.h
+    atom_deps: []
   cpu:
     lib_name: skia_cpu
     cmake_package: SkiaCpu
@@ -1065,6 +1087,7 @@ atoms:
     - src/core/SkCpu.cpp
     standalone_headers:
     - src/core/SkCpu.h
+    atom_deps: []
   opts-pipeline:
     lib_name: skia_opts_pipeline
     cmake_package: SkiaOptsPipeline
@@ -1075,6 +1098,8 @@ atoms:
     - src/core/SkOpts.cpp
     atom_deps:
     - cpu
+    - opts-ml3
+    - opts-ml4
   opts-ml3:
     lib_name: skia_opts_ml3
     cmake_package: SkiaOptsMl3
@@ -1088,6 +1113,8 @@ atoms:
       - -march=haswell
       windows:
       - /arch:AVX2
+    atom_deps:
+    - opts-pipeline
   opts-ml4:
     lib_name: skia_opts_ml4
     cmake_package: SkiaOptsMl4
@@ -1101,6 +1128,8 @@ atoms:
       - -march=skylake-avx512
       windows:
       - /arch:AVX512
+    atom_deps:
+    - opts-pipeline
   opts-lasx:
     lib_name: skia_opts_lasx
     cmake_package: SkiaOptsLasx
@@ -1112,6 +1141,7 @@ atoms:
     extra_cflags:
       posix:
       - -mlasx
+    atom_deps: []
   opts-memset:
     lib_name: skia_opts_memset
     cmake_package: SkiaOptsMemset
@@ -1148,6 +1178,7 @@ atoms:
     - src/core/SkBlitMask_opts.cpp
     - src/core/SkBlitMask_opts_ssse3.cpp
     atom_deps:
+    - color
     - cpu
   opts-blit-row:
     lib_name: skia_opts_blit_row
@@ -1162,6 +1193,7 @@ atoms:
     - src/core/SkBlitRow_opts_ml3.cpp
     atom_deps:
     - cpu
+    - opts-memset
   checksum:
     lib_name: skia_checksum
     cmake_package: SkiaChecksum
@@ -1172,6 +1204,7 @@ atoms:
     - src/core/SkChecksum.cpp
     standalone_headers:
     - src/core/SkChecksum.h
+    atom_deps: []
   md5:
     lib_name: skia_md5
     cmake_package: SkiaMd5
@@ -1181,8 +1214,10 @@ atoms:
     sources:
     - src/core/SkMD5.cpp
     atom_deps:
-    - base-malloc
     - base-log
+    - base-malloc
+    - data-stream
+    - string
     standalone_headers:
     - src/core/SkMD5.h
   string:
@@ -1196,8 +1231,8 @@ atoms:
     - src/core/SkStringUtils.cpp
     - src/base/SkUtils.cpp
     atom_deps:
-    - base-malloc
     - base-log
+    - base-malloc
     - base-utf
     standalone_headers:
     - src/base/SkUtils.h
@@ -1215,8 +1250,8 @@ atoms:
       windows:
       - src/ports/SkOSFile_win.cpp
     atom_deps:
-    - base-malloc
     - base-log
+    - base-malloc
     - string
   data-stream:
     lib_name: skia_data_stream
@@ -1230,9 +1265,12 @@ atoms:
     - src/core/SkCachedData.cpp
     - src/core/SkStream.cpp
     atom_deps:
-    - base-malloc
     - base-log
+    - base-malloc
+    - base-math
+    - base-semaphore
     - os-file
+    - string
   executor:
     lib_name: skia_executor
     cmake_package: SkiaExecutor
@@ -1243,9 +1281,9 @@ atoms:
     - src/core/SkExecutor.cpp
     - src/core/SkTaskGroup.cpp
     atom_deps:
-    - base-semaphore
     - base-deque
     - base-malloc
+    - base-semaphore
   discardable-pool:
     lib_name: skia_discardable_pool
     cmake_package: SkiaDiscardablePool
@@ -1257,6 +1295,7 @@ atoms:
     - src/ports/SkDiscardableMemory_none.cpp
     atom_deps:
     - base-malloc
+    - base-semaphore
   graphics-init:
     lib_name: skia_graphics_init
     cmake_package: SkiaGraphicsInit
@@ -1268,6 +1307,18 @@ atoms:
     - src/core/SkCapabilities.cpp
     - src/core/SkCPUContext.cpp
     - src/core/SkCPURecorder.cpp
+    atom_deps:
+    - bitmap-sampler
+    - cpu
+    - image-filter-core
+    - opts-blit-mask
+    - opts-blit-row
+    - opts-memset
+    - opts-pipeline
+    - opts-swizzle
+    - resource-cache
+    - strike-cache
+    - typeface
   trace-id:
     lib_name: skia_trace_id
     cmake_package: SkiaTraceId
@@ -1278,6 +1329,8 @@ atoms:
     - src/core/SkATrace.cpp
     - src/core/SkIDChangeListener.cpp
     atom_deps:
+    - base-malloc
+    - base-semaphore
     - base-shared-mutex
   resource-cache:
     lib_name: skia_resource_cache
@@ -1290,6 +1343,18 @@ atoms:
     - src/core/SkSynchronizedResourceCache.cpp
     - src/core/SkBitmapCache.cpp
     - src/core/SkMaskCache.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - base-semaphore
+    - base-tdarray
+    - checksum
+    - data-stream
+    - image-info
+    - mipmap
+    - pixel-ref
+    - pixmap
+    - string
   flattenable:
     lib_name: skia_flattenable
     cmake_package: SkiaFlattenable
@@ -1300,6 +1365,11 @@ atoms:
     - src/core/SkFlattenable.cpp
     - src/core/SkPtrRecorder.cpp
     - src/core/SkAnnotation.cpp
+    atom_deps:
+    - base-tdarray
+    - binary-buffer
+    - canvas
+    - data-stream
   binary-buffer:
     lib_name: skia_binary_buffer
     cmake_package: SkiaBinaryBuffer
@@ -1310,6 +1380,24 @@ atoms:
     - src/core/SkReadBuffer.cpp
     - src/core/SkWriteBuffer.cpp
     - src/core/SkWriter32.cpp
+    atom_deps:
+    - base-malloc
+    - base-math
+    - checksum
+    - data-stream
+    - flattenable
+    - image-base
+    - image-info
+    - image-lazy
+    - image-raster
+    - matrix
+    - mipmap
+    - paint
+    - path-core
+    - path-io
+    - region
+    - rrect
+    - string
   point-rect:
     lib_name: skia_point_rect
     cmake_package: SkiaPointRect
@@ -1323,7 +1411,9 @@ atoms:
     - src/core/SkRSXform.cpp
     - src/core/SkScalar.cpp
     atom_deps:
+    - base-log
     - base-math
+    - string
   rrect:
     lib_name: skia_rrect
     cmake_package: SkiaRrect
@@ -1332,6 +1422,14 @@ atoms:
     description: Skia rounded rectangle (SkRRect) geometry validation, inset/outset, and transforms
     sources:
     - src/core/SkRRect.cpp
+    atom_deps:
+    - base-buffer
+    - base-log
+    - matrix
+    - path-core
+    - path-helpers
+    - point-rect
+    - string
   lattice-iter:
     lib_name: skia_lattice_iter
     cmake_package: SkiaLatticeIter
@@ -1341,8 +1439,8 @@ atoms:
     sources:
     - src/core/SkLatticeIter.cpp
     atom_deps:
-    - point-rect
     - base-malloc
+    - point-rect
   matrix:
     lib_name: skia_matrix
     cmake_package: SkiaMatrix
@@ -1353,6 +1451,11 @@ atoms:
     - src/core/SkMatrix.cpp
     - src/core/SkM44.cpp
     - src/core/SkMatrixInvert.cpp
+    atom_deps:
+    - base-log
+    - path-core
+    - point-rect
+    - string
   curve-geometry:
     lib_name: skia_curve_geometry
     cmake_package: SkiaCurveGeometry
@@ -1364,6 +1467,10 @@ atoms:
     - src/core/SkCubicClipper.cpp
     - src/core/SkLineClipper.cpp
     - src/core/SkQuadClipper.cpp
+    atom_deps:
+    - base-bezier
+    - matrix
+    - point-rect
   cubic-map:
     lib_name: skia_cubic_map
     cmake_package: SkiaCubicMap
@@ -1374,6 +1481,7 @@ atoms:
     - src/core/SkCubicMap.cpp
     standalone_headers:
     - include/core/SkCubicMap.h
+    atom_deps: []
   region:
     lib_name: skia_region
     cmake_package: SkiaRegion
@@ -1383,6 +1491,16 @@ atoms:
     sources:
     - src/core/SkRegion.cpp
     - src/core/SkRegion_path.cpp
+    atom_deps:
+    - base-buffer
+    - base-log
+    - base-malloc
+    - base-tdarray
+    - blitter
+    - matrix
+    - path-core
+    - point-rect
+    - scan-path
   rtree:
     lib_name: skia_rtree
     cmake_package: SkiaRtree
@@ -1394,6 +1512,8 @@ atoms:
     - src/core/SkBBHFactory.cpp
     standalone_headers:
     - src/core/SkRTree.h
+    atom_deps:
+    - point-rect
   path-core:
     lib_name: skia_path_core
     cmake_package: SkiaPathCore
@@ -1406,6 +1526,17 @@ atoms:
     - src/core/SkPathData.cpp
     - src/core/SkPathPriv.cpp
     - src/core/SkPathRaw.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - base-tdarray
+    - curve-geometry
+    - edge-builder
+    - matrix
+    - path-helpers
+    - point-rect
+    - rrect
+    - trace-id
   path-helpers:
     lib_name: skia_path_helpers
     cmake_package: SkiaPathHelpers
@@ -1418,6 +1549,12 @@ atoms:
     - src/core/SkPathUtils.cpp
     - src/core/SkPath_interpolate.cpp
     - src/core/SkPathEffect.cpp
+    atom_deps:
+    - binary-buffer
+    - flattenable
+    - matrix
+    - path-core
+    - stroke
   path-io:
     lib_name: skia_path_io
     cmake_package: SkiaPathIo
@@ -1427,6 +1564,16 @@ atoms:
     sources:
     - src/core/SkPath_serial.cpp
     - src/core/SkPathDump.cpp
+    atom_deps:
+    - base-buffer
+    - base-log
+    - base-malloc
+    - base-math
+    - data-stream
+    - path-core
+    - path-helpers
+    - rrect
+    - string
   path-measure:
     lib_name: skia_path_measure
     cmake_package: SkiaPathMeasure
@@ -1436,6 +1583,14 @@ atoms:
     sources:
     - src/core/SkContourMeasure.cpp
     - src/core/SkPathMeasure.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - base-tdarray
+    - curve-geometry
+    - matrix
+    - path-core
+    - point-rect
   stroke:
     lib_name: skia_stroke
     cmake_package: SkiaStroke
@@ -1446,6 +1601,13 @@ atoms:
     - src/core/SkStroke.cpp
     - src/core/SkStrokeRec.cpp
     - src/core/SkStrokerPriv.cpp
+    atom_deps:
+    - curve-geometry
+    - matrix
+    - paint
+    - path-core
+    - point-rect
+    - rrect
   color:
     lib_name: skia_color
     cmake_package: SkiaColor
@@ -1457,6 +1619,12 @@ atoms:
     - src/core/SkColorTable.cpp
     - src/core/SkUnPreMultiply.cpp
     - src/core/SkMasks.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - binary-buffer
+    - image-info
+    - pixmap
   blend-mode:
     lib_name: skia_blend_mode
     cmake_package: SkiaBlendMode
@@ -1466,6 +1634,12 @@ atoms:
     sources:
     - src/core/SkBlendMode.cpp
     - src/core/SkBlendModeBlender.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-malloc
+    - binary-buffer
+    - paint
+    - raster-pipeline
   compressed-data:
     lib_name: skia_compressed_data
     cmake_package: SkiaCompressedData
@@ -1474,6 +1648,9 @@ atoms:
     description: Skia ETC2/BC1 compressed texture dimension calculation and decompression helpers
     sources:
     - src/core/SkCompressedDataUtils.cpp
+    atom_deps:
+    - base-malloc
+    - mipmap
   color-space:
     lib_name: skia_color_space
     cmake_package: SkiaColorSpace
@@ -1485,6 +1662,11 @@ atoms:
     - src/core/SkColorSpaceXformSteps.cpp
     - src/core/SkColorFilter.cpp
     atom_deps:
+    - checksum
+    - colorfilter-working-format
+    - data-stream
+    - flattenable
+    - raster-pipeline
     - skcms
   yuv:
     lib_name: skia_yuv
@@ -1497,6 +1679,13 @@ atoms:
     - src/core/SkYUVAPixmaps.cpp
     - src/core/SkYUVMath.cpp
     - src/core/SkYUVPlanesCache.cpp
+    atom_deps:
+    - base-log
+    - data-stream
+    - image-info
+    - matrix
+    - pixmap
+    - resource-cache
   image-info:
     lib_name: skia_image_info
     cmake_package: SkiaImageInfo
@@ -1508,6 +1697,13 @@ atoms:
     - src/core/SkReadPixelsRec.cpp
     - src/core/SkWritePixelsRec.cpp
     - src/core/SkAutoPixmapStorage.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - color-space
+    - data-stream
+    - pixmap
+    - point-rect
   pixel-ref:
     lib_name: skia_pixel_ref
     cmake_package: SkiaPixelRef
@@ -1518,6 +1714,12 @@ atoms:
     - src/core/SkPixelRef.cpp
     - src/core/SkPixelStorage.cpp
     - src/core/SkMallocPixelRef.cpp
+    atom_deps:
+    - base-malloc
+    - data-stream
+    - image-info
+    - resource-cache
+    - trace-id
   pixmap:
     lib_name: skia_pixmap
     cmake_package: SkiaPixmap
@@ -1529,6 +1731,26 @@ atoms:
     - src/core/SkPixmapDraw.cpp
     - src/core/SkBitmap.cpp
     - src/core/SkConvertPixels.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-half-float
+    - base-log
+    - base-malloc
+    - canvas
+    - color
+    - color-space
+    - data-stream
+    - image-info
+    - image-raster
+    - mask
+    - matrix
+    - opts-swizzle
+    - paint
+    - pixel-ref
+    - point-rect
+    - raster-pipeline
+    - shader-image
+    - surface
   mipmap:
     lib_name: skia_mipmap
     cmake_package: SkiaMipmap
@@ -1541,6 +1763,15 @@ atoms:
     - src/core/SkMipmapBuilder.cpp
     - src/core/SkMipmapDrawDownSampler.cpp
     - src/core/SkMipmapHQDownSampler.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-malloc
+    - data-stream
+    - image-base
+    - image-info
+    - matrix
+    - pixmap
+    - resource-cache
   image-base:
     lib_name: skia_image_base
     cmake_package: SkiaImageBase
@@ -1553,6 +1784,22 @@ atoms:
     - src/image/SkImage.cpp
     - src/image/SkImage_Base.cpp
     - src/image/SkTiledImageUtils.cpp
+    atom_deps:
+    - canvas
+    - color-space
+    - data-stream
+    - image-info
+    - image-lazy
+    - image-raster
+    - matrix
+    - mipmap
+    - paint
+    - pixel-ref
+    - pixmap
+    - resource-cache
+    - shader-image
+    - surface
+    - yuv
   image-raster:
     lib_name: skia_image_raster
     cmake_package: SkiaImageRaster
@@ -1563,6 +1810,21 @@ atoms:
     - src/image/SkImage_Raster.cpp
     - src/image/SkImage_RasterFactories.cpp
     - src/image/SkRescaleAndReadPixels.cpp
+    atom_deps:
+    - canvas
+    - color-space
+    - compressed-data
+    - data-stream
+    - graphics-init
+    - image-base
+    - image-filter-core
+    - image-info
+    - mipmap
+    - paint
+    - pixmap
+    - shader-blend
+    - shader-image
+    - surface
   image-lazy:
     lib_name: skia_image_lazy
     cmake_package: SkiaImageLazy
@@ -1574,6 +1836,24 @@ atoms:
     - src/image/SkImage_LazyFactories.cpp
     - src/image/SkImage_Picture.cpp
     - src/image/SkPictureImageGenerator.cpp
+    atom_deps:
+    - base-semaphore
+    - canvas
+    - color
+    - color-space
+    - data-stream
+    - graphics-init
+    - image-base
+    - image-info
+    - image-raster
+    - matrix
+    - paint
+    - pixel-ref
+    - pixmap
+    - resource-cache
+    - surface
+    - trace-id
+    - yuv
   surface:
     lib_name: skia_surface
     cmake_package: SkiaSurface
@@ -1585,6 +1865,16 @@ atoms:
     - src/image/SkSurface_Base.cpp
     - src/image/SkSurface_Null.cpp
     - src/image/SkSurface_Raster.cpp
+    atom_deps:
+    - canvas
+    - data-stream
+    - device
+    - graphics-init
+    - image-info
+    - image-raster
+    - pixel-ref
+    - pixmap
+    - point-rect
   clip:
     lib_name: skia_clip
     cmake_package: SkiaClip
@@ -1597,6 +1887,22 @@ atoms:
     - src/core/SkClipStack.cpp
     - src/core/SkClipStackDevice.cpp
     - src/core/SkRasterClip.cpp
+    atom_deps:
+    - base-deque
+    - base-log
+    - base-malloc
+    - base-tdarray
+    - blitter
+    - device
+    - mask
+    - matrix
+    - path-core
+    - point-rect
+    - region
+    - rrect
+    - scan-path
+    - shader-blend
+    - shadow-tessellator
   edge-builder:
     lib_name: skia_edge_builder
     cmake_package: SkiaEdgeBuilder
@@ -1608,6 +1914,13 @@ atoms:
     - src/core/SkAnalyticEdge.cpp
     - src/core/SkEdgeBuilder.cpp
     - src/core/SkEdgeClipper.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-malloc
+    - base-tdarray
+    - curve-geometry
+    - path-core
+    - point-rect
   scan-path:
     lib_name: skia_scan_path
     cmake_package: SkiaScanPath
@@ -1619,6 +1932,18 @@ atoms:
     - src/core/SkScan_Path.cpp
     - src/core/SkScan_AntiPath.cpp
     - src/core/SkScan_AAAPath.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-log
+    - base-malloc
+    - base-tdarray
+    - blitter
+    - clip
+    - edge-builder
+    - path-core
+    - path-helpers
+    - point-rect
+    - region
   scan-hairline:
     lib_name: skia_scan_hairline
     cmake_package: SkiaScanHairline
@@ -1628,6 +1953,16 @@ atoms:
     sources:
     - src/core/SkScan_Hairline.cpp
     - src/core/SkScan_Antihair.cpp
+    atom_deps:
+    - base-malloc
+    - blitter
+    - clip
+    - curve-geometry
+    - image-info
+    - path-helpers
+    - point-rect
+    - region
+    - scan-path
   blitter:
     lib_name: skia_blitter
     cmake_package: SkiaBlitter
@@ -1640,6 +1975,24 @@ atoms:
     - src/core/SkBlitter_ARGB32.cpp
     - src/core/SkBlitter_Sprite.cpp
     - src/core/SkSpriteBlitter_ARGB32.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-log
+    - base-malloc
+    - blend-mode
+    - color
+    - color-space
+    - image-info
+    - mask
+    - opts-blit-mask
+    - opts-blit-row
+    - opts-memset
+    - paint
+    - pixmap
+    - point-rect
+    - raster-pipeline
+    - region
+    - shader-base
   bitmap-sampler:
     lib_name: skia_bitmap_sampler
     cmake_package: SkiaBitmapSampler
@@ -1652,6 +2005,14 @@ atoms:
     - src/core/SkBitmapProcState_opts.cpp
     - src/core/SkBitmapProcState_opts_lasx.cpp
     - src/core/SkBitmapProcState_opts_ssse3.cpp
+    atom_deps:
+    - base-arena-alloc
+    - cpu
+    - image-info
+    - matrix
+    - mipmap
+    - opts-memset
+    - pixmap
   raster-pipeline:
     lib_name: skia_raster_pipeline
     cmake_package: SkiaRasterPipeline
@@ -1662,7 +2023,22 @@ atoms:
     - src/core/SkRasterPipeline.cpp
     - src/core/SkRasterPipelineBlitter.cpp
     atom_deps:
+    - base-arena-alloc
+    - base-log
+    - base-malloc
+    - blend-mode
+    - blitter
+    - color-space
+    - image-info
+    - mask
+    - matrix
+    - opts-memset
+    - opts-pipeline
+    - paint
+    - pixmap
+    - shader-base
     - skcms
+    - surface
   mask:
     lib_name: skia_mask
     cmake_package: SkiaMask
@@ -1674,6 +2050,17 @@ atoms:
     - src/core/SkMaskFilter.cpp
     - src/core/SkMaskFilterBase.cpp
     - src/core/SkMaskGamma.cpp
+    atom_deps:
+    - base-malloc
+    - blur-engine
+    - clip
+    - data-stream
+    - flattenable
+    - matrix
+    - path-core
+    - point-rect
+    - raster-draw
+    - region
   gauss-filter:
     lib_name: skia_gauss_filter
     cmake_package: SkiaGaussFilter
@@ -1684,6 +2071,7 @@ atoms:
     - src/core/SkGaussFilter.cpp
     standalone_headers:
     - src/core/SkGaussFilter.h
+    atom_deps: []
   blur-engine:
     lib_name: skia_blur_engine
     cmake_package: SkiaBlurEngine
@@ -1695,6 +2083,32 @@ atoms:
     - src/core/SkBlurMaskFilterImpl.cpp
     - src/core/SkMaskBlurFilter.cpp
     - src/core/SkBlurEngine.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-log
+    - base-malloc
+    - binary-buffer
+    - blitter
+    - clip
+    - data-stream
+    - device
+    - flattenable
+    - gauss-filter
+    - image-base
+    - image-info
+    - imagefilter-blend
+    - imagefilter-blur
+    - mask
+    - matrix
+    - paint
+    - path-core
+    - pixmap
+    - point-rect
+    - raster-draw
+    - resource-cache
+    - rrect
+    - runtime-effect
+    - surface
   distance-field:
     lib_name: skia_distance_field
     cmake_package: SkiaDistanceField
@@ -1705,6 +2119,9 @@ atoms:
     - src/core/SkDistanceFieldGen.cpp
     standalone_headers:
     - src/core/SkDistanceFieldGen.h
+    atom_deps:
+    - base-malloc
+    - point-rect
   image-filter-core:
     lib_name: skia_image_filter_core
     cmake_package: SkiaImageFilterCore
@@ -1716,6 +2133,28 @@ atoms:
     - src/core/SkImageFilterCache.cpp
     - src/core/SkImageFilterTypes.cpp
     - src/core/SkLocalMatrixImageFilter.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - base-semaphore
+    - binary-buffer
+    - blend-mode
+    - blur-engine
+    - canvas
+    - checksum
+    - color-space
+    - colorfilter-compose
+    - data-stream
+    - device
+    - image-base
+    - image-info
+    - image-raster
+    - matrix
+    - paint
+    - point-rect
+    - runtime-effect
+    - shader-base
+    - surface
   paint:
     lib_name: skia_paint
     cmake_package: SkiaPaint
@@ -1725,6 +2164,15 @@ atoms:
     sources:
     - src/core/SkPaint.cpp
     - src/core/SkPaintPriv.cpp
+    atom_deps:
+    - binary-buffer
+    - blend-mode
+    - color
+    - color-space
+    - image-filter-core
+    - shader-base
+    - shader-colorfilter
+    - stroke
   vertices-mesh:
     lib_name: skia_vertices_mesh
     cmake_package: SkiaVerticesMesh
@@ -1735,6 +2183,18 @@ atoms:
     - src/core/SkMesh.cpp
     - src/core/SkVertices.cpp
     - src/core/SkVertState.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - checksum
+    - color-space
+    - data-stream
+    - point-rect
+    - runtime-effect
+    - sksl-analysis-usage
+    - sksl-driver
+    - sksl-ir-decl
+    - string
   runtime-effect:
     lib_name: skia_runtime_effect
     cmake_package: SkiaRuntimeEffect
@@ -1746,6 +2206,27 @@ atoms:
     - src/core/SkRuntimeBlender.cpp
     - src/core/SkKnownRuntimeEffects.cpp
     - src/core/SkSLTypeShared.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-log
+    - base-malloc
+    - base-semaphore
+    - binary-buffer
+    - checksum
+    - color-space
+    - colorfilter-runtime
+    - data-stream
+    - flattenable
+    - graphics-init
+    - matrix
+    - raster-pipeline
+    - shader-base
+    - shader-runtime
+    - sksl-analysis-usage
+    - sksl-driver
+    - sksl-ir-decl
+    - sksl-rp-codegen
+    - string
   canvas:
     lib_name: skia_canvas
     cmake_package: SkiaCanvas
@@ -1757,7 +2238,37 @@ atoms:
     - src/core/SkCanvas_Raster.cpp
     - src/core/SkCanvasPriv.cpp
     - src/core/SkDrawable.cpp
-    - src/core/SkOverdrawCanvas.cpp
+    atom_deps:
+    - base-deque
+    - base-malloc
+    - binary-buffer
+    - blend-mode
+    - blur-engine
+    - color
+    - color-space
+    - colorfilter-blend
+    - colorfilter-compose
+    - colorfilter-matrix
+    - device
+    - glyph-scaler
+    - image-base
+    - image-filter-core
+    - image-info
+    - lattice-iter
+    - matrix
+    - paint
+    - path-core
+    - picture-playback
+    - pixmap
+    - point-rect
+    - region
+    - rrect
+    - shader-base
+    - shader-image
+    - shadow-tessellator
+    - stroke
+    - surface
+    - text-blob
   device:
     lib_name: skia_device
     cmake_package: SkiaDevice
@@ -1767,6 +2278,36 @@ atoms:
     sources:
     - src/core/SkDevice.cpp
     - src/core/SkBitmapDevice.cpp
+    atom_deps:
+    - base-block-alloc
+    - base-log
+    - base-malloc
+    - canvas
+    - clip
+    - color-space
+    - data-stream
+    - glyph-scaler
+    - graphics-init
+    - image-base
+    - image-filter-core
+    - image-info
+    - image-raster
+    - lattice-iter
+    - matrix
+    - opts-memset
+    - paint
+    - patch-utils
+    - path-core
+    - pixmap
+    - point-rect
+    - raster-draw
+    - region
+    - scan-path
+    - shader-base
+    - shadow-tessellator
+    - surface
+    - text-blob
+    - vertices-mesh
   raster-draw:
     lib_name: skia_raster_draw
     cmake_package: SkiaRasterDraw
@@ -1778,6 +2319,38 @@ atoms:
     - src/core/SkDraw_atlas.cpp
     - src/core/SkDraw_text.cpp
     - src/core/SkDraw_vertices.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-malloc
+    - blend-mode
+    - blitter
+    - canvas
+    - clip
+    - color
+    - color-space
+    - data-stream
+    - glyph-scaler
+    - image-info
+    - image-raster
+    - mask
+    - matrix
+    - paint
+    - path-core
+    - path-helpers
+    - pixmap
+    - point-rect
+    - raster-pipeline
+    - region
+    - rrect
+    - scan-hairline
+    - scan-path
+    - shader-base
+    - shader-blend
+    - shader-coord
+    - shader-tricolor
+    - stroke
+    - surface
+    - vertices-mesh
   picture:
     lib_name: skia_picture
     cmake_package: SkiaPicture
@@ -1790,6 +2363,23 @@ atoms:
     - src/core/SkPictureData.cpp
     - src/core/SkPictureFlat.cpp
     - src/core/SkRecordedDrawable.cpp
+    atom_deps:
+    - base-malloc
+    - base-tdarray
+    - binary-buffer
+    - canvas
+    - data-stream
+    - flattenable
+    - paint
+    - path-core
+    - picture-playback
+    - pixmap
+    - record-displaylist
+    - resource-cache
+    - string
+    - text-blob
+    - typeface
+    - vertices-mesh
   picture-playback:
     lib_name: skia_picture_playback
     cmake_package: SkiaPicturePlayback
@@ -1800,6 +2390,27 @@ atoms:
     - src/core/SkPicturePlayback.cpp
     - src/core/SkPictureRecord.cpp
     - src/core/SkPictureRecorder.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-log
+    - base-malloc
+    - base-math
+    - base-tdarray
+    - binary-buffer
+    - canvas
+    - color
+    - data-stream
+    - matrix
+    - paint
+    - path-core
+    - picture
+    - point-rect
+    - record-displaylist
+    - region
+    - rrect
+    - string
+    - text-blob
+    - vertices-mesh
   record-displaylist:
     lib_name: skia_record_displaylist
     cmake_package: SkiaRecordDisplaylist
@@ -1812,6 +2423,25 @@ atoms:
     - src/core/SkRecordDraw.cpp
     - src/core/SkRecordOpts.cpp
     - src/core/SkRecords.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-malloc
+    - base-tdarray
+    - canvas
+    - color
+    - color-space
+    - data-stream
+    - graphics-init
+    - image-filter-core
+    - matrix
+    - paint
+    - path-core
+    - point-rect
+    - region
+    - shadow-tessellator
+    - string
+    - text-blob
+    - vertices-mesh
   capture:
     lib_name: skia_capture
     cmake_package: SkiaCapture
@@ -1822,6 +2452,17 @@ atoms:
     - src/capture/SkCapture.cpp
     - src/capture/SkCaptureCanvas.cpp
     - src/capture/SkCaptureManager.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - canvas
+    - canvas-nway
+    - color
+    - data-stream
+    - image-info
+    - picture
+    - picture-playback
+    - pixmap
   font:
     lib_name: skia_font
     cmake_package: SkiaFont
@@ -1834,6 +2475,21 @@ atoms:
     - src/core/SkFontDescriptor.cpp
     - src/core/SkFontMetricsPriv.cpp
     - src/core/SkDescriptor.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - base-utf
+    - binary-buffer
+    - checksum
+    - data-stream
+    - glyph-scaler
+    - matrix
+    - paint
+    - path-core
+    - point-rect
+    - strike-cache
+    - string
+    - typeface
   typeface:
     lib_name: skia_typeface
     cmake_package: SkiaTypeface
@@ -1846,6 +2502,21 @@ atoms:
     - src/core/SkTypeface.cpp
     - src/core/SkTypeface_remote.cpp
     - src/core/SkTypefaceCache.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - base-semaphore
+    - base-utf
+    - binary-buffer
+    - custom-typeface
+    - data-stream
+    - font
+    - glyph-scaler
+    - graphics-init
+    - matrix
+    - paint
+    - string
+    - surface
   text-blob:
     lib_name: skia_text_blob
     cmake_package: SkiaTextBlob
@@ -1857,6 +2528,17 @@ atoms:
     - src/text/GlyphRun.cpp
     - src/text/SlugFromBuffer.cpp
     - src/text/StrikeForGPU.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - binary-buffer
+    - data-stream
+    - font
+    - glyph-scaler
+    - matrix
+    - paint
+    - point-rect
+    - strike-cache
   glyph-scaler:
     lib_name: skia_glyph_scaler
     cmake_package: SkiaGlyphScaler
@@ -1867,6 +2549,35 @@ atoms:
     - src/core/SkGlyph.cpp
     - src/core/SkGlyphRunPainter.cpp
     - src/core/SkScalerContext.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-bezier
+    - base-log
+    - base-malloc
+    - base-semaphore
+    - binary-buffer
+    - blitter
+    - canvas
+    - clip
+    - color
+    - color-space
+    - data-stream
+    - font
+    - image-info
+    - mask
+    - matrix
+    - matrix22
+    - paint
+    - path-core
+    - path-helpers
+    - picture
+    - pixmap
+    - point-rect
+    - raster-draw
+    - strike-cache
+    - stroke
+    - surface
+    - typeface
   strike-cache:
     lib_name: skia_strike_cache
     cmake_package: SkiaStrikeCache
@@ -1877,6 +2588,23 @@ atoms:
     - src/core/SkStrike.cpp
     - src/core/SkStrikeCache.cpp
     - src/core/SkStrikeSpec.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-log
+    - base-malloc
+    - base-semaphore
+    - binary-buffer
+    - canvas
+    - font
+    - glyph-scaler
+    - graphics-init
+    - matrix
+    - paint
+    - path-core
+    - string
+    - surface
+    - text-blob
+    - typeface
   sfnt:
     lib_name: skia_sfnt
     cmake_package: SkiaSfnt
@@ -1886,6 +2614,10 @@ atoms:
     sources:
     - src/sfnt/SkOTTable_name.cpp
     - src/sfnt/SkOTUtils.cpp
+    atom_deps:
+    - data-stream
+    - string
+    - typeface
   document:
     lib_name: skia_document
     cmake_package: SkiaDocument
@@ -1894,6 +2626,9 @@ atoms:
     description: Skia multi-page SkDocument pagination interface
     sources:
     - src/core/SkDocument.cpp
+    atom_deps:
+    - canvas
+    - point-rect
   shader-base:
     lib_name: skia_shader_base
     cmake_package: SkiaShaderBase
@@ -1905,6 +2640,18 @@ atoms:
     - src/shaders/SkShaderBase.cpp
     - src/shaders/SkEmptyShader.cpp
     - src/shaders/SkColorShader.cpp
+    atom_deps:
+    - binary-buffer
+    - color
+    - color-space
+    - colorfilter-blend
+    - data-stream
+    - flattenable
+    - matrix
+    - raster-pipeline
+    - shader-colorfilter
+    - shader-coord
+    - shader-working-cs
   shader-blend:
     lib_name: skia_shader_blend
     cmake_package: SkiaShaderBlend
@@ -1913,6 +2660,15 @@ atoms:
     description: Skia Porter-Duff/custom-blender two-shader compositor
     sources:
     - src/shaders/SkBlendShader.cpp
+    atom_deps:
+    - base-arena-alloc
+    - binary-buffer
+    - blend-mode
+    - data-stream
+    - flattenable
+    - raster-pipeline
+    - runtime-effect
+    - shader-base
   shader-colorfilter:
     lib_name: skia_shader_colorfilter
     cmake_package: SkiaShaderColorfilter
@@ -1921,6 +2677,12 @@ atoms:
     description: Skia shader wrapper applying an SkColorFilter to shader output
     sources:
     - src/shaders/SkColorFilterShader.cpp
+    atom_deps:
+    - base-arena-alloc
+    - binary-buffer
+    - color-space
+    - raster-pipeline
+    - shader-base
   shader-coord:
     lib_name: skia_shader_coord
     cmake_package: SkiaShaderCoord
@@ -1931,6 +2693,13 @@ atoms:
     - src/shaders/SkCoordClampShader.cpp
     - src/shaders/SkLocalMatrixShader.cpp
     - src/shaders/SkTransformShader.cpp
+    atom_deps:
+    - base-arena-alloc
+    - binary-buffer
+    - flattenable
+    - matrix
+    - raster-pipeline
+    - shader-base
   shader-tricolor:
     lib_name: skia_shader_tricolor
     cmake_package: SkiaShaderTricolor
@@ -1939,6 +2708,10 @@ atoms:
     description: Skia barycentric 3-vertex color interpolation triangle shader
     sources:
     - src/shaders/SkTriColorShader.cpp
+    atom_deps:
+    - matrix
+    - raster-pipeline
+    - shader-base
   shader-working-cs:
     lib_name: skia_shader_working_cs
     cmake_package: SkiaShaderWorkingCs
@@ -1947,6 +2720,14 @@ atoms:
     description: Skia working color-space conversion shader wrapper
     sources:
     - src/shaders/SkWorkingColorSpaceShader.cpp
+    atom_deps:
+    - base-arena-alloc
+    - binary-buffer
+    - color-space
+    - data-stream
+    - flattenable
+    - image-info
+    - shader-base
   shader-image:
     lib_name: skia_shader_image
     cmake_package: SkiaShaderImage
@@ -1957,6 +2738,21 @@ atoms:
     - src/shaders/SkImageShader.cpp
     - src/shaders/SkBitmapProcShader.cpp
     atom_deps:
+    - base-arena-alloc
+    - binary-buffer
+    - bitmap-sampler
+    - color-space
+    - flattenable
+    - image-base
+    - image-info
+    - matrix
+    - mipmap
+    - paint
+    - pixmap
+    - point-rect
+    - raster-pipeline
+    - shader-base
+    - shader-blend
     - skcms
   shader-picture:
     lib_name: skia_shader_picture
@@ -1966,6 +2762,18 @@ atoms:
     description: Skia SkPicture tiled vector pattern shader
     sources:
     - src/shaders/SkPictureShader.cpp
+    atom_deps:
+    - base-arena-alloc
+    - binary-buffer
+    - canvas
+    - color-space
+    - image-base
+    - image-info
+    - matrix
+    - picture
+    - resource-cache
+    - shader-base
+    - surface
   shader-gainmap:
     lib_name: skia_shader_gainmap
     cmake_package: SkiaShaderGainmap
@@ -1974,6 +2782,14 @@ atoms:
     description: Skia UltraHDR base-plus-gainmap dynamic range tone-mapping shader
     sources:
     - src/shaders/SkGainmapShader.cpp
+    atom_deps:
+    - color-space
+    - data-stream
+    - image-base
+    - matrix
+    - runtime-effect
+    - shader-base
+    - string
   shader-perlin-noise:
     lib_name: skia_shader_perlin_noise
     cmake_package: SkiaShaderPerlinNoise
@@ -1982,6 +2798,14 @@ atoms:
     description: Skia Perlin fractal and turbulence procedural noise shader
     sources:
     - src/shaders/SkPerlinNoiseShaderImpl.cpp
+    atom_deps:
+    - base-arena-alloc
+    - binary-buffer
+    - flattenable
+    - pixmap
+    - point-rect
+    - raster-pipeline
+    - shader-base
   shader-runtime:
     lib_name: skia_shader_runtime
     cmake_package: SkiaShaderRuntime
@@ -1990,6 +2814,16 @@ atoms:
     description: Skia SkSL programmable SkRuntimeShader
     sources:
     - src/shaders/SkRuntimeShader.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - data-stream
+    - graphics-init
+    - runtime-effect
+    - shader-base
+    - sksl-rp-codegen
+    - sksl-tracing
+    - string
   gradient-base:
     lib_name: skia_gradient_base
     cmake_package: SkiaGradientBase
@@ -1999,6 +2833,16 @@ atoms:
     sources:
     - src/shaders/gradients/SkGradientBaseShader.cpp
     atom_deps:
+    - base-arena-alloc
+    - base-malloc
+    - binary-buffer
+    - color-space
+    - data-stream
+    - image-info
+    - matrix
+    - pixmap
+    - raster-pipeline
+    - shader-base
     - skcms
   gradient-linear:
     lib_name: skia_gradient_linear
@@ -2008,6 +2852,14 @@ atoms:
     description: Skia two-point linear gradient shader
     sources:
     - src/shaders/gradients/SkLinearGradient.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - flattenable
+    - gradient-base
+    - matrix
+    - point-rect
+    - shader-base
   gradient-radial:
     lib_name: skia_gradient_radial
     cmake_package: SkiaGradientRadial
@@ -2016,6 +2868,14 @@ atoms:
     description: Skia circular radial gradient shader
     sources:
     - src/shaders/gradients/SkRadialGradient.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - flattenable
+    - gradient-base
+    - matrix
+    - raster-pipeline
+    - shader-base
   gradient-conical:
     lib_name: skia_gradient_conical
     cmake_package: SkiaGradientConical
@@ -2024,6 +2884,17 @@ atoms:
     description: Skia two-point conical gradient shader
     sources:
     - src/shaders/gradients/SkConicalGradient.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-malloc
+    - binary-buffer
+    - flattenable
+    - gradient-base
+    - gradient-radial
+    - matrix
+    - point-rect
+    - raster-pipeline
+    - shader-base
   gradient-sweep:
     lib_name: skia_gradient_sweep
     cmake_package: SkiaGradientSweep
@@ -2032,6 +2903,14 @@ atoms:
     description: Skia angular sweep gradient shader
     sources:
     - src/shaders/gradients/SkSweepGradient.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - flattenable
+    - gradient-base
+    - matrix
+    - raster-pipeline
+    - shader-base
   patheffect-1d:
     lib_name: skia_patheffect_1d
     cmake_package: SkiaPatheffect1d
@@ -2040,6 +2919,13 @@ atoms:
     description: Skia 1D path-stamping path effect
     sources:
     - src/effects/Sk1DPathEffect.cpp
+    atom_deps:
+    - binary-buffer
+    - flattenable
+    - matrix
+    - path-core
+    - path-measure
+    - stroke
   patheffect-2d:
     lib_name: skia_patheffect_2d
     cmake_package: SkiaPatheffect2d
@@ -2048,6 +2934,13 @@ atoms:
     description: Skia 2D matrix line/path hatching path effects
     sources:
     - src/effects/Sk2DPathEffect.cpp
+    atom_deps:
+    - binary-buffer
+    - flattenable
+    - matrix
+    - path-core
+    - region
+    - stroke
   patheffect-corner:
     lib_name: skia_patheffect_corner
     cmake_package: SkiaPatheffectCorner
@@ -2056,6 +2949,11 @@ atoms:
     description: Skia polygon vertex rounding corner path effect
     sources:
     - src/effects/SkCornerPathEffect.cpp
+    atom_deps:
+    - binary-buffer
+    - flattenable
+    - path-core
+    - point-rect
   patheffect-dash:
     lib_name: skia_patheffect_dash
     cmake_package: SkiaPatheffectDash
@@ -2064,6 +2962,13 @@ atoms:
     description: Skia repeating dash-pattern stroke path effect
     sources:
     - src/effects/SkDashPathEffect.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - dash-path
+    - matrix
+    - path-core
+    - point-rect
   patheffect-discrete:
     lib_name: skia_patheffect_discrete
     cmake_package: SkiaPatheffectDiscrete
@@ -2072,6 +2977,13 @@ atoms:
     description: Skia random-deviation jittered contour path effect
     sources:
     - src/effects/SkDiscretePathEffect.cpp
+    atom_deps:
+    - binary-buffer
+    - flattenable
+    - path-core
+    - path-measure
+    - point-rect
+    - stroke
   patheffect-trim:
     lib_name: skia_patheffect_trim
     cmake_package: SkiaPatheffectTrim
@@ -2080,6 +2992,10 @@ atoms:
     description: Skia parametric start/stop arc-length path trim effect
     sources:
     - src/effects/SkTrimPathEffect.cpp
+    atom_deps:
+    - binary-buffer
+    - path-core
+    - path-measure
   blender-arithmetic:
     lib_name: skia_blender_arithmetic
     cmake_package: SkiaBlenderArithmetic
@@ -2088,6 +3004,10 @@ atoms:
     description: Skia arithmetic k1*src*dst + k2*src + k3*dst + k4 blender
     sources:
     - src/effects/SkBlenders.cpp
+    atom_deps:
+    - blend-mode
+    - data-stream
+    - runtime-effect
   color-matrix:
     lib_name: skia_color_matrix
     cmake_package: SkiaColorMatrix
@@ -2097,6 +3017,10 @@ atoms:
     sources:
     - src/effects/SkColorMatrix.cpp
     - src/effects/SkColorMatrixFilter.cpp
+    atom_deps:
+    - colorfilter-blend
+    - colorfilter-matrix
+    - yuv
   high-contrast-filter:
     lib_name: skia_high_contrast_filter
     cmake_package: SkiaHighContrastFilter
@@ -2105,6 +3029,10 @@ atoms:
     description: Skia accessibility high-contrast grayscale/invert color filter
     sources:
     - src/effects/SkHighContrastFilter.cpp
+    atom_deps:
+    - colorfilter-working-format
+    - data-stream
+    - runtime-effect
   maskfilter-emboss:
     lib_name: skia_maskfilter_emboss
     cmake_package: SkiaMaskfilterEmboss
@@ -2114,6 +3042,20 @@ atoms:
     sources:
     - src/effects/SkEmbossMask.cpp
     - src/effects/SkEmbossMaskFilter.cpp
+    atom_deps:
+    - base-math
+    - binary-buffer
+    - blur-engine
+    - imagefilter-blend
+    - imagefilter-blur
+    - imagefilter-lighting
+    - imagefilter-shader
+    - mask
+    - matrix
+    - paint
+    - point-rect
+    - shader-base
+    - shader-blend
   maskfilter-shader:
     lib_name: skia_maskfilter_shader
     cmake_package: SkiaMaskfilterShader
@@ -2122,6 +3064,16 @@ atoms:
     description: Skia shader-modulated alpha mask filter
     sources:
     - src/effects/SkShaderMaskFilterImpl.cpp
+    atom_deps:
+    - binary-buffer
+    - canvas
+    - flattenable
+    - image-info
+    - imagefilter-blend
+    - imagefilter-shader
+    - mask
+    - paint
+    - pixmap
   maskfilter-table:
     lib_name: skia_maskfilter_table
     cmake_package: SkiaMaskfilterTable
@@ -2130,6 +3082,12 @@ atoms:
     description: Skia 256-entry LUT alpha-channel mask filter
     sources:
     - src/effects/SkTableMaskFilter.cpp
+    atom_deps:
+    - binary-buffer
+    - colorfilter-table
+    - flattenable
+    - imagefilter-colorfilter
+    - mask
   colorfilter-base:
     lib_name: skia_colorfilter_base
     cmake_package: SkiaColorfilterBase
@@ -2138,6 +3096,11 @@ atoms:
     description: Skia SkColorFilterBase internal pipeline interface
     sources:
     - src/effects/colorfilters/SkColorFilterBase.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-malloc
+    - raster-pipeline
+    - surface
   colorfilter-blend:
     lib_name: skia_colorfilter_blend
     cmake_package: SkiaColorfilterBlend
@@ -2146,6 +3109,14 @@ atoms:
     description: Skia constant-color blend-mode color filter
     sources:
     - src/effects/colorfilters/SkBlendModeColorFilter.cpp
+    atom_deps:
+    - binary-buffer
+    - blend-mode
+    - color
+    - color-space
+    - colorfilter-base
+    - flattenable
+    - raster-pipeline
   colorfilter-colorspace:
     lib_name: skia_colorfilter_colorspace
     cmake_package: SkiaColorfilterColorspace
@@ -2154,6 +3125,13 @@ atoms:
     description: Skia color-space transfer/gamut conversion color filter
     sources:
     - src/effects/colorfilters/SkColorSpaceXformColorFilter.cpp
+    atom_deps:
+    - binary-buffer
+    - color-space
+    - colorfilter-base
+    - data-stream
+    - flattenable
+    - raster-pipeline
   colorfilter-compose:
     lib_name: skia_colorfilter_compose
     cmake_package: SkiaColorfilterCompose
@@ -2162,6 +3140,11 @@ atoms:
     description: Skia outer-over-inner color-filter chain compositor
     sources:
     - src/effects/colorfilters/SkComposeColorFilter.cpp
+    atom_deps:
+    - binary-buffer
+    - color-space
+    - colorfilter-base
+    - flattenable
   colorfilter-gaussian:
     lib_name: skia_colorfilter_gaussian
     cmake_package: SkiaColorfilterGaussian
@@ -2170,6 +3153,9 @@ atoms:
     description: Skia smooth Gaussian alpha ramp color filter
     sources:
     - src/effects/colorfilters/SkGaussianColorFilter.cpp
+    atom_deps:
+    - colorfilter-base
+    - raster-pipeline
   colorfilter-matrix:
     lib_name: skia_colorfilter_matrix
     cmake_package: SkiaColorfilterMatrix
@@ -2178,6 +3164,11 @@ atoms:
     description: Skia 4x5 RGBA/HSLA affine matrix color filter
     sources:
     - src/effects/colorfilters/SkMatrixColorFilter.cpp
+    atom_deps:
+    - binary-buffer
+    - colorfilter-base
+    - flattenable
+    - raster-pipeline
   colorfilter-runtime:
     lib_name: skia_colorfilter_runtime
     cmake_package: SkiaColorfilterRuntime
@@ -2186,6 +3177,18 @@ atoms:
     description: Skia SkSL programmable runtime color filter
     sources:
     - src/effects/colorfilters/SkRuntimeColorFilter.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - color
+    - colorfilter-base
+    - data-stream
+    - graphics-init
+    - matrix
+    - runtime-effect
+    - shader-base
+    - sksl-rp-codegen
+    - string
   colorfilter-table:
     lib_name: skia_colorfilter_table
     cmake_package: SkiaColorfilterTable
@@ -2194,6 +3197,12 @@ atoms:
     description: Skia per-channel 256-entry ARGB LUT color filter
     sources:
     - src/effects/colorfilters/SkTableColorFilter.cpp
+    atom_deps:
+    - base-arena-alloc
+    - color
+    - colorfilter-base
+    - flattenable
+    - raster-pipeline
   colorfilter-working-format:
     lib_name: skia_colorfilter_working_format
     cmake_package: SkiaColorfilterWorkingFormat
@@ -2203,6 +3212,11 @@ atoms:
     sources:
     - src/effects/colorfilters/SkWorkingFormatColorFilter.cpp
     atom_deps:
+    - base-arena-alloc
+    - binary-buffer
+    - color-space
+    - flattenable
+    - image-info
     - skcms
   imagefilter-blend:
     lib_name: skia_imagefilter_blend
@@ -2212,6 +3226,18 @@ atoms:
     description: Skia two-input Porter-Duff/blender image filter
     sources:
     - src/effects/imagefilters/SkBlendImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - blend-mode
+    - blender-arithmetic
+    - flattenable
+    - image-filter-core
+    - imagefilter-crop
+    - matrix
+    - point-rect
+    - shader-base
+    - shader-blend
   imagefilter-blur:
     lib_name: skia_imagefilter_blur
     cmake_package: SkiaImagefilterBlur
@@ -2220,6 +3246,14 @@ atoms:
     description: Skia separable Gaussian blur image filter
     sources:
     - src/effects/imagefilters/SkBlurImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - flattenable
+    - image-filter-core
+    - imagefilter-crop
+    - matrix
+    - point-rect
   imagefilter-colorfilter:
     lib_name: skia_imagefilter_colorfilter
     cmake_package: SkiaImagefilterColorfilter
@@ -2228,6 +3262,14 @@ atoms:
     description: Skia SkColorFilter-applying image filter
     sources:
     - src/effects/imagefilters/SkColorFilterImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - color-space
+    - colorfilter-compose
+    - flattenable
+    - image-filter-core
+    - imagefilter-crop
   imagefilter-compose:
     lib_name: skia_imagefilter_compose
     cmake_package: SkiaImagefilterCompose
@@ -2236,6 +3278,10 @@ atoms:
     description: Skia outer-over-inner image filter compositor
     sources:
     - src/effects/imagefilters/SkComposeImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - flattenable
+    - image-filter-core
   imagefilter-crop:
     lib_name: skia_imagefilter_crop
     cmake_package: SkiaImagefilterCrop
@@ -2244,6 +3290,12 @@ atoms:
     description: Skia rectangular crop and tile-mode image filter
     sources:
     - src/effects/imagefilters/SkCropImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - flattenable
+    - image-filter-core
+    - point-rect
   imagefilter-displacement:
     lib_name: skia_imagefilter_displacement
     cmake_package: SkiaImagefilterDisplacement
@@ -2252,6 +3304,17 @@ atoms:
     description: Skia channel-driven pixel displacement-map image filter
     sources:
     - src/effects/imagefilters/SkDisplacementMapImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - data-stream
+    - flattenable
+    - image-filter-core
+    - imagefilter-crop
+    - matrix
+    - point-rect
+    - runtime-effect
+    - shader-base
   imagefilter-dropshadow:
     lib_name: skia_imagefilter_dropshadow
     cmake_package: SkiaImagefilterDropshadow
@@ -2260,6 +3323,18 @@ atoms:
     description: Skia legacy offset drop-shadow image filter
     sources:
     - src/effects/imagefilters/SkDropShadowImageFilter.cpp
+    atom_deps:
+    - binary-buffer
+    - color
+    - colorfilter-blend
+    - flattenable
+    - image-filter-core
+    - imagefilter-blur
+    - imagefilter-colorfilter
+    - imagefilter-crop
+    - imagefilter-matrix-transform
+    - imagefilter-merge
+    - matrix
   imagefilter-image:
     lib_name: skia_imagefilter_image
     cmake_package: SkiaImagefilterImage
@@ -2268,6 +3343,13 @@ atoms:
     description: Skia SkImage source resampling image filter
     sources:
     - src/effects/imagefilters/SkImageImageFilter.cpp
+    atom_deps:
+    - binary-buffer
+    - flattenable
+    - image-filter-core
+    - imagefilter-crop
+    - matrix
+    - point-rect
   imagefilter-lighting:
     lib_name: skia_imagefilter_lighting
     cmake_package: SkiaImagefilterLighting
@@ -2276,6 +3358,15 @@ atoms:
     description: Skia Phong diffuse/specular distant/point/spot lighting image filter
     sources:
     - src/effects/imagefilters/SkLightingImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - data-stream
+    - flattenable
+    - image-filter-core
+    - imagefilter-crop
+    - matrix
+    - runtime-effect
   imagefilter-magnifier:
     lib_name: skia_imagefilter_magnifier
     cmake_package: SkiaImagefilterMagnifier
@@ -2284,6 +3375,16 @@ atoms:
     description: Skia lens-distortion magnifier image filter
     sources:
     - src/effects/imagefilters/SkMagnifierImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - data-stream
+    - flattenable
+    - image-filter-core
+    - imagefilter-crop
+    - matrix
+    - point-rect
+    - runtime-effect
   imagefilter-convolution:
     lib_name: skia_imagefilter_convolution
     cmake_package: SkiaImagefilterConvolution
@@ -2292,6 +3393,20 @@ atoms:
     description: Skia arbitrary MxN matrix convolution image filter
     sources:
     - src/effects/imagefilters/SkMatrixConvolutionImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - base-math
+    - binary-buffer
+    - data-stream
+    - flattenable
+    - image-base
+    - image-filter-core
+    - image-info
+    - imagefilter-crop
+    - matrix
+    - pixmap
+    - point-rect
+    - runtime-effect
   imagefilter-matrix-transform:
     lib_name: skia_imagefilter_matrix_transform
     cmake_package: SkiaImagefilterMatrixTransform
@@ -2300,6 +3415,13 @@ atoms:
     description: Skia affine/perspective matrix transform image filter
     sources:
     - src/effects/imagefilters/SkMatrixTransformImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - flattenable
+    - image-filter-core
+    - imagefilter-crop
+    - matrix
   imagefilter-merge:
     lib_name: skia_imagefilter_merge
     cmake_package: SkiaImagefilterMerge
@@ -2308,6 +3430,12 @@ atoms:
     description: Skia multi-input source-over merge image filter
     sources:
     - src/effects/imagefilters/SkMergeImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - flattenable
+    - image-filter-core
+    - imagefilter-crop
+    - point-rect
   imagefilter-morphology:
     lib_name: skia_imagefilter_morphology
     cmake_package: SkiaImagefilterMorphology
@@ -2316,6 +3444,16 @@ atoms:
     description: Skia erode and dilate morphological image filter
     sources:
     - src/effects/imagefilters/SkMorphologyImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - data-stream
+    - flattenable
+    - image-filter-core
+    - imagefilter-crop
+    - matrix
+    - point-rect
+    - runtime-effect
   imagefilter-picture:
     lib_name: skia_imagefilter_picture
     cmake_package: SkiaImagefilterPicture
@@ -2324,6 +3462,13 @@ atoms:
     description: Skia SkPicture rasterizing image filter
     sources:
     - src/effects/imagefilters/SkPictureImageFilter.cpp
+    atom_deps:
+    - binary-buffer
+    - flattenable
+    - image-filter-core
+    - imagefilter-crop
+    - picture
+    - point-rect
   imagefilter-runtime:
     lib_name: skia_imagefilter_runtime
     cmake_package: SkiaImagefilterRuntime
@@ -2332,6 +3477,17 @@ atoms:
     description: Skia SkSL programmable runtime shader image filter
     sources:
     - src/effects/imagefilters/SkRuntimeImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - base-shared-mutex
+    - binary-buffer
+    - data-stream
+    - flattenable
+    - image-filter-core
+    - matrix
+    - point-rect
+    - runtime-effect
+    - string
   imagefilter-shader:
     lib_name: skia_imagefilter_shader
     cmake_package: SkiaImagefilterShader
@@ -2340,6 +3496,14 @@ atoms:
     description: Skia SkShader-filling image filter
     sources:
     - src/effects/imagefilters/SkShaderImageFilter.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - flattenable
+    - image-filter-core
+    - imagefilter-crop
+    - paint
+    - shader-base
   pathops-types:
     lib_name: skia_pathops_types
     cmake_package: SkiaPathopsTypes
@@ -2352,6 +3516,8 @@ atoms:
     - src/pathops/SkOpCubicHull.cpp
     - src/pathops/SkDCubicToQuads.cpp
     - src/pathops/SkReduceOrder.cpp
+    atom_deps:
+    - pathops-curves
   pathops-curves:
     lib_name: skia_pathops_curves
     cmake_package: SkiaPathopsCurves
@@ -2364,6 +3530,12 @@ atoms:
     - src/pathops/SkPathOpsQuad.cpp
     - src/pathops/SkPathOpsConic.cpp
     - src/pathops/SkPathOpsCubic.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-log
+    - curve-geometry
+    - pathops-line-intersect
+    - pathops-types
   pathops-line-intersect:
     lib_name: skia_pathops_line_intersect
     cmake_package: SkiaPathopsLineIntersect
@@ -2376,6 +3548,9 @@ atoms:
     - src/pathops/SkDConicLineIntersection.cpp
     - src/pathops/SkDCubicLineIntersection.cpp
     - src/pathops/SkIntersections.cpp
+    atom_deps:
+    - pathops-curves
+    - pathops-types
   pathops-tsect:
     lib_name: skia_pathops_tsect
     cmake_package: SkiaPathopsTsect
@@ -2385,30 +3560,12 @@ atoms:
     sources:
     - src/pathops/SkPathOpsTSect.cpp
     - src/pathops/SkAddIntersections.cpp
-  pathops-topology:
-    lib_name: skia_pathops_topology
-    cmake_package: SkiaPathopsTopology
-    cmake_target: Skia::PathopsTopology
-    pc_name: skia-pathops-topology
-    description: Skia PathOps planar arrangement contours, segments, spans, and angle sorting
-    sources:
-    - src/pathops/SkOpContour.cpp
-    - src/pathops/SkOpSegment.cpp
-    - src/pathops/SkOpSpan.cpp
-    - src/pathops/SkOpAngle.cpp
-    - src/pathops/SkOpEdgeBuilder.cpp
-  pathops-coincidence:
-    lib_name: skia_pathops_coincidence
-    cmake_package: SkiaPathopsCoincidence
-    cmake_target: Skia::PathopsCoincidence
-    pc_name: skia-pathops-coincidence
-    description: Skia PathOps coincident-span merging, winding solver, and path writer
-    sources:
-    - src/pathops/SkOpCoincidence.cpp
-    - src/pathops/SkPathOpsWinding.cpp
-    - src/pathops/SkPathOpsCommon.cpp
-    - src/pathops/SkPathOpsDebug.cpp
-    - src/pathops/SkPathWriter.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-malloc
+    - pathops-engine
+    - pathops-line-intersect
+    - pathops-types
   pathops-ops:
     lib_name: skia_pathops_ops
     cmake_package: SkiaPathopsOps
@@ -2421,6 +3578,18 @@ atoms:
     - src/pathops/SkPathOpsSimplify.cpp
     - src/pathops/SkPathOpsAsWinding.cpp
     - src/pathops/SkPathOpsTightBounds.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-malloc
+    - base-tdarray
+    - matrix
+    - path-core
+    - pathops-curves
+    - pathops-engine
+    - pathops-line-intersect
+    - pathops-tsect
+    - pathops-types
+    - point-rect
   sksl-lexer:
     lib_name: skia_sksl_lexer
     cmake_package: SkiaSkslLexer
@@ -2432,6 +3601,10 @@ atoms:
     - src/sksl/SkSLPosition.cpp
     - src/sksl/SkSLOperator.cpp
     - src/sksl/SkSLString.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - sksl-ir-types
   sksl-parser:
     lib_name: skia_sksl_parser
     cmake_package: SkiaSkslParser
@@ -2442,6 +3615,21 @@ atoms:
     - src/sksl/SkSLParser.cpp
     - src/sksl/SkSLErrorReporter.cpp
     - src/sksl/SkSLOutputStream.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - checksum
+    - sksl-driver
+    - sksl-ir-branch
+    - sksl-ir-calls
+    - sksl-ir-decl
+    - sksl-ir-expr
+    - sksl-ir-loops
+    - sksl-ir-swizzle-lit
+    - sksl-ir-types
+    - sksl-ir-vars
+    - sksl-lexer
+    - sksl-memory
   sksl-memory:
     lib_name: skia_sksl_memory
     cmake_package: SkiaSkslMemory
@@ -2452,6 +3640,12 @@ atoms:
     - src/sksl/SkSLPool.cpp
     - src/sksl/SkSLMangler.cpp
     - src/sksl/SkSLUtil.cpp
+    atom_deps:
+    - base-arena-alloc
+    - checksum
+    - data-stream
+    - sksl-ir-types
+    - string
   sksl-context:
     lib_name: skia_sksl_context
     cmake_package: SkiaSkslContext
@@ -2463,6 +3657,9 @@ atoms:
     - src/sksl/SkSLBuiltinTypes.cpp
     - src/sksl/SkSLIntrinsicList.cpp
     - src/sksl/SkSLSampleUsage.cpp
+    atom_deps:
+    - checksum
+    - sksl-ir-types
   sksl-modules:
     lib_name: skia_sksl_modules
     cmake_package: SkiaSkslModules
@@ -2473,6 +3670,14 @@ atoms:
     - src/sksl/SkSLModule.cpp
     - src/sksl/SkSLModuleDataDefault.cpp
     - src/sksl/SkSLModuleLoader.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - base-semaphore
+    - sksl-context
+    - sksl-driver
+    - sksl-ir-types
+    - sksl-ir-vars
   sksl-driver:
     lib_name: skia_sksl_driver
     cmake_package: SkiaSkslDriver
@@ -2483,6 +3688,33 @@ atoms:
     - src/sksl/SkSLCompiler.cpp
     - src/sksl/SkSLConstantFolder.cpp
     - src/sksl/SkSLInliner.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - checksum
+    - sksl-analysis-cfg
+    - sksl-analysis-expr
+    - sksl-analysis-usage
+    - sksl-analysis-verify
+    - sksl-context
+    - sksl-ir-branch
+    - sksl-ir-calls
+    - sksl-ir-ctor-compound
+    - sksl-ir-ctor-scalar
+    - sksl-ir-decl
+    - sksl-ir-expr
+    - sksl-ir-loops
+    - sksl-ir-swizzle-lit
+    - sksl-ir-types
+    - sksl-ir-vars
+    - sksl-lexer
+    - sksl-memory
+    - sksl-modules
+    - sksl-parser
+    - sksl-transform-builtins
+    - sksl-transform-const
+    - sksl-transform-dce
+    - sksl-transform-rewrite
   sksl-ir-types:
     lib_name: skia_sksl_ir_types
     cmake_package: SkiaSkslIrTypes
@@ -2495,6 +3727,21 @@ atoms:
     - src/sksl/ir/SkSLType.cpp
     - src/sksl/ir/SkSLTypeReference.cpp
     - src/sksl/ir/SkSLModifierFlags.cpp
+    atom_deps:
+    - base-half-float
+    - base-log
+    - base-malloc
+    - base-math
+    - checksum
+    - sksl-driver
+    - sksl-ir-ctor-compound
+    - sksl-ir-ctor-scalar
+    - sksl-ir-expr
+    - sksl-ir-swizzle-lit
+    - sksl-ir-vars
+    - sksl-lexer
+    - sksl-memory
+    - sksl-parser
   sksl-ir-vars:
     lib_name: skia_sksl_ir_vars
     cmake_package: SkiaSkslIrVars
@@ -2507,6 +3754,18 @@ atoms:
     - src/sksl/ir/SkSLVariableReference.cpp
     - src/sksl/ir/SkSLFieldAccess.cpp
     - src/sksl/ir/SkSLIndexExpression.cpp
+    atom_deps:
+    - checksum
+    - sksl-analysis-expr
+    - sksl-context
+    - sksl-driver
+    - sksl-ir-ctor-compound
+    - sksl-ir-expr
+    - sksl-ir-swizzle-lit
+    - sksl-ir-types
+    - sksl-lexer
+    - sksl-memory
+    - sksl-parser
   sksl-ir-ctor-scalar:
     lib_name: skia_sksl_ir_ctor_scalar
     cmake_package: SkiaSkslIrCtorScalar
@@ -2519,6 +3778,16 @@ atoms:
     - src/sksl/ir/SkSLConstructorArrayCast.cpp
     - src/sksl/ir/SkSLConstructorScalarCast.cpp
     - src/sksl/ir/SkSLConstructorSplat.cpp
+    atom_deps:
+    - base-malloc
+    - sksl-analysis-usage
+    - sksl-driver
+    - sksl-ir-ctor-compound
+    - sksl-ir-expr
+    - sksl-ir-types
+    - sksl-lexer
+    - sksl-memory
+    - sksl-parser
   sksl-ir-ctor-compound:
     lib_name: skia_sksl_ir_ctor_compound
     cmake_package: SkiaSkslIrCtorCompound
@@ -2531,6 +3800,17 @@ atoms:
     - src/sksl/ir/SkSLConstructorDiagonalMatrix.cpp
     - src/sksl/ir/SkSLConstructorMatrixResize.cpp
     - src/sksl/ir/SkSLConstructorStruct.cpp
+    atom_deps:
+    - base-malloc
+    - sksl-analysis-expr
+    - sksl-analysis-usage
+    - sksl-driver
+    - sksl-ir-ctor-scalar
+    - sksl-ir-expr
+    - sksl-ir-types
+    - sksl-lexer
+    - sksl-memory
+    - sksl-parser
   sksl-ir-expr:
     lib_name: skia_sksl_ir_expr
     cmake_package: SkiaSkslIrExpr
@@ -2543,6 +3823,18 @@ atoms:
     - src/sksl/ir/SkSLPrefixExpression.cpp
     - src/sksl/ir/SkSLPostfixExpression.cpp
     - src/sksl/ir/SkSLTernaryExpression.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - sksl-analysis-expr
+    - sksl-analysis-usage
+    - sksl-driver
+    - sksl-ir-ctor-compound
+    - sksl-ir-ctor-scalar
+    - sksl-ir-types
+    - sksl-lexer
+    - sksl-memory
+    - sksl-parser
   sksl-ir-swizzle-lit:
     lib_name: skia_sksl_ir_swizzle_lit
     cmake_package: SkiaSkslIrSwizzleLit
@@ -2554,6 +3846,18 @@ atoms:
     - src/sksl/ir/SkSLLiteral.cpp
     - src/sksl/ir/SkSLSetting.cpp
     - src/sksl/ir/SkSLLayout.cpp
+    atom_deps:
+    - base-malloc
+    - checksum
+    - sksl-analysis-expr
+    - sksl-driver
+    - sksl-ir-ctor-compound
+    - sksl-ir-ctor-scalar
+    - sksl-ir-expr
+    - sksl-ir-types
+    - sksl-lexer
+    - sksl-memory
+    - sksl-parser
   sksl-ir-calls:
     lib_name: skia_sksl_ir_calls
     cmake_package: SkiaSkslIrCalls
@@ -2565,6 +3869,25 @@ atoms:
     - src/sksl/ir/SkSLFunctionDefinition.cpp
     - src/sksl/ir/SkSLFunctionCall.cpp
     - src/sksl/ir/SkSLChildCall.cpp
+    atom_deps:
+    - base-half-float
+    - base-malloc
+    - base-math
+    - checksum
+    - matrix
+    - sksl-analysis-cfg
+    - sksl-analysis-usage
+    - sksl-context
+    - sksl-driver
+    - sksl-ir-branch
+    - sksl-ir-ctor-compound
+    - sksl-ir-ctor-scalar
+    - sksl-ir-expr
+    - sksl-ir-swizzle-lit
+    - sksl-ir-types
+    - sksl-ir-vars
+    - sksl-memory
+    - sksl-parser
   sksl-ir-decl:
     lib_name: skia_sksl_ir_decl
     cmake_package: SkiaSkslIrDecl
@@ -2577,6 +3900,16 @@ atoms:
     - src/sksl/ir/SkSLInterfaceBlock.cpp
     - src/sksl/ir/SkSLExtension.cpp
     - src/sksl/ir/SkSLModifiersDeclaration.cpp
+    atom_deps:
+    - base-malloc
+    - checksum
+    - sksl-analysis-usage
+    - sksl-ir-swizzle-lit
+    - sksl-ir-types
+    - sksl-ir-vars
+    - sksl-lexer
+    - sksl-memory
+    - sksl-parser
   sksl-ir-branch:
     lib_name: skia_sksl_ir_branch
     cmake_package: SkiaSkslIrBranch
@@ -2589,6 +3922,19 @@ atoms:
     - src/sksl/ir/SkSLIfStatement.cpp
     - src/sksl/ir/SkSLSwitchCase.cpp
     - src/sksl/ir/SkSLSwitchStatement.cpp
+    atom_deps:
+    - base-malloc
+    - checksum
+    - sksl-analysis-cfg
+    - sksl-analysis-expr
+    - sksl-analysis-usage
+    - sksl-driver
+    - sksl-ir-expr
+    - sksl-ir-types
+    - sksl-ir-vars
+    - sksl-memory
+    - sksl-parser
+    - sksl-transform-rewrite
   sksl-ir-loops:
     lib_name: skia_sksl_ir_loops
     cmake_package: SkiaSkslIrLoops
@@ -2599,6 +3945,15 @@ atoms:
     - src/sksl/ir/SkSLForStatement.cpp
     - src/sksl/ir/SkSLDoStatement.cpp
     - src/sksl/ir/SkSLDiscardStatement.cpp
+    atom_deps:
+    - base-malloc
+    - sksl-analysis-cfg
+    - sksl-analysis-usage
+    - sksl-ir-branch
+    - sksl-ir-expr
+    - sksl-ir-types
+    - sksl-memory
+    - sksl-parser
   sksl-analysis-cfg:
     lib_name: skia_sksl_analysis_cfg
     cmake_package: SkiaSkslAnalysisCfg
@@ -2611,6 +3966,11 @@ atoms:
     - src/sksl/analysis/SkSLGetLoopUnrollInfo.cpp
     - src/sksl/analysis/SkSLGetReturnComplexity.cpp
     - src/sksl/analysis/SkSLSwitchCaseContainsExit.cpp
+    atom_deps:
+    - sksl-analysis-usage
+    - sksl-driver
+    - sksl-ir-expr
+    - sksl-parser
   sksl-analysis-expr:
     lib_name: skia_sksl_analysis_expr
     cmake_package: SkiaSkslAnalysisExpr
@@ -2623,6 +3983,12 @@ atoms:
     - src/sksl/analysis/SkSLIsDynamicallyUniformExpression.cpp
     - src/sksl/analysis/SkSLIsSameExpressionTree.cpp
     - src/sksl/analysis/SkSLIsTrivialExpression.cpp
+    atom_deps:
+    - checksum
+    - sksl-analysis-usage
+    - sksl-ir-ctor-scalar
+    - sksl-lexer
+    - sksl-parser
   sksl-analysis-usage:
     lib_name: skia_sksl_analysis_usage
     cmake_package: SkiaSkslAnalysisUsage
@@ -2634,6 +4000,17 @@ atoms:
     - src/sksl/analysis/SkSLProgramUsage.cpp
     - src/sksl/analysis/SkSLReturnsInputAlpha.cpp
     - src/sksl/analysis/SkSLSpecialization.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - checksum
+    - sksl-analysis-expr
+    - sksl-context
+    - sksl-driver
+    - sksl-ir-ctor-scalar
+    - sksl-ir-expr
+    - sksl-ir-vars
+    - sksl-parser
   sksl-analysis-verify:
     lib_name: skia_sksl_analysis_verify
     cmake_package: SkiaSkslAnalysisVerify
@@ -2645,6 +4022,12 @@ atoms:
     - src/sksl/analysis/SkSLCheckSymbolTableCorrectness.cpp
     - src/sksl/analysis/SkSLFinalizationChecks.cpp
     - src/sksl/analysis/SkSLSymbolTableStackBuilder.cpp
+    atom_deps:
+    - base-math
+    - checksum
+    - sksl-analysis-usage
+    - sksl-ir-calls
+    - sksl-parser
   sksl-transform-dce:
     lib_name: skia_sksl_transform_dce
     cmake_package: SkiaSkslTransformDce
@@ -2657,6 +4040,15 @@ atoms:
     - src/sksl/transform/SkSLEliminateDeadLocalVariables.cpp
     - src/sksl/transform/SkSLEliminateEmptyStatements.cpp
     - src/sksl/transform/SkSLEliminateUnreachableCode.cpp
+    atom_deps:
+    - base-malloc
+    - checksum
+    - sksl-analysis-expr
+    - sksl-analysis-usage
+    - sksl-ir-branch
+    - sksl-ir-expr
+    - sksl-ir-vars
+    - sksl-memory
   sksl-transform-builtins:
     lib_name: skia_sksl_transform_builtins
     cmake_package: SkiaSkslTransformBuiltins
@@ -2668,6 +4060,12 @@ atoms:
     - src/sksl/transform/SkSLFindAndDeclareBuiltinStructs.cpp
     - src/sksl/transform/SkSLFindAndDeclareBuiltinVariables.cpp
     - src/sksl/transform/SkSLTransform.cpp
+    atom_deps:
+    - checksum
+    - sksl-analysis-usage
+    - sksl-ir-calls
+    - sksl-ir-types
+    - sksl-ir-vars
   sksl-transform-const:
     lib_name: skia_sksl_transform_const
     cmake_package: SkiaSkslTransformConst
@@ -2679,6 +4077,17 @@ atoms:
     - src/sksl/transform/SkSLEliminateUnnecessaryBraces.cpp
     - src/sksl/transform/SkSLRenamePrivateSymbols.cpp
     - src/sksl/transform/SkSLReplaceConstVarsWithLiterals.cpp
+    atom_deps:
+    - base-malloc
+    - checksum
+    - sksl-analysis-usage
+    - sksl-analysis-verify
+    - sksl-driver
+    - sksl-ir-branch
+    - sksl-ir-expr
+    - sksl-ir-types
+    - sksl-ir-vars
+    - sksl-memory
   sksl-transform-rewrite:
     lib_name: skia_sksl_transform_rewrite
     cmake_package: SkiaSkslTransformRewrite
@@ -2689,6 +4098,16 @@ atoms:
     - src/sksl/transform/SkSLHoistSwitchVarDeclarationsAtTopLevel.cpp
     - src/sksl/transform/SkSLReplaceSplatCastsWithSwizzles.cpp
     - src/sksl/transform/SkSLRewriteIndexedSwizzle.cpp
+    atom_deps:
+    - base-malloc
+    - sksl-analysis-usage
+    - sksl-ir-branch
+    - sksl-ir-ctor-compound
+    - sksl-ir-expr
+    - sksl-ir-swizzle-lit
+    - sksl-ir-types
+    - sksl-ir-vars
+    - sksl-memory
   sksl-rp-codegen:
     lib_name: skia_sksl_rp_codegen
     cmake_package: SkiaSkslRpCodegen
@@ -2698,6 +4117,25 @@ atoms:
     sources:
     - src/sksl/codegen/SkSLRasterPipelineBuilder.cpp
     - src/sksl/codegen/SkSLRasterPipelineCodeGenerator.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-log
+    - base-malloc
+    - checksum
+    - opts-pipeline
+    - raster-pipeline
+    - sksl-analysis-cfg
+    - sksl-analysis-expr
+    - sksl-analysis-usage
+    - sksl-context
+    - sksl-driver
+    - sksl-ir-calls
+    - sksl-ir-ctor-scalar
+    - sksl-ir-expr
+    - sksl-ir-vars
+    - sksl-lexer
+    - sksl-tracing
+    - sksl-transform-rewrite
   sksl-tracing:
     lib_name: skia_sksl_tracing
     cmake_package: SkiaSkslTracing
@@ -2708,6 +4146,9 @@ atoms:
     - src/sksl/tracing/SkSLDebugTracePlayer.cpp
     - src/sksl/tracing/SkSLDebugTracePriv.cpp
     - src/sksl/tracing/SkSLTraceHook.cpp
+    atom_deps:
+    - base-malloc
+    - data-stream
   sksl-glsl-codegen:
     lib_name: skia_sksl_glsl_codegen
     cmake_package: SkiaSkslGlslCodegen
@@ -2716,6 +4157,7 @@ atoms:
     description: Skia SkSL to OpenGL/GLES GLSL code generator
     sources:
     - src/sksl/codegen/SkSLGLSLCodeGenerator.cpp
+    atom_deps: []
   sksl-spirv-codegen:
     lib_name: skia_sksl_spirv_codegen
     cmake_package: SkiaSkslSpirvCodegen
@@ -2724,6 +4166,7 @@ atoms:
     description: Skia SkSL to Vulkan SPIR-V binary code generator
     sources:
     - src/sksl/codegen/SkSLSPIRVCodeGenerator.cpp
+    atom_deps: []
   sksl-metal-codegen:
     lib_name: skia_sksl_metal_codegen
     cmake_package: SkiaSkslMetalCodegen
@@ -2732,6 +4175,7 @@ atoms:
     description: Skia SkSL to Apple Metal Shading Language (MSL) code generator
     sources:
     - src/sksl/codegen/SkSLMetalCodeGenerator.cpp
+    atom_deps: []
   sksl-wgsl-codegen:
     lib_name: skia_sksl_wgsl_codegen
     cmake_package: SkiaSkslWgslCodegen
@@ -2740,6 +4184,7 @@ atoms:
     description: Skia SkSL to WebGPU Shading Language (WGSL) code generator
     sources:
     - src/sksl/codegen/SkSLWGSLCodeGenerator.cpp
+    atom_deps: []
   sksl-pipeline-codegen:
     lib_name: skia_sksl_pipeline_codegen
     cmake_package: SkiaSkslPipelineCodegen
@@ -2748,6 +4193,7 @@ atoms:
     description: Skia SkSL to Ganesh pipeline-stage code generator
     sources:
     - src/sksl/codegen/SkSLPipelineStageCodeGenerator.cpp
+    atom_deps: []
   sksl-hlsl-codegen:
     lib_name: skia_sksl_hlsl_codegen
     cmake_package: SkiaSkslHlslCodegen
@@ -2759,6 +4205,7 @@ atoms:
     - src/sksl/codegen/SkSLSPIRVtoHLSL.cpp
     dep_binds:
     - ext: spirv-cross
+    atom_deps: []
   codec-registry:
     lib_name: skia_codec_registry
     cmake_package: SkiaCodecRegistry
@@ -2772,7 +4219,19 @@ atoms:
     - src/codec/SkImageGenerator_FromEncoded.cpp
     - src/codec/SkEncodedInfo.cpp
     atom_deps:
+    - codec-hdr-agtm
+    - codec-swizzler
+    - color-space
+    - data-stream
+    - image-base
+    - image-info
+    - image-lazy
+    - image-raster
+    - matrix
+    - pixmap
+    - point-rect
     - skcms
+    - yuv
   codec-swizzler:
     lib_name: skia_codec_swizzler
     cmake_package: SkiaCodecSwizzler
@@ -2785,6 +4244,19 @@ atoms:
     - src/codec/SkSampler.cpp
     - src/codec/SkColorPalette.cpp
     - src/codec/SkPixmapUtils.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - canvas
+    - color
+    - image-info
+    - image-raster
+    - matrix
+    - opts-memset
+    - opts-swizzle
+    - paint
+    - pixmap
+    - surface
   codec-exif:
     lib_name: skia_codec_exif
     cmake_package: SkiaCodecExif
@@ -2795,6 +4267,8 @@ atoms:
     - src/codec/SkExif.cpp
     - src/codec/SkTiffUtility.cpp
     - src/codec/SkParseEncodedOrigin.cpp
+    atom_deps:
+    - data-stream
   codec-hdr-agtm:
     lib_name: skia_codec_hdr_agtm
     cmake_package: SkiaCodecHdrAgtm
@@ -2805,6 +4279,18 @@ atoms:
     - src/codec/SkHdrAgtm.cpp
     - src/codec/SkHdrAgtmParse.cpp
     - src/codec/SkHdrMetadata.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - color-space
+    - data-stream
+    - image-base
+    - image-info
+    - image-raster
+    - pixmap
+    - runtime-effect
+    - skcms
+    - string
   codec-gainmap:
     lib_name: skia_codec_gainmap
     cmake_package: SkiaCodecGainmap
@@ -2813,6 +4299,9 @@ atoms:
     description: Skia ISO 21496-1 / UltraHDR gainmap metadata codec
     sources:
     - src/codec/SkGainmapInfo.cpp
+    atom_deps:
+    - color-space
+    - data-stream
   codec-android:
     lib_name: skia_codec_android
     cmake_package: SkiaCodecAndroid
@@ -2824,6 +4313,11 @@ atoms:
     - src/codec/SkAndroidCodecAdapter.cpp
     - src/codec/SkSampledCodec.cpp
     atom_deps:
+    - codec-registry
+    - codec-swizzler
+    - color-space
+    - data-stream
+    - image-info
     - skcms
   codec-bmp:
     lib_name: skia_codec_bmp
@@ -2837,6 +4331,13 @@ atoms:
     - src/codec/SkBmpMaskCodec.cpp
     - src/codec/SkBmpRLECodec.cpp
     - src/codec/SkBmpStandardCodec.cpp
+    atom_deps:
+    - base-malloc
+    - codec-registry
+    - codec-swizzler
+    - color
+    - data-stream
+    - image-info
   codec-ico:
     lib_name: skia_codec_ico
     cmake_package: SkiaCodecIco
@@ -2846,6 +4347,11 @@ atoms:
     sources:
     - src/codec/SkIcoCodec.cpp
     atom_deps:
+    - base-malloc
+    - codec-bmp
+    - codec-registry
+    - data-stream
+    - image-info
     - skcms
   codec-wbmp:
     lib_name: skia_codec_wbmp
@@ -2856,6 +4362,11 @@ atoms:
     sources:
     - src/codec/SkWbmpCodec.cpp
     atom_deps:
+    - base-malloc
+    - codec-registry
+    - codec-swizzler
+    - data-stream
+    - image-info
     - skcms
   encode-base:
     lib_name: skia_encode_base
@@ -2865,6 +4376,7 @@ atoms:
     description: Skia incremental scanline SkEncoder base interface
     sources:
     - src/encode/SkEncoder.cpp
+    atom_deps: []
   icc-encoder:
     lib_name: skia_icc_encoder
     cmake_package: SkiaIccEncoder
@@ -2874,7 +4386,11 @@ atoms:
     sources:
     - src/encode/SkICC.cpp
     atom_deps:
+    - base-malloc
+    - data-stream
+    - md5
     - skcms
+    - string
   codec-xmp:
     lib_name: skia_codec_xmp
     cmake_package: SkiaCodecXmp
@@ -2925,6 +4441,7 @@ atoms:
     - src/codec/SkJpegMetadataDecoderImpl.cpp
     - src/codec/SkJpegMultiPicture.cpp
     - src/codec/SkJpegSegmentScan.cpp
+    atom_deps: []
   codec-jpeg:
     lib_name: skia_codec_jpeg
     cmake_package: SkiaCodecJpeg
@@ -2937,8 +4454,8 @@ atoms:
     - src/codec/SkJpegSourceMgr.cpp
     - src/codec/SkJpegUtility.cpp
     atom_deps:
-    - skcms
     - codec-jpeg-metadata
+    - skcms
     dep_binds:
     - ext: libjpeg-turbo
       defines:
@@ -2955,6 +4472,7 @@ atoms:
     - src/encode/SkJpegGainmapEncoder.cpp
     dep_binds:
     - ext: libjpeg-turbo
+    atom_deps: []
   codec-webp:
     lib_name: skia_codec_webp
     cmake_package: SkiaCodecWebp
@@ -2979,6 +4497,7 @@ atoms:
     - src/encode/SkWebpEncoderImpl.cpp
     dep_binds:
     - ext: libwebp
+    atom_deps: []
   codec-gif-wuffs:
     lib_name: skia_codec_gif_wuffs
     cmake_package: SkiaCodecGifWuffs
@@ -3046,6 +4565,7 @@ atoms:
     - src/utils/SkFloatToDecimal.cpp
     standalone_headers:
     - src/utils/SkFloatToDecimal.h
+    atom_deps: []
   jsonwriter:
     lib_name: skia_jsonwriter
     cmake_package: SkiaJsonwriter
@@ -3055,8 +4575,8 @@ atoms:
     sources:
     - src/utils/SkJSONWriter.cpp
     atom_deps:
-    - base-malloc
     - base-log
+    - base-malloc
     standalone_headers:
     - src/utils/SkJSONWriter.h
   parse-number:
@@ -3067,6 +4587,7 @@ atoms:
     description: Skia scalar/integer/bool text token parser
     sources:
     - src/utils/SkParse.cpp
+    atom_deps: []
   parse-color:
     lib_name: skia_parse_color
     cmake_package: SkiaParseColor
@@ -3085,6 +4606,13 @@ atoms:
     description: Skia SVG path-data d-attribute parser and serializer
     sources:
     - src/utils/SkParsePath.cpp
+    atom_deps:
+    - base-malloc
+    - curve-geometry
+    - data-stream
+    - parse-number
+    - path-core
+    - string
   poly-utils:
     lib_name: skia_poly_utils
     cmake_package: SkiaPolyUtils
@@ -3095,6 +4623,10 @@ atoms:
     - src/utils/SkPolyUtils.cpp
     standalone_headers:
     - src/utils/SkPolyUtils.h
+    atom_deps:
+    - base-malloc
+    - base-tdarray
+    - point-rect
   patch-utils:
     lib_name: skia_patch_utils
     cmake_package: SkiaPatchUtils
@@ -3103,6 +4635,14 @@ atoms:
     description: Skia Coons bicubic color/texture patch mesh tessellator
     sources:
     - src/utils/SkPatchUtils.cpp
+    atom_deps:
+    - base-arena-alloc
+    - color-space
+    - image-info
+    - matrix
+    - pixmap
+    - point-rect
+    - vertices-mesh
   matrix22:
     lib_name: skia_matrix22
     cmake_package: SkiaMatrix22
@@ -3113,6 +4653,8 @@ atoms:
     - src/utils/SkMatrix22.cpp
     standalone_headers:
     - src/utils/SkMatrix22.h
+    atom_deps:
+    - matrix
   dash-path:
     lib_name: skia_dash_path
     cmake_package: SkiaDashPath
@@ -3121,6 +4663,11 @@ atoms:
     description: Skia dash-interval path splitter and phase calculator
     sources:
     - src/utils/SkDashPath.cpp
+    atom_deps:
+    - path-core
+    - path-measure
+    - point-rect
+    - stroke
   shadow-tessellator:
     lib_name: skia_shadow_tessellator
     cmake_package: SkiaShadowTessellator
@@ -3131,6 +4678,22 @@ atoms:
     - src/utils/SkShadowTessellator.cpp
     - src/utils/SkShadowUtils.cpp
     - src/core/SkDrawShadowInfo.cpp
+    atom_deps:
+    - base-malloc
+    - base-tdarray
+    - blend-mode
+    - blur-engine
+    - canvas
+    - colorfilter-blend
+    - colorfilter-compose
+    - colorfilter-gaussian
+    - curve-geometry
+    - matrix
+    - paint
+    - path-core
+    - point-rect
+    - poly-utils
+    - vertices-mesh
   camera-3d:
     lib_name: skia_camera_3d
     cmake_package: SkiaCamera3d
@@ -3139,6 +4702,9 @@ atoms:
     description: Skia 3D perspective camera view and rotation matrix builder
     sources:
     - src/utils/SkCamera.cpp
+    atom_deps:
+    - canvas
+    - matrix
   canvas-stack:
     lib_name: skia_canvas_stack
     cmake_package: SkiaCanvasStack
@@ -3147,14 +4713,24 @@ atoms:
     description: Skia tiled multi-layer SkCanvasStack compositor
     sources:
     - src/utils/SkCanvasStack.cpp
+    atom_deps:
+    - base-malloc
+    - canvas
+    - canvas-nway
+    - matrix
+    - region
   canvas-nway:
     lib_name: skia_canvas_nway
     cmake_package: SkiaCanvasNway
     cmake_target: Skia::CanvasNway
     pc_name: skia-canvas-nway
-    description: Skia fan-out multi-target SkNWayCanvas tee
+    description: Skia SkNWayCanvas and SkOverdrawCanvas canvas multiplexers (base+subclass cohesive pair)
     sources:
     - src/utils/SkNWayCanvas.cpp
+    - src/core/SkOverdrawCanvas.cpp
+    atom_deps:
+    - base-tdarray
+    - canvas
   canvas-paint-filter:
     lib_name: skia_canvas_paint_filter
     cmake_package: SkiaCanvasPaintFilter
@@ -3163,6 +4739,12 @@ atoms:
     description: Skia per-draw paint-intercepting SkPaintFilterCanvas
     sources:
     - src/utils/SkPaintFilterCanvas.cpp
+    atom_deps:
+    - canvas
+    - canvas-nway
+    - image-info
+    - paint
+    - pixmap
   canvas-null:
     lib_name: skia_canvas_null
     cmake_package: SkiaCanvasNull
@@ -3171,6 +4753,8 @@ atoms:
     description: Skia no-op sink SkNullCanvas
     sources:
     - src/utils/SkNullCanvas.cpp
+    atom_deps:
+    - canvas-nway
   canvas-state-utils:
     lib_name: skia_canvas_state_utils
     cmake_package: SkiaCanvasStateUtils
@@ -3179,6 +4763,15 @@ atoms:
     description: Skia cross-ABI C canvas state capture and restore utilities
     sources:
     - src/utils/SkCanvasStateUtils.cpp
+    atom_deps:
+    - base-malloc
+    - binary-buffer
+    - canvas
+    - canvas-stack
+    - device
+    - image-info
+    - pixmap
+    - point-rect
   multi-picture-doc:
     lib_name: skia_multi_picture_doc
     cmake_package: SkiaMultiPictureDoc
@@ -3187,6 +4780,14 @@ atoms:
     description: Skia multi-page serializable SkMultiPictureDocument container
     sources:
     - src/utils/SkMultiPictureDocument.cpp
+    atom_deps:
+    - base-malloc
+    - canvas
+    - canvas-nway
+    - data-stream
+    - document
+    - picture
+    - picture-playback
   event-tracer:
     lib_name: skia_event_tracer
     cmake_package: SkiaEventTracer
@@ -3195,6 +4796,7 @@ atoms:
     description: Skia pluggable performance event tracer hook
     sources:
     - src/utils/SkEventTracer.cpp
+    atom_deps: []
   os-path:
     lib_name: skia_os_path
     cmake_package: SkiaOsPath
@@ -3220,6 +4822,11 @@ atoms:
     description: Skia SkSL shader source pretty-printer and line-numbered diagnostics
     sources:
     - src/utils/SkShaderUtils.cpp
+    atom_deps:
+    - base-log
+    - base-malloc
+    - sksl-lexer
+    - string
   clipstack-utils:
     lib_name: skia_clipstack_utils
     cmake_package: SkiaClipstackUtils
@@ -3228,6 +4835,10 @@ atoms:
     description: Skia clip-stack to PathOps union path helper
     sources:
     - src/utils/SkClipStackUtils.cpp
+    atom_deps:
+    - clip
+    - path-core
+    - pathops-ops
   custom-typeface:
     lib_name: skia_custom_typeface
     cmake_package: SkiaCustomTypeface
@@ -3236,6 +4847,18 @@ atoms:
     description: Skia programmatic user-constructed vector SkCustomTypeface builder
     sources:
     - src/utils/SkCustomTypeface.cpp
+    atom_deps:
+    - canvas
+    - color
+    - data-stream
+    - glyph-scaler
+    - image-info
+    - matrix
+    - path-core
+    - path-io
+    - point-rect
+    - string
+    - typeface
   ordered-fontmgr:
     lib_name: skia_ordered_fontmgr
     cmake_package: SkiaOrderedFontmgr
@@ -3244,6 +4867,8 @@ atoms:
     description: Skia ordered fallback chain SkOrderedFontMgr
     sources:
     - src/utils/SkOrderedFontMgr.cpp
+    atom_deps:
+    - typeface
   char-to-glyph:
     lib_name: skia_char_to_glyph
     cmake_package: SkiaCharToGlyph
@@ -3252,6 +4877,8 @@ atoms:
     description: Skia UTF-32 codepoint to glyph-ID lookup cache
     sources:
     - src/utils/SkCharToGlyphCache.cpp
+    atom_deps:
+    - base-tdarray
   text-utils:
     lib_name: skia_text_utils
     cmake_package: SkiaTextUtils
@@ -3260,6 +4887,13 @@ atoms:
     description: Skia aligned single-line SkTextUtils draw helper
     sources:
     - src/utils/SkTextUtils.cpp
+    atom_deps:
+    - base-malloc
+    - canvas
+    - font
+    - matrix
+    - path-core
+    - text-blob
   utils-win-com:
     lib_name: skia_utils_win_com
     cmake_package: SkiaUtilsWinCom
@@ -3270,6 +4904,7 @@ atoms:
     - src/utils/win/SkAutoCoInitialize.cpp
     - src/utils/win/SkHRESULT.cpp
     - src/utils/win/SkIStream.cpp
+    atom_deps: []
   utils-win-dwrite:
     lib_name: skia_utils_win_dwrite
     cmake_package: SkiaUtilsWinDwrite
@@ -3280,6 +4915,7 @@ atoms:
     - src/utils/win/SkDWrite.cpp
     - src/utils/win/SkDWriteFontFileStream.cpp
     - src/utils/win/SkDWriteGeometrySink.cpp
+    atom_deps: []
   utils-mac:
     lib_name: skia_utils_mac
     cmake_package: SkiaUtilsMac
@@ -3290,6 +4926,7 @@ atoms:
     - src/utils/mac/SkCreateCGImageRef.cpp
     - src/utils/mac/SkCTFont.cpp
     - src/utils/mac/SkCTFontCreateExactCopy.cpp
+    atom_deps: []
   typeface-proxy:
     lib_name: skia_typeface_proxy
     cmake_package: SkiaTypefaceProxy
@@ -3298,6 +4935,9 @@ atoms:
     description: Skia proxy typeface delegating to a wrapped SkTypeface
     sources:
     - src/ports/SkTypeface_proxy.cpp
+    atom_deps:
+    - glyph-scaler
+    - typeface
   typeface-freetype:
     lib_name: skia_typeface_freetype
     cmake_package: SkiaTypefaceFreetype
@@ -3309,6 +4949,7 @@ atoms:
     - src/ports/SkFontHost_FreeType_common.cpp
     dep_binds:
     - ext: freetype
+    atom_deps: []
   fontmgr-custom:
     lib_name: skia_fontmgr_custom
     cmake_package: SkiaFontmgrCustom
@@ -3347,6 +4988,7 @@ atoms:
     - src/ports/SkFontConfigInterface_direct_factory.cpp
     dep_binds:
     - ext: fontconfig
+    atom_deps: []
   fontmgr-win:
     lib_name: skia_fontmgr_win
     cmake_package: SkiaFontmgrWin
@@ -3358,6 +5000,7 @@ atoms:
     - src/ports/SkFontMgr_win_dw.cpp
     - src/ports/SkScalerContext_win_dw.cpp
     - src/ports/SkTypeface_win_dw.cpp
+    atom_deps: []
   fontmgr-coretext:
     lib_name: skia_fontmgr_coretext
     cmake_package: SkiaFontmgrCoretext
@@ -3368,6 +5011,7 @@ atoms:
     - src/ports/SkFontMgr_mac_ct.cpp
     - src/ports/SkScalerContext_mac_ct.cpp
     - src/ports/SkTypeface_mac_ct.cpp
+    atom_deps: []
   android-core:
     lib_name: skia_android_core
     cmake_package: SkiaAndroidCore
@@ -3379,6 +5023,7 @@ atoms:
     - src/android/SkAndroidFrameworkUtils.cpp
     - src/android/SkAnimatedImage.cpp
     - src/image/SkImage_AndroidFactories.cpp
+    atom_deps: []
   xml:
     lib_name: skia_xml
     cmake_package: SkiaXml
@@ -3391,6 +5036,7 @@ atoms:
     - src/xml/SkXMLWriter.cpp
     dep_binds:
     - ext: expat
+    atom_deps: []
   svg-writer:
     lib_name: skia_svg_writer
     cmake_package: SkiaSvgWriter
@@ -3414,6 +5060,7 @@ atoms:
     - ext: zlib
       defines:
       - SK_SUPPORT_PDF
+    atom_deps: []
   pdf-subset:
     lib_name: skia_pdf_subset
     cmake_package: SkiaPdfSubset
@@ -3428,6 +5075,7 @@ atoms:
     - ext: harfbuzz-subset
       defines:
       - SK_PDF_USE_HARFBUZZ_SUBSET
+    atom_deps: []
   pdf-types:
     lib_name: skia_pdf_types
     cmake_package: SkiaPdfTypes
@@ -3457,9 +5105,9 @@ atoms:
     - src/pdf/SkPDFMakeToUnicodeCmap.cpp
     - src/pdf/SkClusterator.cpp
     atom_deps:
-    - sfnt
     - pdf-subset
     - pdf-types
+    - sfnt
     extra_defines:
     - SK_SUPPORT_PDF
   pdf-graphics:
@@ -3475,8 +5123,8 @@ atoms:
     - src/pdf/SkPDFGraphicState.cpp
     - src/pdf/SkPDFGraphicStackState.cpp
     atom_deps:
-    - skcms
     - pdf-types
+    - skcms
     extra_defines:
     - SK_SUPPORT_PDF
   pdf-document:
@@ -3492,10 +5140,10 @@ atoms:
     - src/pdf/SkKeyedImage.cpp
     atom_deps:
     - pdf-deflate
-    - pdf-subset
-    - pdf-types
     - pdf-fonts
     - pdf-graphics
+    - pdf-subset
+    - pdf-types
     extra_defines:
     - SK_SUPPORT_PDF
   xps:
@@ -3507,6 +5155,7 @@ atoms:
     sources:
     - src/xps/SkXPSDevice.cpp
     - src/xps/SkXPSDocument.cpp
+    atom_deps: []
   jsonreader:
     lib_name: skia_jsonreader
     cmake_package: SkiaJsonreader
@@ -3517,9 +5166,9 @@ atoms:
     - modules/jsonreader/SkJSONReader.cpp
     atom_deps:
     - base-arena-alloc
-    - base-utf
-    - base-malloc
     - base-log
+    - base-malloc
+    - base-utf
     extra_public_inc_rel: modules/jsonreader
   bentleyottmann-geom:
     lib_name: skia_bentleyottmann_geom
@@ -3548,8 +5197,8 @@ atoms:
     - modules/bentleyottmann/src/BruteForceCrossings.cpp
     - modules/bentleyottmann/src/Myers.cpp
     atom_deps:
-    - bentleyottmann-geom
     - base-log
+    - bentleyottmann-geom
     extra_public_inc_rel: modules/bentleyottmann/include
   skunicode-core:
     lib_name: skia_skunicode_core
@@ -3560,6 +5209,7 @@ atoms:
     sources:
     - modules/skunicode/src/SkUnicode.cpp
     - modules/skunicode/src/SkUnicode_hardcoded.cpp
+    atom_deps: []
   skunicode-icu:
     lib_name: skia_skunicode_icu
     cmake_package: SkiaSkunicodeIcu
@@ -3589,6 +5239,7 @@ atoms:
     - modules/skshaper/src/SkShaper_factory.cpp
     - modules/skshaper/src/SkShaper_primitive.cpp
     - modules/skshaper/src/SkShaper_skunicode.cpp
+    atom_deps: []
   skshaper-harfbuzz:
     lib_name: skia_skshaper_harfbuzz
     cmake_package: SkiaSkshaperHarfbuzz
@@ -3616,3 +5267,35 @@ atoms:
     - skshaper-core
     extra_defines:
     - SK_SHAPER_CORETEXT_AVAILABLE
+  pathops-engine:
+    lib_name: skia_pathops_engine
+    cmake_package: SkiaPathopsEngine
+    cmake_target: Skia::PathopsEngine
+    pc_name: skia-pathops-engine
+    description: Skia PathOps boolean path operations engine core (coincidence/winding/common/debug/writer/contour/segment/span/angle - one cohesive upstream state machine per ATOMIC_GRANULARITY.md §3)
+    sources:
+    - src/pathops/SkOpCoincidence.cpp
+    - src/pathops/SkPathOpsWinding.cpp
+    - src/pathops/SkPathOpsCommon.cpp
+    - src/pathops/SkPathOpsDebug.cpp
+    - src/pathops/SkPathWriter.cpp
+    - src/pathops/SkOpContour.cpp
+    - src/pathops/SkOpSegment.cpp
+    - src/pathops/SkOpSpan.cpp
+    - src/pathops/SkOpAngle.cpp
+    - src/pathops/SkOpEdgeBuilder.cpp
+    atom_deps:
+    - base-arena-alloc
+    - base-log
+    - base-malloc
+    - base-semaphore
+    - base-tdarray
+    - curve-geometry
+    - matrix
+    - path-core
+    - path-io
+    - pathops-curves
+    - pathops-line-intersect
+    - pathops-types
+    - point-rect
+    - string

@@ -19,4 +19,4 @@ plugin:
 build_dependencies: []
 runtime_dependencies:
   - "@profile"
-  - "ports/zig--ziglang"
+  - { id: "ports/zig--ziglang", visibility: public }

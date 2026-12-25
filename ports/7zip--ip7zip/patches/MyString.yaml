@@ -1,0 +1,17 @@
+# §7.0.4 split of CPP/Common/MyString.cpp (7-Zip 26.06) by function.
+# Every atom compiles the same patched copy; its Z7_ATOM_<NAME> define selects the code it owns.
+schema: 1
+source_file: "CPP/Common/MyString.cpp"
+rules:
+  - desc: "common-string begins"
+    find: "int FindCharPosInString(const char *s, char c) throw()"
+    replace: "#if defined(Z7_ATOM_COMMON_STRING)\nint FindCharPosInString(const char *s, char c) throw()"
+  - desc: "common-string ends; common-string-convert begins"
+    find: "#if !defined(USE_UNICODE_FSTRING) || !defined(_UNICODE)"
+    replace: "#endif  // Z7_ATOM_COMMON_STRING\n#if defined(Z7_ATOM_COMMON_STRING_CONVERT)\n#if !defined(USE_UNICODE_FSTRING) || !defined(_UNICODE)"
+  - desc: "common-string-convert ends; common-string begins"
+    find: "bool CStringFinder::FindWord_In_LowCaseAsciiList_NoCase(const char *p, const wchar_t *str)"
+    replace: "#endif  // Z7_ATOM_COMMON_STRING_CONVERT\n#if defined(Z7_ATOM_COMMON_STRING)\nbool CStringFinder::FindWord_In_LowCaseAsciiList_NoCase(const char *p, const wchar_t *str)"
+  - desc: "common-string ends"
+    find: "    destStrings.Add(s);\n}\n"
+    replace: "    destStrings.Add(s);\n}\n#endif  // Z7_ATOM_COMMON_STRING\n"

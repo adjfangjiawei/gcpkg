@@ -23,5 +23,10 @@ modes:
     - plugins/recipe
     consume_dependencies:
     - ports/skia--google/config
+    - ports/skia--google/base-arena-alloc
+    - ports/skia--google/color
+    - ports/skia--google/colorfilter-base
+    - ports/skia--google/flattenable
+    - ports/skia--google/raster-pipeline
     runtime_dependencies: []
 features: {}
