@@ -1075,6 +1075,17 @@ gcc-ada Ada 主体 2319 .adb/.ads（宿主无 GNAT）/ gcc-m2 Modula-2 主体 56
 
 **待续（役二+）**：余 139 原子逐库直编（llvm/config 生成头链→targetparser/tablegen/binaryformat→…→clang 系）、_common.lua lib 分支真编循环（替 stage_libs 虚拟标记）、facts exclude_paths 修账、platform_macros config_headers 补 abi-breaking.h spec、gate 172 收口（_common.lua 645→110 行）+E_HOST_MUTATION_FORBIDDEN 红线修。
 
+### llvm 役二（八库+双工具+生成头链+自举链，PROOF OK，2026-12-25）
+
+**役二实证**（`tools/verify/llvm_libs_direct_proof.py <llvm-project-src-root> <work>`，清洁环境重放一次全绿；沿役一判据 g++ 12.2 -std=c++17 无 cmake/ninja/clang）：
+- **llvm-min-tblgen 自举链**：`llvm-min-tblgen.cpp` + `utils/TableGen/Basic/*.cpp` 直编→2.4MB 可执行（--gen-vt/--gen-intrinsic-* 全模式在）→**从 `ValueTypes.td` 生成 `llvm/CodeGen/GenVT.inc`**（鸡生蛋破局——全量 tblgen 的 Emitter 依赖 GenVT.inc）
+- **全量 llvm-tblgen 直编**：`utils/TableGen` 顶层 43 cpp + Basic + **Common 全递归（25 cpp，含 GlobalISel/MatchTable 子目录——引擎 glob `**/*.cpp` 递归形被再次实证）** + `CodeGenTypes/LowLevelType.cpp` + `lib/TableGen` → 可执行链成。坑账：①`-I` 需含 `llvm/utils/TableGen{,/Basic,/Common}`（Emitter 引号 include 相对路径）；②**同名 .o 覆盖坑**：`Common/Types.cpp` 与 `GlobalISel/MatchTable/Types.cpp` 同 basename 必须分名编；③Common 顶层不递归→`gi::MVTToLLT`/`getLLTRecord` 未定义实锤子目录必编
+- **TargetParser 生成头链**：`llvm-tblgen -gen-arm-target-def ARM.td/AArch64.td`、`-gen-riscv-target-def RISCV.td`、`-gen-target-features PPC.td` → 四件 `.inc`（`AArch64TargetParserDef.inc` 106KB 等）→ **TargetParser 17/17 全编通**（生成头链范式打通，同 gcc genmodes 判例）
+- **六库 .a 产出+符号账**：TargetParser 17 TU/506 符号、TableGen 14 TU/1247 符号、BinaryFormat 14 TU/264 符号、Option 4 TU/160 符号、TextAPI 15 TU/688 符号、CAS 19 TU/571 符号——连同役一 Demangle/Support 合计**八库 .a（10.5MB）**
+- **综合冒烟 6/6**：Triple 真解析（`x86_64-unknown-linux-gnu`→arch/os 枚举+32 位归一化 `i386-unknown-linux-gnu`）/BinaryFormat 真判定（**ELF 判定需 ≥18 字节完整头——4 字节返 unknown 是正确行为**；e_type=1→elf_relocatable、=3→elf_shared_object）/archive magic `!<arch>`/TextAPI `MachO::FileType::TBD_V4` 枚举面——**坑：file_magic 枚举无 png、TextAPI 命名空间为 llvm::MachO**（断言必须按真头写——先读头再写断言判例再验）
+
+**facts.yaml 修账清单（役三执行）**：①`llvm/tools/llvm-tblgen` subdir 实应为 `llvm/utils/TableGen`（源在 utils 不在 tools——役二实证）；②`exclude_paths: [BLAKE3, xxhash.cpp, rpmalloc]` 中 xxhash.cpp 判定有误（役一已实证必编——APInt hash_value 链依赖 xxh3_64bits）；③llvm/bitstream 的 `libs: [LLVMBitstreamReader]` 只列 Reader 漏 Writer（子目录两半）；④platform_macros config_headers 补 abi-breaking.h spec 与 HAVE_PTHREAD_SET_NAME_NP undef 判据。
+
 ## 5. 证据位与判据
 **46 proof 全量回归一键重放**=`bash tools/verify/run_all_proofs.sh`（收官审计固化件，依赖与判据见脚本头注：/tmp/gccsrc/gcc-src 源树、全局桩面超集供体、/tmp/lbt_upstream=ianlancetaylor/libbacktrace master clone——libbacktrace 补丁规则锚定上游形非 gcc 内嵌版）；结果落 /tmp/regress_final_results.txt，判据 46/46 rc=0 PROOF OK。
 nm oracle 实编位=/tmp/subpkgnm（易失，结论冻结本文）。真 TU/内含件判据：libdecnumber Makefile.in
