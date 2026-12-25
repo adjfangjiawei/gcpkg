@@ -1099,6 +1099,16 @@ gcc-ada Ada 主体 2319 .adb/.ads（宿主无 GNAT）/ gcc-m2 Modula-2 主体 56
 
 **待续（役四+）**：余 ~133 原子逐库直编（bitstream/remarks/ir/mc…→clang 系）、_common.lua lib 分支真编循环（替 stage_libs 虚拟标记——spec 完备性已备齐前提）、gate 172 收口（_common.lua 行数账）+E_HOST_MUTATION_FORBIDDEN 红线修。
 
+### llvm 役四（15 库直编+IR 核心枢纽+IR 真功能冒烟，PROOF OK，2026-12-25）
+
+**役四实证**（`tools/verify/llvm_irmc_direct_proof.py`，清洁重放一次全绿——用役三 spec 渲染生成头连跑再获背书）：
+- **IR 83/83 cpp → libLLVMCore.a（9.5MB/8713 定义符号）**——llvm 核心枢纽拿下。前置=按 `llvm/include/llvm/IR/CMakeLists.txt` 的 23 条 tablegen 调用批量生成：`Attributes.inc`(-gen-attrs)/`RuntimeLibcalls.inc`(-gen-runtime-libcalls)/`IntrinsicImpl.inc`(-gen-intrinsic-impl)/`IntrinsicEnums.inc`(-gen-intrinsic-enums)+**全 target Intrinsics*.h 19 件**——**坑：.td 真位置在 `llvm/include/llvm/IR/*.td` 不是 `llvm/IR/*.td`**（首次 23/23 败路径错）
+- **MC 92/92 cpp → libLLVMMC.a（3.9MB/3031 符号）**——DXContainerInfo 依赖 `llvm/Support/VCSRevision.h`（GenerateVersionFromVCS.cmake 产物——无 VCS 环境=空 revision 形 `#define LLVM_REVISION ""`）
+- **Remarks 11/11（455 符号）、Bitstream（子目录递归 51 符号）、LineEditor 27 符号、Debuginfod 198 符号**全过——连同前三役 Demangle/Support/TargetParser/TableGen/BinaryFormat/Option/TextAPI/CAS——**十五库直编，核心枢纽全通**
+- **IR 真功能冒烟 2/2**：`LLVMContext+Module+IRBuilder` 构造 `add1(i32)` 函数→`verifyModule` 真验证→`Module::print` 输出含 `add i32 %0, 1`——**mini 前端管线跑通（IR 库 KAT）**。坑录：①`verifyModule` 第二参是 `raw_ostream*` 非 `std::string*`；②**静态库链接序判语：ld 单遍=被依赖者在后**——Core→Remarks→Bitstream→BinaryFormat→TargetParser→Support→Demangle 才通
+
+**待续（役五+）**：余 ~126 原子逐库直编（Analysis/TransformUtils/CodeGen/Target 族→clang 系——Target 各后端需 target 专属生成头链）、_common.lua lib 分支真编循环（替 stage_libs 虚拟标记）、gate 172 收口。
+
 ## 5. 证据位与判据
 **46 proof 全量回归一键重放**=`bash tools/verify/run_all_proofs.sh`（收官审计固化件，依赖与判据见脚本头注：/tmp/gccsrc/gcc-src 源树、全局桩面超集供体、/tmp/lbt_upstream=ianlancetaylor/libbacktrace master clone——libbacktrace 补丁规则锚定上游形非 gcc 内嵌版）；结果落 /tmp/regress_final_results.txt，判据 46/46 rc=0 PROOF OK。
 nm oracle 实编位=/tmp/subpkgnm（易失，结论冻结本文）。真 TU/内含件判据：libdecnumber Makefile.in
