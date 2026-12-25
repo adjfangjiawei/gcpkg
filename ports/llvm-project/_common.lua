@@ -54,6 +54,9 @@ local function render_config_header_text(hspec, activeFeatures)
     for _, k in ipairs(hspec.undef_by_default or {}) do undefSet[k] = true end
     local macros = {}
     for k, v in pairs(hspec.zero_by_default or {}) do macros[k] = v end
+    -- posix_linux_true: Linux x86_64 真值 POSIX 特性族——渲染同 #define K 1
+    -- （语义独立于 zero_by_default：后者是 #if NAME 判的可开关件，前者是平台真值）
+    for k, v in pairs(hspec.posix_linux_true or {}) do macros[k] = v end
     local af = activeFeatures or {}
     for fname, fmap in pairs(hspec.feature_macros or {}) do
         if af[fname] == true and type(fmap) == "table" then
@@ -72,6 +75,20 @@ local function render_config_header_text(hspec, activeFeatures)
     table.sort(defKeys)
     for _, k in ipairs(defKeys) do
         lines[#lines + 1] = "#define " .. k .. " " .. tostring(macros[k])
+    end
+    -- string_macros: 带引号字符串值——#define K "v"（PACKAGE_NAME/VERSION_STRING/TRIPLE 等）
+    local smacros = hspec.string_macros or {}
+    local sKeys = util.keys(smacros)
+    table.sort(sKeys)
+    for _, k in ipairs(sKeys) do
+        lines[#lines + 1] = "#define " .. k .. " \"" .. tostring(smacros[k]) .. "\""
+    end
+    -- unquoted_macros: 原样输出值——#define K <execinfo.h> 类（BACKTRACE_HEADER）
+    local umacros = hspec.unquoted_macros or {}
+    local uKeys = util.keys(umacros)
+    table.sort(uKeys)
+    for _, k in ipairs(uKeys) do
+        lines[#lines + 1] = "#define " .. k .. " " .. tostring(umacros[k])
     end
     lines[#lines + 1] = "#endif /* " .. guard .. " */"
     return table.concat(lines, "\n") .. "\n"

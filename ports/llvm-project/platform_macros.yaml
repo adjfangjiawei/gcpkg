@@ -12,6 +12,48 @@ config_headers:
   "llvm/config":
     - output: "include/llvm/Config/config.h"
       guard: "GCPKG_LLVM_CONFIG_H"
+      string_macros:
+        PACKAGE_NAME: "LLVM"
+        PACKAGE_VERSION: "23.1.7"
+        PACKAGE_VENDOR: "gcpkg direct-compile proof"
+        BUG_REPORT_URL: "https://github.com/adjfangjiawei/gcpkg/issues"
+      unquoted_macros:
+        BACKTRACE_HEADER: "<execinfo.h>"
+      posix_linux_true:
+        HAVE_ICONV: 1
+        ENABLE_BACKTRACES: 1
+        LLVM_ENABLE_CRASH_DUMPS: 1
+        LLVM_WINDOWS_PREFER_FORWARD_SLASH: 0
+        HAVE_BACKTRACE: 1
+        HAVE_DLOPEN: 1
+        HAVE_FUTIMENS: 1
+        HAVE_FUTIMES: 1
+        HAVE_GETPAGESIZE: 1
+        HAVE_GETRUSAGE: 1
+        HAVE_ISATTY: 1
+        HAVE_LIBPTHREAD: 1
+        HAVE_MALLINFO: 1
+        HAVE_MALLINFO2: 1
+        HAVE_POSIX_SPAWN: 1
+        HAVE_PREAD: 1
+        HAVE_PTHREAD_H: 1
+        HAVE_PTHREAD_MUTEX_LOCK: 1
+        HAVE_PTHREAD_RWLOCK_INIT: 1
+        HAVE_PTHREAD_SETNAME_NP: 1
+        HAVE_PTHREAD_GETNAME_NP: 1
+        HAVE_SBRK: 1
+        HAVE_SETENV: 1
+        HAVE_SIGALTSTACK: 1
+        HAVE_STRERROR_R: 1
+        HAVE_SYSCONF: 1
+        HAVE_SYS_IOCTL_H: 1
+        HAVE_SYS_MMAN_H: 1
+        HAVE_SYSEXITS_H: 1
+        HAVE_STRUCT_STAT_ST_MTIM_TV_NSEC: 1
+        HAVE_UNISTD_H: 1
+        HAVE_ICONV_H: 1
+        HAVE___ALLOCA: 1
+        HAVE___UNWIND_BACKTRACE: 1
       undef_by_default:
         - "LLVM_ENABLE_CURL"
         - "LLVM_ENABLE_HTTPLIB"
@@ -25,15 +67,21 @@ config_headers:
         - "LLVM_HAVE_TFLITE"
         - "LLVM_ENABLE_RPMALLOC"
         - "LLVM_ENABLE_SIPHASH"
+        - "HAVE_MALLOC_MALLOC_H"
+        - "HAVE_MALLCTL"
+        - "HAVE_VALGRIND_VALGRIND_H"
+        - "HAVE___ASHLDI3"
+        - "HAVE_PTHREAD_SET_NAME_NP"
+        - "HAVE_PTHREAD_GET_NAME_NP"
+        - "HAVE_STRUCT_STAT_ST_MTIMESPEC_TV_NSEC"
       zero_by_default:
         LLVM_ENABLE_ZLIB: 0
         LLVM_ENABLE_ZSTD: 0
         LLVM_ENABLE_DIA_SDK: 0
         HAVE_ICU: 0
-        HAVE_ICONV: 0
         LLVM_USE_INTEL_JITEVENTS: 0
         LLVM_ENABLE_BLAKE3: 0
-        LLVM_ENABLE_SYSTEM_XXHASH: 1
+        LLVM_ENABLE_SYSTEM_XXHASH: 0
       feature_macros:
         curl:      { LLVM_ENABLE_CURL: 1 }
         httplib:   { LLVM_ENABLE_HTTPLIB: 1 }
@@ -56,6 +104,14 @@ config_headers:
       undef_by_default:
         - "LLVM_ENABLE_CURL"
         - "LLVM_ENABLE_HTTPLIB"
+      string_macros:
+        LLVM_VERSION_STRING: "23.1.7"
+        LLVM_DEFAULT_TARGET_TRIPLE: "x86_64-unknown-linux-gnu"
+        LLVM_HOST_TRIPLE: "x86_64-unknown-linux-gnu"
+      posix_linux_true:
+        LLVM_ON_UNIX: 1
+        HAVE_SYSEXITS_H: 1
+        LLVM_VERSION_PRINTER_SHOW_HOST_TARGET_INFO: 1
       zero_by_default:
         LLVM_VERSION_MAJOR: 23
         LLVM_VERSION_MINOR: 1
@@ -63,11 +119,21 @@ config_headers:
         LLVM_ENABLE_ZLIB: 0
         LLVM_ENABLE_ZSTD: 0
         LLVM_ENABLE_THREADS: 1
+        LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS: 0
       feature_macros:
         curl:    { LLVM_ENABLE_CURL: 1 }
         httplib: { LLVM_ENABLE_HTTPLIB: 1 }
         zlib:    { LLVM_ENABLE_ZLIB: 1 }
         zstd:    { LLVM_ENABLE_ZSTD: 1 }
+
+  "llvm/config-abi":
+    - output: "include/llvm/Config/abi-breaking.h"
+      guard: "GCPKG_LLVM_ABI_BREAKING_H"
+      undef_by_default:
+        - "LLVM_ENABLE_ABI_BREAKING_CHECKS"
+        - "LLVM_ENABLE_REVERSE_ITERATION"
+      zero_by_default:
+        LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS: 0
 
   "clang/config":
     - output: "include/clang/Config/config.h"

@@ -1086,6 +1086,19 @@ gcc-ada Ada 主体 2319 .adb/.ads（宿主无 GNAT）/ gcc-m2 Modula-2 主体 56
 
 **facts.yaml 修账清单（役三执行）**：①`llvm/tools/llvm-tblgen` subdir 实应为 `llvm/utils/TableGen`（源在 utils 不在 tools——役二实证）；②`exclude_paths: [BLAKE3, xxhash.cpp, rpmalloc]` 中 xxhash.cpp 判定有误（役一已实证必编——APInt hash_value 链依赖 xxh3_64bits）；③llvm/bitstream 的 `libs: [LLVMBitstreamReader]` 只列 Reader 漏 Writer（子目录两半）；④platform_macros config_headers 补 abi-breaking.h spec 与 HAVE_PTHREAD_SET_NAME_NP undef 判据。
 
+### llvm 役三（facts 修账三则+spec 回灌+渲染器四键升级+spec 完备性决定性验证，PROOF OK，2026-12-25）
+
+**修账实录**：
+- **facts.yaml 三则**：①`llvm/tools/llvm-tblgen` subdir→`llvm/utils/TableGen` + extract_paths 补 `llvm/lib/TableGen`、`llvm/lib/CodeGenTypes`（役二链接实证的真依赖）；②`llvm/support` 的 exclude_paths 移除 xxhash.cpp（必编实证）+ extract_paths 补 `third-party/siphash/include` 与 `libc/shared`（两处真实 include 链账）；③`llvm/bitstream` 的 libs 补 `LLVMBitstreamWriter` + virtual_files 补 `lib/libLLVMBitstreamWriter.a`
+- **platform_macros.yaml 四则**：①config.h spec 补 `posix_linux_true` 段（30 宏 Linux x86_64 真值：ENABLE_BACKTRACES/HAVE_DLOPEN/FUTIMENS/GETPAGESIZE/PTHREAD_SETNAME_NP（无下划线 Linux 形）/STRUCT_STAT_ST_MTIM_TV_NSEC/HAVE_ICONV 等）+ `string_macros` 段（PACKAGE_NAME/VERSION/VENDOR/BUG_REPORT_URL）+ `unquoted_macros` 段（BACKTRACE_HEADER=<execinfo.h>）+ undef_by_default 补反族七宏（MALLOC_MALLOC_H/MALLCTL/PTHREAD_SET_NAME_NP 等 BSD/macOS 形）；②llvm-config.h spec 补六宏（VERSION_STRING/DEFAULT_TARGET_TRIPLE/HOST_TRIPLE 入 string_macros；LLVM_ON_UNIX/HAVE_SYSEXITS_H/VERSION_PRINTER 入 posix_linux_true；EXPORT_ANNOTATIONS 入 zero_by_default）；③新增 `llvm/config-abi` 段（abi-breaking.h spec：ABI_BREAKING_CHECKS/REVERSE_ITERATION undef 形）——**三件生成头 spec 齐**；④`LLVM_ENABLE_SYSTEM_XXHASH` 1→0（宿主无系统 libxxhash，vendored xxhash.cpp 必编实证）
+- **_common.lua 渲染器四键升级**：`render_config_header_text` 原只认 undef_by_default/zero_by_default/feature_macros 三键——**新段名会被静默跳过**——升级后全认五键（新增 posix_linux_true 并入 #define K 1、string_macros 带引号 `#define K "v"`、unquoted_macros 原样 `#define K <execinfo.h>`）——"零静态值"原则保持（值全在 yaml）
+
+**spec 完备性决定性验证**（`tools/verify/llvm_config_spec_proof.py`，清洁重放一次全绿；宿主无 lua→python 复刻渲染器逻辑）：
+- 按 spec 生成三头 vs 手工终版宏语义 diff：**llvm-config.h 15/15 完全一致**✅；abi-breaking.h 生成版多 `LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS 0`（上游模板有此段，生成版更全）✅；config.h 差 29 宏均为 config.h.cmake 次要面（HAVE_DECL_*/___ASHLDI3 族等——走默认分支）
+- **决定性判据：生成头直接重编 demangle 6 + support 172（含 reg*.c 五件）——178/178 全过——+三冒烟全绿（7/7+10/10+6/6）+五库全过（TargetParser 17/BinaryFormat 14/Option 4/TextAPI 15/CAS 19）**——**spec 驱动引擎可生成编译行为正确的头，完备性实证**。教训录：冒烟断言必须按真例写（`_ZN3fooIiEEvv`→`void foo<int>()`——`3fooIiEv` 是臆造例返 null）；`tryParse("23.1.7")` 需完整 StringRef 类型 include。
+
+**待续（役四+）**：余 ~133 原子逐库直编（bitstream/remarks/ir/mc…→clang 系）、_common.lua lib 分支真编循环（替 stage_libs 虚拟标记——spec 完备性已备齐前提）、gate 172 收口（_common.lua 行数账）+E_HOST_MUTATION_FORBIDDEN 红线修。
+
 ## 5. 证据位与判据
 **46 proof 全量回归一键重放**=`bash tools/verify/run_all_proofs.sh`（收官审计固化件，依赖与判据见脚本头注：/tmp/gccsrc/gcc-src 源树、全局桩面超集供体、/tmp/lbt_upstream=ianlancetaylor/libbacktrace master clone——libbacktrace 补丁规则锚定上游形非 gcc 内嵌版）；结果落 /tmp/regress_final_results.txt，判据 46/46 rc=0 PROOF OK。
 nm oracle 实编位=/tmp/subpkgnm（易失，结论冻结本文）。真 TU/内含件判据：libdecnumber Makefile.in
