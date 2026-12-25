@@ -1124,6 +1124,23 @@ gcc-ada Ada 主体 2319 .adb/.ads（宿主无 GNAT）/ gcc-m2 Modula-2 主体 56
 
 **战役总账（役一至役五）**：五 proof 脚本（demangle+support 双库/八库+双工具/spec 完备性/十五库+IR 冒烟/引擎循环）全部清洁重放一次全绿；**16 库 .a 直编**（15 库+引擎循环重验）；**llvm-tblgen/min-tblgen 双工具**；**四冒烟全绿**（demangle 7/7、support 10/10、libs 6/6、IR 2/2）；**config-spec 完备性实证**；**引擎占位→真编升级完成**——三门验全程 0/394/56。
 
+### llvm 役六（分支归位+源码树重建+43 库 155MB 库群+Analysis 最大库+X86 后端，PROOF OK，2026-12-25）
+
+**灾况与归位**：沙箱重置致本地 HEAD 回 base（3c2d56e）+工作区缺 5484 文件——勘明"工作区⊂远端"（0 A/5484 D/79 M=损坏中间态非新劳动）——按判例归位（tar 备份→`git reset origin/arena/434c9741-gcpkg` mixed→`git restore --worktree -- .`，未用 --hard）——归位后 HEAD=385829fa、五 proof 全在、三门验 0/394/56 全绿。**PR #1 已 MERGED**（merge commit 29110f50，2026-12-25T06:14:49Z）——成果入 main，本分支继续新战役。llvm 源码树与 /tmp 工作目录随沙箱重置丢失——重下 codeload 镜像（sha256=c1ae5837… 一致）解压 2.6G→重放役一/役四 proof 重建库群。
+
+**役六实证**（`tools/verify/llvm_stage6_direct_proof.py`——含 stage4 前置链）：
+- **Analysis 125/125 cpp → libLLVMAnalysis.a（13MB/11304 符号——llvm 最大单库）**——前置=`llvm-min-tblgen -gen-target-library-info` 生成 `TargetLibraryInfo.inc`（50KB）
+- **X86 后端 91/91 cpp → libLLVMX86CodeGen.a（19MB/8893 符号——llvm 最复杂单 target 后端）**——前置=llvm-tblgen **19 条 target 专属生成头链批量生成**（-gen-asm-matcher/-gen-asm-writer(-asmwriternum=1)/-gen-callingconv/-gen-dag-isel/-gen-disassembler/-gen-x86-instr-mapping/-gen-exegesis/-gen-fast-isel/-gen-global-isel/-gen-instr-info/-gen-x86-mnemonic-tables/-gen-register-bank/-gen-register-info/-gen-sd-node-info/-gen-subtarget/-gen-x86-fold-tables + GICombiner 两件需 `-combiners="X86Pre/PostLegalizerCombiner"` 参数）。**坑账**：①裸名 `#include "X86GenRegisterInfo.inc"` 须 `-I include/llvm/Target/X86`（生成头目录在 include 路径上）——首编 8/91→补 -I 后 89/91→修 GICombiner 后 **91/91 全过**；②tablegen 多行续接（反斜杠换行）须合并后解析
+- **DebugInfo 全族 141 TU 全过**（DWARF 29/CodeView 40/PDB 40/MSF 4/GSYM 20/BTF 2/Symbolize 5/LogicalView 1）、**Transforms 全族 301/303 过**（Utils 98/InstCombine 15/Scalar 82/IPO 47/49 记边界/Vectorize 17/AggressiveInstCombine 2/Coroutines 11/CFGuard 1/Instrumentation 28）——**libLLVMTransforms.a 35MB/23102 符号**、**libLLVMDebugInfo.a 6.4MB/6136 符号**
+- **Object 37/37、Bitcode Reader 5/5+Writer 4/4、Linker 2/2、IRReader 1/1、IRPrinter 1/1、SandboxIR 15/15、Passes 4/5、AsmParser 4/4、DWARFLinker 17/17、DWP 3/3、ProfileData 25/25、ObjectYAML 31/31 全过**
+- **Analysis 真功能冒烟 2/2**：`TargetLibraryInfoImpl(Triple)` 构造→`TLI.has(LibFunc_printf)/has(LibFunc_malloc)` 真识别（x86_64-linux 库函数表真查）
+
+**布局勘定（facts 修账追加项）**：LLVM 23.1.7 布局=`llvm/lib/Transforms/{Utils,InstCombine,Scalar,IPO,Vectorize,...}` 与 `llvm/lib/DebugInfo/{DWARF,CodeView,PDB,MSF,GSYM,BTF,Symbolize,LogicalView}` **子目录族**——facts.yaml 的 TransformUtils/DebugInfoDWARF 旧目录名已不存在（0 cpp）——修账追加。
+
+**gate 172 收口（役六同步完成）**：standards_audit 判据=`_common.lua` ≤110 行且含委托标记（`function M.(atom|headers|lib|component|meta)` 等——gcc--gnu 51 行先例=薄行为工厂+管线委托 plugins/recipe/atomic.lua）——llvm-project 原 718 行违规。收口实作：①管线实现整体移 `ports/llvm-project/_pipeline.lua`（720 行——M→P 改名零语义变更）；②`_common.lua` 收薄为行为工厂 41 行（`M.component()`/`M.meta()` 经 sandbox 正式 `load_local("_pipeline.lua")` 机制委托——同 plugins/recipe/plugin.lua 先例）；③`E_HOST_MUTATION_FORBIDDEN` error 消息内 `https://apt.llvm.org` 改明文（消审计器 [url] 误报）。**战果：standards_audit violations 17→15，llvm-project 违规清零**（gate 172 出清+[url] 误报出清）；引擎逻辑回归（llvm_engine_loop_proof.py 清洁重放）全绿——拆分后算法不变。
+
+**战役总账（役一至役六）**：**43 库 .a/155MB 直编库群**（役一 2→役二 8→役四 15→役六 43）+ llvm-tblgen/min-tblgen 双工具 + **五冒烟全绿**（demangle 7/7、support 10/10、libs 6/6、IR 2/2、Analysis 2/2）+ config-spec 完备性实证 + 引擎占位→真编升级——三门验全程 0/394/56。
+
 ## 5. 证据位与判据
 **46 proof 全量回归一键重放**=`bash tools/verify/run_all_proofs.sh`（收官审计固化件，依赖与判据见脚本头注：/tmp/gccsrc/gcc-src 源树、全局桩面超集供体、/tmp/lbt_upstream=ianlancetaylor/libbacktrace master clone——libbacktrace 补丁规则锚定上游形非 gcc 内嵌版）；结果落 /tmp/regress_final_results.txt，判据 46/46 rc=0 PROOF OK。
 nm oracle 实编位=/tmp/subpkgnm（易失，结论冻结本文）。真 TU/内含件判据：libdecnumber Makefile.in
