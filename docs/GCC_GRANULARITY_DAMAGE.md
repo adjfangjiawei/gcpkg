@@ -1109,6 +1109,21 @@ gcc-ada Ada 主体 2319 .adb/.ads（宿主无 GNAT）/ gcc-m2 Modula-2 主体 56
 
 **待续（役五+）**：余 ~126 原子逐库直编（Analysis/TransformUtils/CodeGen/Target 族→clang 系——Target 各后端需 target 专属生成头链）、_common.lua lib 分支真编循环（替 stage_libs 虚拟标记）、gate 172 收口。
 
+### llvm 役五（引擎 stage_libs 真编循环升级——占位→真编实证，PROOF OK，2026-12-25）
+
+**_common.lua 引擎升级**（662→716 行）：
+- `stage_libs` 从"只写虚拟标记文件（`ELF_VIRTUAL_LLVM_LIB_23_1_7`）"升级为真编循环：**单库主形**（srcs>0 且 libs==1 且 virtual_files==1 且 .a 尾）→ `cc.static_lib`（g++ -std=c++17+ar，无 cmake/clang）真编 .a 落 prefix/lib；**多库/无源/非 .a 面**→`BOUNDARY:` 前缀显式标记文件（记明原因：multi-lib/no-sources/non-archive——可审计不虚构，沿"不可编者记边界"口径）；**真库守卫**：已存在真 .a 产物时占位跳过（formal_install 与 build 分阶段调用——真库不得被占位覆盖）；**真编失败=错误传播**（E_ 码）不虚构
+- source 模式 lib 分支：glob 补 `**.c`（reg*.c 五件——Support 实证）+ include 链补 `libc` 与 `third-party/siphash/include`（存在时——役一 include 链真账回灌引擎）
+- **lua goto 坑实录**：守卫初版用 `goto continue_boundary` 跳过 `local why` 声明——lua 编译错（jumps into the scope of local）——改 if 嵌套正解
+
+**引擎算法实证**（`tools/verify/llvm_engine_loop_proof.py`，清洁重放一次全绿；宿主无 lua→python 复刻 stage_libs 真编循环算法）：
+- **demangle 例**：facts spec 驱动（subdir/exclude_paths/libs/virtual_files 读取→glob **/*.cpp+**/*.c 递归→过滤→单库判定→g++/gcc 分编→ar）→ libLLVMDemangle.a 6 TU/1024 符号（与役一手工实证对账一致）
+- **support 例**：include 链补录（libc+third-party/siphash/include）生效→**175 TU/5892 符号全编过**（比手工 172 TU 多 3——引擎递归 glob 覆盖更全——更好）
+- **bitstream 例**：多库边界形→`lib/libLLVMBitstreamReader.a`/`Writer.a` 均 BOUNDARY 显式标记（不虚构）
+- **守卫例**：demangle 真 .a 已存在后制造多库边界形重跑→真库未被覆盖✓
+
+**战役总账（役一至役五）**：五 proof 脚本（demangle+support 双库/八库+双工具/spec 完备性/十五库+IR 冒烟/引擎循环）全部清洁重放一次全绿；**16 库 .a 直编**（15 库+引擎循环重验）；**llvm-tblgen/min-tblgen 双工具**；**四冒烟全绿**（demangle 7/7、support 10/10、libs 6/6、IR 2/2）；**config-spec 完备性实证**；**引擎占位→真编升级完成**——三门验全程 0/394/56。
+
 ## 5. 证据位与判据
 **46 proof 全量回归一键重放**=`bash tools/verify/run_all_proofs.sh`（收官审计固化件，依赖与判据见脚本头注：/tmp/gccsrc/gcc-src 源树、全局桩面超集供体、/tmp/lbt_upstream=ianlancetaylor/libbacktrace master clone——libbacktrace 补丁规则锚定上游形非 gcc 内嵌版）；结果落 /tmp/regress_final_results.txt，判据 46/46 rc=0 PROOF OK。
 nm oracle 实编位=/tmp/subpkgnm（易失，结论冻结本文）。真 TU/内含件判据：libdecnumber Makefile.in
